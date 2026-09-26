@@ -1,0 +1,190 @@
+# Khung báo cáo đồ án chuyên ngành
+
+> Khung cho báo cáo giai đoạn đầu, dựng theo bố cục ghi tay của nhóm ngày 25/09/2026 (Giới thiệu → Giải pháp → Công nghệ). Mỗi mục ghi: nội dung cần viết, người viết, và tài liệu trong `docs/` để lấy nội dung.
+>
+> Phạm vi chức năng lấy theo `05-pham-vi-chuc-nang.md`; quyết định phạm vi và các điểm lệch đề bài ở §3 của file đó. Hệ thống mẫu: AmoIQ Reach (`09-tham-chieu-amoiq.md`) cho phần ngoài, Odoo (`01-nghien-cuu-odoo.md`) cho lõi nghiệp vụ. Mục 1.3 và 1.4 đã viết thành văn.
+>
+> Cập nhật 26/09/2026.
+
+---
+
+## Trang bìa
+
+- ĐẠI HỌC QUỐC GIA TP.HCM · TRƯỜNG ĐẠI HỌC BÁCH KHOA · KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH
+- ĐỒ ÁN CHUYÊN NGÀNH · **HK261-DAGD1-569**
+- **PHÁT TRIỂN HỆ THỐNG THƯƠNG MẠI ĐIỆN TỬ DOANH NGHIỆP**
+- Giảng viên hướng dẫn: ThS. Nguyễn Tuấn Khôi (004350), ThS. Vũ Ngọc Tú (004352)
+- Ngành: Liên ngành KHMT – KTMT
+- Sinh viên thực hiện: Trần Đăng Khoa (2211648), Nguyễn Công Thành (2313119), Nguyễn Chí Duy Khang (2311436)
+- TP. Hồ Chí Minh, 09-2026
+
+## Mục lục · Danh sách hình vẽ · Danh sách bảng
+
+## Danh sách thành viên
+
+| STT | Họ và tên | MSSV | Công việc | % Hoàn thành |
+|---|---|---|---|---|
+| 1 | Nguyễn Chí Duy Khang | 2311436 | Khó khăn kỹ thuật, công nghệ lựa chọn, kiến trúc tổng thể | – |
+| 2 | Nguyễn Công Thành | 2313119 | Giới thiệu, khảo sát nghiệp vụ và hệ thống tương tự, tiêu chí thành công, tổng hợp báo cáo | – |
+| 3 | Trần Đăng Khoa | 2211648 | Nhóm người dùng, khó khăn của người dùng, hướng giải pháp, các phân hệ chức năng | – |
+
+Bảng này chỉ phân công viết báo cáo giai đoạn đầu. Phân công hiện thực sẽ chốt sau.
+
+---
+
+## 1. Giới thiệu — *Thành*
+
+### 1.1 Bối cảnh và động lực
+- Doanh nghiệp bán lẻ cùng lúc mở gian hàng trên nhiều sàn (Shopee, Lazada, TikTok Shop) và bán qua tin nhắn. Mỗi sàn có trang quản lý riêng, nên sản phẩm, tồn kho, đơn hàng và tiền nằm rời ở nhiều nơi.
+- Hệ quả: một kho bán trên nhiều sàn, cập nhật tồn chậm là bán quá số hàng có; nhân viên mở nhiều trang để duyệt đơn; nhập hàng theo cảm tính vì không thấy tồn tổng; đối soát tiền sàn trả về bằng tay.
+- Phí sàn năm 2026 cao (phí giao dịch 6% mỗi đơn ở TikTok Shop và Shopee, chưa kể hoa hồng; nguồn ở `07-khao-sat-he-thong.md` §3), nên doanh nghiệp cần biết lãi thực của từng kênh.
+- Các công cụ đa kênh hiện có phải thuê bao, muốn đủ tính năng thì từ 600.000–750.000đ/tháng (`07` §2). Doanh nghiệp vừa và nhỏ cần một nền tảng dùng chung hoặc tự cài được.
+- Cần thêm số liệu có nguồn: quy mô thị trường TMĐT Việt Nam, thị phần các sàn, tỉ lệ người bán dùng nhiều sàn cùng lúc.
+
+### 1.2 Mục tiêu đồ án
+- Một trang quản lý vận hành bán hàng đa kênh cho nhiều doanh nghiệp trên cùng một nền tảng, dữ liệu mỗi doanh nghiệp tách biệt.
+- Bao quát chuỗi: mua hàng → nhận hàng vào kho → bán trên các kênh → duyệt đơn và giao → hoá đơn và thu tiền → trả nhà cung cấp → đối soát và lãi thực theo kênh.
+- Giao diện và mô hình nhiều công ty theo AmoIQ Reach; lõi nghiệp vụ (chứng từ, kho, State Machine, phân quyền) theo Odoo.
+- Doanh nghiệp tự cài đặt được, không phải trả phí thuê bao.
+
+### 1.3 Phạm vi
+
+Hệ thống là **một trang quản lý vận hành bán hàng đa kênh** cho **nhiều doanh nghiệp bán lẻ trên cùng một nền tảng**. Mỗi doanh nghiệp kết nối gian hàng của mình trên các sàn thương mại điện tử và các kênh tin nhắn, rồi quản lý sản phẩm, mua hàng, tồn kho, đơn hàng và tài chính của mọi kênh tại một chỗ. Người dùng hệ thống là nhân viên của doanh nghiệp; người mua không đăng nhập vào hệ thống. Phạm vi bám theo chuỗi nghiệp vụ, từ lúc đặt mua hàng của nhà cung cấp đến lúc thu được tiền và biết lãi của từng kênh.
+
+**Trong phạm vi đồ án:**
+
+- **Nhiều công ty.** Quản trị nền tảng tạo và quản lý các công ty. Mỗi công ty có danh mục, kho, đơn hàng, tài chính và nhân sự riêng; người dùng thuộc về một công ty và chỉ thấy dữ liệu của công ty đó.
+- **Tài khoản và phân quyền.** Đăng nhập bằng JWT, hoặc qua OAuth2 (Google). Phân quyền theo vai trò trong từng công ty: Admin, Sale, và các vai trò tuỳ biến do Admin tạo, ví dụ nhân viên kho. Mọi thao tác thay đổi dữ liệu được ghi vào nhật ký (ai, lúc nào, sửa gì).
+- **Danh mục sản phẩm.** Danh mục, thuộc tính, sản phẩm và biến thể theo thuộc tính (kích cỡ, màu…). Mỗi biến thể có SKU và giá riêng. SKU sinh tự động theo quy tắc của từng loại sản phẩm, mỗi công ty cấu hình được. Có lưu trữ hình ảnh và bảng giá đơn giản.
+- **Kho.** Phiếu nhập, phiếu xuất, lịch sử biến động tồn theo từng biến thể. Giữ hàng khi đơn được xác nhận. Tự động cảnh báo khi tồn xuống dưới ngưỡng và sinh yêu cầu mua hàng.
+- **Mua hàng.** Nhà cung cấp, yêu cầu mua hàng, đơn mua hàng. Nhận hàng sinh phiếu nhập kho; nhận thiếu thì phần còn lại chờ đợt sau. Hoá đơn nhà cung cấp trỏ về đơn mua, trả tiền bằng phiếu chi.
+- **Tích hợp sàn thương mại điện tử** (Shopee, Lazada, TikTok Shop). Kết nối gian hàng qua uỷ quyền OAuth của từng sàn. Ghép biến thể với SKU trên sàn và đẩy sản phẩm ra kênh. Kéo đơn từ sàn về. Đẩy tồn lên mọi sàn mỗi khi tồn thay đổi. Cập nhật trạng thái đơn ngược lên sàn. Sàn nào không cấp được quyền truy cập thử nghiệm thì dùng sàn giả lập theo đúng định dạng API công khai của sàn đó.
+- **Đơn hàng.** Đơn đến từ các sàn, từ hội thoại trong hộp thư, hoặc do Sale tạo tay; mỗi đơn mang kênh nguồn. Hồ sơ khách hàng gom thông tin liên hệ, định danh trên từng kênh và lịch sử đơn.
+- **Duyệt đơn và giao hàng.** Đơn từ mọi kênh đi chung một luồng: xác nhận, nhặt hàng, đóng gói, xuất đi; xử lý được theo lô. Vòng đời đơn quản lý bằng State Machine; mọi chuyển trạng thái được kiểm tra điều kiện và ghi lịch sử. Có xử lý giao thiếu và huỷ đơn.
+- **Tài chính.** Hoá đơn bán, chứng từ thu chi, hoàn tiền. Tra cứu và đối soát giao dịch theo từng cổng thanh toán.
+- **Đối soát tiền sàn và lãi thực theo kênh.** Tự động kéo báo cáo thanh toán của Shopee, Lazada, TikTok Shop, khớp tiền sàn trả về với từng đơn, đánh dấu chênh lệch và sinh phiếu thu. Tính lãi thực theo từng kênh (doanh thu trừ giá vốn, phí sàn, phí cổng thanh toán, phí vận chuyển) trên cùng một sổ chứng từ.
+- **Thanh toán qua link.** Sale tạo link thanh toán VNPay, MoMo, ZaloPay hoặc VietQR cho một đơn và gửi khách qua hộp thư; cổng báo kết quả về qua webhook và đơn tự cập nhật. Hỗ trợ thanh toán nhiều đợt. Chạy trên môi trường sandbox của từng cổng.
+- **Hộp thư chung.** Gom tin nhắn khách hàng từ nhiều kênh, theo mô hình của Pancake. Giao hội thoại cho Sale, gắn nhãn, ghi chú, trả lời ngay trong hệ thống, tạo đơn và gửi link thanh toán từ hội thoại. Hiện thực với Facebook Messenger và email; chat Shopee và TikTok Shop làm cùng đợt tích hợp sàn nếu sàn cấp quyền; Zalo OA làm nếu nhóm tạo được tài khoản OA.
+- **Thông báo thời gian thực** qua WebSocket/SSE: đơn mới, đơn đổi trạng thái, thanh toán thành công, tồn dưới ngưỡng, hàng nhập về.
+- **Trợ lý AI cho người bán**, có mặt ở mọi màn hình. Admin và Sale hỏi bằng tiếng Việt trên dữ liệu gộp của mọi kênh, ví dụ "kênh nào lãi nhất tháng này sau phí sàn?", "món nào sắp hết, đơn mua nào chưa về?". Trong hộp thư, trợ lý gợi ý câu trả lời để Sale tư vấn khách; Sale duyệt rồi mới gửi. Trợ lý chỉ đọc dữ liệu, không tự sửa.
+- **Báo cáo** hiệu quả bán hàng, đơn, sản phẩm, giao hàng, mua hàng, lãi theo kênh; xuất được báo cáo.
+- **Hạ tầng và chất lượng.** Unit test và E2E test. Đóng gói Docker, triển khai Kubernetes, giám sát bằng Prometheus và Grafana.
+- **Tự cài đặt.** Doanh nghiệp tự triển khai được trên hạ tầng của mình bằng Docker Compose hoặc Kubernetes. Mọi cấu hình truyền qua biến môi trường, không phụ thuộc dịch vụ trả phí bắt buộc.
+
+**Ngoài phạm vi đồ án:**
+
+- **Website bán hàng, giỏ hàng và tài khoản người mua.** Người mua đặt hàng trên sàn hoặc qua tin nhắn.
+- **CRM và marketing:** pipeline khách tiềm năng, khách thân thiết, khôi phục giỏ hàng, chiến dịch quảng cáo.
+- **Nhân sự và chi phí nội bộ:** bảng lương, lịch ca, chi phí vận hành.
+- **Sản phẩm đặc thù ngành** (bán theo cân, trang sức, sản phẩm đặt làm riêng) và **dịch vụ** (đặt lịch, thẻ thành viên, thẻ quà tặng).
+- **Kế toán kép đầy đủ** với hệ thống tài khoản, và đối chiếu sao kê ngân hàng.
+- **Nhiều kho, theo dõi lô và số serial, nhiều tiền tệ, định giá tồn kho theo FIFO, sản xuất.**
+- **Xử lý tiền thật.** Mọi cổng thanh toán chỉ chạy trên sandbox.
+- **Dịch vụ vận chuyển bên thứ ba** (GHN, GHTK…). Đơn từ sàn giao theo vận chuyển của chính sàn; đơn từ hộp thư do Sale cập nhật trạng thái giao.
+- **Các chức năng riêng của từng sàn** như quảng cáo, khuyến mãi, livestream, đánh giá sản phẩm.
+- **Tin nhắn qua SMS, Zalo cá nhân, Instagram, WhatsApp, Line, Telegram.**
+
+Các mục ngoài phạm vi đều là những khối việc riêng, mỗi khối tốn vài tuần. Giữ ranh giới này để thời gian dồn vào phần trọng tâm: chuỗi hàng từ mua đến giao, đồng bộ tồn và đơn giữa các kênh, duyệt đơn theo State Machine, và chuỗi tiền từ thanh toán đến đối soát.
+
+### 1.4 Bố cục báo cáo
+
+Báo cáo gồm ba phần.
+
+**Phần 1** giới thiệu bối cảnh, mục tiêu và phạm vi của đồ án.
+
+**Phần 2** khảo sát nghiệp vụ và các hệ thống tương tự, phân tích nhóm người dùng cùng những khó khăn họ đang gặp, từ đó trình bày hướng giải pháp, các phân hệ chức năng và tiêu chí đánh giá thành công.
+
+**Phần 3** trình bày các khó khăn kỹ thuật của hệ thống và công nghệ được chọn để giải quyết từng khó khăn đó.
+
+## 2. Giải pháp
+
+### 2.1 Khảo sát nghiệp vụ và hệ thống tương tự — *Thành*
+- **Dữ liệu đã có:**
+  - `07-khao-sat-he-thong.md`: bảng 8 hệ thống × 13 tiêu chí, khoảng trống ở §2, ô cần kiểm tra ở §5.
+  - `09-tham-chieu-amoiq.md`: AmoIQ Reach.
+  - `01-nghien-cuu-odoo.md`: Odoo.
+- **Hai hệ thống mẫu, mỗi bên một tầng:**
+  - AmoIQ Reach: nhiều công ty, module theo vận hành, SKU Rules, hộp thư, AI Assistant.
+  - Odoo: đồ thị chứng từ, kho theo bút toán kép, State Machine, mua hàng, phân quyền hai tầng.
+- **Các nền tảng đa kênh trong nước** (Sapo, Haravan, Nhanh.vn, KiotViet, Pancake, BigSeller) và Seller Center gốc của sàn.
+- **Bảng so sánh** lấy từ `07` §1. Lưu ý: tiêu chí #3 "website riêng" không còn là mục tiêu của đề tài, nên chuyển sang cột thông tin hoặc bỏ. Nên thêm một tiêu chí mua hàng từ nhà cung cấp.
+- **API của các sàn** Shopee, Lazada, TikTok Shop: đăng ký nhà phát triển, uỷ quyền gian hàng, sandbox, giới hạn số lần gọi, webhook, API tài chính cho đối soát.
+- **Những vấn đề chung các hệ thống trên chưa xử lý được:** lấy từ `07` §2.
+
+### 2.2 Nhóm người dùng — *Khoa*
+- Bảng: vai trò, bối cảnh sử dụng, tần suất, việc chính.
+- Quản trị nền tảng: tạo và quản lý công ty.
+- Admin công ty: cấu hình danh mục, SKU Rules, kho, nhà cung cấp, nhân viên và vai trò, kết nối sàn; xem báo cáo và lãi theo kênh.
+- Sale: xử lý hộp thư, tạo đơn và gửi link thanh toán, duyệt đơn từ mọi kênh.
+- Nhân viên kho (vai trò tuỳ biến): nhận hàng từ đơn mua, nhặt hàng, đóng gói, xuất đi.
+- Người mua không phải người dùng; họ xuất hiện như hồ sơ khách hàng và người nhận link thanh toán.
+
+### 2.3 Khó khăn của người dùng hiện nay — *Khoa*
+- Bảng: khó khăn và hệ quả, theo từng vai trò.
+
+### 2.4 Hướng giải pháp — *Khoa*
+- Bảng ánh xạ khó khăn sang giải pháp: mỗi khó khăn ở 2.3 có một cơ chế cụ thể trong hệ thống trả lời.
+
+### 2.5 Các phân hệ chức năng — *Khoa*
+- Platform, Identity, Catalog, Pricing, Inventory, Logistics, Sales, Fulfillment, Finance, Payment, Channel, Inbox, Notification, Assistant, Report.
+- Mỗi phân hệ: làm được gì, cho vai trò nào, nối với phân hệ nào. Nguồn: `05-pham-vi-chuc-nang.md` §1, `03-thiet-ke-kien-truc.md` §2–12, `04-cong-thanh-toan.md`, `08-kenh-tin-nhan.md`, `09-tham-chieu-amoiq.md` §3.
+
+### 2.6 Tiêu chí thành công — *Thành*
+- Mỗi tiêu chí phải đo được. Ví dụ:
+  - Đơn đặt trên sàn xuất hiện trong hệ thống sau tối đa N phút.
+  - Bán một món ở một kênh thì tồn trên mọi kênh còn lại giảm theo.
+  - Nhận hàng từ đơn mua thì tồn tăng đúng số nhận, phần thiếu còn chờ.
+  - Người dùng công ty A gọi API với mã bản ghi của công ty B thì bị từ chối.
+  - Đơn chỉ chuyển trạng thái theo State Machine; chuyển sai bị từ chối.
+  - Webhook thanh toán gửi lặp không tạo hai khoản thu.
+  - Tồn dưới ngưỡng thì Admin nhận thông báo trong vài giây, kèm yêu cầu mua hàng.
+  - Lãi theo kênh khớp báo cáo thanh toán của sàn, sai lệch dưới 1%.
+  - Trợ lý AI trả lời đúng một bộ câu hỏi mẫu về doanh thu, lãi, tồn so với truy vấn trực tiếp.
+  - Cài mới toàn bộ hệ thống từ mã nguồn bằng một lệnh theo hướng dẫn.
+
+## 3. Công nghệ sử dụng — *Khang*
+
+### 3.1 Khó khăn kỹ thuật
+Mỗi khó khăn phát sinh từ bài toán, không phải từ điều kiện làm đồ án:
+- Một kho, nhiều kênh bán: đơn về từ nhiều sàn gần như cùng lúc, tồn trên sàn cập nhật có độ trễ, nên có thể bán quá số hàng có. Các nhà cung cấp hiện có tự thừa nhận điều này (`07` §2).
+- Mỗi sàn một API khác nhau (ký request, uỷ quyền OAuth, làm mới token, giới hạn số lần gọi, webhook hoặc phải hỏi định kỳ). Cần một lớp adapter chung để phần còn lại của hệ thống không phải biết sàn nào.
+- Ghép sản phẩm giữa hệ thống và từng sàn: một biến thể ứng với các SKU khác nhau trên mỗi sàn.
+- Đối soát tiền sàn: báo cáo thanh toán của mỗi sàn một định dạng, tiền về trễ và gộp nhiều đơn, phải khớp ngược về từng đơn.
+- Mỗi kênh tin nhắn một luật trả lời khác nhau (Messenger 24 giờ, 7 ngày nếu nhân viên trả lời; Zalo OA 7 ngày). Webhook tin đến có thể lỡ hoặc trùng. Nguồn: `08-kenh-tin-nhan.md` §2–3.
+- Một thao tác sinh nhiều chứng từ phải nhất quán: xác nhận đơn giữ hàng; nhận hàng sinh phiếu nhập và cập nhật đơn mua; thanh toán sinh phiếu thu.
+- Webhook thanh toán gửi lặp hoặc đến trễ; bốn cổng có bốn cách ký và xác minh khác nhau.
+- Vòng đời đơn bán và đơn mua nhiều nhánh (giao thiếu, nhận thiếu, huỷ, hoàn), phải chặn mọi chuyển trạng thái sai.
+- MongoDB không có ràng buộc khoá ngoại, và transaction nhiều document phải cấu hình replica set (`01-nghien-cuu-odoo.md` §9).
+- Thông báo thời gian thực tới đúng người theo công ty và vai trò.
+- Tách dữ liệu giữa các công ty trên cùng một cơ sở dữ liệu: quên lọc `companyId` ở một truy vấn là lộ dữ liệu công ty khác. Trợ lý AI cũng không được đọc vượt công ty.
+- Phân quyền theo vai trò tuỳ biến trong từng công ty và theo quan hệ sở hữu dữ liệu.
+
+### 3.2 Công nghệ lựa chọn
+Stack do đề bài quy định. Mục này không so sánh các phương án, mà nói mỗi công nghệ giải khó khăn nào ở 3.1:
+- **3.2.1 Kiến trúc tổng thể:** monolith chia module, 4 lớp; ba tiến trình `api`, `realtime`, `worker` dùng chung mã nguồn.
+- **3.2.2 Backend:** Node.js/Express, TypeScript, Zod, xử lý lỗi tập trung.
+- **3.2.3 Cơ sở dữ liệu:** MongoDB, mọi collection nghiệp vụ mang `companyId` và chỉ mục bắt đầu bằng `companyId`; Redis cho bộ đệm, khoá và hàng đợi, khoá đệm tách theo công ty.
+- **3.2.4 Frontend:** Next.js 16, React 19, TailwindCSS v4.
+- **3.2.5 Xác thực và phân quyền:** OAuth2, JWT mang công ty và vai trò, RBAC với vai trò tuỳ biến theo từng công ty, audit log.
+- **3.2.6 Thời gian thực:** WebSocket/SSE.
+- **3.2.7 Thanh toán:** link thanh toán VNPay, MoMo, ZaloPay, VietQR trên sandbox. Nguồn: `04-cong-thanh-toan.md`.
+- **3.2.8 Tích hợp sàn:** adapter chung cho từng sàn, hàng đợi đồng bộ trên Redis để chịu giới hạn số lần gọi và thử lại khi lỗi, nhận webhook của sàn.
+- **3.2.9 Trợ lý AI cho người bán:** hỏi đáp trên dữ liệu gộp, chỉ đọc, luôn lọc theo `companyId` của người hỏi.
+- **3.2.10 Kiểm thử:** unit test, E2E (Cypress).
+- **3.2.11 Triển khai và giám sát:** Docker, Kubernetes, Prometheus, Grafana; quy trình Git Flow.
+
+### 3.3 Tổng hợp
+- Bảng: lớp, công nghệ, khó khăn được đáp ứng.
+
+## Tài liệu tham khảo
+- Theo mẫu báo cáo cũ: tác giả, tiêu đề, năm, URL, ngày truy cập.
+
+---
+
+## Để dành cho báo cáo cuối kỳ
+
+4. Phân tích yêu cầu: tác nhân, Use Case, yêu cầu chức năng và phi chức năng (SRS)
+5. Thiết kế hệ thống: kiến trúc, DFD, ERD, REST API (OpenAPI), UI Design System
+6. Hiện thực
+7. Kiểm thử và triển khai: unit, E2E, Docker, Kubernetes, giám sát
+8. Tổng kết: kết quả, hạn chế, hướng phát triển
