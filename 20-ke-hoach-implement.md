@@ -8,7 +8,7 @@ Theo đúng thứ tự Khoa đề xuất, mỗi giai đoạn gắn với một t
 
 | Giai đoạn | Mục tiêu | Tính năng GVHD | Người chính |
 |---|---|---|---|
-| **P1** Công ty và tài khoản | Đăng ký công ty, đăng nhập, phân quyền, cô lập dữ liệu công ty | Bảo mật | Thành |
+| **P1** Công ty và tài khoản | Đăng ký công ty, đăng nhập, phân quyền, cô lập dữ liệu công ty | Bảo mật | Thành, Khang, Khoa (FE) |
 | **P2** Sản phẩm và kho | Danh mục, biến thể, SKU, giá, tồn, phiếu nhập/xuất | Liệt kê sản phẩm | Khoa |
 | **P3** Kết nối sàn | Một công ty kết nối nhiều gian hàng (sàn giả lập trước), kéo đơn, đẩy tồn | (bước 2 của Khoa) | Khang |
 | **P4** Bán hàng và thanh toán | Đơn tay, đơn sàn, duyệt đơn, mã QR/link 4 cổng sandbox, phiếu thu, hoá đơn | Mua bán cơ bản, liên kết thanh toán | Khoa, Khang |
@@ -38,12 +38,13 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 | 1 | Drizzle schema + migration nhóm nền tảng (platform, auth, staff, access, audit, files) theo `docs/19` | backend | P1 | BE | M | Thành | — |
 | 2 | Đăng ký công ty, người đăng ký là CEO, chọn phân hệ (UC-PI-01) | backend | P1 | BE+FE | M | Thành | 1 |
 | 3 | Đăng nhập mật khẩu, JWT + refresh token, chọn công ty (UC-PI-03) | backend | P1 | BE+FE | M | Thành | 1 |
-| 4 | Đăng nhập Google OAuth2 | backend | P1 | BE+FE | S | Thành | 3 |
+| 4 | Đăng nhập Google OAuth2 | backend | P1 | BE+FE | S | Khang | 3 |
 | 5 | Middleware phân quyền, vai trò tuỳ biến, RLS theo `company_id` (UC-PI-06) | backend | P1 | BE+FE | L | Thành | 3 |
-| 6 | Mời nhân viên, khoá tài khoản theo công ty (UC-PI-05) | backend | P1 | BE+FE | M | Thành | 5 |
-| 7 | Bật phân hệ tuỳ chọn; quản trị nền tảng khoá công ty (UC-PI-02, UC-PI-08) | backend | P1 | BE+FE | M | Thành | 5 |
-| 8 | Nhật ký thao tác (UC-PI-07) | backend | P1 | BE+FE | S | Thành | 5 |
+| 6 | Mời nhân viên, khoá tài khoản theo công ty (UC-PI-05) | backend | P1 | BE+FE | M | Khang | 5 |
+| 7 | Bật phân hệ tuỳ chọn; quản trị nền tảng khoá công ty (UC-PI-02, UC-PI-08) | backend | P1 | BE+FE | M | Khang | 5 |
+| 8 | Nhật ký thao tác (UC-PI-07) | backend | P1 | BE+FE | S | Khang | 5 |
 | 9 | Khung Admin: layout, login, route theo quyền (theo `FE/PLAN.md`) | FE | P1 | FE | M | Khoa | — |
+| 9b | Màn hình đăng ký công ty và đăng nhập (FE#2) | FE | P1 | FE | M | Khoa | 2, 3, 9 |
 | 10 | Drizzle schema + migration catalog, pricing, inventory | backend | P2 | BE | M | Khoa | 1 |
 | 11 | Danh mục, thuộc tính, sản phẩm, biến thể, SKU tự sinh (UC-CP-01, UC-CP-02) | backend | P2 | BE+FE | L | Khoa | 5, 10 |
 | 12 | Ảnh sản phẩm qua module files (presigned URL) | backend | P2 | BE+FE | S | Khoa | 11 |
@@ -70,7 +71,7 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 | 33 | Mua hàng: nhà cung cấp, đơn mua, duyệt, nhận hàng (UC-PU-*) | backend | Sau | BE+FE | L | Khoa | 14 |
 | 34 | Docker, K8s, Prometheus + Grafana | backend | Sau | Infra | M | Thành | — |
 
-Số issue: Thành 13 (nhiều issue nhỏ, cỡ S–M), Khoa 10, Khang 11.
+Số issue: Thành 9, Khoa 11, Khang 15. Sprint 1 (P1) chia đều: Thành 4 issue lõi (migration, đăng ký, đăng nhập, phân quyền + RLS), Khang 4 (Google, mời nhân viên, bật phân hệ, nhật ký), Khoa 2 màn hình FE (chia lại 15/10/2026).
 
 ## 4. Database dùng chung trong lúc phát triển
 
