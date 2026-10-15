@@ -6,8 +6,8 @@
 
 | Người | Vai trò |
 |---|---|
-| **Thành** | Trưởng nhóm kỹ thuật (kiến trúc, review PR, chia việc, làm việc với GVHD); DevOps (CI/CD, staging, outbox + Kafka, K8s, giám sát); backend phần lõi: nền tảng, bảo mật, sản phẩm, kho, duyệt đơn, thông báo |
-| **Khang** | Backend nghiệp vụ: bảng giá, ảnh sản phẩm, kết nối sàn, đơn hàng, thanh toán, tài chính, báo cáo doanh số, mua hàng, hộp thư, trợ lý AI; một phần P1 (Google, nhân viên, phân hệ, nhật ký) |
+| **Thành** | Trưởng nhóm kỹ thuật (kiến trúc, review PR, chia việc, làm việc với GVHD); **thanh toán và tài chính** (4 cổng sandbox, webhook, phiếu thu/chi, hoá đơn, COD, hoàn tiền, đối soát, báo cáo doanh số); **DevOps** (CI/CD, staging, outbox + Kafka, K8s, giám sát); backend nền tảng (đăng ký, đăng nhập, phân quyền, RLS), sản phẩm, kho, thông báo |
+| **Khang** | Backend: một phần P1 (Google, nhân viên, phân hệ, nhật ký); ảnh sản phẩm, bảng giá; kết nối sàn (P3); đơn hàng và duyệt đơn; trợ lý AI; hộp thư, mua hàng |
 | **Khoa** | Frontend toàn bộ (repo `FE`); QA: viết acceptance criteria, E2E Cypress, nghiệm thu mỗi phase |
 
 Issue backend chỉ còn phần BE; phần màn hình tách thành issue riêng ở repo `FE` (mục 3b).
@@ -21,8 +21,8 @@ Theo đúng thứ tự Khoa đề xuất, mỗi giai đoạn gắn với một t
 | **P1** Công ty và tài khoản | Đăng ký công ty, đăng nhập, phân quyền, cô lập dữ liệu công ty | Bảo mật | Thành, Khang, Khoa (FE) |
 | **P2** Sản phẩm và kho | Danh mục, biến thể, SKU, giá, tồn, phiếu nhập/xuất | Liệt kê sản phẩm | Thành (BE), Khoa (FE) |
 | **P3** Kết nối sàn | Một công ty kết nối nhiều gian hàng (sàn giả lập trước), kéo đơn, đẩy tồn | (bước 2 của Khoa) | Khang |
-| **P4** Bán hàng và thanh toán | Đơn tay, đơn sàn, duyệt đơn, mã QR/link 4 cổng sandbox, phiếu thu, hoá đơn | Mua bán cơ bản, liên kết thanh toán | Khang, Thành (duyệt đơn), Khoa (FE) |
-| **P5** Doanh số | Bảng tổng quan, doanh thu và lãi theo kênh, đối soát tiền sàn | Quản lý doanh số | Khang |
+| **P4** Bán hàng và thanh toán | Đơn tay, đơn sàn, duyệt đơn, mã QR/link 4 cổng sandbox, phiếu thu, hoá đơn | Mua bán cơ bản, liên kết thanh toán | Khang (đơn, duyệt đơn), Thành (thanh toán, tài chính), Khoa (FE) |
+| **P5** Doanh số | Bảng tổng quan, doanh thu và lãi theo kênh, đối soát tiền sàn | Quản lý doanh số | Thành |
 | **P6** Trợ lý AI | Hỏi số liệu theo quyền, hỏi tài liệu nội bộ | Chatbot AI | Khang (BE), Khoa (FE) |
 | **Sau** | Hộp thư chung, mua hàng, thông báo, vận hành | — | cả nhóm |
 
@@ -66,14 +66,14 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 | 18 | Ghép SKU, đẩy sản phẩm và giá lên sàn (UC-CH-02) | backend | P3 | BE | M | Khang | 11, 13, 17 |
 | 19 | Kéo đơn từ sàn: webhook, tác vụ vét bù, chống trùng (UC-SF-03) | backend | P3 | BE | M | Khang | 17, 22, 36 |
 | 20 | Đẩy tồn lên sàn khi tồn đổi (worker, outbox, Kafka) | backend | P3 | BE | M | Khang | 14, 18, 36 |
-| 21 | Drizzle schema + migration sales, fulfillment, payment, finance | backend | P4 | BE | M | Khang | 1 |
+| 21 | Drizzle schema + migration sales, fulfillment, payment, finance | backend | P4 | BE | M | Thành | 1 |
 | 22 | Hồ sơ khách, tạo đơn tay, giữ hàng khi xác nhận (UC-SF-01, 02, 04) | backend | P4 | BE | L | Khang | 14, 21 |
-| 23 | Duyệt đơn theo State Machine, nhặt/đóng gói theo lô, xuất kho (UC-SF-06..09) | backend | P4 | BE | L | Thành | 22 |
-| 24 | Tạo mã QR/link VNPay, MoMo, ZaloPay, VietQR trên sandbox (UC-PF-01) | backend | P4 | BE | L | Khang | 22 |
-| 25 | Webhook thanh toán, phiếu thu, chống trùng giao dịch (UC-PF-02) | backend | P4 | BE | M | Khang | 24 |
-| 26 | Hoá đơn tự sinh khi xuất kho; COD; phiếu chi, hoàn tiền (UC-PF-03..05) | backend | P4 | BE | M | Khang | 23, 25 |
-| 27 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | backend | P5 | BE | L | Khang | 23, 26 |
-| 28 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09) | backend | P5 | BE | M | Khang | 19, 26 |
+| 23 | Duyệt đơn theo State Machine, nhặt/đóng gói theo lô, xuất kho (UC-SF-06..09) | backend | P4 | BE | L | Khang | 22 |
+| 24 | Tạo mã QR/link VNPay, MoMo, ZaloPay, VietQR trên sandbox (UC-PF-01) | backend | P4 | BE | L | Thành | 22 |
+| 25 | Webhook thanh toán, phiếu thu, chống trùng giao dịch (UC-PF-02) | backend | P4 | BE | M | Thành | 24 |
+| 26 | Hoá đơn tự sinh khi xuất kho; COD; phiếu chi, hoàn tiền (UC-PF-03..05) | backend | P4 | BE | M | Thành | 23, 25 |
+| 27 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | backend | P5 | BE | L | Thành | 23, 26 |
+| 28 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09) | backend | P5 | BE | M | Thành | 19, 26 |
 | 29 | Trợ lý AI hỏi số liệu theo quyền người hỏi (UC-AI-01) | backend | P6 | BE | L | Khang | 27 |
 | 30 | Tài liệu nội bộ cho trợ lý: tải lên, cắt đoạn, pgvector (UC-AI-02) | backend | P6 | BE | M | Khang | 29 |
 | 31 | Thông báo thời gian thực qua SSE (UC-NO-01) | backend | Sau | BE | M | Thành | 5 |
@@ -107,9 +107,9 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 
 Số hiệu backend ở bảng này là số issue trên GitHub (`commerio-backend#…`); cột "#" ở mục 3 là số thứ tự trong kế hoạch.
 
-Tổng: Thành 12 (9 backend, 3 DevOps), Khang 23, Khoa 23 (nhiều issue FE nhỏ hơn issue backend). P1: Thành 5 (4 backend + staging), Khang 4, Khoa 5.
+Tổng (điểm S=1, M=2, L=3): Thành 17 issue / 39 điểm, Khang 18 issue / 38 điểm, Khoa 23 issue FE và QA. P1: Thành 5, Khang 4, Khoa 5.
 
-Chia lại 15/10/2026 để Thành làm trưởng nhóm và DevOps: chuyển ảnh sản phẩm, bảng giá, schema P4, tạo đơn, báo cáo doanh số, mua hàng sang Khang. Khang giữ trọn luồng đơn → thanh toán → tài chính → báo cáo → trợ lý AI, ít phải chờ người khác. Thành giữ phần mọi module phụ thuộc (nền tảng, phân quyền, sản phẩm, kho) và duyệt đơn (State Machine).
+Chia lại 15/10/2026: Thành làm trưởng nhóm, thanh toán và DevOps, nhận phần nặng hơn một chút. Theo phase: P1 Thành 11 / Khang 6 điểm; P2–P3 song song Thành 10 / Khang 15; P4 Thành 9 (schema, thanh toán, tài chính) / Khang 6 (đơn, duyệt đơn); P5 Thành 5; P6 Khang 5; Sau Thành 4 / Khang 6.
 
 ## 4. Database dùng chung trong lúc phát triển
 
