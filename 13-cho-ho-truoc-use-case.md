@@ -43,7 +43,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** Hệ thống là công cụ cho người bán, người mua đặt trên sàn. Phương án b thêm hẳn một hệ thống con (tài khoản người mua, giỏ hàng, trang sản phẩm) trong khi phạm vi đã bị chê là quá lớn (A4). Vẽ Khách hàng thành tác nhân bên ngoài vẫn cho thấy Khách hàng có mặt trong biểu đồ, đúng với đề bài ở mức tác nhân.
 - **Điểm yếu:** Đề bài ghi "RBAC ba vai trò", trong đó có Khách hàng. Theo phương án a, Khách hàng không đăng nhập nên không có RBAC, tức là hụt một yêu cầu viết rõ trong đề bài. Phương án a được đề xuất vì đỡ việc, không phải vì chắc chắn được chấp nhận. Người quyết là thầy và hội đồng, nên hỏi thầy sớm nhất có thể.
 - **Độ chắc:** Không tự quyết được (thầy).
-- **Quyết định:**
+- **Quyết định:** a. Khách hàng là tác nhân bên ngoài, không đăng nhập, không làm giỏ hàng.
 
 ### 2. Đơn "Giao không thành công" đi tiếp đâu
 
@@ -54,7 +54,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** a.
 - **Lý do:** Tồn vẫn đúng mà không thêm luồng nghiệp vụ mới. Đơn sàn thì sàn tự lo hoàn hàng, hệ thống chỉ cần ghi nhận hàng về.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** a, kèm gắn nhãn "hoàn tiền" khi đối soát (xem Q2).
 
 ### 3. Bình luận Facebook trong hộp thư
 
@@ -62,7 +62,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** Bỏ. Hộp thư chỉ gom tin nhắn.
 - **Lý do:** Bình luận cần thêm quyền Page riêng của Meta và luồng xử lý khác tin nhắn. Không tiêu chí nào ở 2.5 cần tới.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Bỏ.
 
 ### 4. Bật/tắt từng phân hệ cho mỗi công ty
 
@@ -70,7 +70,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** Bỏ. Mọi công ty dùng đủ 15 phân hệ.
 - **Lý do:** Thêm một tầng cấu hình mà không giải khó khăn nào trong KK-01 đến KK-09.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Có. Mỗi công ty bật/tắt phân hệ mình dùng.
 
 ## B. Tác nhân
 
@@ -83,7 +83,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** a.
 - **Lý do:** CEO là vai trò cao nhất, và theo 3.2.6 người tạo vai trò chỉ cấp được quyền mình đang có. CEO cấp được mọi quyền thì CEO phải có mọi quyền. Vẽ kế thừa cũng bớt được một nửa số đường nối.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** a.
 
 ### 6. Vẽ vai trò tuỳ biến thế nào
 
@@ -95,7 +95,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** Phương án b không cho biết use case nào thuộc về ai. Thêm Kế toán thì các việc tài chính có chủ rõ ràng, không dồn hết vào CEO.
 - **Kéo theo:** Bảng 2.1 (`report/sections/giai-phap.tex`, bảng `tab:nhom-nguoi-dung`) chưa có Kế toán. Chọn a thì phải thêm một dòng Kế toán vào bảng, không thì biểu đồ Use Case lệch với báo cáo.
 - **Độ chắc:** Chắc, nhưng phải sửa bảng 2.1.
-- **Quyết định:**
+- **Quyết định:** a. Kế toán là vai trò tuỳ biến, CEO gán quyền.
 
 ### 7. Tài khoản Quản trị nền tảng lấy từ đâu
 
@@ -106,7 +106,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** a.
 - **Lý do:** Hệ thống chỉ có một nhóm vận hành. Một màn hình quản lý người vận hành không giải khó khăn nào của người bán.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** a.
 
 ### 8. Vẽ hệ thống bên ngoài thành tác nhân
 
@@ -114,7 +114,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** Có. Vẽ các tác nhân: Bộ hẹn giờ, Sàn TMĐT, Cổng thanh toán, SePay, OpenAI, Kênh tin nhắn, Google.
 - **Lý do:** Nhiều use case do bên ngoài khởi động (đơn mới từ sàn, webhook thanh toán, kéo báo cáo thanh toán). Không vẽ thì các use case này không có tác nhân.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Có.
 
 ## C. Ai làm việc gì
 
@@ -128,7 +128,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** Khớp với cách chia hiện có: Sale xác nhận và cập nhật giao cho đơn hộp thư và đơn tạo tay, còn đơn sàn đi theo sàn. Người bán tự huỷ đơn sàn thường bị sàn trừ điểm gian hàng, nên không nên có nút đó trong hệ thống.
 - **Điểm cần cân nhắc:** Bản trước của mục này ghi "Admin huỷ được mọi đơn", mâu thuẫn với "đơn sàn huỷ theo sàn"; đã sửa. Nếu muốn Admin huỷ được cả đơn sàn từ hệ thống thì phải gọi API huỷ đơn của từng sàn, thêm việc cho phân hệ Channel.
 - **Độ chắc:** Cân nhắc.
-- **Quyết định:**
+- **Quyết định:** Theo đề xuất.
 
 ### 10. Ai xử lý giao thiếu
 
@@ -140,7 +140,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** a. Nếu Khoa xác nhận ý là b thì chọn c.
 - **Lý do:** a dùng lại nhánh thiếu hàng đã có, không thêm trạng thái mới. b cần thêm khái niệm "lần giao" tách khỏi đơn, ảnh hưởng tới phiếu xuất, hoá đơn và trạng thái đơn.
 - **Độ chắc:** Không tự quyết được (Khoa).
-- **Quyết định:**
+- **Quyết định:** Không xử lý giao thiếu. Kho làm sai thì công ty tự chịu; không giao nhiều đợt, không có phiếu điều chỉnh tồn.
 
 ### 11. Ai hoàn tiền cho khách
 
@@ -149,7 +149,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** Hoàn tiền là chi tiền ra. Báo cáo đã giao phiếu chi cho người có quyền tài chính.
 - **Liên quan:** Hoàn tiền bằng cách nào xem mục 18.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Theo đề xuất: người có quyền tài chính (mặc định CEO, hoặc vai trò được CEO gán quyền như Kế toán) lập phiếu chi hoàn tiền.
 
 ### 12. Hoá đơn bán do ai lập, lập lúc nào
 
@@ -165,7 +165,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
   - c) phụ thuộc vào trạng thái giao, mà trạng thái giao của đơn hộp thư do Sale cập nhật tay, dễ trễ.
 - **Điểm cần cân nhắc:** Bản trước của mục này đề xuất a; đã đổi sang b vì hai lý do đầu. Hoá đơn ở đây là chứng từ nội bộ, không phải hoá đơn điện tử gửi cơ quan thuế; xuất hoá đơn điện tử thật vẫn ngoài phạm vi.
 - **Độ chắc:** Cân nhắc.
-- **Quyết định:**
+- **Quyết định:** b. Hệ thống tự sinh khi xuất kho.
 
 ### 13. Ai duyệt đơn mua
 
@@ -176,7 +176,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** a.
 - **Lý do:** Khách hàng mục tiêu là công ty bán lẻ nhỏ và vừa. Muốn tách người duyệt thì sau này thêm một quyền "duyệt đơn mua", không đổi biểu đồ.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Nhân viên kho lập, CEO duyệt (CEO gán được quyền duyệt cho vai trò tuỳ biến). Admin không duyệt việc liên quan tới tiền.
 
 ### 14. Phiếu nhập, phiếu xuất, phiếu thu "đã duyệt" nghĩa là gì
 
@@ -184,7 +184,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** Không có bước duyệt riêng; "đã duyệt" nghĩa là đã ghi sổ. Nhân viên kho xác nhận phiếu nhập và phiếu xuất. Phiếu thu do hệ thống tự sinh từ webhook thanh toán hoặc từ đối soát tiền sàn. Muốn sửa phiếu đã ghi sổ thì lập phiếu đảo (cách của Odoo, `docs/01`).
 - **Lý do:** Thêm một bước duyệt nữa sẽ làm chậm kho, mà KK-05 chính là phàn nàn về chuyện xử lý chậm.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Theo đề xuất, sửa câu về phiếu thu: phiếu thu sinh từ webhook thanh toán, từ đối soát tiền sàn, hoặc khi người có quyền tài chính xác nhận đã nhận tiền COD.
 
 ### 15. Ai đồng ý cho gửi dữ liệu tới OpenAI
 
@@ -192,7 +192,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** CEO bật trong cài đặt công ty. Chưa bật thì không ai trong công ty dùng được trợ lý.
 - **Lý do:** Đây là quyết định đưa dữ liệu công ty ra ngoài, nên cần người cao nhất chịu trách nhiệm.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Để sau.
 
 ### 16. Thanh toán nhiều đợt: ai chia đợt
 
@@ -200,7 +200,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Đề xuất:** Sale chọn số đợt và số tiền mỗi đợt khi tạo mã QR hoặc link. Đơn đủ tiền khi tổng các giao dịch thành công bằng tổng đơn.
 - **Lý do:** Sale là người thoả thuận với khách trong hội thoại.
 - **Độ chắc:** Chắc.
-- **Quyết định:**
+- **Quyết định:** Không cho trả nhiều đợt. Mỗi đơn thanh toán một lần.
 
 ### 17. Thanh toán ràng buộc xuất kho thế nào, có COD không
 
@@ -212,7 +212,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** Bán qua tin nhắn ở Việt Nam dùng COD rất nhiều; bỏ COD thì luồng hộp thư khó dùng thật. b chỉ thêm một lựa chọn lúc tạo đơn và một use case "Ghi nhận tiền COD".
 - **Điểm cần cân nhắc:** 1.3 ghi đơn vận chuyển bên thứ ba ngoài phạm vi. Với COD, tiền do đơn vị vận chuyển thu hộ rồi chuyển lại theo đợt; hệ thống không đối soát khoản này, chỉ ghi theo xác nhận của Sale. Nếu thấy chưa đủ thì chọn a cho gọn.
 - **Độ chắc:** Cân nhắc.
-- **Quyết định:**
+- **Quyết định:** b. Sale chọn trả trước hoặc COD. Tiền COD do người có quyền tài chính xác nhận, không phải Sale (xem Q17).
 
 ### 18. Hoàn tiền có gọi API hoàn tiền của cổng không
 
@@ -224,7 +224,7 @@ Mỗi mục có ghi **độ chắc** của đề xuất:
 - **Lý do:** b thêm một luồng cho mỗi cổng, cộng xử lý kết quả hoàn tiền trả về qua webhook, mà không tiêu chí nào ở 2.5 cần tới. Đơn sàn thì sàn tự hoàn tiền cho khách, hệ thống chỉ thấy khoản trừ trong báo cáo đối soát.
 - **Điểm cần cân nhắc:** Nếu muốn demo đủ vòng thanh toán trên sandbox thì b có giá trị trình diễn. Có thể chọn a cho giai đoạn đầu và ghi b là phần mở rộng.
 - **Độ chắc:** Cân nhắc.
-- **Quyết định:**
+- **Quyết định:** a. Không gọi API.
 
 ## Không cần quyết để vẽ biểu đồ
 
@@ -239,26 +239,26 @@ Thành quyết ngày 04/10/2026. Team đọc, ai phản đối mục nào thì n
 
 | # | Chỗ hở | Quyết định | Trạng thái |
 |---|---|---|---|
-| 1 | Khách hàng và giỏ hàng | Khách hàng không đăng nhập, là tác nhân bên ngoài. Không làm giỏ hàng | Đã quyết, **chờ thầy xác nhận** |
-| 2 | Đơn "Giao không thành công" đi tiếp đâu | Đang so hai luồng, xem Q2 | **Chờ quyết** |
+| 1 | Khách hàng và giỏ hàng | a: Khách hàng là tác nhân bên ngoài, không đăng nhập. Không làm giỏ hàng | Đã quyết |
+| 2 | Đơn "Giao không thành công" đi tiếp đâu | a: trạng thái cuối, hàng về thì lập phiếu nhập hoàn; đối soát gắn nhãn "hoàn tiền". Luồng trả hàng đầy đủ để sau MVP (theo đề xuất) | Đã quyết |
 | 3 | Bình luận Facebook | Bỏ (theo đề xuất) | Đã quyết |
-| 4 | Bật/tắt phân hệ | **Có.** Mỗi công ty bật/tắt phân hệ mình dùng | Đã quyết, khác đề xuất |
+| 4 | Bật/tắt phân hệ | **Có.** Nhóm lõi luôn bật; Purchasing, Channel, Inbox, Assistant, Report bật/tắt được | Đã quyết, khác đề xuất |
 | 5 | CEO kế thừa Admin | Có (theo đề xuất) | Đã quyết |
-| 6 | Vai trò tuỳ biến | Hai tác nhân riêng: Nhân viên kho, Kế toán (theo đề xuất) | Đã quyết |
+| 6 | Vai trò tuỳ biến | a: Nhân viên kho và Kế toán là vai trò tuỳ biến; CEO hoặc Admin tạo và gán quyền (theo đề xuất). Xem Q6 | Đã quyết |
 | 7 | Tài khoản Quản trị nền tảng | Tạo sẵn khi dựng hệ thống (theo đề xuất) | Đã quyết |
 | 8 | Hệ thống bên ngoài | Vẽ thành tác nhân (theo đề xuất) | Đã quyết |
-| 9 | Ai huỷ đơn | Sale, Admin huỷ đơn không đến từ sàn. Đơn sàn huỷ theo sàn (theo đề xuất) | Đã quyết |
-| 10 | Giao thiếu | **b: Giao nhiều đợt (backorder)** | Đã quyết, khác đề xuất |
-| 11 | Ai hoàn tiền | CEO, Kế toán lập phiếu chi hoàn tiền (theo đề xuất) | Đã quyết |
-| 12 | Hoá đơn bán | Hệ thống tự sinh khi xuất kho (theo đề xuất) | Đã quyết, còn phải kiểm nguồn luật |
-| 13 | Duyệt đơn mua | **b: Admin lập, CEO duyệt** | Đã quyết, khác đề xuất |
-| 14 | Phiếu "đã duyệt" | Không có bước duyệt riêng; "đã duyệt" là đã ghi sổ (theo đề xuất) | Đã quyết |
-| 15 | Đồng ý gửi dữ liệu tới OpenAI | CEO bật trong cài đặt công ty (theo đề xuất) | Đã quyết |
-| 16 | Thanh toán nhiều đợt | Sale chia đợt khi tạo mã QR hoặc link (theo đề xuất) | Đã quyết |
-| 17 | Thanh toán và xuất kho, COD | b: Sale chọn trả trước hoặc COD khi tạo đơn (theo đề xuất) | Đã quyết |
+| 9 | Ai huỷ đơn | Sale, Admin huỷ đơn không đến từ sàn. Đơn sàn huỷ theo sàn (theo đề xuất). Đơn đã huỷ thì không nhận tiền nữa, xem Q9 | Đã quyết |
+| 10 | Giao thiếu | Không xử lý. Tồn trên hệ thống coi như khớp với kệ; kho làm sai thì công ty tự chịu. Không giao nhiều đợt, không có phiếu điều chỉnh tồn; mỗi đơn xuất kho một lần | Đã quyết, khác đề xuất |
+| 11 | Ai hoàn tiền | Người có quyền tài chính (mặc định CEO; Kế toán nếu được gán) lập phiếu chi hoàn tiền (theo đề xuất) | Đã quyết |
+| 12 | Hoá đơn bán | b: Hệ thống tự sinh khi xuất kho (theo đề xuất). Trích Nghị định 123/2020 vào báo cáo thì phải kiểm điều khoản | Đã quyết |
+| 13 | Duyệt đơn mua | **Nhân viên kho lập, CEO duyệt.** CEO gán được quyền duyệt cho vai trò tuỳ biến. Admin không duyệt | Đã quyết, khác đề xuất |
+| 14 | Phiếu "đã duyệt" | Không có bước duyệt riêng; "đã duyệt" là đã ghi sổ (theo đề xuất). Phiếu thu sinh từ webhook, đối soát, hoặc khi người có quyền tài chính xác nhận nhận tiền COD | Đã quyết |
+| 15 | Đồng ý gửi dữ liệu tới OpenAI | **Để sau** | Hoãn |
+| 16 | Thanh toán nhiều đợt | **Không cho trả nhiều đợt.** Mỗi đơn thanh toán một lần | Đã quyết, khác đề xuất |
+| 17 | Thanh toán và xuất kho, COD | b: Sale chọn trả trước hoặc COD khi tạo đơn. Tiền COD do người có quyền tài chính xác nhận | Đã quyết |
 | 18 | Hoàn tiền qua API cổng | a: Không gọi API, chuyển khoản tay rồi ghi phiếu chi (theo đề xuất) | Đã quyết |
 
-Mục 4, 10, 13 khác đề xuất, nên kéo theo vài việc nhỏ chưa ai quyết. Các việc này ghi ở dòng **Phát sinh** bên dưới, kèm đề xuất.
+Mục 4, 13, 16 khác đề xuất. Mục 15 hoãn.
 
 ### Q1. Khách hàng và giỏ hàng
 
@@ -285,11 +285,13 @@ Mục 4, 10, 13 khác đề xuất, nên kéo theo vài việc nhỏ chưa ai qu
 | 2.1: đoạn Khách hàng, bản đầu ("Vị trí của Khách hàng…") | Khoa (khoaphunsonac) | `6cb2f08`, 28/09/2026 |
 | 2.1: đoạn Khách hàng, bản hiện tại (rút gọn) | Khang (tài khoản davidnguyen2005, cùng tài khoản đã viết Phần 3) | `49b7c9d`, 29/09/2026, "sua mau thuan giua 3 phan…" |
 
-**Còn phải làm:**
-- Hỏi thầy. Đề bài ghi RBAC cho Khách hàng; Khách hàng không đăng nhập thì không có RBAC, tức là hụt một yêu cầu viết rõ. Lập luận để trình bày: hệ thống là công cụ cho người bán, người mua đặt trên sàn hoặc qua tin nhắn; phần "tư vấn khách hàng" vẫn làm qua hộp thư chung, trợ lý AI gợi ý câu trả lời, Sale duyệt rồi gửi.
-- Viết lập luận trên vào 1.3 (mục #1 trong `report/draft/can-sua-gd1.md`, chưa làm).
+**Còn phải làm:** Thành tự giải thích với thầy; báo cáo không viết thêm lập luận.
 
-### Q2. Đơn "Giao không thành công": so hai luồng (chờ quyết)
+### Q2. Đơn "Giao không thành công"
+
+**Quyết định:** a, kèm bước gắn nhãn "hoàn tiền" khi đối soát như phần gợi ý. Luồng trả hàng đầy đủ (b) để sau MVP.
+
+Phần so sánh hai phương án giữ lại để team đọc lý do.
 
 `docs/12` dòng 391, 542 cũng ghi nhánh trả hàng của TikTok Shop là "ngoài phạm vi giai đoạn 1", "sau MVP".
 
@@ -308,7 +310,7 @@ Có hai trường hợp hàng quay về, và hai phương án xử lý khác nha
 Đơn hộp thư, đơn tạo tay:
   Đang giao ──(Sale cập nhật)──▶ Giao không thành công
   Hàng về kho ──▶ phiếu nhập hoàn ──▶ tồn cộng lại
-  Khách đã trả trước ──▶ CEO/Kế toán lập phiếu chi hoàn tiền (mục 11, 18)
+  Khách đã trả trước ──▶ người có quyền tài chính lập phiếu chi hoàn tiền (mục 11, 18)
   Đơn COD ──▶ không có tiền để hoàn
 
 Khách đã nhận hàng rồi muốn trả:
@@ -338,7 +340,7 @@ Yêu cầu trả hàng (State Machine riêng, gắn với đơn):
      └─ hàng lỗi ──▶ phiếu nhập hoàn vào tồn hàng lỗi (không bán được)
   Đã nhận hàng ──▶ Hoàn tiền
      ├─ đơn sàn: sàn tự hoàn cho khách; hệ thống ghi nhận khoản trừ khi đối soát
-     └─ đơn hộp thư: CEO/Kế toán lập phiếu chi
+     └─ đơn hộp thư: người có quyền tài chính lập phiếu chi
   ──▶ Lập chứng từ giảm trừ cho hoá đơn đã sinh lúc xuất kho (mục 12) ──▶ Hoàn tất
 ```
 
@@ -354,53 +356,94 @@ Yêu cầu trả hàng (State Machine riêng, gắn với đơn):
 
 Chọn a cho giai đoạn đầu, ghi b là phần mở rộng sau MVP, đúng với `docs/12` đang ghi. Riêng khó khăn "đối soát báo chênh lệch" của a có thể giảm bằng một bước nhỏ: khi đối soát gặp khoản hoàn tiền của sàn, hệ thống gắn nhãn "hoàn tiền" thay vì "chênh lệch", và người có quyền tài chính xác nhận. Bước này không cần API trả hàng của sàn.
 
-**Quyết định:**
-
 ### Q4. Bật/tắt phân hệ
 
 **Quyết định:** Có. Lý do: sau này có thể thêm phân hệ, và không phải công ty nào cũng dùng hết.
 
-**Phát sinh (đề xuất, chưa chốt):**
-- **Ai bật/tắt:** CEO bật/tắt cho công ty mình. Quản trị nền tảng không bật/tắt hộ.
-- **Phân hệ luôn bật:** Platform, Identity, Notification. Đây là nền cho các phân hệ khác.
-- **Phân hệ phụ thuộc nhau:** bật một phân hệ thì các phân hệ nó cần cũng phải bật; tắt một phân hệ khi còn phân hệ khác cần nó thì bị chặn. Ví dụ: Fulfillment cần Sales và Inventory; Inbox cần Sales và Catalog; Channel cần Catalog và Inventory; Purchasing cần Inventory.
-- **Tắt rồi dữ liệu đi đâu:** dữ liệu giữ nguyên, chỉ ẩn màn hình và chặn API. Bật lại thì dùng tiếp.
-- **Use case mới:** "Bật/tắt phân hệ" (CEO). Phân hệ Platform giữ danh sách phân hệ đang bật của mỗi công ty.
-- **Mục 15:** có thể gộp việc đồng ý gửi dữ liệu tới OpenAI vào "bật phân hệ Assistant".
+**Phân hệ nào bật/tắt được:** chia hai nhóm. Nhóm lõi luôn bật; chỉ nhóm tuỳ chọn được bật/tắt.
 
-### Q10. Giao nhiều đợt
+| Nhóm | Phân hệ |
+|---|---|
+| Lõi, luôn bật | Platform, Identity, Notification, Catalog, Pricing, Inventory, Sales, Fulfillment, Finance, Payment |
+| Tuỳ chọn, bật/tắt được | Purchasing, Channel, Inbox, Assistant, Report |
 
-**Quyết định:** b. Hàng chưa đủ thì giao trước phần đang có, phần còn lại thành một lần giao sau, tự xuất khi hàng về.
+- Tắt Purchasing thì cảnh báo tồn dưới ngưỡng vẫn chạy, nhưng không sinh yêu cầu mua hàng. Hàng nhập vào kho bằng phiếu nhập tay.
+- Tắt Channel thì đơn chỉ đến từ hộp thư hoặc tạo tay; tắt Inbox thì đơn chỉ đến từ sàn hoặc tạo tay.
+- Phân hệ thêm sau này vào nhóm tuỳ chọn.
 
-**Phát sinh (đề xuất, chưa chốt):**
-- **Chỉ áp dụng cho đơn hộp thư và đơn tạo tay.** Đơn sàn không tách được vì sàn yêu cầu giao đủ một lần. Đơn sàn thiếu hàng vẫn đi nhánh "không đủ hàng" ở 3.2.5.
-- **Kho phát hiện thiếu lúc nhặt hàng** (hàng hỏng, đếm sai) cũng đi luồng này: kho giao phần nhặt được, phần thiếu thành lần giao sau. Không cần luồng riêng, nên không cần chọn c.
-- **Ai quyết định tách:** Sale, khi đơn thiếu hàng. Sale cũng có thể chọn chờ đủ hàng, bớt dòng, hoặc huỷ.
-- **Mô hình dữ liệu:** thêm khái niệm "lần giao" tách khỏi đơn. Một đơn có một hoặc nhiều lần giao; mỗi lần giao có phiếu xuất và trạng thái giao riêng. Đơn "Đã giao" khi mọi lần giao đã giao.
-- **Hoá đơn:** sinh theo từng lần giao, khi lần giao đó xuất kho (khớp mục 12).
+**Ai bật/tắt, lúc nào:**
+- Chỉ CEO bật/tắt, cho công ty của mình.
+- Chọn phân hệ tuỳ chọn lúc đăng ký mở tài khoản công ty.
+- Trong quá trình dùng, CEO bật thêm được.
+- Phân hệ đã có dữ liệu thì không tắt được. Phân hệ chưa có dữ liệu thì tắt được.
+- Use case mới: "Chọn phân hệ khi đăng ký" và "Bật thêm phân hệ" (CEO). Phân hệ Platform giữ danh sách phân hệ đang bật của mỗi công ty.
 
-### Q13. Admin lập, CEO duyệt đơn mua
+### Q9. Huỷ đơn thì không nhận tiền nữa
 
-**Quyết định:** b.
+**Quyết định:** Đơn đã huỷ thì tìm mọi cách không nhận tiền nữa.
 
-**Phát sinh (đề xuất, chưa chốt):**
-- **Mọi đơn mua đều phải duyệt**, không đặt ngưỡng tiền. Ngưỡng thêm một cấu hình mà giai đoạn đầu chưa cần.
-- **Quyền "duyệt đơn mua" cấp được cho vai trò khác**, ví dụ Kế toán, theo mô hình quyền chi tiết ở 3.2.6. Như vậy CEO không bắt buộc tự duyệt mọi đơn.
+- Huỷ đơn thì hệ thống vô hiệu ngay mã QR hoặc link VNPay, MoMo, ZaloPay của đơn đó.
+- VietQR là mã chuyển khoản ngân hàng, không vô hiệu được. Tiền chuyển tới sau khi huỷ không gắn vào đơn, mà vào danh sách khoản thu chưa khớp (3.2.8); người có quyền tài chính hoàn lại cho khách bằng phiếu chi.
+- Cổng báo kết quả trễ, tức khách trả trước lúc huỷ nhưng webhook về sau, cũng xử lý như trên.
+- Khách đã trả trước rồi mới huỷ thì hoàn tiền theo #11, #18.
+
+### Q6. Vai trò tuỳ biến, Kế toán; Admin không đụng tới tiền
+
+**Quyết định:**
+- Giữ vai trò tuỳ biến. CEO hoặc Admin tạo vai trò bằng cách chọn quyền; người tạo chỉ gán được quyền mình đang có (3.2.6). Muốn vai trò có bao nhiêu quyền thì gán bấy nhiêu.
+- Kế toán là một vai trò tuỳ biến, đảm nhận bớt việc tài chính cho CEO. Admin không có quyền tài chính nên chỉ CEO tạo được Kế toán có quyền tài chính.
+- Việc tài chính (lập phiếu chi, hoàn tiền, xử lý khoản thu chưa khớp, ghi nhận hoá đơn nhà cung cấp, duyệt đơn mua) mặc định của CEO; vai trò được CEO gán quyền tương ứng cũng làm được.
+- Admin cấu hình và điều hành vận hành, không làm việc liên quan tới tiền. Việc "ghi nhận hoá đơn nhà cung cấp theo đơn mua" (2.4 Finance) chuyển từ Admin sang người có quyền tài chính. Việc "cấu hình khoá kết nối cổng thanh toán" (2.4 Payment) vẫn là của Admin, vì đó là cấu hình.
+- Trên biểu đồ: vẽ Nhân viên kho và Kế toán, chú thích là vai trò tuỳ biến, ví dụ về một tập quyền.
+- Use case mới: "Tạo vai trò tuỳ biến, gán quyền" (CEO, Admin).
+- Vai trò có sẵn (CEO, Admin, Sale) không sửa quyền được. Muốn một vai trò có quyền khác thì tạo vai trò tuỳ biến.
+- Admin chỉ vận hành hệ thống, giữ cho hệ thống chạy trơn tru; không có quyền nghiệp vụ kho, đơn mua hay tài chính. Vì người tạo chỉ gán được quyền mình đang có, Nhân viên kho và Kế toán do CEO tạo. Admin chỉ tạo được vai trò tuỳ biến trong phạm vi quyền vận hành của mình.
+
+### Q13. Nhân viên kho lập, CEO duyệt đơn mua
+
+**Quyết định:** Nhân viên kho lập đơn mua, CEO duyệt. Admin là người cấu hình và điều hành vận hành (bảng 2.1), không duyệt việc liên quan tới tiền.
+
+- **Ai duyệt:** CEO, hoặc vai trò được CEO gán quyền duyệt đơn mua. Admin không duyệt. Mọi đơn mua đều phải duyệt, không có ngưỡng tiền.
 - **Trạng thái đơn mua:** Nháp → Chờ duyệt → Đã duyệt → Đang nhận hàng → Đã nhận đủ; có nhánh Bị từ chối (về Nháp để sửa) và Đã huỷ. Chỉ đơn đã duyệt mới nhận hàng được.
-- **Yêu cầu mua hàng tự sinh khi tồn dưới ngưỡng** vẫn do Admin chuyển thành đơn mua, rồi gửi CEO duyệt.
-- **Thông báo:** CEO nhận thông báo khi có đơn mua chờ duyệt; Admin nhận thông báo khi đơn được duyệt hoặc bị từ chối.
+- **Tồn dưới ngưỡng:** hệ thống tự sinh đơn mua ở trạng thái Nháp. Nhà cung cấp lấy theo lần nhập gần nhất của biến thể; số lượng để trống. Nhân viên kho điền số lượng, xem lại rồi chuyển sang Chờ duyệt. CEO duyệt.
+- **Thông báo:** người có quyền duyệt nhận, khi có đơn mua chờ duyệt.
+
+### Q16. Không cho trả nhiều đợt
+
+**Quyết định:** Mỗi đơn thanh toán một lần: trả trước đủ qua mã QR hoặc link, hoặc COD (#17). Không có trả góp, không có đặt cọc.
+
+### Q17. Ai xác nhận tiền COD
+
+**Quyết định:** Người có quyền tài chính xác nhận, Sale không đụng tới chứng từ tiền.
+
+- Sale bấm "Đã giao" khi đơn COD giao xong. Đơn chuyển sang "Chờ thu COD", chưa có phiếu thu.
+- Đơn vị vận chuyển chuyển tiền về thì người có quyền tài chính xác nhận đã nhận tiền. Lúc đó hệ thống sinh phiếu thu.
+- Use case mới: "Xác nhận đã nhận tiền COD" (CEO, hoặc vai trò được gán quyền tài chính).
+
+### Thêm khi rà báo cáo (05/10/2026)
+
+- **Thông báo tồn dưới ngưỡng:** Nhân viên kho và Admin cùng nhận.
+- **"Chờ thu COD" là trạng thái thanh toán**, tách khỏi trạng thái giao: Chưa thanh toán → Đã thanh toán (trả trước), hoặc Chờ thu COD → Đã thu COD. State Machine giao hàng giữ nguyên.
+
+- **Huỷ mã thanh toán khi huỷ đơn:** cổng có API huỷ thì gọi huỷ, không có thì để mã hết hạn; tiền vẫn về sau đó vào danh sách khoản thu chưa khớp (Khang nêu ở PR #15).
+- **Đơn COD giao không thành công:** trạng thái thanh toán sang Không thu.
+- **Điều kiện trả trước mới xuất kho** chỉ áp cho đơn hộp thư, đơn tạo tay; đơn sàn do sàn thu tiền nên không áp.
+- **Ai huỷ đơn mua:** Nhân viên kho huỷ khi đơn còn Nháp hoặc Chờ duyệt; CEO (hoặc vai trò được gán quyền duyệt) huỷ khi đơn đã duyệt mà chưa nhận hàng. Báo cáo 2.4 Purchasing mới ghi "có thể huỷ", chưa ghi ai.
+
+Danh sách sửa báo cáo chi tiết, có số dòng và câu sửa: `report/draft/can-sua-theo-docs13.md`.
 
 ### Báo cáo cần sửa theo các quyết định
 
 | Mục | Sửa gì | Theo quyết định | Ai |
 |---|---|---|---|
-| 1.3 | Viết lập luận Khách hàng không đăng nhập, không làm giỏ hàng | 1 | Thành |
-| 1.3 | Thêm bật/tắt phân hệ, COD | 4, 17 | Thành |
-| 2.1 | Thêm dòng Kế toán; CEO duyệt đơn mua | 6, 13 | Khoa |
+| 1.3 | Thêm bật/tắt phân hệ, COD; bỏ câu "Hỗ trợ trả làm nhiều đợt" (`gioi-thieu.tex:71`) | 4, 16, 17 | Thành |
+| 2.1 | CEO: thêm duyệt đơn mua. Admin: bỏ "quản lý đơn mua", giữ quản lý nhà cung cấp. Nhân viên kho: thêm lập đơn mua | 6, 13 | Khoa |
 | 2.4 Platform | Bật/tắt phân hệ | 4 | Khoa |
-| 2.4 Purchasing | Admin lập, CEO duyệt đơn mua | 13 | Khoa |
-| 2.4 Fulfillment | Giao nhiều đợt; ai huỷ đơn | 9, 10 | Khoa |
-| 2.4 Sales, Payment | COD | 17 | Khoa |
-| Phần 3 | Lần giao trong `order-service`; bật/tắt phân hệ ở Gateway hoặc `identity-service` | 4, 10 | Khang |
+| 2.4 Identity | Ghi rõ Nhân viên kho, Kế toán do CEO tạo; vai trò có sẵn không sửa quyền; Admin chỉ tạo vai trò trong phạm vi quyền vận hành (`giai-phap.tex:132`) | 6 | Khoa |
+| 2.4 Finance | Hoá đơn nhà cung cấp do người có quyền tài chính ghi nhận, không phải Admin | 6 | Khoa |
+| 2.4 Purchasing | Nhân viên kho lập đơn mua, CEO duyệt; tồn dưới ngưỡng sinh đơn mua Nháp thay cho "yêu cầu mua hàng" | 13 | Khoa |
+| 2.4 Fulfillment | Bỏ "có xử lý giao thiếu", ghi mỗi đơn xuất kho một lần; ai huỷ đơn | 9, 10 | Khoa |
+| 2.4 Sales, Payment | COD, trạng thái "Chờ thu COD", người có quyền tài chính xác nhận tiền COD; Payment bỏ "Thanh toán một lần hoặc nhiều đợt" (`giai-phap.tex:188`) | 16, 17 | Khoa |
+| Phần 3 | Bật/tắt phân hệ ở Gateway hoặc `identity-service`; 3.2.8 bỏ câu thanh toán nhiều đợt (`cong-nghe.tex:192`), thêm vô hiệu link khi huỷ đơn | 4, 9, 16 | Khang |
 
 Cột Ai lấy theo cách chia ở `report/draft/can-sua-gd1.md` (Khoa phần 2.x, Khang Phần 3).

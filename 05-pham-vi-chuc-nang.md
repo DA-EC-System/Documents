@@ -48,7 +48,7 @@
 | Tài liệu phân tích | SRS gồm Use Case, DFD, ERD; REST API Spec theo OpenAPI/Swagger | Đề bài |
 | Thiết kế giao diện | UI Design System dùng chung cho toàn hệ thống | Đề bài |
 | Kiến trúc nền | Backend Node.js/Express + TypeScript, 4 lớp, xử lý lỗi tập trung, kiểm chứng bằng Zod; frontend Next.js 16, React 19, TailwindCSS v4 | Đề bài |
-| Quy trình | Git Flow; Docker Compose cho MongoDB và Redis | Đề bài |
+| Quy trình | Git Flow; Docker Compose cho PostgreSQL, Kafka và Redis (đề bài ghi MongoDB, đổi theo `17-modular-monolith.md`) | Đề bài |
 | Hiệu năng | Bộ đệm Redis, tối ưu hiệu năng | Đề bài |
 | Kiểm thử | Unit test, E2E test | Đề bài |
 | Triển khai | Đóng gói Docker, triển khai Kubernetes | Đề bài |
@@ -69,6 +69,8 @@ Nhóm chốt ngày 26/09/2026.
 **Không có website bán hàng.** Đơn đến từ các sàn, từ hội thoại trong hộp thư, hoặc do Sale tạo tay.
 
 **Tích hợp sàn.** Shopee, Lazada, TikTok Shop, mỗi sàn qua một adapter chung. Cả ba có cổng cho nhà phát triển và cho gian hàng uỷ quyền qua OAuth; TikTok Shop tạo được gian hàng thử nghiệm trong Partner Center. Chưa kiểm tra: tài khoản sinh viên có được duyệt không, sandbox có mở cho Việt Nam không. Sàn nào không lấy được quyền thì dùng sàn giả lập theo đúng định dạng API công khai. Nguồn, truy cập 26/09/2026: [TikTok Shop Partner Center](https://partner.tiktokshop.com/docv2/page/seller-center-development-shops), [Lazada Open Platform](https://open.lazada.com/apps/doc/doc?nodeId=10434&docId=108056), [Shopee Open Platform (bên thứ ba)](https://publicapis.io/shopee-api).
+
+**Mô hình cho trợ lý AI** (27/09/2026, Claude đề xuất theo yêu cầu của nhóm). Trợ lý gọi mô hình qua một lớp giao tiếp chung, chọn nhà cung cấp bằng biến môi trường. Mặc định chạy một mô hình mã nguồn mở trên máy chủ của doanh nghiệp. Doanh nghiệp muốn câu trả lời tốt hơn thì cấu hình gọi API của một nhà cung cấp mô hình. Lý do: giữ được yêu cầu tự cài đặt không phụ thuộc dịch vụ trả phí bắt buộc (§2), và không phải gửi dữ liệu bán hàng ra ngoài khi doanh nghiệp không muốn. Chọn mô hình cụ thể (cần đọc hiểu tiếng Việt, chạy được trên máy chủ cỡ nhỏ) để ở giai đoạn thiết kế.
 
 ### Lệch so với đề bài
 

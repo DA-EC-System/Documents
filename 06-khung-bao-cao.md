@@ -4,7 +4,7 @@
 >
 > Phạm vi chức năng lấy theo `05-pham-vi-chuc-nang.md`; quyết định phạm vi và các điểm lệch đề bài ở §3 của file đó. Hệ thống mẫu: AmoIQ Reach (`09-tham-chieu-amoiq.md`) cho phần ngoài, Odoo (`01-nghien-cuu-odoo.md`) cho lõi nghiệp vụ. Mục 1.3 và 1.4 đã viết thành văn.
 >
-> Cập nhật 26/09/2026.
+> Cập nhật 27/09/2026: bỏ mục Khảo sát nghiệp vụ và hệ thống tương tự theo quyết định của nhóm; các mục Phần 2 đánh số lại. Số liệu khảo sát vẫn còn ở `07-khao-sat-he-thong.md`.
 
 ---
 
@@ -25,7 +25,7 @@
 | STT | Họ và tên | MSSV | Công việc | % Hoàn thành |
 |---|---|---|---|---|
 | 1 | Nguyễn Chí Duy Khang | 2311436 | Khó khăn kỹ thuật, công nghệ lựa chọn, kiến trúc tổng thể | – |
-| 2 | Nguyễn Công Thành | 2313119 | Giới thiệu, khảo sát nghiệp vụ và hệ thống tương tự, tiêu chí thành công, tổng hợp báo cáo | – |
+| 2 | Nguyễn Công Thành | 2313119 | Giới thiệu, tiêu chí thành công, tổng hợp báo cáo | – |
 | 3 | Trần Đăng Khoa | 2211648 | Nhóm người dùng, khó khăn của người dùng, hướng giải pháp, các phân hệ chức năng | – |
 
 Bảng này chỉ phân công viết báo cáo giai đoạn đầu. Phân công hiện thực sẽ chốt sau.
@@ -92,26 +92,13 @@ Báo cáo gồm ba phần.
 
 **Phần 1** giới thiệu bối cảnh, mục tiêu và phạm vi của đồ án.
 
-**Phần 2** khảo sát nghiệp vụ và các hệ thống tương tự, phân tích nhóm người dùng cùng những khó khăn họ đang gặp, từ đó trình bày hướng giải pháp, các phân hệ chức năng và tiêu chí đánh giá thành công.
+**Phần 2** phân tích nhóm người dùng cùng những khó khăn họ đang gặp, từ đó trình bày hướng giải pháp, các phân hệ chức năng và tiêu chí đánh giá thành công.
 
 **Phần 3** trình bày các khó khăn kỹ thuật của hệ thống và công nghệ được chọn để giải quyết từng khó khăn đó.
 
 ## 2. Giải pháp
 
-### 2.1 Khảo sát nghiệp vụ và hệ thống tương tự — *Thành*
-- **Dữ liệu đã có:**
-  - `07-khao-sat-he-thong.md`: bảng 8 hệ thống × 13 tiêu chí, khoảng trống ở §2, ô cần kiểm tra ở §5.
-  - `09-tham-chieu-amoiq.md`: AmoIQ Reach.
-  - `01-nghien-cuu-odoo.md`: Odoo.
-- **Hai hệ thống mẫu, mỗi bên một tầng:**
-  - AmoIQ Reach: nhiều công ty, module theo vận hành, SKU Rules, hộp thư, AI Assistant.
-  - Odoo: đồ thị chứng từ, kho theo bút toán kép, State Machine, mua hàng, phân quyền hai tầng.
-- **Các nền tảng đa kênh trong nước** (Sapo, Haravan, Nhanh.vn, KiotViet, Pancake, BigSeller) và Seller Center gốc của sàn.
-- **Bảng so sánh** lấy từ `07` §1. Lưu ý: tiêu chí #3 "website riêng" không còn là mục tiêu của đề tài, nên chuyển sang cột thông tin hoặc bỏ. Nên thêm một tiêu chí mua hàng từ nhà cung cấp.
-- **API của các sàn** Shopee, Lazada, TikTok Shop: đăng ký nhà phát triển, uỷ quyền gian hàng, sandbox, giới hạn số lần gọi, webhook, API tài chính cho đối soát.
-- **Những vấn đề chung các hệ thống trên chưa xử lý được:** lấy từ `07` §2.
-
-### 2.2 Nhóm người dùng — *Khoa*
+### 2.1 Nhóm người dùng — *Khoa*
 - Bảng: vai trò, bối cảnh sử dụng, tần suất, việc chính.
 - Quản trị nền tảng: tạo và quản lý công ty.
 - Admin công ty: cấu hình danh mục, SKU Rules, kho, nhà cung cấp, nhân viên và vai trò, kết nối sàn; xem báo cáo và lãi theo kênh.
@@ -119,17 +106,17 @@ Báo cáo gồm ba phần.
 - Nhân viên kho (vai trò tuỳ biến): nhận hàng từ đơn mua, nhặt hàng, đóng gói, xuất đi.
 - Người mua không phải người dùng; họ xuất hiện như hồ sơ khách hàng và người nhận link thanh toán.
 
-### 2.3 Khó khăn của người dùng hiện nay — *Khoa*
+### 2.2 Khó khăn của người dùng hiện nay — *Khoa*
 - Bảng: khó khăn và hệ quả, theo từng vai trò.
 
-### 2.4 Hướng giải pháp — *Khoa*
-- Bảng ánh xạ khó khăn sang giải pháp: mỗi khó khăn ở 2.3 có một cơ chế cụ thể trong hệ thống trả lời.
+### 2.3 Hướng giải pháp — *Khoa*
+- Bảng ánh xạ khó khăn sang giải pháp: mỗi khó khăn ở 2.2 có một cơ chế cụ thể trong hệ thống trả lời.
 
-### 2.5 Các phân hệ chức năng — *Khoa*
+### 2.4 Các phân hệ chức năng — *Khoa*
 - Platform, Identity, Catalog, Pricing, Inventory, Logistics, Sales, Fulfillment, Finance, Payment, Channel, Inbox, Notification, Assistant, Report.
 - Mỗi phân hệ: làm được gì, cho vai trò nào, nối với phân hệ nào. Nguồn: `05-pham-vi-chuc-nang.md` §1, `03-thiet-ke-kien-truc.md` §2–12, `04-cong-thanh-toan.md`, `08-kenh-tin-nhan.md`, `09-tham-chieu-amoiq.md` §3.
 
-### 2.6 Tiêu chí thành công — *Thành*
+### 2.5 Tiêu chí thành công — *Thành*
 - Mỗi tiêu chí phải đo được. Ví dụ:
   - Đơn đặt trên sàn xuất hiện trong hệ thống sau tối đa N phút.
   - Bán một món ở một kênh thì tồn trên mọi kênh còn lại giảm theo.
@@ -154,16 +141,16 @@ Mỗi khó khăn phát sinh từ bài toán, không phải từ điều kiện l
 - Một thao tác sinh nhiều chứng từ phải nhất quán: xác nhận đơn giữ hàng; nhận hàng sinh phiếu nhập và cập nhật đơn mua; thanh toán sinh phiếu thu.
 - Webhook thanh toán gửi lặp hoặc đến trễ; bốn cổng có bốn cách ký và xác minh khác nhau.
 - Vòng đời đơn bán và đơn mua nhiều nhánh (giao thiếu, nhận thiếu, huỷ, hoàn), phải chặn mọi chuyển trạng thái sai.
-- MongoDB không có ràng buộc khoá ngoại, và transaction nhiều document phải cấu hình replica set (`01-nghien-cuu-odoo.md` §9).
+- Sự kiện từ giao dịch sang tiến trình nền (`worker`, `realtime`) có thể mất, lặp, sai thứ tự (KT-13, `17-modular-monolith.md` §5).
 - Thông báo thời gian thực tới đúng người theo công ty và vai trò.
 - Tách dữ liệu giữa các công ty trên cùng một cơ sở dữ liệu: quên lọc `companyId` ở một truy vấn là lộ dữ liệu công ty khác. Trợ lý AI cũng không được đọc vượt công ty.
 - Phân quyền theo vai trò tuỳ biến trong từng công ty và theo quan hệ sở hữu dữ liệu.
 
 ### 3.2 Công nghệ lựa chọn
-Stack do đề bài quy định. Mục này không so sánh các phương án, mà nói mỗi công nghệ giải khó khăn nào ở 3.1:
-- **3.2.1 Kiến trúc tổng thể:** monolith chia module, 4 lớp; ba tiến trình `api`, `realtime`, `worker` dùng chung mã nguồn.
+Stack theo đề bài, trừ cơ sở dữ liệu đổi sang PostgreSQL (`17-modular-monolith.md`). Mục này không so sánh các phương án, mà nói mỗi công nghệ giải khó khăn nào ở 3.1:
+- **3.2.1 Kiến trúc tổng thể:** modular monolith, 19 module (mỗi phân hệ một module, Identity tách auth/staff/access, thêm audit, files), mỗi module 4 lớp và một schema; ba tiến trình `api`, `realtime`, `worker` dùng chung một image.
 - **3.2.2 Backend:** Node.js/Express, TypeScript, Zod, xử lý lỗi tập trung.
-- **3.2.3 Cơ sở dữ liệu:** MongoDB, mọi collection nghiệp vụ mang `companyId` và chỉ mục bắt đầu bằng `companyId`; Redis cho bộ đệm, khoá và hàng đợi, khoá đệm tách theo công ty.
+- **3.2.3 Cơ sở dữ liệu:** PostgreSQL 18, Row-Level Security theo `company_id`, khoá dòng, CHECK, UNIQUE, `numeric`, `jsonb`, pgvector; Redis cho bộ đệm, khoá, giới hạn gọi sàn; Kafka + outbox cho sự kiện.
 - **3.2.4 Frontend:** Next.js 16, React 19, TailwindCSS v4.
 - **3.2.5 Xác thực và phân quyền:** OAuth2, JWT mang công ty và vai trò, RBAC với vai trò tuỳ biến theo từng công ty, audit log.
 - **3.2.6 Thời gian thực:** WebSocket/SSE.
