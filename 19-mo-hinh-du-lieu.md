@@ -48,10 +48,10 @@ Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` tr
 | # | Chỗ hở | Đã chọn | Lý do | Người xác nhận |
 |---|---|---|---|---|
 | D1 | Có đặt khoá ngoại thật giữa hai schema không (`docs/17` luật 2 chỉ cấm join) | Không. Tham chiếu chéo module là cột `uuid`, vẽ nét đứt; khoá ngoại chỉ trong một module | Giữ module tách được; giống ý "tham chiếu mờ" ở `docs/03` mục 2 | Cả nhóm |
-| D2 | Bảng outbox và chống trùng sự kiện thuộc module nào | `platform.outbox_messages`, `platform.processed_events` dùng chung | `docs/17` không gán; `cong-nghe.tex` nói phần dùng chung ghi outbox | Thành |
-| D3 | Tài khoản Quản trị nền tảng lưu ở đâu | Cờ `staff.accounts.is_platform_admin` | Ít bảng nhất; tài khoản tạo bằng seed (Q7) | Thành |
-| D4 | Nhật ký cấp nền tảng | Chung bảng `audit.audit_logs`, `company_id` để trống; chính sách RLS riêng cho dòng này | Báo cáo không đòi bảng nhật ký riêng cho nền tảng | Thành |
-| D5 | Khoá tài khoản theo công ty hay toàn cục | Theo công ty: `staff.memberships.status` | UC-PI-03, UC-PI-05 khoá "ở công ty" | Thành |
+| D2 | Bảng outbox và chống trùng sự kiện thuộc module nào | `platform.outbox_messages`, `platform.processed_events` dùng chung | `docs/17` không gán; `cong-nghe.tex` nói phần dùng chung ghi outbox | Thành, đã chốt 16/10/2026 |
+| D3 | Tài khoản Quản trị nền tảng lưu ở đâu | Cờ `staff.accounts.is_platform_admin` | Ít bảng nhất; tài khoản tạo bằng seed (Q7) | Thành, đã chốt 16/10/2026 |
+| D4 | Nhật ký cấp nền tảng | Chung bảng `audit.audit_logs`, `company_id` để trống; chính sách RLS riêng cho dòng này | Báo cáo không đòi bảng nhật ký riêng cho nền tảng | Thành, đã chốt 16/10/2026 |
+| D5 | Khoá tài khoản theo công ty hay toàn cục | Theo công ty: `staff.memberships.status` | UC-PI-03, UC-PI-05 khoá "ở công ty" | Thành, đã chốt 16/10/2026 |
 | D6 | Tồn là sổ cái hay biến đếm | Cả hai: `stock_moves` là sổ cái, `stock_levels` là số tổng có `CHECK` không âm, khoá dòng khi giữ hàng | `docs/03` mục 1.3 cho phép bảng tổng; `cong-nghe.tex` cần khoá dòng tồn | Khoa |
 | D7 | Bảng vị trí kho | Bỏ. `stock_moves.qty_change` mang dấu; nối về dòng phiếu bằng hai khoá ngoại, đúng một khoá có giá trị | QT-13: mỗi công ty một kho | Khoa |
 | D8 | Giữ hàng có hạn không | Không có `expires_at`; giữ khi xác nhận đơn | QT-14, `cong-nghe.tex`; giỏ hàng đã bỏ | Khoa |
@@ -71,8 +71,8 @@ Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` tr
 | D22 | Phiếu thu đối soát theo bảng kê hay theo đơn | Theo dòng đã khớp: `receipts.settlement_line_id` UQ | UC-PF-09 bước 6 | Khang |
 | D23 | Tên `ChannelAccount` bị dùng cho hai thứ | Gian hàng sàn là `channel.shops`; tài khoản nhắn tin là `inbox.message_channels` | `docs/08` và `docs/12` dùng cùng tên cho hai khái niệm | Khang |
 | D24 | Webhook thô lưu chung hay riêng | Mỗi module một bảng: `channel.webhook_events`, `payment.webhook_events` | Mỗi bảng có khoá chống trùng riêng | Khang |
-| D25 | Bảng chỉ phục vụ một cột | Gộp vào bảng chính: mật khẩu, Google, cờ đổi mật khẩu vào `staff.accounts`; quy tắc SKU vào `catalog.categories`; địa chỉ vào `sales.customers`; phí sàn vào `settlement_lines.fees` (jsonb); lý do từ chối đơn mua vào `purchase_orders.status_reason` | Rà lại theo báo cáo 13/10/2026 | Cả nhóm |
-| D26 | Bảng báo cáo không yêu cầu | Bỏ `password_reset_tokens` (không có quên mật khẩu), `invitations` (thư mời chỉ là email), `stock_sync_logs`, `po_status_history` | Báo cáo chỉ đòi lịch sử trạng thái cho đơn bán | Cả nhóm |
+| D25 | Bảng chỉ phục vụ một cột | Gộp vào bảng chính: mật khẩu, Google, cờ đổi mật khẩu vào `staff.accounts`; quy tắc SKU vào `catalog.categories`; địa chỉ vào `sales.customers`; phí sàn vào `settlement_lines.fees` (jsonb); lý do từ chối đơn mua vào `purchase_orders.status_reason` | Rà lại theo báo cáo 13/10/2026 | Cả nhóm, Thành chốt 16/10/2026 |
+| D26 | Bảng báo cáo không yêu cầu | Bỏ `password_reset_tokens` (không có quên mật khẩu), `invitations` (thư mời chỉ là email), `stock_sync_logs`, `po_status_history` | Báo cáo chỉ đòi lịch sử trạng thái cho đơn bán | Cả nhóm, Thành chốt 16/10/2026 |
 | D27 | Mã giá trị thuộc tính dùng cho SKU (FE P2, 16/10) | Thêm `catalog.attribute_values.code`, mặc định sinh từ giá trị (bỏ dấu, viết hoa, tối đa 6 ký tự), sửa được | Tránh hai giá trị trùng mã sau khi cắt, vd `Xanh navy` và `Xanh nhạt` |
 | D28 | Phiếu xuất lập tay (FE K4, 16/10) | `inventory.stock_issues.kind` (`manual`, `order`); thêm `note`, `created_by` cho phiếu nhập và phiếu xuất | Xuất hàng hỏng, mất, kiểm kê lệch; phiếu tay bắt buộc ghi lý do |
 | D29 | Bảng giá theo gian hàng (FE G3, 16/10) | `pricing.pricelists.shop_id` unique | Mỗi gian hàng tối đa một bảng giá |
