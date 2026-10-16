@@ -16,7 +16,7 @@ Sửa ở file `.json`, không sửa tay `.drawio` vì lần chạy sau ghi đè
 | Hình | Module | Số bảng |
 |---|---|---|
 | `tong-quat` | bảng chính của mọi module, không có cột | 33 |
-| `nen-tang` | platform, auth, staff, access, audit, files | 13 |
+| `nen-tang` | platform, identity, staff, access, audit, files | 13 |
 | `san-pham-gia` | catalog, pricing | 9 |
 | `kho-mua-hang` | inventory, purchasing | 11 |
 | `ban-hang` | sales, fulfillment | 7 |
