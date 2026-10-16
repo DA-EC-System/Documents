@@ -104,4 +104,4 @@ Tổng: Thành 12 issue code + 4 biểu đồ, Khang 12 + 3, Khoa 18 + 3.
 
 ## 4. Database dùng chung trong lúc phát triển
 
-`report/assets/erd/supabase-core.sql` và `supabase-mo-rong.sql` tạo toàn bộ 67 bảng từ ERD, dùng để xem dữ liệu hoặc cho FE thử nhanh. Database của backend vẫn phải đi bằng migration drizzle (issue #1, #10, #15, #21), không chạy script này lên cùng database, vì drizzle sẽ báo bảng đã tồn tại.
+`Documents/erd/supabase-core.sql` và `supabase-mo-rong.sql` tạo toàn bộ 67 bảng từ ERD, chỉ dùng để xem dữ liệu. Database của backend (máy dev và staging) đi bằng migration drizzle (#4, #12, #17, #23); không chạy script này lên database đó, vì drizzle sẽ báo bảng đã tồn tại.
