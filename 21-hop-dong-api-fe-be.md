@@ -8,18 +8,19 @@ Mọi đường dẫn trong file tính từ **`/api/v1`**. Đồng ý toàn bộ
 
 **FE (Khoa) sửa:**
 - [ ] `VITE_API_BASE_URL=/api/v1`; đổi `/auth/*` thành `/identity/*` (A3), `/company/modules` thành `/platform/modules` (M1)
-- [ ] Mã lỗi viết gạch dưới như hiện tại, đọc từ trường `code` (C2): giữ nguyên
+- [x] Mã lỗi viết gạch dưới, đọc từ trường `code` (C2): FE đã đúng, không phải sửa
 - [ ] Access token chỉ giữ trong bộ nhớ, bỏ localStorage; tải lại trang thì gọi `POST /identity/refresh`; gửi kèm cookie (`withCredentials: true`) (A1, A2)
 - [ ] Nút Google dùng Google Identity Services, gửi ID token (A6)
-- [ ] Bộ ví dụ SKU dùng chung với BE (P1)
+- [ ] Test `src/utils/sku.ts` theo bộ ví dụ ở mục 9 (P1)
+- [ ] Lấy danh mục quyền từ `GET /identity/permissions`, đổi mã trong `src/utils/permissions.ts` theo mục 8 (I4)
 
 **BE sửa:**
-- [ ] Lỗi kiểm dữ liệu trả 422, `errors` dạng `{ "ceo.email": "…" }`; thêm trường `code`; mã lỗi viết gạch dưới (C1, C2)
-- [ ] ERD: `attribute_values.code`, `stock_issues.kind`, `note` và `created_by` cho phiếu, `pricelists.shop_id` unique (D27–D29 trong `docs/19`)
-- [ ] Báo cáo Phần 3: sửa câu về lưu token theo A1
-- [ ] Danh mục mã quyền đầy đủ (I4), làm trong commerio-backend#8
-
-**Người chốt tiếp từng phần khi làm:** Thành: C, A1–A5, I4–I5, P, K. Khang: A6 (#7), I1–I3 (#7), M (#10), G (#14).
+- [x] Lỗi kiểm dữ liệu trả 422, `errors` dạng `{ "ceo.email": "…" }`; thêm trường `code`; mã lỗi viết gạch dưới (C1, C2): commerio-backend#41
+- [x] ERD: `attribute_values.code`, `stock_issues.kind`, `note` và `created_by` cho phiếu, `pricelists.shop_id` unique (D27–D29 trong `docs/19`): Report#31
+- [x] Báo cáo Phần 3: sửa đoạn lưu token và đăng nhập Google theo A1, A6: Report#32
+- [x] Danh mục mã quyền đầy đủ và quyền vai trò có sẵn (I4): mục 8
+- [x] Bộ ví dụ SKU (P1): mục 9
+- [ ] Làm API theo hợp đồng: mỗi issue backend đã ghi mục cần theo
 
 ---
 
@@ -59,7 +60,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | I1 | Hợp đồng `/identity/*` | `permissions`, `roles` (CRUD), `staff` (danh sách, thêm, đổi vai trò, `lock`/`unlock`); bảng chi tiết ở mô tả PR #27 | Đồng ý |
 | I2 | Thêm nhân viên | 201 `{ outcome: 'invited' \| 'added', member }`. Email đã có trong công ty: 409 `already_member` kèm `member`. Email có tài khoản ở công ty khác: thêm vào, không lộ công ty kia | Đồng ý |
 | I3 | Mã lỗi | `role_name_taken`, `permission_not_held`, `builtin_role`, `role_in_use`, `protected_account` | Đồng ý |
-| I4 | Danh mục mã quyền | `identity.account.view\|manage`, `identity.role.view\|manage`; docs/19 mới có hai ví dụ, cần danh mục đầy đủ | Đồng ý. Danh mục mã quyền đầy đủ chốt trong commerio-backend#8, ghi vào `docs/19` và trả qua `GET /identity/permissions` |
+| I4 | Danh mục mã quyền | `identity.account.view\|manage`, `identity.role.view\|manage`; docs/19 mới có hai ví dụ, cần danh mục đầy đủ | Đồng ý. Danh mục đầy đủ và quyền của vai trò có sẵn chốt ở mục 8; BE seed theo mục 8 (commerio-backend#4) |
 | I5 | Giới hạn gán quyền | Không gán vai trò CEO qua màn này; không thêm hay gỡ vai trò có quyền mình không có | Đồng ý |
 
 ## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10, #11)
@@ -87,7 +88,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
-| P1 | Cú pháp quy tắc và cách sinh mã giá trị | Như trên | Đồng ý. FE và BE dùng chung một bộ ví dụ (quy tắc, giá trị → SKU) làm test cho cả hai bên |
+| P1 | Cú pháp quy tắc và cách sinh mã giá trị | Như trên | Đồng ý. Bộ ví dụ dùng chung ở mục 9, FE và BE đều viết test theo bảng này |
 | P2 | Mã giá trị trùng nhau sau khi cắt 6 ký tự (vd `Xanh navy` và `Xanh nhạt`) | Chưa xử lý. Đề xuất: cho mỗi giá trị trường `code` sửa được, mặc định sinh như trên | Đồng ý: thêm `catalog.attribute_values.code` (D27) |
 | P3 | Đổi quy tắc SKU của danh mục | Chỉ áp dụng cho SKU sinh sau, SKU đã cấp giữ nguyên | Đồng ý |
 | P4 | Danh mục có `skuNextSeq` | Trả trong `GET /catalog/categories` để FE xem trước | Đồng ý: `catalog.categories.sku_next_seq` đã có trong ERD |
@@ -218,3 +219,97 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 | K8 | Nhập hoàn | Mỗi đơn nhập hoàn một lần; số thực nhận từ 0 tới số đã xuất, khác số đã xuất thì bắt buộc ghi chú. Phiếu ghi sổ ngay, dòng số 0 bị bỏ. Danh sách đơn hiện là dữ liệu mock thay cho phân hệ Đơn hàng/Giao vận | Đồng ý một phần: luật nhập hoàn giữ như đề xuất, nhưng `/inventory/returns` cần đơn hàng nên BE làm ở P4 (commerio-backend#25); tới đó FE giữ mock |
 | K9 | Đẩy tồn lên sàn (QT-46) | Sau mỗi lần ghi sổ BE đẩy số khả dụng lên các gian hàng; FE chưa hiện trạng thái đồng bộ | Đồng ý |
 | K10 | Ghi sổ | Một lần ghi sổ là một giao dịch, khoá dòng tồn để tránh hai phiếu xuất cùng lấy một số khả dụng. Phiếu đã ghi sổ không sửa, không huỷ; sai thì lập phiếu ngược | Đồng ý |
+
+## 8. Danh mục quyền (I4, chốt 16/10/2026)
+
+Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6 theo danh sách UC (`Documents/14`). Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Hai quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
+
+| Mã | Ý nghĩa | UC | CEO | Admin | Sale | Kho |
+|---|---|---|---|---|---|---|
+| `platform.module.manage` | Bật, tắt phân hệ (không cấp cho vai trò tuỳ biến) | PI-02 | ✓ | | | |
+| `platform.audit.view` | Xem nhật ký thao tác (không cấp cho vai trò tuỳ biến) | PI-07 | ✓ | ✓ | | |
+| `identity.account.view` | Xem tài khoản nhân viên | PI-05 | ✓ | ✓ | | |
+| `identity.account.manage` | Thêm nhân viên, gán vai trò, khoá tài khoản | PI-05 | ✓ | ✓ | | |
+| `identity.role.view` | Xem vai trò | PI-06 | ✓ | ✓ | | |
+| `identity.role.manage` | Tạo, sửa, xoá vai trò tuỳ biến | PI-06 | ✓ | ✓ | | |
+| `catalog.product.view` | Xem, tra cứu sản phẩm | CP-02, CP-04 | ✓ | ✓ | ✓ | ✓ |
+| `catalog.product.manage` | Thêm, sửa sản phẩm và biến thể | CP-02 | ✓ | ✓ | | |
+| `catalog.category.manage` | Danh mục, thuộc tính, quy tắc SKU | CP-01 | ✓ | ✓ | | |
+| `pricing.pricelist.view` | Xem bảng giá | CP-03 | ✓ | ✓ | ✓ | |
+| `pricing.pricelist.manage` | Tạo bảng giá, sửa giá | CP-03 | ✓ | ✓ | | |
+| `inventory.stock.view` | Xem tồn kho | IN-01 | ✓ | ✓ | | ✓ |
+| `inventory.receipt.create` | Lập, ghi sổ, huỷ phiếu nhập/xuất; nhập hoàn | IN-03 | ✓ | | | ✓ |
+| `inventory.reorder.manage` | Đặt ngưỡng tồn | IN-02 | ✓ | ✓ | | |
+| `inventory.cost.view` | Xem giá vốn, giá trị tồn | IN-01 | ✓ | | | |
+| `purchasing.supplier.manage` | Quản lý nhà cung cấp | PU-01 | ✓ | ✓ | | |
+| `purchasing.order.manage` | Lập, gửi duyệt, huỷ đơn mua; nhận hàng | PU-02, 04, 05 | ✓ | | | ✓ |
+| `purchasing.order.approve` | Duyệt, từ chối đơn mua | PU-03 | ✓ | | | |
+| `sales.customer.view` | Xem hồ sơ khách hàng | SF-02 | ✓ | ✓ | ✓ | |
+| `sales.order.view` | Xem, theo dõi đơn, xem đơn theo kênh | SF-10, CH-03 | ✓ | ✓ | ✓ | |
+| `sales.order.create` | Tạo, xác nhận đơn; xử lý đơn không đủ hàng | SF-01, 04, 05 | ✓ | ✓ | ✓ | |
+| `sales.order.cancel` | Huỷ đơn | SF-06 | ✓ | ✓ | ✓ | |
+| `fulfillment.order.process` | Nhặt, đóng gói theo lô, xuất kho | SF-07, 08 | ✓ | | | ✓ |
+| `fulfillment.delivery.update` | Cập nhật trạng thái giao | SF-09 | ✓ | | ✓ | |
+| `payment.link.create` | Tạo, gửi mã QR hoặc link thanh toán | PF-01 | ✓ | ✓ | ✓ | |
+| `payment.transaction.view` | Xem giao dịch thanh toán | PF-03 | ✓ | | | |
+| `payment.gateway.manage` | Cấu hình khoá cổng thanh toán | PF-11 | ✓ | ✓ | | |
+| `finance.invoice.view` | Xem hoá đơn, phiếu thu, phiếu chi, sổ quỹ, kết quả đối soát | PF-04..10 | ✓ | | | |
+| `finance.voucher.create` | Xác nhận COD, lập phiếu chi, hoàn tiền, xử lý khoản thu chưa khớp, ghi hoá đơn nhà cung cấp | PF-04..08 | ✓ | | | |
+| `finance.reversal.create` | Lập chứng từ đảo | PF-09 | ✓ | | | |
+| `channel.shop.view` | Xem gian hàng | CH-01 | ✓ | ✓ | ✓ | |
+| `channel.shop.connect` | Kết nối gian hàng | CH-01 | ✓ | ✓ | | |
+| `channel.shop.update` | Sửa gian hàng | CH-01 | ✓ | ✓ | | |
+| `channel.shop.disconnect` | Ngắt gian hàng | CH-01 | ✓ | ✓ | | |
+| `channel.shop.sync` | Đồng bộ gian hàng | CH-01 | ✓ | ✓ | | |
+| `channel.listing.manage` | Ghép SKU, đẩy sản phẩm và giá lên sàn | CH-02 | ✓ | ✓ | | |
+| `inbox.conversation.view` | Xem hội thoại | IB-01 | ✓ | ✓ | ✓ | |
+| `inbox.conversation.reply` | Trả lời khách, tạo đơn từ hội thoại | IB-03, 04 | ✓ | ✓ | ✓ | |
+| `inbox.conversation.assign` | Phân công hội thoại | IB-02 | ✓ | ✓ | | |
+| `assistant.chat.use` | Hỏi trợ lý AI (chỉ trả số liệu người hỏi có quyền xem) | AI-01 | ✓ | ✓ | ✓ | ✓ |
+| `assistant.document.manage` | Quản lý tài liệu nội bộ | AI-02 | ✓ | ✓ | | |
+| `report.dashboard.view` | Xem báo cáo | RP-01 | ✓ | ✓ | | |
+| `report.dashboard.export` | Xuất báo cáo ra tệp | RP-02 | ✓ | ✓ | | |
+
+Ghi chú:
+- Đổi so với mock FE: `fulfillment.order.approve` tách thành `fulfillment.order.process` và `fulfillment.delivery.update` (FE chưa làm màn P4 nên chưa ảnh hưởng). Thêm mới các mã P3–P6 chưa có trong mock.
+- Admin không có quyền tài chính, giá vốn, lập phiếu kho (UC-PI-05, K5), nhưng có `purchasing.supplier.manage` vì UC-PU-01 giao Admin.
+- "Người có quyền tài chính" ở UC-PF-04..09 là CEO hoặc vai trò tuỳ biến được cấp `finance.*`; không có vai trò Kế toán dựng sẵn.
+- Vai trò "Chăm sóc khách hàng" trong mock là vai trò tuỳ biến ví dụ, không phải vai trò có sẵn.
+
+## 9. Bộ ví dụ SKU dùng chung (P1, chốt 16/10/2026)
+
+Sinh bằng `src/utils/sku.ts` của FE. BE viết test cho đúng các dòng này, FE giữ test tương ứng. Từ D27, `{VAL}` lấy `attribute_values.code` (mặc định bằng mã sinh từ giá trị theo bảng 9.2).
+
+**9.1 Sinh SKU**
+
+| Quy tắc | Số thứ tự | Giá trị thuộc tính | SKU |
+|---|---|---|---|
+| `AO-{SEQ:4}-{VAL}` | 12 | `Đen`, `XL` | `AO-0012-DEN-XL` |
+| `AO-{SEQ}-{VAL}` | 3 | (không có) | `AO-0003` |
+| `{VAL}-{SEQ:6}` | 1 | `Xanh navy`, `M` | `XANHNA-M-000001` |
+| `QUAN_{SEQ:3}` | 7 | `Trắng` | `QUAN_007` |
+| `GIAY-{SEQ:2}-{VAL}` | 123 | `Size 42` | `GIAY-123-SIZE42` (số vượt độ rộng thì giữ nguyên, không cắt) |
+| `MP-{VAL}-{SEQ:5}` | 45 | `Hồng đất`, `50ml` | `MP-HONGDA-50ML-00045` |
+| `DC{SEQ:1}{VAL}` | 9 | `Đỏ` | `DC9DO` |
+
+**9.2 Mã giá trị**
+
+| Giá trị | Mã |
+|---|---|
+| `Xanh navy` | `XANHNA` |
+| `Xanh nhạt` | `XANHNH` |
+| `Đỏ đô` | `DODO` |
+| `Size 42` | `SIZE42` |
+| `50ml` | `50ML` |
+| `Ấm áp` | `AMAP` |
+
+**9.3 Quy tắc sai (422, `errors.skuPattern`)**
+
+| Quy tắc | Lỗi |
+|---|---|
+| `AO-{VAL}` | Quy tắc phải có đúng một {SEQ} để SKU không trùng |
+| `AO-{SEQ}-{SEQ}` | Quy tắc phải có đúng một {SEQ} để SKU không trùng |
+| `ao-{SEQ}` | Phần chữ cố định chỉ gồm A-Z, 0-9, "-" và "_" |
+| `AO {SEQ}` | Phần chữ cố định chỉ gồm A-Z, 0-9, "-" và "_" |
+| `AO-{SEQ:0}` | Số chữ số của {SEQ} từ 1 đến 9 |
+| `AO-{VAL}-{VAL}-{SEQ}` | Chỉ dùng {VAL} một lần |
