@@ -16,12 +16,12 @@ Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microser
 
 ## 2. Module
 
-Mỗi phân hệ là một module (chốt 13/10/2026, bỏ cách gom 15 phân hệ thành 10 nhóm theo giao dịch, vì mọi module đã chung một giao dịch PostgreSQL). Identity tách thành `auth`, `staff`, `access`; thêm `audit` và `files`. Tổng 19 module, mỗi module một schema cùng tên. Tên `platform` giữ nguyên.
+Mỗi phân hệ là một module (chốt 13/10/2026, bỏ cách gom 15 phân hệ thành 10 nhóm theo giao dịch, vì mọi module đã chung một giao dịch PostgreSQL). Identity tách thành `identity`, `staff`, `access` (không đặt tên `auth` vì Supabase đã có sẵn schema `auth`; đổi 16/10/2026); thêm `audit` và `files`. Tổng 19 module, mỗi module một schema cùng tên. Tên `platform` giữ nguyên.
 
 | Module | Phân hệ | Dữ liệu |
 |---|---|---|
 | `platform` | Platform | Công ty, phân hệ đang bật, trạng thái khoá công ty |
-| `auth` | Identity | Mật khẩu băm, liên kết Google, refresh token |
+| `identity` | Identity | Mật khẩu băm, liên kết Google, refresh token |
 | `staff` | Identity | Tài khoản nhân viên, thư mời, công ty nhân viên làm việc, khoá tài khoản |
 | `access` | Identity | Vai trò có sẵn và tuỳ biến, quyền chi tiết, vai trò của nhân viên. Mọi module kiểm quyền qua đây |
 | `audit` | Platform | Nhật ký thao tác |
