@@ -76,7 +76,7 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 
 Đã xong ngoài danh sách: Swagger (PR #40), đổi module `auth` thành `identity` (PR #39).
 
-## 3b. FE và QA (Khoa, repo `FE`, 16 issue)
+## 3b. FE và QA (Khoa, repo `FE`, 18 issue)
 
 | Issue | Nội dung | Phase | Backend |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 
 Gộp 31 task của `docs/18` thành 10 issue, nhãn `biểu đồ`: Thành Report#33–#36, Khang #37–#39, Khoa #40–#42. Ba issue soát ERD + DFD (#33, #34, #37, #40) ở Sprint 1. Bảng chi tiết ở `docs/18` mục 3.
 
-Tổng: Thành 12 issue code + 4 biểu đồ, Khang 12 + 3, Khoa 16 + 3.
+Tổng: Thành 12 issue code + 4 biểu đồ, Khang 12 + 3, Khoa 18 + 3.
 
 ## 4. Database dùng chung trong lúc phát triển
 
