@@ -34,7 +34,7 @@ Quy ước trên hình:
 
 ## 1b. Hai bản DBML cho dbdiagram.io
 
-Sinh bằng `node report/assets/erd/build_dbml.mjs` từ cùng các file `.json`:
+Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` trong `Report/assets/erd/` từ cùng các file `.json`. Cùng thư mục có script SQL tạo nhanh các bảng (`supabase-core.sql`, `supabase-mo-rong.sql`) để xem dữ liệu:
 
 | File | Nội dung | Bảng |
 |---|---|---|
