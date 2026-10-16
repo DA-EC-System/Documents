@@ -13,6 +13,10 @@ Mọi đường dẫn trong file tính từ **`/api/v1`**. Đồng ý toàn bộ
 - [ ] Nút Google dùng Google Identity Services, gửi ID token (A6)
 - [ ] Test `src/utils/sku.ts` theo bộ ví dụ ở mục 9 (P1)
 - [ ] Lấy danh mục quyền từ `GET /identity/permissions`, đổi mã trong `src/utils/permissions.ts` theo mục 8 (I4)
+- [ ] Mock đổi theo mục 10: bản ghi công ty khác trả 404 `not_found` (V1, V6); thêm `invalid_credentials`, `account_locked`, `forbidden`, `company_not_selected` (V2–V5); 422 kiểm dữ liệu có `code: validation_failed` (V45); API quản trị nền tảng dùng `version_conflict` (V18)
+- [ ] Thuộc tính có ô `code` cho từng giá trị, `sku.ts` sinh SKU từ `code` (V21)
+- [ ] Ẩn tab Nhập hoàn khi `VITE_USE_MOCKS=false` tới P4 (V34)
+- [ ] Ghi quyết định dùng Vite + React 18 + MUI (khác CLAUDE.md) và lý do vào `docs/` (V44)
 
 **BE sửa:**
 - [x] Lỗi kiểm dữ liệu trả 422, `errors` dạng `{ "ceo.email": "…" }`; thêm trường `code`; mã lỗi viết gạch dưới (C1, C2): commerio-backend#41
@@ -316,11 +320,11 @@ Sinh bằng `src/utils/sku.ts` của FE. BE viết test cho đúng các dòng n�
 
 ## 10. Điểm vênh phát hiện khi viết acceptance criteria (16/10/2026)
 
-Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách chốt Thành đề nghị; trạng thái chung: **chờ Thành duyệt**. Duyệt xong thì đổi thành "Đã chốt" và sửa các chỗ ở cột "Kéo theo".
+Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo cột Đề xuất (Thành, 16/10/2026)**; các AC tương ứng đã thêm vào issue (dòng ghi `docs/21 V…`). Cột "Kéo theo" là chỗ phải sửa theo.
 
 ### 10.1 Mã lỗi và HTTP status
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V1 | Bản ghi công ty khác: UC-PI-02, 05, 06, 07, UC-CP-01..04, UC-IN-01, 02 ghi 403, C4 chốt 404 | Giữ 404 (C4) | Sửa đặc tả UC trong báo cáo; mock FE (`findOwned`, `ownedVariant`) đổi sang 404 |
 | V2 | Sai email hoặc mật khẩu chưa có mã | 401 `invalid_credentials`, cùng một câu cho hai trường hợp | #4, FE#2 |
@@ -333,7 +337,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.2 Xác thực và tài khoản
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V9 | `login` khi mọi công ty hoặc membership đều bị khoá | `login` vẫn 200 kèm `memberships` có trạng thái; chỉ `select-company` chặn; FE hiện mờ | #4, FE#2 |
 | V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout` | #4 |
@@ -345,7 +349,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.3 Vai trò, phân hệ, quản trị nền tảng
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V16 | Vai trò có sẵn: QT-05 ghi CEO, Admin, Sale; mục 8 có thêm Kho | 4 vai trò có sẵn: CEO, Admin, Sale, Nhân viên kho | Sửa QT-05, UC-PI-06 |
 | V17 | Quyền Admin: QT-08 ghi không có quyền kho, mua hàng | Theo mục 8: Admin xem tồn, đặt ngưỡng, quản lý nhà cung cấp; không lập phiếu, không giá vốn, không tài chính | Sửa QT-08 |
@@ -355,7 +359,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.4 Sản phẩm, bảng giá
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V21 | D27 `attribute_values.code` chưa có trong API | `values: [{ id?, value, code? }]`; bỏ trống thì sinh từ `value` (bảng 9.2); trùng `code` trong một thuộc tính thì 422 `errors["values.<i>.code"]`; SKU dùng `code` | #12, FE#5, `sku.ts` |
 | V22 | UC-CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`, catalog lấy qua `pricing/index.ts`, làm trong #14 | #14, #19 |
@@ -368,7 +372,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.5 Kho
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V29 | Làm tròn giá vốn | DB `numeric(18,2)` làm tròn nửa lên; API trả số nguyên đồng | #16 |
 | V30 | `stockValue` | `onHand × avgCost`, làm tròn đồng | #16 |
@@ -379,7 +383,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.6 Hạ tầng
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V35 | Kafka, Redis ở staging | Chạy bằng `deploy/compose.yaml` trên máy Oracle | #37 |
 | V36 | Chạy migration ở đâu | Runner CI chạy `drizzle-kit migrate` lên Supabase trước khi deploy | #37 |
@@ -390,7 +394,7 @@ Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách
 
 ### 10.7 Tài liệu và quy trình
 
-| # | Điểm | Đề xuất | Kéo theo |
+| # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V41 | Đặc tả UC còn câu cũ | Sửa: UC-PI-04 bỏ nhánh quên mật khẩu (A7); UC-PI-03 lưu token theo A1, Google theo A6; UC-PI-02 bỏ chữ "Gateway"; UC-CP-02 SKU thuộc biến thể; 403 thành 404 (V1) | Báo cáo |
 | V42 | #4, FE#2 làm cả UC-PI-04 nhưng tiêu đề không ghi | Thêm UC-PI-04 vào tiêu đề | Đã sửa |
