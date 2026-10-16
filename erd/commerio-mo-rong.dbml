@@ -1,0 +1,427 @@
+Project commerio {
+  database_type: 'PostgreSQL'
+  Note: '''
+  Commerio — chức năng mở rộng: 5 phân hệ tuỳ chọn (Purchasing, Channel, Inbox, Assistant, Report), cùng đối soát tiền sàn và hoá đơn nhà cung cấp.
+  Bảng màu xám là bảng chính có quan hệ với phần mở rộng, chỉ ghi id và cột nối.
+  Mọi bảng nghiệp vụ còn có company_id (RLS), created_at, updated_at; bảng có xử lý xung đột có version.
+  Tham chiếu giữa hai schema không đặt khoá ngoại thật (docs/19 D1); ở đây vẫn vẽ để thấy quan hệ.
+  Sinh từ report/assets/erd/*.json bằng build_dbml.mjs, không sửa tay.
+  '''
+}
+
+enum marketplace {
+  tiktok
+  shopee
+  lazada
+  mock
+}
+
+enum shop_status {
+  connected
+  expiring
+  deauthorized
+  disconnected
+}
+
+enum message_kind {
+  messenger
+  email
+  zalo_oa
+  tiktok_chat
+  shopee_chat
+}
+
+enum msg_direction {
+  inbound
+  outbound
+}
+
+enum send_status {
+  pending
+  sent
+  failed
+}
+
+enum po_status {
+  draft
+  pending_approval
+  approved
+  receiving
+  received
+  cancelled
+}
+
+enum po_source {
+  manual
+  auto_reorder
+}
+
+enum match_status {
+  matched
+  discrepancy
+  refund_tagged
+}
+
+enum doc_processing {
+  processing
+  ready
+  failed
+}
+
+enum order_source {
+  marketplace
+  inbox
+  manual
+}
+
+Table channel.shops [headercolor: #2E7D5B] {
+  id uuid [pk, not null]
+  platform marketplace
+  external_shop_id text [unique]
+  shop_name text
+  region text
+  access_token_enc bytea
+  refresh_token_enc bytea
+  access_expires_at timestamptz
+  status shop_status
+  last_order_sync_at timestamptz
+}
+
+Table channel.channel_listings [headercolor: #2E7D5B] {
+  id uuid [pk, not null]
+  shop_id uuid
+  variant_id uuid
+  external_product_id text
+  external_sku_id text [unique]
+  listing_status text
+}
+
+Table channel.raw_orders [headercolor: #2E7D5B] {
+  id uuid [pk, not null]
+  shop_id uuid
+  order_id uuid
+  external_order_id text [unique]
+  external_status text
+  payload jsonb
+  external_update_time timestamptz
+}
+
+Table channel.webhook_events [headercolor: #2E7D5B] {
+  id bigint [pk, not null]
+  platform marketplace
+  notification_id text [unique]
+  event_type text
+  payload jsonb
+  received_at timestamptz
+  processed_at timestamptz
+}
+
+Table inbox.message_channels [headercolor: #3A6EA5] {
+  id uuid [pk, not null]
+  kind message_kind
+  external_account_id text [unique]
+  display_name text
+  shop_id uuid
+  access_token_enc bytea
+  status text
+}
+
+Table inbox.conversations [headercolor: #3A6EA5] {
+  id uuid [pk, not null]
+  message_channel_id uuid
+  customer_identity_id uuid
+  assignee_id uuid
+  external_conversation_id text
+  last_message_at timestamptz
+  unread_count integer
+  reply_window_expires_at timestamptz
+}
+
+Table inbox.conversation_notes [headercolor: #3A6EA5] {
+  id uuid [pk, not null]
+  conversation_id uuid
+  author_id uuid
+  body text
+}
+
+Table inbox.messages [headercolor: #3A6EA5] {
+  id uuid [pk, not null]
+  conversation_id uuid
+  external_message_id text [unique]
+  direction msg_direction
+  type text
+  content jsonb
+  sender_id uuid
+  send_status send_status
+  sent_at timestamptz
+}
+
+Table inbox.conversation_tags [headercolor: #3A6EA5] {
+  conversation_id uuid [not null]
+  tag_id uuid [not null]
+
+  indexes {
+    (conversation_id, tag_id) [pk]
+  }
+}
+
+Table inbox.tags [headercolor: #3A6EA5] {
+  id uuid [pk, not null]
+  name text [unique]
+  color text
+}
+
+Table purchasing.suppliers [headercolor: #C46A1B] {
+  id uuid [pk, not null]
+  name text
+  phone text
+  email text
+  address text
+  archived_at timestamptz
+}
+
+Table purchasing.purchase_orders [headercolor: #C46A1B] {
+  id uuid [pk, not null]
+  code text [unique]
+  supplier_id uuid
+  status po_status
+  status_reason text
+  source po_source
+  total numeric(18,2)
+  approved_by uuid
+  approved_at timestamptz
+}
+
+Table purchasing.purchase_order_lines [headercolor: #C46A1B] {
+  id uuid [pk, not null]
+  po_id uuid
+  variant_id uuid
+  ordered_qty integer
+  received_qty integer
+  unit_price numeric(18,2)
+}
+
+Table finance.supplier_invoices [headercolor: #B04A4A] {
+  id uuid [pk, not null]
+  supplier_id uuid
+  purchase_order_id uuid
+  invoice_no text
+  invoice_date date
+  amount numeric(18,2)
+  amount_due numeric(18,2)
+}
+
+Table finance.settlement_statements [headercolor: #B04A4A] {
+  id uuid [pk, not null]
+  shop_id uuid
+  external_statement_id text [unique]
+  statement_time timestamptz
+  settlement_amount numeric(18,2)
+  payment_status text
+}
+
+Table finance.settlement_lines [headercolor: #B04A4A] {
+  id uuid [pk, not null]
+  statement_id uuid
+  order_id uuid
+  external_order_id text
+  revenue numeric(18,2)
+  settlement numeric(18,2)
+  fees jsonb
+  match_status match_status
+}
+
+Table assistant.documents [headercolor: #7B5EA7] {
+  id uuid [pk, not null]
+  file_id uuid
+  title text
+  status doc_processing
+  uploaded_by uuid
+}
+
+Table assistant.document_chunks [headercolor: #7B5EA7] {
+  id uuid [pk, not null]
+  document_id uuid
+  chunk_index integer
+  content text
+  role_ids "uuid[]"
+  embedding vector(1536)
+}
+
+Table assistant.document_roles [headercolor: #7B5EA7] {
+  document_id uuid [not null]
+  role_id uuid [not null]
+
+  indexes {
+    (document_id, role_id) [pk]
+  }
+}
+
+Table report.daily_channel_summary [headercolor: #6B6B6B] {
+  company_id uuid [not null]
+  day date [not null]
+  channel order_source [not null]
+  revenue numeric(18,2)
+  cash_collected numeric(18,2)
+  platform_fee numeric(18,2)
+  payment_fee numeric(18,2)
+  shipping_fee numeric(18,2)
+  cogs numeric(18,2)
+  profit numeric(18,2)
+
+  indexes {
+    (company_id, day, channel) [pk]
+  }
+}
+
+Table sales.orders [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+  shop_id uuid
+  conversation_id uuid
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table catalog.product_variants [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table sales.customer_identities [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table staff.accounts [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table inventory.stock_receipts [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+  purchase_order_id uuid
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table pricing.pricelists [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+  shop_id uuid [unique]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table finance.receipts [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+  settlement_line_id uuid [unique]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table finance.payment_vouchers [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+  supplier_invoice_id uuid
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table files.files [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+Table access.roles [headercolor: #9E9E9E] {
+  id uuid [pk, not null]
+
+  Note: 'Bảng chính, chỉ ghi id và cột nối với phần mở rộng'
+}
+
+TableGroup channel [color: #2E7D5B] {
+  channel.shops
+  channel.channel_listings
+  channel.raw_orders
+  channel.webhook_events
+}
+
+TableGroup inbox [color: #3A6EA5] {
+  inbox.message_channels
+  inbox.conversations
+  inbox.conversation_notes
+  inbox.messages
+  inbox.conversation_tags
+  inbox.tags
+}
+
+TableGroup purchasing [color: #C46A1B] {
+  purchasing.suppliers
+  purchasing.purchase_orders
+  purchasing.purchase_order_lines
+}
+
+TableGroup finance [color: #B04A4A] {
+  finance.supplier_invoices
+  finance.settlement_statements
+  finance.settlement_lines
+}
+
+TableGroup assistant [color: #7B5EA7] {
+  assistant.documents
+  assistant.document_chunks
+  assistant.document_roles
+}
+
+TableGroup report [color: #6B6B6B] {
+  report.daily_channel_summary
+}
+
+TableGroup bang_chinh_lien_quan [color: #9E9E9E] {
+  sales.orders
+  catalog.product_variants
+  sales.customer_identities
+  staff.accounts
+  inventory.stock_receipts
+  pricing.pricelists
+  finance.receipts
+  finance.payment_vouchers
+  files.files
+  access.roles
+}
+
+Ref: sales.orders.shop_id > channel.shops.id
+Ref: sales.orders.conversation_id > inbox.conversations.id
+Ref: channel.channel_listings.shop_id > channel.shops.id
+Ref: channel.channel_listings.variant_id > catalog.product_variants.id
+Ref: channel.raw_orders.shop_id > channel.shops.id
+Ref: channel.raw_orders.order_id > sales.orders.id
+Ref: inbox.message_channels.shop_id > channel.shops.id
+Ref: inbox.conversations.message_channel_id > inbox.message_channels.id
+Ref: inbox.conversations.customer_identity_id > sales.customer_identities.id
+Ref: inbox.conversations.assignee_id > staff.accounts.id
+Ref: inbox.conversation_notes.conversation_id > inbox.conversations.id
+Ref: inbox.conversation_notes.author_id > staff.accounts.id
+Ref: inbox.messages.conversation_id > inbox.conversations.id
+Ref: inbox.messages.sender_id > staff.accounts.id
+Ref: inbox.conversation_tags.conversation_id > inbox.conversations.id
+Ref: inbox.conversation_tags.tag_id > inbox.tags.id
+Ref: inventory.stock_receipts.purchase_order_id > purchasing.purchase_orders.id
+Ref: purchasing.purchase_orders.supplier_id > purchasing.suppliers.id
+Ref: purchasing.purchase_orders.approved_by > staff.accounts.id
+Ref: purchasing.purchase_order_lines.po_id > purchasing.purchase_orders.id
+Ref: purchasing.purchase_order_lines.variant_id > catalog.product_variants.id
+Ref: pricing.pricelists.shop_id - channel.shops.id
+Ref: finance.receipts.settlement_line_id - finance.settlement_lines.id
+Ref: finance.payment_vouchers.supplier_invoice_id > finance.supplier_invoices.id
+Ref: finance.supplier_invoices.supplier_id > purchasing.suppliers.id
+Ref: finance.supplier_invoices.purchase_order_id > purchasing.purchase_orders.id
+Ref: finance.settlement_statements.shop_id > channel.shops.id
+Ref: finance.settlement_lines.statement_id > finance.settlement_statements.id
+Ref: finance.settlement_lines.order_id > sales.orders.id
+Ref: assistant.documents.file_id > files.files.id
+Ref: assistant.documents.uploaded_by > staff.accounts.id
+Ref: assistant.document_chunks.document_id > assistant.documents.id
+Ref: assistant.document_roles.document_id > assistant.documents.id
+Ref: assistant.document_roles.role_id > access.roles.id
