@@ -53,7 +53,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
 
-## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#8, #9)
+## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | I4 | Danh mục mã quyền | `identity.account.view\|manage`, `identity.role.view\|manage`; docs/19 mới có hai ví dụ, cần danh mục đầy đủ | Đồng ý. Danh mục đầy đủ và quyền của vai trò có sẵn chốt ở mục 8; BE seed theo mục 8 (commerio-backend#4) |
 | I5 | Giới hạn gán quyền | Không gán vai trò CEO qua màn này; không thêm hay gỡ vai trò có quyền mình không có | Đồng ý |
 
-## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10, #11)
+## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
@@ -73,7 +73,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | M4 | Phân hệ vừa tắt ở phiên nhân viên khác | Menu của nhân viên đang đăng nhập chỉ cập nhật khi tải lại trang hoặc chọn lại công ty. BE phải chặn API của phân hệ đã tắt. Mock đang trả 403 `module_disabled` | Đồng ý |
 | M5 | Dạng bản ghi nhật ký | Theo ERD `audit.audit_logs`: `action` create/update/delete, `entity_type`, `entity_id`, `before`, `after` | Đồng ý |
 
-## 5. Sản phẩm, danh mục, thuộc tính — UC-CP-01, 02 (FE PR #30, commerio-backend#13, #14)
+## 5. Sản phẩm, danh mục, thuộc tính — UC-CP-01, 02 (FE PR #30, commerio-backend#12, #14 ảnh)
 
 ### 5.1 Quy tắc SKU (QT-11, D14, D25)
 
@@ -137,7 +137,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý |
 | P11 | Quyền mới | `catalog.product.view`, `catalog.product.manage`, `catalog.category.manage`; CEO và Admin có cả ba, Sale chỉ có view | Đồng ý |
 
-## 6. Bảng giá — UC-CP-03 (FE PR #31, commerio-backend#15)
+## 6. Bảng giá — UC-CP-03 (FE PR #31, commerio-backend#14)
 
 ### 6.1 Hợp đồng API
 
@@ -313,3 +313,87 @@ Sinh bằng `src/utils/sku.ts` của FE. BE viết test cho đúng các dòng n�
 | `AO {SEQ}` | Phần chữ cố định chỉ gồm A-Z, 0-9, "-" và "_" |
 | `AO-{SEQ:0}` | Số chữ số của {SEQ} từ 1 đến 9 |
 | `AO-{VAL}-{VAL}-{SEQ}` | Chỉ dùng {VAL} một lần |
+
+## 10. Điểm vênh phát hiện khi viết acceptance criteria (16/10/2026)
+
+Gom từ lúc viết AC cho các issue P1–P2. Cột **Đề xuất** là cách chốt Thành đề nghị; trạng thái chung: **chờ Thành duyệt**. Duyệt xong thì đổi thành "Đã chốt" và sửa các chỗ ở cột "Kéo theo".
+
+### 10.1 Mã lỗi và HTTP status
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V1 | Bản ghi công ty khác: UC-PI-02, 05, 06, 07, UC-CP-01..04, UC-IN-01, 02 ghi 403, C4 chốt 404 | Giữ 404 (C4) | Sửa đặc tả UC trong báo cáo; mock FE (`findOwned`, `ownedVariant`) đổi sang 404 |
+| V2 | Sai email hoặc mật khẩu chưa có mã | 401 `invalid_credentials`, cùng một câu cho hai trường hợp | #4, FE#2 |
+| V3 | Tài khoản bị khoá ở một công ty dùng chung `company_locked` | Thêm 403 `account_locked`; `company_locked` chỉ cho công ty bị khoá | #4, #7, FE#2 hiện hai thông báo khác nhau |
+| V4 | Status chưa ghi | `email_taken` 409 kèm `errors["ceo.email"]`; `google_account_not_found` 401; ID token Google sai 401 `google_token_invalid`; `ai_consent_required` 422; `module_has_data` 409; `role_name_taken` 409 kèm `errors.name` | #4, #7, #8, #10 |
+| V5 | Thiếu quyền và chưa chọn công ty chưa có `code` | 403 `forbidden`; 403 `company_not_selected` | #8 |
+| V6 | Không tìm thấy dùng mã riêng (`role_not_found`) hay chung | Dùng chung 404 `not_found` | mock FE |
+| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204 | Mọi issue |
+| V8 | `DELETE` thiếu `?version=` | 422 `errors.version` | Mọi API xoá |
+
+### 10.2 Xác thực và tài khoản
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V9 | `login` khi mọi công ty hoặc membership đều bị khoá | `login` vẫn 200 kèm `memberships` có trạng thái; chỉ `select-company` chặn; FE hiện mờ | #4, FE#2 |
+| V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout` | #4 |
+| V11 | Đăng nhập Google khi `google_sub` đã lưu khác `sub` mới | Từ chối 401 `google_account_not_found`; tài khoản còn mật khẩu thư mời thì vẫn phải đổi mật khẩu | #7 |
+| V12 | Nhật ký đổi mật khẩu mang `company_id` nào | Để trống, như nhật ký cấp nền tảng (D4) | #4 |
+| V13 | Đăng ký: giao dịch, bảng giá chuẩn | Tạo công ty, tài khoản, phân hệ, nhật ký trong một giao dịch, lỗi thì không còn gì. Bảng giá chuẩn: #14 thêm hàm trong `pricing/index.ts`, luồng đăng ký gọi khi pricing đã có; migration tạo cho công ty có sẵn | #4, #14 |
+| V14 | Quy tắc mã số thuế, độ dài tên | Theo `FE/src/**/schemas.ts` | #4 |
+| V15 | Mời email của tài khoản quản trị nền tảng | 422 `errors.email` | #7 |
+
+### 10.3 Vai trò, phân hệ, quản trị nền tảng
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V16 | Vai trò có sẵn: QT-05 ghi CEO, Admin, Sale; mục 8 có thêm Kho | 4 vai trò có sẵn: CEO, Admin, Sale, Nhân viên kho | Sửa QT-05, UC-PI-06 |
+| V17 | Quyền Admin: QT-08 ghi không có quyền kho, mua hàng | Theo mục 8: Admin xem tồn, đặt ngưỡng, quản lý nhà cung cấp; không lập phiếu, không giá vốn, không tài chính | Sửa QT-08 |
+| V18 | API quản trị nền tảng (UC-PI-08) chưa có trong hợp đồng | Theo mock: `GET /platform/companies`, `POST /platform/companies/:id/lock` `{ reason, version }`, `POST /platform/companies/:id/unlock` `{ version }`, `GET /platform/audit-logs`; xung đột trả 409 `version_conflict` kèm `current` (không dùng `state_conflict`) | #10, mock FE |
+| V19 | Bật/tắt phân hệ không gửi `version` | Ngoại lệ của C3: dùng `module_state_changed` như M2. Body `{ enabled, aiConsent? }`; trả `{ module, enabledModules }` | #10 |
+| V20 | UC-PI-08 bước 6 (công ty bị khoá vẫn nhận thanh toán, đơn; dừng đẩy sàn) | Kiểm ở issue của P3, P4 (#21, #23), không ở #10 | — |
+
+### 10.4 Sản phẩm, bảng giá
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V21 | D27 `attribute_values.code` chưa có trong API | `values: [{ id?, value, code? }]`; bỏ trống thì sinh từ `value` (bảng 9.2); trùng `code` trong một thuộc tính thì 422 `errors["values.<i>.code"]`; SKU dùng `code` | #12, FE#5, `sku.ts` |
+| V22 | UC-CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`, catalog lấy qua `pricing/index.ts`, làm trong #14 | #14, #19 |
+| V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
+| V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
+| V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
+| V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | BE kiểm kích thước thật khi gắn ảnh vào sản phẩm, quá 5 MB trả 422 `errors.images` | #14 |
+| V27 | Một `version` cho cả bảng giá (đổi tên làm người sửa lưới bị 409) | Chủ ý, giữ | — |
+| V28 | "Theo kênh" và "theo gian hàng" | Báo cáo dùng "theo gian hàng" | Sửa UC-CP-03, QT-12 |
+
+### 10.5 Kho
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V29 | Làm tròn giá vốn | DB `numeric(18,2)` làm tròn nửa lên; API trả số nguyên đồng | #16 |
+| V30 | `stockValue` | `onHand × avgCost`, làm tròn đồng | #16 |
+| V31 | Sự kiện dưới ngưỡng | `inventory.stock_changed` mỗi lần ghi sổ đổi `available`; `inventory.below_threshold` phát một lần khi xuống dưới ngưỡng (`alert_active` bật), lên lại ≥ ngưỡng thì reset; đặt ngưỡng khi đã dưới ngưỡng thì phát ngay | #16, #38 |
+| V32 | Số phiếu unique | Unique theo `(company_id, number)` | ERD đã sinh như vậy, ghi rõ |
+| V33 | Chưa có ngưỡng | `reorderVersion = 0`; `minQty: null` thì xoá dòng `reorder_rules` | #16 |
+| V34 | Tab Nhập hoàn khi chạy API thật | Ẩn khi `VITE_USE_MOCKS=false` tới P4 | FE#6 |
+
+### 10.6 Hạ tầng
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V35 | Kafka, Redis ở staging | Chạy bằng `deploy/compose.yaml` trên máy Oracle | #37 |
+| V36 | Chạy migration ở đâu | Runner CI chạy `drizzle-kit migrate` lên Supabase trước khi deploy | #37 |
+| V37 | Dữ liệu demo | `npm run db:seed`, chạy lại không sinh trùng | #37 |
+| V38 | Cookie refresh khi FE và API khác domain | Cùng domain: Caddy trên máy staging phục vụ FE ở `/` và API ở `/api`, HTTPS, giữ `SameSite=Strict` | #37 |
+| V39 | Retry và dead-letter | 3 lần, chờ 1 s, 5 s, 30 s; topic `<topic>.dlq`; script đẩy lại từ dlq | #38 |
+| V40 | Relay và RLS; giữ dòng outbox | Relay dùng role DB riêng có `BYPASSRLS`; dòng đã gửi giữ 7 ngày rồi xoá | #38 |
+
+### 10.7 Tài liệu và quy trình
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V41 | Đặc tả UC còn câu cũ | Sửa: UC-PI-04 bỏ nhánh quên mật khẩu (A7); UC-PI-03 lưu token theo A1, Google theo A6; UC-PI-02 bỏ chữ "Gateway"; UC-CP-02 SKU thuộc biến thể; 403 thành 404 (V1) | Báo cáo |
+| V42 | #4, FE#2 làm cả UC-PI-04 nhưng tiêu đề không ghi | Thêm UC-PI-04 vào tiêu đề | Đã sửa |
+| V43 | FE#1 đã đóng nhưng các việc A1, A2, A3 của FE chưa làm | Mở lại FE#1 đến khi đạt AC-3, 4, 5, 13 | FE#1 |
+| V44 | FE dùng Vite + React 18 + MUI, khác stack trong CLAUDE.md (Next.js 16, React 19, Tailwind v4) | Ghi quyết định và lý do vào `docs/` như CLAUDE.md yêu cầu | Khoa |
+| V45 | Mock trả 422 kiểm dữ liệu không có `code` | Mock thêm `code: validation_failed` | mock FE |
