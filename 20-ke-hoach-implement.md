@@ -45,7 +45,7 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 
 | # | Issue | Repo | Phase | Area | Size | Giao | Phụ thuộc |
 |---|---|---|---|---|---|---|---|
-| 1 | Drizzle schema + migration nhóm nền tảng (platform, auth, staff, access, audit, files) theo `docs/19` | backend | P1 | BE | M | Thành | — |
+| 1 | Drizzle schema + migration nhóm nền tảng (platform, identity, staff, access, audit, files) theo `docs/19` | backend | P1 | BE | M | Thành | — |
 | 2 | Đăng ký công ty, người đăng ký là CEO, chọn phân hệ (UC-PI-01) | backend | P1 | BE | M | Thành | 1 |
 | 3 | Đăng nhập mật khẩu, JWT + refresh token, chọn công ty (UC-PI-03) | backend | P1 | BE | M | Thành | 1 |
 | 4 | Đăng nhập Google OAuth2 | backend | P1 | BE | S | Khang | 3 |
