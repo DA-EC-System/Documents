@@ -7,10 +7,10 @@
 - [x] Chốt hợp đồng API với FE: `Documents/21` (đường dẫn, lỗi, token, danh mục quyền, bộ ví dụ SKU)
 - [x] Định dạng lỗi theo hợp đồng: commerio-backend#41
 - [x] Gửi handoff cho Khoa: `Documents/handoff/2026-10-16-hop-dong-api-cho-khoa.md`
-- [ ] Merge commerio-backend#41 khi Khang duyệt
-- [ ] **Report#33 S1:** soát ERD `nen-tang`, chốt D2–D5, D25–D26 trong `docs/19` (phải xong trước #4)
-- [ ] Merge Report#31 (ERD) và #32 (Phần 3) khi đã duyệt
-- [ ] Bật hai workflow của board: "Item added to project" (Status = Backlog), "Auto-close issue"
+- [x] Merge commerio-backend#41 (16/10)
+- [x] **Report#33 S1:** soát ERD `nen-tang`, chốt D2–D5, D25–D26 trong `docs/19` (phải xong trước #4)
+- [x] Merge Report#31 (ERD) và #32 (Phần 3) (16/10)
+- [x] Bật hai workflow của board: "Item added to project" (Status = Backlog), "Auto-close issue"
 
 ## Sprint 1 (19/10 – 1/11): P1 lõi
 
