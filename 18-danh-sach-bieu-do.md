@@ -49,7 +49,7 @@ Nguyên tắc: biểu đồ thuộc gói nào thì người giữ gói đó vẽ
 | S3 | Khang | `thanh-toan`, `tai-chinh`, `kenh` | D11, D12, D17–D24 |
 | S4 | Thành | `tong-quat` và hai bản DBML, sau S1–S3 | D1 (cả nhóm) |
 
-### Thành (PI, NO, AI, RP + phần chung)
+### Thành (PI, NO, AI, RP, thanh toán + phần chung)
 
 | # | Biểu đồ | Phần | Ưu tiên |
 |---|---|---|---|
@@ -58,10 +58,11 @@ Nguyên tắc: biểu đồ thuộc gói nào thì người giữ gói đó vẽ
 | T3 | DFD mức 2: Thanh toán (chuyển từ Khang) | 5 | 1 |
 | T4 | Package diagram 19 module | 2 | 2 |
 | T5 | Vẽ lại kiến trúc tổng thể theo `docs/17` | 3 | 2 |
-| T6 | Activity: Bán hàng → thu tiền | 2 | 3 |
 | T7 | Sequence: middleware xác thực → phân quyền → kiểm dữ liệu (`docs/16` #11) | 6 | 4 |
 | T8 | Deployment diagram | 8 | 5 |
 | T9 | CI/CD và Git Flow (tuỳ chọn) | 8 | 5 |
+| G7 | Class: Strategy + Factory cổng thanh toán (`docs/16` #9, chuyển từ Khang) | 6 | 4 |
+| G9 | Sequence: Thanh toán qua cổng (chuyển từ Khang) | 6 | 4 |
 
 ### Khoa (CP, IN, PU, SF)
 
@@ -89,11 +90,25 @@ Ngoài biểu đồ: sửa các đặc tả UC-SF lệch quy tắc nghiệp vụ
 | G4 | Activity: Đối soát tiền sàn | 2 | 3 |
 | G5 | Class: Adapter + Abstract Factory nhiều sàn (`docs/16` #1) | 6 | 4 |
 | G6 | Class: Template Method webhook (`docs/16` #4) | 6 | 4 |
-| G7 | Class: Strategy + Factory cổng thanh toán (`docs/16` #9) | 6 | 4 |
 | G8 | Sequence: Nhận đơn sàn | 6 | 4 |
-| G9 | Sequence: Thanh toán qua cổng | 6 | 4 |
+| T6 | Activity: Bán hàng → thu tiền (chuyển từ Thành) | 2 | 3 |
 
-Số hình phải vẽ: mỗi người 9 (Thành có T9 tuỳ chọn). So với bản trước: ERD chuyển thành việc soát; Khang chuyển DFD mức 2 Thanh toán cho Thành và sequence Tạo đơn từ hội thoại cho Khoa.
+Số hình phải vẽ: Thành 10 (T9 tuỳ chọn), Khang 8, Khoa 9. Ngày 16/10/2026 chuyển G7, G9 sang Thành vì Thành làm thanh toán; T6 sang Khang. So với bản trước: ERD chuyển thành việc soát; Khang chuyển DFD mức 2 Thanh toán cho Thành và sequence Tạo đơn từ hội thoại cho Khoa.
+
+### Issue trên GitHub (repo `Report`, nhãn `biểu đồ`)
+
+| Issue | Người | Gồm |
+|---|---|---|
+| Report#33 | Thành | S1, S4 |
+| Report#34 | Thành | T1, T2, T3 |
+| Report#35 | Thành | T4, T5, T8, T9 |
+| Report#36 | Thành | G7, G9, T7 |
+| Report#37 | Khang | S3, G1 |
+| Report#38 | Khang | G2, G3, G4, T6 |
+| Report#39 | Khang | G5, G6, G8 |
+| Report#40 | Khoa | S2, K1 |
+| Report#41 | Khoa | K2, K3, K4, K5 |
+| Report#42 | Khoa | K6, K7, K8, K9 |
 
 ## 4. Thứ tự và phụ thuộc
 
