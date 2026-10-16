@@ -73,6 +73,10 @@ Sinh bằng `node report/assets/erd/build_dbml.mjs` từ cùng các file `.json`
 | D24 | Webhook thô lưu chung hay riêng | Mỗi module một bảng: `channel.webhook_events`, `payment.webhook_events` | Mỗi bảng có khoá chống trùng riêng | Khang |
 | D25 | Bảng chỉ phục vụ một cột | Gộp vào bảng chính: mật khẩu, Google, cờ đổi mật khẩu vào `staff.accounts`; quy tắc SKU vào `catalog.categories`; địa chỉ vào `sales.customers`; phí sàn vào `settlement_lines.fees` (jsonb); lý do từ chối đơn mua vào `purchase_orders.status_reason` | Rà lại theo báo cáo 13/10/2026 | Cả nhóm |
 | D26 | Bảng báo cáo không yêu cầu | Bỏ `password_reset_tokens` (không có quên mật khẩu), `invitations` (thư mời chỉ là email), `stock_sync_logs`, `po_status_history` | Báo cáo chỉ đòi lịch sử trạng thái cho đơn bán | Cả nhóm |
+| D27 | Mã giá trị thuộc tính dùng cho SKU (FE P2, 16/10) | Thêm `catalog.attribute_values.code`, mặc định sinh từ giá trị (bỏ dấu, viết hoa, tối đa 6 ký tự), sửa được | Tránh hai giá trị trùng mã sau khi cắt, vd `Xanh navy` và `Xanh nhạt` |
+| D28 | Phiếu xuất lập tay (FE K4, 16/10) | `inventory.stock_issues.kind` (`manual`, `order`); thêm `note`, `created_by` cho phiếu nhập và phiếu xuất | Xuất hàng hỏng, mất, kiểm kê lệch; phiếu tay bắt buộc ghi lý do |
+| D29 | Bảng giá theo gian hàng (FE G3, 16/10) | `pricing.pricelists.shop_id` unique | Mỗi gian hàng tối đa một bảng giá |
+| D30 | Khoá lạc quan (FE C3, 16/10) | Giữ quy ước sẵn có: bảng sửa được có `version`, không vẽ; API gửi `version`, lệch trả 409 `version_conflict` | Hợp đồng API ở `Documents/21` |
 
 ## 3. Chỗ chưa vẽ được, cần nguồn
 
