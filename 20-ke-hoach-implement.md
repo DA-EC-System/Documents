@@ -43,73 +43,64 @@ P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 
 ## 3. Danh sách issue
 
-| # | Issue | Repo | Phase | Area | Size | Giao | Phụ thuộc |
-|---|---|---|---|---|---|---|---|
-| 1 | Drizzle schema + migration nhóm nền tảng (platform, identity, staff, access, audit, files) theo `docs/19` | backend | P1 | BE | M | Thành | — |
-| 2 | Đăng ký công ty, người đăng ký là CEO, chọn phân hệ (UC-PI-01) | backend | P1 | BE | M | Thành | 1 |
-| 3 | Đăng nhập mật khẩu, JWT + refresh token, chọn công ty (UC-PI-03) | backend | P1 | BE | M | Thành | 1 |
-| 4 | Đăng nhập Google OAuth2 | backend | P1 | BE | S | Khang | 3 |
-| 5 | Middleware phân quyền, vai trò tuỳ biến, RLS theo `company_id` (UC-PI-06) | backend | P1 | BE | L | Thành | 3 |
-| 6 | Mời nhân viên, khoá tài khoản theo công ty (UC-PI-05) | backend | P1 | BE | M | Khang | 5 |
-| 7 | Bật phân hệ tuỳ chọn; quản trị nền tảng khoá công ty (UC-PI-02, UC-PI-08) | backend | P1 | BE | M | Khang | 5 |
-| 8 | Nhật ký thao tác (UC-PI-07) | backend | P1 | BE | S | Khang | 5 |
-| 9 | Khung Admin: layout, login, route theo quyền (theo `FE/PLAN.md`) | FE | P1 | FE | M | Khoa | — |
-| 9b | Màn hình đăng ký công ty và đăng nhập (FE#2) | FE | P1 | FE | M | Khoa | 2, 3, 9 |
-| 10 | Drizzle schema + migration catalog, pricing, inventory | backend | P2 | BE | M | Thành | 1 |
-| 11 | Danh mục, thuộc tính, sản phẩm, biến thể, SKU tự sinh (UC-CP-01, UC-CP-02) | backend | P2 | BE | L | Thành | 5, 10 |
-| 12 | Ảnh sản phẩm qua module files (presigned URL) | backend | P2 | BE | S | Khang | 11 |
-| 13 | Bảng giá chuẩn và giá theo gian hàng (UC-CP-03) | backend | P2 | BE | M | Khang | 11 |
-| 14 | Tồn kho, phiếu nhập/xuất, giá vốn bình quân, ngưỡng tồn (UC-IN-01..03) | backend | P2 | BE | L | Thành | 11 |
-| 15 | Drizzle schema + migration channel | backend | P3 | BE | S | Khang | 1 |
-| 16 | Sàn giả lập theo định dạng API TikTok Shop (OAuth, đơn, tồn, webhook) | backend | P3 | BE | L | Khang | — |
-| 17 | Kết nối gian hàng qua OAuth, nhiều gian hàng mỗi công ty (UC-CH-01) | backend | P3 | BE | M | Khang | 5, 15, 16 |
-| 18 | Ghép SKU, đẩy sản phẩm và giá lên sàn (UC-CH-02) | backend | P3 | BE | M | Khang | 11, 13, 17 |
-| 19 | Kéo đơn từ sàn: webhook, tác vụ vét bù, chống trùng (UC-SF-03) | backend | P3 | BE | M | Khang | 17, 22, 36 |
-| 20 | Đẩy tồn lên sàn khi tồn đổi (worker, outbox, Kafka) | backend | P3 | BE | M | Khang | 14, 18, 36 |
-| 21 | Drizzle schema + migration sales, fulfillment, payment, finance | backend | P4 | BE | M | Thành | 1 |
-| 22 | Hồ sơ khách, tạo đơn tay, giữ hàng khi xác nhận (UC-SF-01, 02, 04) | backend | P4 | BE | L | Khang | 14, 21 |
-| 23 | Duyệt đơn theo State Machine, nhặt/đóng gói theo lô, xuất kho (UC-SF-06..09) | backend | P4 | BE | L | Khang | 22 |
-| 24 | Tạo mã QR/link VNPay, MoMo, ZaloPay, VietQR trên sandbox (UC-PF-01) | backend | P4 | BE | L | Thành | 22 |
-| 25 | Webhook thanh toán, phiếu thu, chống trùng giao dịch (UC-PF-02) | backend | P4 | BE | M | Thành | 24 |
-| 26 | Hoá đơn tự sinh khi xuất kho; COD; phiếu chi, hoàn tiền (UC-PF-03..05) | backend | P4 | BE | M | Thành | 23, 25 |
-| 27 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | backend | P5 | BE | L | Thành | 23, 26 |
-| 28 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09) | backend | P5 | BE | M | Thành | 19, 26 |
-| 29 | Trợ lý AI hỏi số liệu theo quyền người hỏi (UC-AI-01) | backend | P6 | BE | L | Khang | 27 |
-| 30 | Tài liệu nội bộ cho trợ lý: tải lên, cắt đoạn, pgvector (UC-AI-02) | backend | P6 | BE | M | Khang | 29 |
-| 31 | Thông báo thời gian thực qua SSE (UC-NO-01) | backend | Sau | BE | M | Thành | 5 |
-| 32 | Hộp thư chung, tạo đơn từ hội thoại (UC-IB-*) | backend | Sau | BE | L | Khang | 22, 24 |
-| 33 | Mua hàng: nhà cung cấp, đơn mua, duyệt, nhận hàng (UC-PU-*) | backend | Sau | BE | L | Khang | 14 |
-| 34 | Kubernetes manifest, dashboard Prometheus + Grafana (compose, Dockerfile, CI đã có) | backend | Sau | Infra | M | Thành | 35, 36 |
-| 35 | Staging: CI build image, đẩy GHCR, deploy nhánh develop, dữ liệu demo (#37) | backend | P1 | Infra | M | Thành | 1, 3 |
-| 36 | Outbox và Kafka: relay trong worker, consumer chống trùng (#38) | backend | P2 | Infra | M | Thành | 1 |
+Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc nhỏ cùng tính năng, việc lớn (L) để riêng, không gộp việc của hai người. Một issue có thể có nhiều PR: PR giữa chừng ghi `Part of #x`, PR cuối ghi `Closes #x`. Số dưới đây là số issue trên GitHub.
 
+### Backend (`commerio-backend`, 24 issue)
 
-## 3b. Issue FE và QA (Khoa, repo `FE`)
+| Issue | Nội dung | Phase | Size | Giao | Phụ thuộc |
+|---|---|---|---|---|---|
+| #4 | Schema nền tảng, đăng ký công ty, đăng nhập (UC-PI-01, 03) | P1 | L | Thành | — |
+| #8 | Phân quyền: vai trò tuỳ biến, middleware RBAC, RLS (UC-PI-06) | P1 | L | Thành | 4 |
+| #37 | Staging: build image, đẩy GHCR, deploy nhánh develop, dữ liệu demo | P1 | M | Thành | 4 |
+| #7 | Đăng nhập Google, mời nhân viên, khoá tài khoản (UC-PI-05) | P1 | L | Khang | 4, 8 |
+| #10 | Bật phân hệ, khoá công ty, nhật ký thao tác (UC-PI-02, 07, 08) | P1 | L | Khang | 8 |
+| #12 | Schema sản phẩm, giá, kho; danh mục, sản phẩm, biến thể, SKU (UC-CP-01, 02) | P2 | L | Thành | 4, 8 |
+| #16 | Tồn kho, phiếu nhập/xuất, giá vốn, ngưỡng tồn (UC-IN-01..03) | P2 | L | Thành | 12 |
+| #38 | Outbox và Kafka: relay trong worker, consumer chống trùng | P2 | M | Thành | 4 |
+| #14 | Ảnh sản phẩm và bảng giá (UC-CP-03) | P2 | L | Khang | 12 |
+| #17 | Schema channel và sàn giả lập theo API TikTok Shop | P3 | L | Khang | 4 |
+| #19 | Kết nối gian hàng, ghép SKU, đẩy sản phẩm và giá (UC-CH-01, 02) | P3 | L | Khang | 8, 12, 14, 17 |
+| #21 | Kéo đơn từ sàn và đẩy tồn lên sàn (UC-SF-03) | P3 | L | Khang | 16, 19, 24, 38 |
+| #23 | Schema bán hàng và thanh toán; mã QR/link 4 cổng sandbox (UC-PF-01) | P4 | L | Thành | 4, 24 (phần QR) |
+| #27 | Webhook thanh toán, phiếu thu, hoá đơn, COD, hoàn tiền (UC-PF-02..05) | P4 | L | Thành | 23, 25 |
+| #24 | Hồ sơ khách, tạo đơn tay, giữ hàng (UC-SF-01, 02, 04) | P4 | L | Khang | 16, 23 (phần schema) |
+| #25 | Duyệt đơn theo State Machine, lô nhặt/đóng gói, xuất kho (UC-SF-06..09) | P4 | L | Khang | 24 |
+| #29 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | P5 | L | Thành | 25, 27 |
+| #30 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09) | P5 | M | Thành | 21, 27 |
+| #31 | Trợ lý AI hỏi số liệu theo quyền (UC-AI-01) | P6 | L | Khang | 29 |
+| #32 | Tài liệu nội bộ cho trợ lý, pgvector (UC-AI-02) | P6 | M | Khang | 31 |
+| #33 | Thông báo thời gian thực qua SSE (UC-NO-01) | Sau | M | Thành | 8, 38 |
+| #36 | Kubernetes manifest, dashboard Prometheus + Grafana | Sau | M | Thành | 37, 38 |
+| #34 | Hộp thư chung, tạo đơn từ hội thoại (UC-IB-*) | Sau | L | Khang | 23, 24 |
+| #35 | Mua hàng: nhà cung cấp, đơn mua, duyệt, nhận hàng (UC-PU-*) | Sau | L | Khang | 16 |
+
+Đã xong ngoài danh sách: Swagger (PR #40), đổi module `auth` thành `identity` (PR #39).
+
+## 3b. FE và QA (Khoa, repo `FE`, 16 issue)
 
 | Issue | Nội dung | Phase | Backend |
 |---|---|---|---|
 | FE#1 | Khung Admin, đăng nhập, route theo quyền | P1 | — |
-| FE#2 | Màn hình đăng ký công ty và đăng nhập | P1 | #5, #6, #7 |
-| FE#3 | Quản lý nhân viên và vai trò | P1 | #8, #9 |
-| FE#4 | Cài đặt công ty và nhật ký thao tác | P1 | #10, #11 |
-| FE#5 | Sản phẩm: danh mục, thuộc tính, biến thể, ảnh | P2 | #13, #14 |
-| FE#6 | Bảng giá | P2 | #15 |
-| FE#7 | Kho: tồn, phiếu nhập/xuất, ngưỡng | P2 | #16 |
-| FE#8 | Gian hàng và ghép SKU | P3 | #19, #20 |
-| FE#9 | Khách hàng và tạo đơn | P4 | #24 |
+| FE#2 | Màn hình đăng ký công ty và đăng nhập | P1 | #4, #7 |
+| FE#3 | Nhân viên, vai trò, cài đặt công ty, nhật ký | P1 | #7, #8, #10 |
+| FE#5 | Sản phẩm: danh mục, thuộc tính, biến thể, ảnh | P2 | #12, #14 |
+| FE#6 | Bảng giá và kho | P2 | #14, #16 |
+| FE#8 | Gian hàng và ghép SKU | P3 | #19 |
+| FE#9 | Khách hàng, tạo đơn, mã thanh toán | P4 | #23, #24 |
 | FE#10 | Duyệt đơn, lô nhặt, xuất kho | P4 | #25 |
-| FE#11 | Thanh toán: mã QR/link, cấu hình cổng | P4 | #26 |
-| FE#12 | Tài chính: hoá đơn, phiếu thu/chi, COD, hoàn tiền | P4 | #27, #28 |
+| FE#12 | Tài chính: hoá đơn, phiếu thu/chi, COD, hoàn tiền | P4 | #27 |
 | FE#13 | Bảng tổng quan doanh số, đối soát | P5 | #29, #30 |
 | FE#14 | Trợ lý AI: khung chat, tài liệu | P6 | #31, #32 |
-| FE#15–17 | Thông báo, hộp thư, mua hàng | Sau | #33, #34, #35 |
-| FE#18–23 | QA mỗi phase P1–P6: acceptance criteria, E2E Cypress, nghiệm thu | P1–P6 | các issue của phase |
+| FE#15 | Thông báo và hộp thư chung | Sau | #33, #34 |
+| FE#17 | Mua hàng | Sau | #35 |
+| FE#18–21 | QA P1, P2, P3, P4: acceptance criteria, E2E Cypress, nghiệm thu | P1–P4 | các issue của phase |
+| FE#22 | QA P5 và P6 | P5 | #29–#32 |
 
-Số hiệu backend ở bảng này là số issue trên GitHub (`commerio-backend#…`); cột "#" ở mục 3 là số thứ tự trong kế hoạch.
+## 3c. Biểu đồ (repo `Report`, 10 issue)
 
-Tổng (điểm S=1, M=2, L=3): Thành 17 issue / 39 điểm, Khang 18 issue / 38 điểm, Khoa 23 issue FE và QA. P1: Thành 5, Khang 4, Khoa 5.
+Gộp 31 task của `docs/18` thành 10 issue, nhãn `biểu đồ`: Thành Report#33–#36, Khang #37–#39, Khoa #40–#42. Ba issue soát ERD + DFD (#33, #34, #37, #40) ở Sprint 1. Bảng chi tiết ở `docs/18` mục 3.
 
-Chia lại 15/10/2026: Thành làm trưởng nhóm, thanh toán và DevOps, nhận phần nặng hơn một chút. Theo phase: P1 Thành 11 / Khang 6 điểm; P2–P3 song song Thành 10 / Khang 15; P4 Thành 9 (schema, thanh toán, tài chính) / Khang 6 (đơn, duyệt đơn); P5 Thành 5; P6 Khang 5; Sau Thành 4 / Khang 6.
+Tổng: Thành 12 issue code + 4 biểu đồ, Khang 12 + 3, Khoa 16 + 3.
 
 ## 4. Database dùng chung trong lúc phát triển
 
