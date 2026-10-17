@@ -33,7 +33,7 @@
 
 - [ ] **#37 Staging**
   - [ ] Đăng ký Oracle Cloud, tạo máy ARM 2 OCPU, 12 GB
-  - [ ] Tạo project Supabase làm database staging
+  - [x] Tạo project Supabase làm database staging (17/10, `commerio-staging`, Singapore, PostgreSQL 17, tắt Data API; đã chạy migration 0000–0003 bằng `npm run db:migrate:staging`, migration chưa merge: nếu review đổi migration thì xoá schema và chạy lại)
   - [ ] GitHub Actions build image arm64, đẩy GHCR, SSH deploy, nạp dữ liệu demo
   - [ ] Khoa nối FE vào staging (`VITE_USE_MOCKS=false`), kiểm luồng P1 chạy thật
 - [ ] **#12 Schema sản phẩm, giá, kho; danh mục, thuộc tính, sản phẩm, biến thể, SKU**
