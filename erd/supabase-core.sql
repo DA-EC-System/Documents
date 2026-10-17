@@ -162,7 +162,7 @@ create table if not exists "sales"."customer_identities" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
-  unique (company_id, external_user_id),
+  unique (company_id, channel_kind, external_user_id),
   foreign key (customer_id) references "sales"."customers" (id)
 );
 create index if not exists customer_identities_customer_id_idx on "sales"."customer_identities" (customer_id);
@@ -192,6 +192,9 @@ create table if not exists "sales"."orders" (
   version integer not null default 1,
   primary key (id),
   unique (company_id, code),
+  unique (company_id, shop_id, external_order_id),
+  check (source = 'marketplace' or payment_method is not null),
+  check (source <> 'marketplace' or (shop_id is not null and external_order_id is not null)),
   foreign key (customer_id) references "sales"."customers" (id)
 );
 create index if not exists orders_customer_id_idx on "sales"."orders" (customer_id);
@@ -292,12 +295,15 @@ create table if not exists "inventory"."stock_receipts" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
-  unique (company_id, number)
+  unique (company_id, number),
+  check ((kind = 'purchase') = (purchase_order_id is not null)),
+  check ((kind = 'delivery_return') = (order_id is not null))
 );
 create index if not exists stock_receipts_purchase_order_id_idx on "inventory"."stock_receipts" (purchase_order_id);
 create index if not exists stock_receipts_order_id_idx on "inventory"."stock_receipts" (order_id);
 create index if not exists stock_receipts_created_by_idx on "inventory"."stock_receipts" (created_by);
 create index if not exists stock_receipts_posted_by_idx on "inventory"."stock_receipts" (posted_by);
+create unique index if not exists stock_receipts_one_return_per_order on "inventory"."stock_receipts" (order_id) where kind = 'delivery_return' and status <> 'cancelled';
 alter table "inventory"."stock_receipts" enable row level security;
 drop policy if exists company_isolation on "inventory"."stock_receipts";
 create policy company_isolation on "inventory"."stock_receipts" using (company_id = nullif(current_setting('app.company_id', true), '')::uuid);
@@ -356,11 +362,12 @@ create table if not exists "inventory"."stock_issues" (
   version integer not null default 1,
   primary key (id),
   unique (company_id, number),
-  unique (order_id)
+  check ((kind = 'order') = (order_id is not null))
 );
 create index if not exists stock_issues_order_id_idx on "inventory"."stock_issues" (order_id);
 create index if not exists stock_issues_created_by_idx on "inventory"."stock_issues" (created_by);
 create index if not exists stock_issues_posted_by_idx on "inventory"."stock_issues" (posted_by);
+create unique index if not exists stock_issues_one_per_order on "inventory"."stock_issues" (order_id) where status <> 'cancelled';
 alter table "inventory"."stock_issues" enable row level security;
 drop policy if exists company_isolation on "inventory"."stock_issues";
 create policy company_isolation on "inventory"."stock_issues" using (company_id = nullif(current_setting('app.company_id', true), '')::uuid);
@@ -389,6 +396,7 @@ create table if not exists "inventory"."stock_moves" (
   id bigint generated always as identity not null,
   variant_id uuid,
   qty_change integer,
+  on_hand_after integer,
   receipt_line_id uuid,
   issue_line_id uuid,
   unit_cost numeric(18,2),
@@ -397,6 +405,7 @@ create table if not exists "inventory"."stock_moves" (
   created_at timestamptz not null default now(),
   primary key (id),
   check (qty_change <> 0),
+  check (on_hand_after >= 0),
   check (num_nonnulls(receipt_line_id, issue_line_id) = 1),
   foreign key (receipt_line_id) references "inventory"."stock_receipt_lines" (id),
   foreign key (issue_line_id) references "inventory"."stock_issue_lines" (id)
@@ -419,6 +428,7 @@ create table if not exists "inventory"."reservations" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
+  unique (company_id, order_id, variant_id),
   check (quantity > 0)
 );
 create index if not exists reservations_order_id_idx on "inventory"."reservations" (order_id);
@@ -739,6 +749,8 @@ create table if not exists "catalog"."attribute_values" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
+  unique (company_id, attribute_id, value),
+  unique (company_id, attribute_id, code),
   foreign key (attribute_id) references "catalog"."attributes" (id)
 );
 create index if not exists attribute_values_attribute_id_idx on "catalog"."attribute_values" (attribute_id);
@@ -773,9 +785,11 @@ create table if not exists "pricing"."pricelists" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
-  unique (shop_id)
+  unique (shop_id),
+  check ((type = 'channel') = (shop_id is not null))
 );
 create index if not exists pricelists_shop_id_idx on "pricing"."pricelists" (shop_id);
+create unique index if not exists pricelists_one_standard_per_company on "pricing"."pricelists" (company_id) where type = 'standard';
 alter table "pricing"."pricelists" enable row level security;
 drop policy if exists company_isolation on "pricing"."pricelists";
 create policy company_isolation on "pricing"."pricelists" using (company_id = nullif(current_setting('app.company_id', true), '')::uuid);
@@ -790,6 +804,7 @@ create table if not exists "pricing"."pricelist_items" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
+  unique (company_id, pricelist_id, variant_id),
   check (price >= 0),
   foreign key (pricelist_id) references "pricing"."pricelists" (id)
 );

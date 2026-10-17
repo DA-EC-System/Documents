@@ -207,8 +207,12 @@ Table sales.customer_identities [headercolor: #2F5D8A] {
   id uuid [pk, not null]
   customer_id uuid
   channel_kind channel_kind
-  external_user_id text [unique]
+  external_user_id text
   display_name text
+
+  indexes {
+    (channel_kind, external_user_id) [unique]
+  }
 }
 
 Table sales.customers [headercolor: #2F5D8A] {
@@ -236,6 +240,10 @@ Table sales.orders [headercolor: #2F5D8A] {
   shipping_fee numeric(18,2)
   total numeric(18,2)
   cancel_reason text
+
+  indexes {
+    (shop_id, external_order_id) [unique]
+  }
 }
 
 Table sales.order_lines [headercolor: #2F5D8A] {
@@ -304,6 +312,7 @@ Table inventory.stock_moves [headercolor: #4E9A57] {
   id bigint [pk, not null]
   variant_id uuid
   qty_change integer
+  on_hand_after integer
   receipt_line_id uuid
   issue_line_id uuid
   unit_cost numeric(18,2)
@@ -314,7 +323,7 @@ Table inventory.stock_issues [headercolor: #4E9A57] {
   id uuid [pk, not null]
   number text [unique]
   kind issue_kind
-  order_id uuid [unique]
+  order_id uuid
   status doc_status
   note text
   created_by uuid
@@ -336,6 +345,10 @@ Table inventory.reservations [headercolor: #4E9A57] {
   variant_id uuid
   quantity integer
   status reservation_status
+
+  indexes {
+    (order_id, variant_id) [unique]
+  }
 }
 
 Table inventory.reorder_rules [headercolor: #4E9A57] {
@@ -514,6 +527,11 @@ Table catalog.attribute_values [headercolor: #3A6EA5] {
   attribute_id uuid
   value text
   code text
+
+  indexes {
+    (attribute_id, value) [unique]
+    (attribute_id, code) [unique]
+  }
 }
 
 Table pricing.pricelists [headercolor: #B8860B] {
@@ -528,6 +546,10 @@ Table pricing.pricelist_items [headercolor: #B8860B] {
   pricelist_id uuid
   variant_id uuid
   price numeric(18,2)
+
+  indexes {
+    (pricelist_id, variant_id) [unique]
+  }
 }
 
 Table finance.sales_invoices [headercolor: #B04A4A] {
@@ -739,7 +761,7 @@ Ref: inventory.stock_levels.variant_id - catalog.product_variants.id
 Ref: inventory.stock_moves.variant_id > catalog.product_variants.id
 Ref: inventory.stock_moves.receipt_line_id > inventory.stock_receipt_lines.id
 Ref: inventory.stock_moves.issue_line_id > inventory.stock_issue_lines.id
-Ref: inventory.stock_issues.order_id - sales.orders.id
+Ref: inventory.stock_issues.order_id > sales.orders.id
 Ref: inventory.stock_issues.created_by > staff.accounts.id
 Ref: inventory.stock_issues.posted_by > staff.accounts.id
 Ref: inventory.stock_issue_lines.issue_id > inventory.stock_issues.id
