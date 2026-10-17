@@ -188,6 +188,7 @@ Table purchasing.purchase_orders [headercolor: #C46A1B] {
   status_reason text
   source po_source
   total numeric(18,2)
+  created_by uuid
   approved_by uuid
   approved_at timestamptz
 }
@@ -409,6 +410,7 @@ Ref: inbox.conversation_tags.conversation_id > inbox.conversations.id
 Ref: inbox.conversation_tags.tag_id > inbox.tags.id
 Ref: inventory.stock_receipts.purchase_order_id > purchasing.purchase_orders.id
 Ref: purchasing.purchase_orders.supplier_id > purchasing.suppliers.id
+Ref: purchasing.purchase_orders.created_by > staff.accounts.id
 Ref: purchasing.purchase_orders.approved_by > staff.accounts.id
 Ref: purchasing.purchase_order_lines.po_id > purchasing.purchase_orders.id
 Ref: purchasing.purchase_order_lines.variant_id > catalog.product_variants.id

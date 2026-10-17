@@ -278,6 +278,7 @@ create table if not exists "purchasing"."purchase_orders" (
   status_reason text,
   source public.po_source,
   total numeric(18,2),
+  created_by uuid,
   approved_by uuid,
   approved_at timestamptz,
   company_id uuid not null,
@@ -286,9 +287,11 @@ create table if not exists "purchasing"."purchase_orders" (
   version integer not null default 1,
   primary key (id),
   unique (company_id, code),
+  check (status in ('draft', 'cancelled') or supplier_id is not null),
   foreign key (supplier_id) references "purchasing"."suppliers" (id)
 );
 create index if not exists purchase_orders_supplier_id_idx on "purchasing"."purchase_orders" (supplier_id);
+create index if not exists purchase_orders_created_by_idx on "purchasing"."purchase_orders" (created_by);
 create index if not exists purchase_orders_approved_by_idx on "purchasing"."purchase_orders" (approved_by);
 alter table "purchasing"."purchase_orders" enable row level security;
 drop policy if exists company_isolation on "purchasing"."purchase_orders";
@@ -306,7 +309,8 @@ create table if not exists "purchasing"."purchase_order_lines" (
   updated_at timestamptz not null default now(),
   version integer not null default 1,
   primary key (id),
-  check (ordered_qty > 0),
+  check (ordered_qty is null or ordered_qty > 0),
+  check (unit_price is null or unit_price >= 0),
   check (received_qty >= 0),
   foreign key (po_id) references "purchasing"."purchase_orders" (id)
 );

@@ -52,17 +52,17 @@ Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` tr
 | D3 | Tài khoản Quản trị nền tảng lưu ở đâu | Cờ `staff.accounts.is_platform_admin` | Ít bảng nhất; tài khoản tạo bằng seed (Q7) | Thành, đã chốt 16/10/2026 |
 | D4 | Nhật ký cấp nền tảng | Chung bảng `audit.audit_logs`, `company_id` để trống; chính sách RLS riêng cho dòng này | Báo cáo không đòi bảng nhật ký riêng cho nền tảng | Thành, đã chốt 16/10/2026 |
 | D5 | Khoá tài khoản theo công ty hay toàn cục | Theo công ty: `staff.memberships.status` | UC-PI-03, UC-PI-05 khoá "ở công ty" | Thành, đã chốt 16/10/2026 |
-| D6 | Tồn là sổ cái hay biến đếm | Cả hai: `stock_moves` là sổ cái, `stock_levels` là số tổng có `CHECK` không âm, khoá dòng khi giữ hàng | `docs/03` mục 1.3 cho phép bảng tổng; `cong-nghe.tex` cần khoá dòng tồn | Khoa |
-| D7 | Bảng vị trí kho | Bỏ. `stock_moves.qty_change` mang dấu; nối về dòng phiếu bằng hai khoá ngoại, đúng một khoá có giá trị | QT-13: mỗi công ty một kho | Khoa |
-| D8 | Giữ hàng có hạn không | Không có `expires_at`; giữ khi xác nhận đơn | QT-14, `cong-nghe.tex`; giỏ hàng đã bỏ | Khoa |
-| D9 | Trừ tồn lúc nhặt (UC-SF-07) hay lúc xuất kho (UC-SF-08) | Lúc xuất kho. **UC-SF-07 cần sửa** | Nhặt hàng chưa rời kho | Khoa |
-| D10 | Trạng thái đơn nằm ở `sales` hay `fulfillment` | Cột `status`, `is_short_stock` trên `sales.orders`; lịch sử ở `fulfillment.order_status_history`. Chỉ module fulfillment được đổi cột này | Bớt một bảng 1–1; vẫn giữ một cửa chuyển trạng thái | Khoa |
-| D11 | Trả trước hay COD đặt ở đâu | `sales.orders.payment_method`; trạng thái tiền ở `payment.order_payments` | Sale chọn lúc tạo đơn; trạng thái tiền theo QT-34 thuộc payment | Khoa, Khang |
-| D12 | Định danh khách trên từng kênh | `sales.customer_identities`, dùng chung cho đơn sàn và hộp thư | Cả nhập đơn sàn lẫn hộp thư cần | Khoa, Khang |
-| D13 | Đợt nhận hàng (purchasing) trùng phiếu nhập (inventory) | Bỏ bảng đợt nhận; `stock_receipts.purchase_order_id`, cộng `received_qty` trên dòng đơn mua | Tránh hai bảng cùng một việc | Khoa |
-| D14 | Quy tắc SKU theo "loại sản phẩm" hay danh mục | Theo danh mục: `sku_rules.category_id` UQ | UC-CP-02 | Khoa |
-| D15 | "Kênh" trong giá theo kênh | Gian hàng: `pricelists.shop_id` | Giá trên mỗi gian hàng sàn có thể khác nhau | Khoa |
-| D16 | Danh mục có cây cha–con không | Không, danh mục phẳng | Không nguồn nào yêu cầu cây | Khoa |
+| D6 | Tồn là sổ cái hay biến đếm | Cả hai: `stock_moves` là sổ cái, `stock_levels` là số tổng có `CHECK` không âm, khoá dòng khi giữ hàng | `docs/03` mục 1.3 cho phép bảng tổng; `cong-nghe.tex` cần khoá dòng tồn | Khoa, đã chốt 17/10/2026 |
+| D7 | Bảng vị trí kho | Bỏ. `stock_moves.qty_change` mang dấu; nối về dòng phiếu bằng hai khoá ngoại, đúng một khoá có giá trị | QT-13: mỗi công ty một kho | Khoa, đã chốt 17/10/2026 |
+| D8 | Giữ hàng có hạn không | Không có `expires_at`; giữ khi xác nhận đơn | QT-14, `cong-nghe.tex`; giỏ hàng đã bỏ | Khoa, đã chốt 17/10/2026 |
+| D9 | Trừ tồn lúc nhặt (UC-SF-07) hay lúc xuất kho (UC-SF-08) | Lúc xuất kho: phiếu xuất giảm cả `on_hand` lẫn `reserved`. **UC-SF-07 cần sửa** (mục 4) | Nhặt hàng chưa rời kho | Khoa, đã chốt 17/10/2026 |
+| D10 | Trạng thái đơn nằm ở `sales` hay `fulfillment` | Cột `status`, `is_short_stock` trên `sales.orders`; lịch sử ở `fulfillment.order_status_history`. Chỉ module fulfillment được đổi cột này | Bớt một bảng 1–1; vẫn giữ một cửa chuyển trạng thái | Khoa, đã chốt 17/10/2026 |
+| D11 | Trả trước hay COD đặt ở đâu | `sales.orders.payment_method`; trạng thái tiền ở `payment.order_payments`. Đơn sàn để trống, đơn hộp thư và đơn tạo tay bắt buộc có (CHECK) | Sale chọn lúc tạo đơn; trạng thái tiền theo QT-34 thuộc payment | Khoa, đã chốt 17/10/2026; chờ Khang |
+| D12 | Định danh khách trên từng kênh | `sales.customer_identities`, dùng chung cho đơn sàn và hộp thư. Duy nhất theo (`channel_kind`, `external_user_id`) trong công ty, không theo riêng `external_user_id` | Cả nhập đơn sàn lẫn hộp thư cần | Khoa, đã chốt 17/10/2026; chờ Khang |
+| D13 | Đợt nhận hàng (purchasing) trùng phiếu nhập (inventory) | Bỏ bảng đợt nhận; `stock_receipts.purchase_order_id`, cộng `received_qty` trên dòng đơn mua | Tránh hai bảng cùng một việc | Khoa, đã chốt 17/10/2026 |
+| D14 | Quy tắc SKU theo "loại sản phẩm" hay danh mục | Theo danh mục: `categories.sku_pattern`, `sku_next_seq` (gộp theo D25). Lấy số thứ tự phải khoá dòng danh mục (`select ... for update`) để hai người tạo cùng lúc không trùng SKU | UC-CP-02 | Khoa, đã chốt 17/10/2026 |
+| D15 | "Kênh" trong giá theo kênh | Gian hàng: `pricelists.shop_id` (D29). Bảng giá `channel` bắt buộc có gian hàng, `standard` thì không (CHECK); mỗi công ty đúng một bảng giá `standard` | Giá trên mỗi gian hàng sàn có thể khác nhau | Khoa, đã chốt 17/10/2026 |
+| D16 | Danh mục có cây cha–con không | Không, danh mục phẳng | Không nguồn nào yêu cầu cây | Khoa, đã chốt 17/10/2026 |
 | D17 | Trạng thái hoá đơn | `posted`, `reversed` | Hoá đơn tự sinh khi xuất kho (QT-39); trạng thái tiền ở payment | Khang |
 | D18 | Phiếu thu trỏ về hoá đơn hay đơn | Về đơn (`receipts.order_id`) | Đơn trả trước được trả trước khi có hoá đơn | Khang |
 | D19 | Trạng thái giao dịch cổng | `pending`, `succeeded`, `failed`, `needs_review`; bỏ `authorized`, `refunded` | Hoàn tiền bằng chuyển khoản tay + phiếu chi (Q18, QT-41) | Khang |
@@ -77,6 +77,14 @@ Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` tr
 | D28 | Phiếu xuất lập tay (FE K4, 16/10) | `inventory.stock_issues.kind` (`manual`, `order`); thêm `note`, `created_by` cho phiếu nhập và phiếu xuất | Xuất hàng hỏng, mất, kiểm kê lệch; phiếu tay bắt buộc ghi lý do |
 | D29 | Bảng giá theo gian hàng (FE G3, 16/10) | `pricing.pricelists.shop_id` unique | Mỗi gian hàng tối đa một bảng giá |
 | D30 | Khoá lạc quan (FE C3, 16/10) | Giữ quy ước sẵn có: bảng sửa được có `version`, không vẽ; API gửi `version`, lệch trả 409 `version_conflict` | Hợp đồng API ở `Documents/21` |
+| D31 | Đơn mua nháp tự sinh khi tồn dưới ngưỡng (QT-20, soát S2 17/10) | `purchase_order_lines.ordered_qty`, `unit_price` và `purchase_orders.supplier_id` được để trống khi đơn còn `draft`. Gửi duyệt thì bắt buộc đủ: kiểm ở tầng ứng dụng, riêng `supplier_id` có CHECK theo `status` | QT-20 để trống số lượng; biến thể chưa nhập lần nào thì không có nhà cung cấp để điền sẵn | Khoa, đã chốt 17/10/2026 |
+| D32 | Chống trùng đơn sàn (soát S2) | UQ `sales.orders` (`shop_id`, `external_order_id`); đơn sàn bắt buộc có hai cột này (CHECK) | Webhook gửi lặp không tạo đơn đôi (`docs/16` #4) | Khoa, đã chốt 17/10/2026 |
+| D33 | Một biến thể hai giá trong một bảng giá (soát S2) | UQ `pricelist_items` (`pricelist_id`, `variant_id`) | Giá bán phải xác định duy nhất | Khoa, đã chốt 17/10/2026 |
+| D34 | Phiếu kho khớp với loại phiếu (soát S2) | CHECK: phiếu nhập `purchase` ⇔ có `purchase_order_id`, `delivery_return` ⇔ có `order_id`, `manual` không có cả hai; phiếu xuất `order` ⇔ có `order_id` | Chặn phiếu nhập hoàn không trỏ về đơn | Khoa, đã chốt 17/10/2026 |
+| D35 | Huỷ phiếu xuất của đơn rồi lập lại (soát S2) | Bỏ UQ `stock_issues.order_id`, thay bằng UQ một phần `where status <> 'cancelled'`. Phiếu nhập hoàn cũng tối đa một phiếu chưa huỷ mỗi đơn (QT-31) | UQ cả phiếu đã huỷ thì đơn không bao giờ xuất lại được | Khoa, đã chốt 17/10/2026 |
+| D36 | Mã giá trị thuộc tính trùng (soát S2, bổ sung D27) | UQ `attribute_values` (`attribute_id`, `value`) và (`attribute_id`, `code`) | D27 thêm `code` để tránh trùng nhưng chưa có ràng buộc | Khoa, đã chốt 17/10/2026 |
+| D37 | Ai lập đơn mua (soát S2) | Thêm `purchase_orders.created_by` | QT-19: chỉ người lập được huỷ đơn chưa duyệt | Khoa, đã chốt 17/10/2026 |
+| D38 | Tồn sau mỗi biến động (soát S2, FE `StockMove.onHandAfter`) | Thêm `stock_moves.on_hand_after`, ghi lúc tạo dòng (bảng chỉ thêm). Người thực hiện lấy từ `posted_by` của phiếu, không thêm cột; giữ hàng UQ (`order_id`, `variant_id`) | Thẻ kho cần tồn sau từng dòng; tính lại bằng window function chậm khi sổ cái dài | Khoa, đã chốt 17/10/2026 |
 
 ## 3. Chỗ chưa vẽ được, cần nguồn
 
@@ -93,7 +101,7 @@ Phát hiện khi đối chiếu, chưa sửa:
 - UC-SF-03, UC-SF-04, UC-SF-05, UC-SF-07 dùng tên trạng thái khác QT-25 ("Mới tạo", "Chờ lấy hàng", "Chờ giao cho đơn vị vận chuyển", "Chờ đủ hàng").
 - UC-SF-03 để Sale xác nhận đơn sàn, trái QT-23.
 - UC-SF-05 cho chia đơn, trái QT-28.
-- UC-SF-07 trừ tồn lúc nhặt hàng (xem D9).
+- UC-SF-07 trừ tồn lúc nhặt hàng (xem D9). Postcondition phải sửa: nhặt và đóng gói không đổi tồn; `on_hand`, `reserved` chỉ giảm ở UC-SF-08 bước 9.
 - UC-SF-06 giao Admin hoàn tiền, trái QT-08, QT-41.
 - UC-PI-02 bước 6 còn chữ "Gateway" (đã bỏ theo `docs/17`).
 - Mã UC gói PF trong báo cáo đã đánh lại, lệch `docs/14` mục 3.9.
