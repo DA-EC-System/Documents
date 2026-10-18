@@ -50,29 +50,35 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 | Issue | Nội dung | Phase | Size | Giao | Phụ thuộc |
 |---|---|---|---|---|---|
 | #4 | Schema nền tảng, đăng ký công ty, đăng nhập (UC-PI-01, 03) | P1 | L | Thành | — |
-| #8 | Phân quyền: vai trò tuỳ biến, middleware RBAC, RLS (UC-PI-06) | P1 | L | Thành | 4 |
+| #8 | Phân quyền: vai trò tuỳ biến, middleware RBAC, RLS (UC-PI-06). PR1: `authorize` + helper công ty; PR2: API vai trò | P1 | L | Thành | 4 |
 | #37 | Staging: build image, đẩy GHCR, deploy nhánh develop, dữ liệu demo | P1 | M | Thành | 4 |
-| #7 | Đăng nhập Google, mời nhân viên, khoá tài khoản (UC-PI-05) | P1 | L | Khang | 4, 8 |
-| #10 | Bật phân hệ, khoá công ty, nhật ký thao tác (UC-PI-02, 07, 08) | P1 | L | Khang | 8 |
-| #12 | Schema sản phẩm, giá, kho; danh mục, sản phẩm, biến thể, SKU (UC-CP-01, 02) | P2 | L | Thành | 4, 8 |
-| #16 | Tồn kho, phiếu nhập/xuất, giá vốn, ngưỡng tồn (UC-IN-01..03) | P2 | L | Thành | 12 |
+| #7 | Đăng nhập Google, mời nhân viên, khoá tài khoản (UC-PI-05) | P1 | L | Khang | 4, 8 PR1 |
+| #10 | Bật phân hệ, khoá công ty, nhật ký thao tác (UC-PI-02, 07, 08) | P1 | L | Khang | 8 PR1 |
+| #12 | Schema sản phẩm, giá, kho; danh mục, sản phẩm, biến thể, SKU (UC-CP-01, 02). PR1: migration catalog, pricing, inventory (Khang duyệt bảng pricing); PR2: API | P2 | L | Thành | 4, 8 |
+| #16 | Tồn kho, phiếu nhập/xuất (kể cả phiếu nhập hàng hoàn, `receiveReturn`), giá vốn, ngưỡng tồn (UC-IN-01..03) | P2 | L | Thành | 8, 12, 38 |
 | #38 | Outbox và Kafka: relay trong worker, consumer chống trùng | P2 | M | Thành | 4 |
-| #14 | Ảnh sản phẩm và bảng giá (UC-CP-03) | P2 | L | Khang | 12 |
+| #14 | Ảnh sản phẩm và bảng giá (UC-CP-03) | P2 | L | Khang | 12 PR1 |
 | #17 | Schema channel và sàn giả lập theo API TikTok Shop | P3 | L | Khang | 4 |
 | #19 | Kết nối gian hàng, ghép SKU, đẩy sản phẩm và giá (UC-CH-01, 02) | P3 | L | Khang | 8, 12, 14, 17 |
 | #21 | Kéo đơn từ sàn và đẩy tồn lên sàn (UC-SF-03) | P3 | L | Khang | 16, 19, 24, 38 |
-| #23 | Schema bán hàng và thanh toán; mã QR/link 4 cổng sandbox (UC-PF-01) | P4 | L | Thành | 4, 24 (phần QR) |
-| #27 | Webhook thanh toán, phiếu thu, hoá đơn, COD, hoàn tiền (UC-PF-02..05) | P4 | L | Thành | 23, 25 |
-| #24 | Hồ sơ khách, tạo đơn tay, giữ hàng (UC-SF-01, 02, 04) | P4 | L | Khang | 16, 23 (phần schema) |
-| #25 | Duyệt đơn theo State Machine, lô nhặt/đóng gói, xuất kho (UC-SF-06..09) | P4 | L | Khang | 24 |
+| #23 | Schema thanh toán và tài chính, cấu hình cổng (PR1); mã QR/link 4 cổng sandbox (PR2) (UC-PF-01) | P4 | L | Thành | 8; PR2 cần 24 |
+| #27 | Webhook thanh toán, phiếu thu, hoá đơn, COD, hoàn tiền (UC-PF-02..05) | P4 | L | Thành | 23; với 25 qua hợp đồng giữa module (`Documents/21` mục 11) |
+| #24 | Schema bán hàng (sales); hồ sơ khách, tạo đơn tay, giữ hàng (UC-SF-01, 02, 04) | P4 | L | Khang | 16 |
+| #25 | Duyệt đơn theo State Machine, lô nhặt/đóng gói, xuất kho, gọi `inventory.receiveReturn` khi hoàn (UC-SF-06..09) | P4 | L | Khang | 24 |
 | #29 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | P5 | L | Thành | 25, 27 |
-| #30 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09) | P5 | M | Thành | 21, 27 |
+| #30 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09); tự thêm API tài chính vào sàn giả lập | P5 | M | Thành | 21, 27 |
 | #31 | Trợ lý AI hỏi số liệu theo quyền (UC-AI-01) | P6 | L | Khang | 29 |
 | #32 | Tài liệu nội bộ cho trợ lý, pgvector (UC-AI-02) | P6 | M | Khang | 31 |
 | #33 | Thông báo thời gian thực qua SSE (UC-NO-01) | Sau | M | Thành | 8, 38 |
 | #36 | Kubernetes manifest, dashboard Prometheus + Grafana | Sau | M | Thành | 37, 38 |
 | #34 | Hộp thư chung, tạo đơn từ hội thoại (UC-IB-*) | Sau | L | Khang | 23, 24 |
 | #35 | Mua hàng: nhà cung cấp, đơn mua, duyệt, nhận hàng (UC-PU-*) | Sau | L | Khang | 16 |
+
+**Sắp lại phụ thuộc (18/10/2026)** để Thành và Khang không chờ nhau, sau khi soát P0–P2 cả 11 issue của Thành:
+- Issue lớn mà người khác đang chờ thì tách PR, giao phần người khác cần trước: #8 PR1 (`authorize`, helper đặt công ty cho giao dịch) cho #7, #10; #12 PR1 (migration) cho #14; #23 PR1 (schema thanh toán) không cần đơn hàng.
+- Schema `sales` thuộc #24 (Khang), bỏ vòng #23 ↔ #24. Khang làm #17 trước trong Sprint 1 vì chỉ cần #4.
+- Hai module gọi nhau thì chốt chữ ký hàm export qua `index.ts` trước khi code (`Documents/21` mục 11), mỗi bên code theo chữ ký đó.
+- UC-IN-03 (nhập hàng hoàn) về #16; API tài chính của sàn giả lập do #30 tự thêm.
 
 Đã xong ngoài danh sách: Swagger (PR #40), đổi module `auth` thành `identity` (PR #39).
 
