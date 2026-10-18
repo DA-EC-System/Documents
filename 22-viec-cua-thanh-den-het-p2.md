@@ -15,13 +15,12 @@
 ## Sprint 1 (19/10 – 1/11): P1 lõi
 
 - [ ] Thứ Hai 19/10, họp sprint: chốt việc từng người; Khoa viết acceptance criteria P1 (FE#18)
-- [ ] **#4 Schema nền tảng, đăng ký, đăng nhập** (ưu tiên cao nhất, Khang và Khoa đang chờ). Code xong 16–17/10, PR #43 (schema) và #44 (API) chờ Khang review, merge #43 trước
+- [x] **#4 Schema nền tảng, đăng ký, đăng nhập**: merge vào `develop` 18/10 (PR #43 schema, #44 API)
   - [x] Schema `platform`, `identity`, `staff`, `access`, `audit`, `files`; migration
   - [x] Seed danh mục quyền và 4 vai trò có sẵn theo `Documents/21` mục 8
   - [x] `/identity/register`, `login`, `refresh`, `logout`, `me`, `select-company`, `change-password`
   - [x] Access token JWT 15 phút trong body; refresh token trong cookie `HttpOnly`, lưu bản băm; mật khẩu băm argon2id
   - [x] Khai Swagger cho từng API; unit test và integration test
-  - [ ] Khang review, merge #43 rồi #44 (19–20/10)
 - [ ] **#8 Phân quyền và RLS** (đã soát P0–P2, bản soát trên máy Thành)
   - [ ] **PR1 (~23/10, Khang chờ cho #7, #10):** middleware `authenticate → authorize → validate`; helper đặt `app.company_id` mỗi giao dịch; bản ghi công ty khác trả 404
   - [ ] PR2: `/identity/permissions`, `/identity/roles` (chỉ cấp quyền mình đang có)
@@ -58,7 +57,7 @@
 
 | Sprint | Khang |
 |---|---|
-| 1 | Review #43/#44 ngay 19–20/10 · **#17** sàn giả lập (chỉ cần #4) · #7 sau khi #8 PR1 merge |
+| 1 | **#17** sàn giả lập (chỉ cần #4) · #7 sau khi #8 PR1 merge |
 | 2 | #7 xong · #10 · #14 sau khi #12 PR1 merge |
 | 3 | #19 · bắt đầu #24 (schema `sales` thuộc #24) khi #16 có API giữ hàng |
 | 4+ | #21 · #24 · #25 (gọi `finance`, `inventory` qua hợp đồng ở `Documents/21` mục 11) |
