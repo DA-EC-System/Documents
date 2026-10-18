@@ -58,12 +58,12 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 | #16 | Tồn kho, phiếu nhập/xuất (kể cả phiếu nhập hàng hoàn, `receiveReturn`), giá vốn, ngưỡng tồn (UC-IN-01..03) | P2 | L | Thành | 8, 12, 38 |
 | #38 | Outbox và Kafka: relay trong worker, consumer chống trùng | P2 | M | Thành | 4 |
 | #14 | Ảnh sản phẩm và bảng giá (UC-CP-03) | P2 | L | Khang | 12 PR1 |
-| #17 | Schema channel và sàn giả lập theo API TikTok Shop | P3 | L | Khang | 4 |
+| #17 | Sàn giả lập theo API TikTok Shop (schema channel đã có ở PR chuẩn bị, D14) | P3 | L | Khang | 4 |
 | #19 | Kết nối gian hàng, ghép SKU, đẩy sản phẩm và giá (UC-CH-01, 02) | P3 | L | Khang | 8, 12, 14, 17 |
 | #21 | Kéo đơn từ sàn và đẩy tồn lên sàn (UC-SF-03) | P3 | L | Khang | 16, 19, 24, 38 |
 | #23 | Schema thanh toán và tài chính, cấu hình cổng (PR1); mã QR/link 4 cổng sandbox (PR2) (UC-PF-01) | P4 | L | Thành | 8; PR2 cần 24 |
 | #27 | Webhook thanh toán, phiếu thu, hoá đơn, COD, hoàn tiền (UC-PF-02..05) | P4 | L | Thành | 23; với 25 qua hợp đồng giữa module (`Documents/21` mục 11) |
-| #24 | Schema bán hàng (sales); hồ sơ khách, tạo đơn tay, giữ hàng (UC-SF-01, 02, 04) | P4 | L | Khang | 16 |
+| #24 | Hồ sơ khách, tạo đơn tay, giữ hàng (UC-SF-01, 02, 04); schema sales đã có ở PR chuẩn bị (D14), gọi các hàm ranh giới sales của Thành (D15) | P4 | L | Khang | 16 |
 | #25 | Duyệt đơn theo State Machine, lô nhặt/đóng gói, xuất kho, gọi `inventory.receiveReturn` khi hoàn (UC-SF-06..09) | P4 | L | Khang | 24 |
 | #29 | Bảng tổng quan CEO, doanh thu và lãi theo kênh (UC-RP-01, 02) | P5 | L | Thành | 25, 27 |
 | #30 | Đối soát tiền sàn, gắn nhãn hoàn tiền (UC-PF-09); tự thêm API tài chính vào sàn giả lập | P5 | M | Thành | 21, 27 |
@@ -76,7 +76,7 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 
 **Sắp lại phụ thuộc (18/10/2026)** để Thành và Khang không chờ nhau, sau khi soát P0–P2 cả 11 issue của Thành:
 - Issue lớn mà người khác đang chờ thì tách PR, giao phần người khác cần trước: #8 PR1 (`authorize`, helper đặt công ty cho giao dịch) cho #7, #10; #12 PR1 (migration) cho #14; #23 PR1 (schema thanh toán) không cần đơn hàng.
-- Schema `sales` thuộc #24 (Khang), bỏ vòng #23 ↔ #24. Khang làm #17 trước trong Sprint 1 vì chỉ cần #4.
+- ~~Schema `sales` thuộc #24~~ Đổi cùng ngày (D14): **PR chuẩn bị của Thành tạo toàn bộ schema còn lại theo ERD** (sales, fulfillment, channel, payment, finance, report, catalog, pricing, inventory, outbox), #17 và #24 bỏ phần schema. Thành viết các hàm ranh giới sales mà payment, finance cần (D15). Nhờ vậy việc của Thành không chờ code của Khang; thứ tự song song ở `Documents/23`. Khang làm #17 trước trong Sprint 1 vì chỉ cần #4.
 - Hai module gọi nhau thì chốt chữ ký hàm export qua `index.ts` trước khi code (`Documents/21` mục 11), mỗi bên code theo chữ ký đó.
 - UC-IN-03 (nhập hàng hoàn) về #16; API tài chính của sàn giả lập do #30 tự thêm.
 

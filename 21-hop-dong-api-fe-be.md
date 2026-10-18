@@ -390,7 +390,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V37 | Dữ liệu demo | `npm run db:seed`, chạy lại không sinh trùng | #37 |
 | V38 | Cookie refresh khi FE và API khác domain | Cùng domain: Caddy trên máy staging phục vụ FE ở `/` và API ở `/api`, HTTPS, giữ `SameSite=Strict` | #37 |
 | V39 | Retry và dead-letter | 3 lần, chờ 1 s, 5 s, 30 s; topic `<topic>.dlq`; script đẩy lại từ dlq | #38 |
-| V40 | Relay và RLS; giữ dòng outbox | Relay dùng role DB riêng có `BYPASSRLS`; dòng đã gửi giữ 7 ngày rồi xoá | #38 |
+| V40 | Relay và RLS; giữ dòng outbox | ~~Relay dùng role DB riêng có `BYPASSRLS`~~ Đổi 18/10 (D5): relay chạy bằng role chủ bảng (đã bỏ qua RLS, Supabase có thể không cho tạo role `BYPASSRLS`); bộ xử lý sự kiện chạy dưới `withCompany`. Dòng đã gửi giữ 7 ngày rồi xoá | #38 |
 
 ### 10.7 Tài liệu và quy trình
 
@@ -402,6 +402,33 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V44 | FE dùng Vite + React 18 + MUI, khác stack trong CLAUDE.md (Next.js 16, React 19, Tailwind v4) | Ghi quyết định và lý do vào `docs/` như CLAUDE.md yêu cầu | Khoa |
 | V45 | Mock trả 422 kiểm dữ liệu không có `code` | Mock thêm `code: validation_failed` | mock FE |
 
+### 10.8 Quyết định khi soát P0–P2 11 issue của Thành (D1–D20, Thành chốt 18/10/2026)
+
+Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phải làm theo.
+
+| # | Điểm | Đã chốt | Kéo theo |
+|---|---|---|---|
+| D1 | `authorize` lấy quyền từ đâu | Đọc từ DB mỗi request: trạng thái công ty, membership, phân hệ bật, quyền. `perms` trong JWT chỉ để FE hiển thị | #8 |
+| D2 | Cấp quyền của phân hệ đang tắt | Tạo/sửa vai trò gửi quyền phân hệ tắt: 422 `errors.permissions`. `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có | #8, mock FE `lacking()` |
+| D3 | Vai trò có sẵn, tên, khoá | 4 vai trò có sẵn (V16; AC-14 của #8 ghi 3 là cũ). Tên vai trò không phân biệt hoa thường, không trùng tên vai trò có sẵn. Membership khoá: 403 `account_locked`; công ty khoá: 403 `company_locked` | #8 |
+| D4 | Topic và khung sự kiện | Mỗi module một topic `commerio.<module>`, key là mã đối tượng. Khung: `eventId` (uuid), `type`, `companyId`, `aggregateId`, `occurredAt`, `payload` | #38 |
+| D5 | Ngữ cảnh công ty ở worker | Xem V40 | #38 |
+| D6 | Thứ tự relay, chia tải | Mỗi lúc một relay (`pg_try_advisory_xact_lock`). Kafka dev 3 partition | #38 |
+| D7 | Phát lại để dựng báo cáo | Bỏ lời hứa phát lại Kafka (`Documents/17` mục 4). Dựng lại báo cáo bằng tính lại từ dữ liệu gốc | #38, #29 |
+| D8 | Cột ERD còn thiếu | Thêm `stock_moves.on_hand_after`, `done_by`, bảng `inventory.doc_counters`, `variant_attribute_values.position` | PR chuẩn bị |
+| D9 | Ảnh, xoá sản phẩm, SKU trùng | Gửi ảnh trước khi #14 xong: 422. `product_has_active_orders` N/A tới khi #24 xong. Hai danh mục sinh trùng SKU: nhảy số kế tiếp. `renderSku` theo đúng hành vi FE | #12 |
+| D10 | Danh sách tồn, nhập hoàn | Gọi `catalog.getVariants` qua `index.ts`, lọc và phân trang trong bộ nhớ. Phiếu nhập hàng hoàn thuộc #16. Đơn mua nháp khi dưới ngưỡng để #35 | #16 |
+| D11 | Xác thực SSE | Bearer qua `fetch` (không dùng `EventSource`); stream đóng khi token hết hạn, FE nối lại bằng token mới. Sự kiện → quyền: đơn và thanh toán `sales.order.view` (thanh toán thêm `finance.invoice.view`), tồn `inventory.stock.view`, đơn mua `purchasing.order.approve`. Không lưu lịch sử thông báo | #33, FE#15 |
+| D12 | Staging | `deploy/staging/compose.yaml` (api, worker, realtime, Redis, Kafka, Caddy); FE và `/api` chung domain qua Caddy, không bật CORS (V38); `trust proxy`. Chạy local trước, DB staging Supabase; image build amd64 + arm64 đẩy GHCR; deploy SSH chờ VPS. Seed chỉ dữ liệu P1 | #37 |
+| D13 | Kubernetes, giám sát | Kustomize, thử trên Kubernetes của Docker Desktop, lên VPS dùng k3s. Prometheus + Grafana có dashboard. Migration chạy từ runner CI (V36), sửa `deploy/CLAUDE.md` | #36 |
+| D14 | Schema chung, lỗi ERD tài chính | PR chuẩn bị tạo toàn bộ schema còn lại theo ERD (sales, fulfillment, channel, payment, finance, report…). `sales_invoices` bỏ unique `order_id`; `payment_vouchers` cho số âm; `payment_code` unique toàn hệ thống. #17, #24 bỏ phần schema | PR chuẩn bị, #17, #24 |
+| D15 | Hàm ranh giới của sales | Thành viết `getOrderForPayment`, `markPaid`, `markRefundPending`, `markCodNotCollected` trong module sales; Khang gọi, không viết lại | #23, #27, #24, #25 |
+| D16 | Webhook và công ty | Tìm `payment_code` toàn hệ thống bằng role chủ bảng, kiểm chữ ký bằng khoá cổng của đúng công ty, ghi dưới `withCompany`. SePay: URL webhook riêng mỗi công ty. Local dùng tunnel `cloudflared` | #27 |
+| D17 | Link/QR không chờ #24 | Test trên đơn tạo bằng helper (repository của sales) | #23 |
+| D18 | Báo cáo CEO | Tổng quan, lãi theo gian hàng (V28), chuỗi theo ngày, CSV. Cần `report.dashboard.view` + `finance.invoice.view`; giá vốn, lãi cần thêm `inventory.cost.view`. Bảng dựng sẵn, sự kiện chỉ là tín hiệu tính lại từ hàm tổng hợp của module nguồn | #29 |
+| D19 | Đối soát sàn | Dòng khớp khi tìm được đơn, doanh thu sàn = `orders.total`, và `doanh thu − phí − vận chuyển ± điều chỉnh = tiền về`. Phiếu thu theo dòng khi bảng kê PAID, dòng âm không sinh phiếu. API tài chính của sàn giả lập do #30 thêm | #30 |
+| D20 | API thanh toán, tài chính cho FE | Viết thành mục 12 trước khi code P4 | Khoa FE#9, FE#12 |
+
 ## 11. Hợp đồng giữa module (đề xuất 18/10/2026, chốt với Khang)
 
 Module gọi nhau qua hàm export ở `src/modules/<tên>/index.ts` (luật ranh giới, `backend/CLAUDE.md`). Chốt chữ ký ở đây **trước khi** bên gọi bắt đầu code, để hai người làm song song: bên cung cấp export đúng chữ ký (có thể là bản tạm ném lỗi `not_implemented`), bên gọi code và test theo đó. Đổi chữ ký sau khi chốt thì sửa mục này trong cùng PR.
@@ -411,14 +438,14 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | Module cung cấp | Hàm (đề xuất) | Ai gọi | Issue cung cấp | Trạng thái |
 |---|---|---|---|---|
 | shared/auth, access | `authorize(permission)` (middleware) · `withCompany(companyId, fn)` (đặt role và `app.company_id` cho giao dịch) | mọi module, worker (#38) | #8 PR1 | đề xuất |
-| platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler)` chống trùng theo `event_id` | #16, #21, #25, #27, #29, #33 | #38 | đề xuất; còn 3 câu hỏi chặn (topic, ngữ cảnh công ty ở worker, V40) |
+| platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler)` chống trùng theo `event_id` | #16, #21, #25, #27, #29, #33 | #38 | chốt khung (D4–D7) |
 | catalog | `getVariants(ids)` → tên, SKU, danh mục, thuộc tính | inventory, pricing, sales, channel | #12 PR2 | đề xuất |
 | inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId)` · `receiveReturn(orderId, lines)` | sales (#24, #25), channel (#21) | #16 | đề xuất |
-| sales | `getOrderForPayment(orderId)` → tổng tiền, trạng thái, khách · `markPaid(orderId, amount)` · `markRefundPending(orderId)` · `markCodNotCollected(orderId)` | payment, finance (#23, #27) | #24, #25 | đề xuất |
+| sales | `getOrderForPayment(orderId)` → tổng tiền, trạng thái, khách · `markPaid(orderId, amount)` · `markRefundPending(orderId)` · `markCodNotCollected(orderId)` | payment, finance (#23, #27) | **Thành** viết trong module sales (D15); #24, #25 của Khang gọi | chốt người viết |
 | payment | `createPaymentLink(orderId, gateway)` → URL / QR | sales (#24) | #23 PR2 | đề xuất |
 | finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
-- #38: mỗi module một topic `commerio.<module>`, key là mã đối tượng; worker xử lý dưới `withCompany` lấy công ty từ sự kiện; V40 giữ role chủ bảng thay cho role `BYPASSRLS` riêng (Supabase có thể không cho tạo); outbox có cột `event_id uuid` và `type`.
-- ERD tài chính, sửa trong migration của #23 PR1: `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
-- API thanh toán và tài chính cho FE#9, FE#12: viết thành mục riêng trước khi code P4.
+- ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
+- ~~ERD tài chính~~ đã chốt D14, sửa trong PR chuẩn bị (không còn ở #23 PR1): `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
+- API thanh toán và tài chính cho FE#9, FE#12: mục 12 (D20), đang soạn.

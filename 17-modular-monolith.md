@@ -67,9 +67,9 @@ Monolith không có nghĩa là một tiến trình. `api` ghi dữ liệu; `work
 
 - `worker` đẩy tồn lên sàn, dựng bảng số liệu cho Report, gửi email. Các việc này gọi API ngoài, chậm và có thể lỗi, không được chạy trong yêu cầu HTTP.
 - `realtime` chạy nhiều bản sao giữ kết nối SSE; mỗi bản sao phải nhận mọi sự kiện.
-- Report dựng bảng từ sự kiện, cần phát lại từ đầu khi đổi cách tính.
+- Report nhận sự kiện làm tín hiệu để tính lại bảng số liệu. Đổi cách tính thì dựng lại bằng cách tính lại từ dữ liệu gốc, không phát lại Kafka (đổi 18/10/2026, `Documents/21` D7: dòng outbox và Kafka chỉ giữ 7 ngày).
 
-Kafka đáp ứng cả ba: bền vững, consumer group riêng cho mỗi bản sao `realtime`, giữ thứ tự theo khoá (mã đơn, mã biến thể), phát lại được. Outbox vẫn cần để sự kiện không mất khi giao dịch đã commit.
+Kafka đáp ứng cả ba: bền vững, consumer group riêng cho mỗi bản sao `realtime`, giữ thứ tự theo khoá (mã đơn, mã biến thể). Outbox vẫn cần để sự kiện không mất khi giao dịch đã commit.
 
 Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Confluent, dựa trên librdkafka, API tương thích KafkaJS. Ghi chú từ tài liệu: pnpm/Yarn mới hỗ trợ thử nghiệm, nên image build bằng npm.
 
