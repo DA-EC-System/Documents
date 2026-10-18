@@ -6,7 +6,7 @@
 
 Các issue song song đụng nhau ở năm chỗ: migration (trùng số), `src/app.ts` (đăng ký router), `src/shared/` và `index.ts` của module khác (chữ ký hàm), `package.json` (dependency), và dữ liệu test. Cách gỡ: **một PR chuẩn bị làm tuần tự, chốt hết những thứ dùng chung**, sau đó mỗi issue chỉ sửa file trong module của nó, nên chạy song song được trên worktree riêng.
 
-## 2. PR chuẩn bị (tuần tự, Thành, merge trước mọi đợt)
+## 2. PR chuẩn bị (4 PR tuần tự CB-1..CB-4, Thành; CB-1 trước đợt A, CB-2 trước #12 PR2, CB-3 trước #23, CB-4 trước đợt B)
 
 Plan chi tiết lập theo skill `lam-issue` (P4) trước khi code.
 
@@ -29,10 +29,10 @@ Mỗi issue một worktree (`C:/Bach_Khoa/Final_Year/ĐACN/cm-be-<n>`), một su
 | Đợt | Issue (song song) | Cần từ đợt trước |
 |---|---|---|
 | **A** | #8 PR2 API vai trò · #12 PR2 API sản phẩm · #38 relay và consumer · #37 staging local · #23 cấu hình cổng, link/QR | PR chuẩn bị |
-| **B** | #16 kho · #33 SSE · #36 K8s và giám sát · #27 webhook, phiếu thu, hoá đơn, COD, hoàn tiền · #29 báo cáo CEO | #12 (`getVariants` thật), #38 (relay), #37 (image), #23 (link, khoá cổng) |
-| **C** | #30 đối soát sàn · kiểm ghép toàn bộ | #27 |
+| **B** | #16 kho · #33 SSE · #36 K8s và giám sát · #27 webhook, phiếu thu, hoá đơn, COD, hoàn tiền | #12 (`getVariants` thật), #38 (relay), #37 (image), #23 (link, khoá cổng) |
+| **C** | #29 báo cáo CEO · #30 đối soát sàn · kiểm ghép toàn bộ | #27 (#29 dời sang đây 18/10: đọc hàm tổng hợp của #16, #27) |
 
-Thứ tự merge trong đợt: issue cung cấp hàm cho issue khác merge trước (A: #38 → #8 → #12 → #23 → #37; B: #16 → #27 → #29 → #33 → #36).
+Thứ tự merge trong đợt: issue cung cấp hàm cho issue khác merge trước (A: #38 → #8 → #12 → #23 → #37; B: #16 → #27 → #33 → #36; C: #29 → #30).
 
 ## 4. Luật ghép
 
