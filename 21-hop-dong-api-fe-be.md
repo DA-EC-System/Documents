@@ -109,9 +109,9 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | GET | `/catalog/categories` | Kèm `skuPattern`, `skuNextSeq`, `productCount`, `version` |
 | POST, PUT, DELETE | `/catalog/categories[/:id]` | Quyền `catalog.category.manage` |
 | GET | `/catalog/attributes` | Mỗi giá trị có `inUse`; thuộc tính có `productCount` |
-| POST, PUT, DELETE | `/catalog/attributes[/:id]` | PUT gửi `values: [{ id?, value }]`; giá trị cũ không có trong danh sách là bị xoá |
-| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU; `status` = `active` (mặc định) hoặc `archived`; dòng có `category`, `variantCount`, `thumbnailUrl` |
-| GET | `/catalog/products/:id` | Kèm `images[]` theo thứ tự, `variants[]` (kể cả đã ngừng bán, có `archivedAt`) |
+| POST, PUT, DELETE | `/catalog/attributes[/:id]` | PUT gửi `values: [{ id?, value, code? }]` (V21); giá trị cũ không có trong danh sách là bị xoá |
+| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`categoryId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `category`, `variantCount` (đang bán), `thumbnailUrl` |
+| GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự, `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
 | POST | `/catalog/products` | `{ name, categoryId, description, imageFileIds, variants: [{ attributeValueIds }] }` |
 | PUT | `/catalog/products/:id` | `{ name, description, imageFileIds, version }`, không gửi danh mục và biến thể |
 | DELETE | `/catalog/products/:id?version=` | Lưu trữ |
@@ -128,11 +128,12 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | `variant_exists` | 409 | Thêm biến thể có tổ hợp đã có và đang bán |
 | `last_variant` | 409 | Ngừng bán biến thể cuối cùng còn bán |
 | `product_has_active_orders` | 409 | Xoá sản phẩm còn đơn hàng đang xử lý |
-| `product_archived` | 409 | Sửa sản phẩm đã xoá |
+| `product_archived` | 409 | Sửa, xoá lại sản phẩm đã xoá, thêm hoặc ngừng bán biến thể của nó; kiểm trước `version_conflict` |
+| `name_taken` | 409 | Tên danh mục, thuộc tính, sản phẩm đang bán trùng (không phân biệt hoa thường), kèm `errors.name` (V24) |
 | `version_conflict` | 409 | Như C3 |
 | `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG, WebP |
 | `file_too_large` | 422 | Ảnh lớn hơn 5 MB |
-| (lỗi theo ô) | 422 | `errors.name`, `errors.categoryId`, `errors.images`, `errors.variants`, `errors.skuPattern`, `errors.values` |
+| (lỗi theo ô) | 422 | `errors.name`, `errors.categoryId`, `errors.images`, `errors.variants`, `errors.skuPattern`, `errors.values`, `errors["values.<i>.code"]`, `errors["values.<i>.value"]`, `errors.description`, `errors.attributeValueIds` (thêm biến thể, V23), `errors.version` (V8), `errors.search`, `errors.status`, `errors.page`, `errors.pageSize` |
 
 ### 5.4 Ngữ nghĩa
 
@@ -141,6 +142,12 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P5 | Xoá sản phẩm, biến thể | Là lưu trữ (`archived_at`); SKU không bao giờ cấp lại | Đồng ý |
 | P6 | Đổi danh mục sau khi tạo | Không cho, vì SKU đã sinh theo danh mục | Đồng ý |
 | P7 | Thêm hoặc ngừng bán biến thể | Không tăng `version` của sản phẩm, để người đang mở form sửa không bị 409 oan. Tạo sản phẩm cũng không tăng `version` của danh mục | Đồng ý |
+| P12 | Thứ tự thuộc tính trong `{VAL}` (commerio-backend#12, Thành duyệt 18/10/2026) | — | Theo thứ tự giá trị trong biến thể đầu lúc tạo sản phẩm (lưu `position`, D8); biến thể sau, kể cả thêm sau, được BE sắp lại theo thứ tự đó |
+| P13 | Ngừng bán biến thể (#12 B3) | — | `DELETE …/variants/:variantId` không nhận `version` (ngoại lệ của V8). Biến thể không có hoặc đã ngừng: 404 |
+| P14 | Tên sản phẩm đã lưu trữ (#12 B1) | — | Dùng lại được: chỉ so với sản phẩm đang bán (index unique một phần, migration CB-4) |
+| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null` |
+| P16 | Thêm biến thể vào sản phẩm không có thuộc tính (#12 B11) | — | 422 `errors.attributeValueIds` |
+| P17 | Nhật ký biến thể (#12 B8) | — | `catalog.product_variants`: thêm mới `create`, bán lại `update`, ngừng bán `delete`. Lưu trữ sản phẩm ghi `delete` |
 | P8 | Giới hạn | Tối đa 100 biến thể mỗi lần tạo, 9 ảnh mỗi sản phẩm; mọi biến thể của một sản phẩm cùng bộ thuộc tính | Đồng ý |
 | P9 | Ảnh đã tải nhưng không gắn vào sản phẩm | BE tự dọn sau một thời gian (đề xuất 24 giờ) | Đồng ý: worker dọn ảnh không gắn sau 24 giờ |
 | P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý |
