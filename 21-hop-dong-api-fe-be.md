@@ -56,6 +56,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | A5 | Quy tắc mật khẩu | 8–72 ký tự, có chữ và số | Đồng ý. BE băm bằng argon2id |
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
+| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. FE không phải đổi gì (vẫn gọi `refresh` sau khi đổi) |
 
 ## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
@@ -66,6 +67,11 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | I3 | Mã lỗi | `role_name_taken`, `permission_not_held`, `builtin_role`, `role_in_use`, `protected_account` | Đồng ý |
 | I4 | Danh mục mã quyền | `identity.account.view\|manage`, `identity.role.view\|manage`; docs/19 mới có hai ví dụ, cần danh mục đầy đủ | Đồng ý. Danh mục đầy đủ và quyền của vai trò có sẵn chốt ở mục 8; BE seed theo mục 8 (commerio-backend#4) |
 | I5 | Giới hạn gán quyền | Không gán vai trò CEO qua màn này; không thêm hay gỡ vai trò có quyền mình không có | Đồng ý |
+| I6 | Hình dạng response | `Role { id, name, builtIn, permissions, memberCount, version, updatedAt }`; `PermissionDef { code, module, label }` | Đã làm (#8). `permissions` của vai trò trả thô, sắp xếp; `memberCount` đếm cả tài khoản đang bị khoá. Danh sách: CEO, Admin, Sale, Nhân viên kho rồi vai trò tuỳ biến theo tên (`localeCompare 'vi'`) |
+| I7 | Quyền xem danh sách vai trò | `GET /identity/roles` nhận `identity.role.view` hoặc `identity.account.view` (màn nhân viên cần khi mời) | Đã làm (#8). `GET /identity/permissions` chỉ nhận `identity.role.view` |
+| I8 | Thứ tự kiểm khi sửa, xoá | Mock: 404 → `builtin_role` → `version_conflict` → `permission_not_held` → 422 → `role_name_taken` → `permission_not_held` | BE kiểm dữ liệu (`validate`) **trước** mọi bước trên, nên ba ca khác mock: body sai + vai trò có sẵn (BE 422, mock 403); `DELETE` thiếu `?version=` với vai trò có sẵn hoặc không tồn tại (BE 422, mock 403/404); `PUT` body sai + version cũ (BE 422, mock 409). `:id` không phải uuid: 404 `not_found` |
+| I9 | `permission_not_held` và phân hệ tắt | Mock `lacking()` bỏ qua quyền của phân hệ chưa bật | Khác mock: so với **mọi** quyền người gọi đang có, kể cả của phân hệ tắt (không ai sửa, xoá được vai trò mang quyền mình không có, dù phân hệ đang tắt). Gửi quyền của phân hệ tắt: 422 `errors.permissions`; `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có (D2). Mock FE nên đổi theo |
+| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. FE không phải đổi gì (vẫn gọi `refresh` sau khi đổi) |
 
 ## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10)
 
@@ -332,8 +338,8 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V4 | Status chưa ghi | `email_taken` 409 kèm `errors["ceo.email"]`; `google_account_not_found` 401; ID token Google sai 401 `google_token_invalid`; `ai_consent_required` 422; `module_has_data` 409; `role_name_taken` 409 kèm `errors.name` | #4, #7, #8, #10 |
 | V5 | Thiếu quyền và chưa chọn công ty chưa có `code` | 403 `forbidden`; 403 `company_not_selected` | #8 |
 | V6 | Không tìm thấy dùng mã riêng (`role_not_found`) hay chung | Dùng chung 404 `not_found` | mock FE |
-| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204 | Mọi issue |
-| V8 | `DELETE` thiếu `?version=` | 422 `errors.version` | Mọi API xoá |
+| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204, kèm `Set-Cookie` refresh mới, mọi phiên refresh khác bị thu hồi (#8 PR2) | Mọi issue |
+| V8 | `DELETE` thiếu `?version=` | 422 `errors.version`. Ngoại lệ (18/10, #12 B3): ngừng bán biến thể không nhận `?version=` (thao tác một chiều trên biến thể, không ghi đè dữ liệu người khác) | Mọi API xoá |
 
 ### 10.2 Xác thực và tài khoản
 
@@ -362,7 +368,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V21 | D27 `attribute_values.code` chưa có trong API | `values: [{ id?, value, code? }]`; bỏ trống thì sinh từ `value` (bảng 9.2); trùng `code` trong một thuộc tính thì 422 `errors["values.<i>.code"]`; SKU dùng `code` | #12, FE#5, `sku.ts` |
-| V22 | UC-CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`, catalog lấy qua `pricing/index.ts`, làm trong #14 | #14, #19 |
+| V22 | UC-CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`; catalog không import pricing (A12, chiều pricing → catalog), lấy qua `ctx.standardPrices` do `src/wiring.ts` tiêm; trả `null` tới khi #14 làm giá | #14, #19 |
 | V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
 | V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
 | V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
@@ -438,9 +444,9 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | Module cung cấp | Hàm (đề xuất) | Ai gọi | Issue cung cấp | Trạng thái |
 |---|---|---|---|---|
 | shared/auth, access | `authorize(permission)` (middleware) · `withCompany(companyId, fn)` (đặt role và `app.company_id` cho giao dịch) | mọi module, worker (#38) | #8 PR1 | đề xuất |
-| platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler)` chống trùng theo `event_id` | #16, #21, #25, #27, #29, #33 | #38 | chốt khung (D4–D7) |
+| platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler, { consumer, scope? })` chống trùng theo (`consumer`, `event_id`); `scope: 'instance'` cho consumer chạy ở mọi bản sao (realtime #33), mặc định `'shared'` | #16, #21, #25, #27, #29, #33 | #38 | đã làm (#38, PR #47) |
 | catalog | `getVariants(ids)` → tên, SKU, danh mục, thuộc tính | inventory, pricing, sales, channel | #12 PR2 | đề xuất |
-| inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId)` · `receiveReturn(orderId, lines)` | sales (#24, #25), channel (#21) | #16 | đề xuất |
+| inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId, opts?: { actorId })` · `receiveReturn(orderId, lines, opts?: { note, actorId })`. Gọi lại an toàn: `issueForOrder` lần hai trả phiếu cũ; `receiveReturn` lần hai 409. Lỗi riêng cho bên gọi: `not_reserved` (xuất kho đơn chưa giữ hàng), `not_issued` (nhập hoàn đơn chưa xuất) | sales (#24), fulfillment (#25), channel (#21) | #16 | chốt chữ ký (#16 A11, 18/10) |
 | sales | `getOrderForPayment(orderId)` → tổng tiền, phương thức, trạng thái, khách | payment | Thành viết khung ở PR chuẩn bị; #24 giữ | chốt (D15 đổi) |
 | payment | `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment gọi) · `markPaid`, `markCodCollected`, `markRefunded`… (chỉ finance gọi) · `getOrderPayments`. Không export `createPaymentLink`: FE gọi `POST /payment/orders/:orderId/links` | fulfillment (#25), finance (#27) | #23, #27 (Thành) | chốt (D15 đổi) |
 | finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
