@@ -401,3 +401,24 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V43 | FE#1 đã đóng nhưng các việc A1, A2, A3 của FE chưa làm | Mở lại FE#1 đến khi đạt AC-3, 4, 5, 13 | FE#1 |
 | V44 | FE dùng Vite + React 18 + MUI, khác stack trong CLAUDE.md (Next.js 16, React 19, Tailwind v4) | Ghi quyết định và lý do vào `docs/` như CLAUDE.md yêu cầu | Khoa |
 | V45 | Mock trả 422 kiểm dữ liệu không có `code` | Mock thêm `code: validation_failed` | mock FE |
+
+## 11. Hợp đồng giữa module (đề xuất 18/10/2026, chốt với Khang)
+
+Module gọi nhau qua hàm export ở `src/modules/<tên>/index.ts` (luật ranh giới, `backend/CLAUDE.md`). Chốt chữ ký ở đây **trước khi** bên gọi bắt đầu code, để hai người làm song song: bên cung cấp export đúng chữ ký (có thể là bản tạm ném lỗi `not_implemented`), bên gọi code và test theo đó. Đổi chữ ký sau khi chốt thì sửa mục này trong cùng PR.
+
+Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` (`AsyncLocalStorage`), không truyền tham số. Hàm của luồng trong công ty chạy dưới role `commerio_app` với `app.company_id` đã đặt.
+
+| Module cung cấp | Hàm (đề xuất) | Ai gọi | Issue cung cấp | Trạng thái |
+|---|---|---|---|---|
+| shared/auth, access | `authorize(permission)` (middleware) · `withCompany(companyId, fn)` (đặt role và `app.company_id` cho giao dịch) | mọi module, worker (#38) | #8 PR1 | đề xuất |
+| platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler)` chống trùng theo `event_id` | #16, #21, #25, #27, #29, #33 | #38 | đề xuất; còn 3 câu hỏi chặn (topic, ngữ cảnh công ty ở worker, V40) |
+| catalog | `getVariants(ids)` → tên, SKU, danh mục, thuộc tính | inventory, pricing, sales, channel | #12 PR2 | đề xuất |
+| inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId)` · `receiveReturn(orderId, lines)` | sales (#24, #25), channel (#21) | #16 | đề xuất |
+| sales | `getOrderForPayment(orderId)` → tổng tiền, trạng thái, khách · `markPaid(orderId, amount)` · `markRefundPending(orderId)` · `markCodNotCollected(orderId)` | payment, finance (#23, #27) | #24, #25 | đề xuất |
+| payment | `createPaymentLink(orderId, gateway)` → URL / QR | sales (#24) | #23 PR2 | đề xuất |
+| finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
+
+**Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
+- #38: mỗi module một topic `commerio.<module>`, key là mã đối tượng; worker xử lý dưới `withCompany` lấy công ty từ sự kiện; V40 giữ role chủ bảng thay cho role `BYPASSRLS` riêng (Supabase có thể không cho tạo); outbox có cột `event_id uuid` và `type`.
+- ERD tài chính, sửa trong migration của #23 PR1: `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
+- API thanh toán và tài chính cho FE#9, FE#12: viết thành mục riêng trước khi code P4.
