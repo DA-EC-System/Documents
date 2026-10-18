@@ -422,7 +422,7 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D12 | Staging | `deploy/staging/compose.yaml` (api, worker, realtime, Redis, Kafka, Caddy); FE và `/api` chung domain qua Caddy, không bật CORS (V38); `trust proxy`. Chạy local trước, DB staging Supabase; image build amd64 + arm64 đẩy GHCR; deploy SSH chờ VPS. Seed chỉ dữ liệu P1 | #37 |
 | D13 | Kubernetes, giám sát | Kustomize, thử trên Kubernetes của Docker Desktop, lên VPS dùng k3s. Prometheus + Grafana có dashboard. Migration chạy từ runner CI (V36), sửa `deploy/CLAUDE.md` | #36 |
 | D14 | Schema chung, lỗi ERD tài chính | PR chuẩn bị tạo toàn bộ schema còn lại theo ERD (sales, fulfillment, channel, payment, finance, report…). `sales_invoices` bỏ unique `order_id`; `payment_vouchers` cho số âm; `payment_code` unique toàn hệ thống. #17, #24 bỏ phần schema | PR chuẩn bị, #17, #24 |
-| D15 | Hàm ranh giới của sales | Thành viết `getOrderForPayment`, `markPaid`, `markRefundPending`, `markCodNotCollected` trong module sales; Khang gọi, không viết lại | #23, #27, #24, #25 |
+| D15 | Hàm ranh giới tiền của đơn | ~~trong module sales~~ Đổi 18/10 (A8 PR chuẩn bị): trạng thái tiền nằm ở `payment.order_payments` theo ERD, nên Thành viết ở **payment**: `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment #25 gọi) và `markPaid`… (chỉ finance gọi). Sales chỉ export `getOrderForPayment`. Sales không gọi payment; link/QR do FE gọi API payment. Chiều gọi một chiều: fulfillment → finance → payment → sales; pricing → catalog; staff → access | #23, #27, #24, #25 |
 | D16 | Webhook và công ty | Tìm `payment_code` toàn hệ thống bằng role chủ bảng, kiểm chữ ký bằng khoá cổng của đúng công ty, ghi dưới `withCompany`. SePay: URL webhook riêng mỗi công ty. Local dùng tunnel `cloudflared` | #27 |
 | D17 | Link/QR không chờ #24 | Test trên đơn tạo bằng helper (repository của sales) | #23 |
 | D18 | Báo cáo CEO | Tổng quan, lãi theo gian hàng (V28), chuỗi theo ngày, CSV. Cần `report.dashboard.view` + `finance.invoice.view`; giá vốn, lãi cần thêm `inventory.cost.view`. Bảng dựng sẵn, sự kiện chỉ là tín hiệu tính lại từ hàm tổng hợp của module nguồn | #29 |
@@ -441,8 +441,8 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | platform | `publishEvent({ type, aggregateId, payload })` ghi outbox trong giao dịch hiện tại · `registerConsumer(type, handler)` chống trùng theo `event_id` | #16, #21, #25, #27, #29, #33 | #38 | chốt khung (D4–D7) |
 | catalog | `getVariants(ids)` → tên, SKU, danh mục, thuộc tính | inventory, pricing, sales, channel | #12 PR2 | đề xuất |
 | inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId)` · `receiveReturn(orderId, lines)` | sales (#24, #25), channel (#21) | #16 | đề xuất |
-| sales | `getOrderForPayment(orderId)` → tổng tiền, trạng thái, khách · `markPaid(orderId, amount)` · `markRefundPending(orderId)` · `markCodNotCollected(orderId)` | payment, finance (#23, #27) | **Thành** viết trong module sales (D15); #24, #25 của Khang gọi | chốt người viết |
-| payment | `createPaymentLink(orderId, gateway)` → URL / QR | sales (#24) | #23 PR2 | đề xuất |
+| sales | `getOrderForPayment(orderId)` → tổng tiền, phương thức, trạng thái, khách | payment | Thành viết khung ở PR chuẩn bị; #24 giữ | chốt (D15 đổi) |
+| payment | `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment gọi) · `markPaid`, `markCodCollected`, `markRefunded`… (chỉ finance gọi) · `getOrderPayments`. Không export `createPaymentLink`: FE gọi `POST /payment/orders/:orderId/links` | fulfillment (#25), finance (#27) | #23, #27 (Thành) | chốt (D15 đổi) |
 | finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
