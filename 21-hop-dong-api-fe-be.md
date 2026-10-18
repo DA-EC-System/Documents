@@ -71,7 +71,6 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | I7 | Quyền xem danh sách vai trò | `GET /identity/roles` nhận `identity.role.view` hoặc `identity.account.view` (màn nhân viên cần khi mời) | Đã làm (#8). `GET /identity/permissions` chỉ nhận `identity.role.view` |
 | I8 | Thứ tự kiểm khi sửa, xoá | Mock: 404 → `builtin_role` → `version_conflict` → `permission_not_held` → 422 → `role_name_taken` → `permission_not_held` | BE kiểm dữ liệu (`validate`) **trước** mọi bước trên, nên ba ca khác mock: body sai + vai trò có sẵn (BE 422, mock 403); `DELETE` thiếu `?version=` với vai trò có sẵn hoặc không tồn tại (BE 422, mock 403/404); `PUT` body sai + version cũ (BE 422, mock 409). `:id` không phải uuid: 404 `not_found` |
 | I9 | `permission_not_held` và phân hệ tắt | Mock `lacking()` bỏ qua quyền của phân hệ chưa bật | Khác mock: so với **mọi** quyền người gọi đang có, kể cả của phân hệ tắt (không ai sửa, xoá được vai trò mang quyền mình không có, dù phân hệ đang tắt). Gửi quyền của phân hệ tắt: 422 `errors.permissions`; `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có (D2). Mock FE nên đổi theo |
-| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. FE không phải đổi gì (vẫn gọi `refresh` sau khi đổi) |
 
 ## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10)
 
