@@ -168,10 +168,18 @@ Stack theo đề bài, trừ cơ sở dữ liệu đổi sang PostgreSQL (`17-mo
 
 ---
 
-## Để dành cho báo cáo cuối kỳ
+## Báo cáo cuối kỳ — khung mẫu 10 mục
 
-4. Phân tích yêu cầu: tác nhân, Use Case, yêu cầu chức năng và phi chức năng (SRS)
-5. Thiết kế hệ thống: kiến trúc, DFD, ERD, REST API (OpenAPI), UI Design System
-6. Hiện thực
-7. Kiểm thử và triển khai: unit, E2E, Docker, Kubernetes, giám sát
-8. Tổng kết: kết quả, hạn chế, hướng phát triển
+Cập nhật 19/10/2026 theo khung mẫu report và presentation của nhóm. Theo dõi chung ở Report#53. Mục Khảo sát được thêm lại (Report#48); lý do bỏ ngày 27/09/2026 cần xem lại trước khi viết.
+
+| # | Mục trong mẫu | Phần trong báo cáo | File | Người viết | Issue |
+|---|---|---|---|---|---|
+| 1 | Vấn đề → tóm tắt giải pháp | Giới thiệu | `gioi-thieu.tex` | Thành | đã có |
+| 2 | Lit review | Khảo sát hệ thống hiện có | `khao-sat.tex` | Thành | Report#48 |
+| 3 | Kiến thức nền tảng | Kiến thức nền tảng | `kien-thuc-nen-tang.tex` | Khang | Report#49 |
+| 4 | Tiếp cận của nhóm | Giải pháp, Công nghệ, Use Case, (Phân tích yêu cầu, Thiết kế, Hiện thực) | `giai-phap`, `cong-nghe`, `use-case`, … | cả nhóm | biểu đồ: Report#33–#42 |
+| 5 | Thí nghiệm | Thực nghiệm | `thuc-nghiem.tex` | Khoa | Report#50 |
+| 6 | Kết quả | Kết quả | `ket-qua.tex` | cả nhóm, Khoa gom | Report#51 |
+| 7–8 | Điểm mạnh, điểm yếu | Đánh giá | `danh-gia.tex` | Thành | Report#52 |
+| 9 | Kết luận, hướng cải tiến | Kết luận và hướng phát triển | `ket-luan.tex` | Thành | Report#52 |
+| 10 | Phân công công việc | Danh sách thành viên | `danh-sach-thanh-vien.tex` | Thành | Report#52 (% hoàn thành) |
