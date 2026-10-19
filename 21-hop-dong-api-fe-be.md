@@ -57,7 +57,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | A5 | Quy tắc mật khẩu | 8–72 ký tự, có chữ và số | Đồng ý. BE băm bằng argon2id |
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
-| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. FE không phải đổi gì (vẫn gọi `refresh` sau khi đổi) |
+| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2, #62): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. Từ #62, mọi access token phát trước lần đổi (kể cả token của chính phiên vừa đổi) bị 401 `unauthorized` ở request kế tiếp, kể cả kênh SSE lúc mở hay nối lại. FE không bắt buộc đổi gì: interceptor gặp 401 thì gọi `refresh` bằng cookie mới rồi gọi lại. Nên gọi `refresh` ngay sau khi đổi (không chỉ khi `mustChangePassword`) để khỏi tốn một vòng 401 |
 
 ## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
@@ -349,7 +349,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V4 | Status chưa ghi | `email_taken` 409 kèm `errors["ceo.email"]`; `google_account_not_found` 401; ID token Google sai 401 `google_token_invalid`; `ai_consent_required` 422; `module_has_data` 409; `role_name_taken` 409 kèm `errors.name` | #4, #7, #8, #10 |
 | V5 | Thiếu quyền và chưa chọn công ty chưa có `code` | 403 `forbidden`; 403 `company_not_selected` | #8 |
 | V6 | Không tìm thấy dùng mã riêng (`role_not_found`) hay chung | Dùng chung 404 `not_found` | mock FE |
-| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204, kèm `Set-Cookie` refresh mới, mọi phiên refresh khác bị thu hồi (#8 PR2) | Mọi issue |
+| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204, kèm `Set-Cookie` refresh mới, mọi phiên refresh khác bị thu hồi (#8 PR2); access token cũ hết hiệu lực ngay (#62) | Mọi issue |
 | V8 | `DELETE` thiếu `?version=` | 422 `errors.version`. Ngoại lệ (18/10, #12 B3): ngừng bán biến thể không nhận `?version=` (thao tác một chiều trên biến thể, không ghi đè dữ liệu người khác) | Mọi API xoá |
 
 ### 10.2 Xác thực và tài khoản
