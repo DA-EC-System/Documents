@@ -44,6 +44,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | C4 | Công ty đang làm việc | Lấy từ token sau `/auth/select-company`, không truyền `companyId` trong URL hay body; đụng dữ liệu công ty khác trả 403 | Đồng ý một phần: công ty lấy từ token như đề xuất; bản ghi của công ty khác trả **404** vì RLS không thấy bản ghi đó, tránh lộ bản ghi có tồn tại. 403 dùng cho thiếu quyền |
 | C5 | Phân trang | Query `page` (từ 1), `pageSize`; response `{ items, total, page, pageSize }` | Đồng ý |
 | C6 | Múi giờ của bộ lọc ngày | `from`/`to` dạng `yyyy-mm-dd`, tính trọn ngày theo giờ Việt Nam (UTC+7) | Đồng ý |
+| C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 5 MB, mục 5.3) | Đã chốt (PR #61) |
 
 ## 2. Xác thực — UC-PI-01, 03, 04 (FE PR #24, #26)
 
@@ -401,7 +402,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
-| V35 | Kafka, Redis ở staging | Chạy bằng `deploy/compose.yaml` trên máy Oracle | #37 |
+| V35 | Kafka, Redis ở staging | Chạy bằng `deploy/compose.yaml`; lên VPS dùng k3s (D13, #36). Không dựng Redis tới khi có bộ đệm | #37 |
 | V36 | Chạy migration ở đâu | Runner CI chạy `drizzle-kit migrate` lên Supabase trước khi deploy | #37 |
 | V37 | Dữ liệu demo | `npm run db:seed`, chạy lại không sinh trùng | #37 |
 | V38 | Cookie refresh khi FE và API khác domain | Cùng domain: Caddy trên máy staging phục vụ FE ở `/` và API ở `/api`, HTTPS, giữ `SameSite=Strict` | #37 |
@@ -427,7 +428,7 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D1 | `authorize` lấy quyền từ đâu | Đọc từ DB mỗi request: trạng thái công ty, membership, phân hệ bật, quyền. `perms` trong JWT chỉ để FE hiển thị | #8 |
 | D2 | Cấp quyền của phân hệ đang tắt | Tạo/sửa vai trò gửi quyền phân hệ tắt: 422 `errors.permissions`. `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có | #8, mock FE `lacking()` |
 | D3 | Vai trò có sẵn, tên, khoá | 4 vai trò có sẵn (V16; AC-14 của #8 ghi 3 là cũ). Tên vai trò không phân biệt hoa thường, không trùng tên vai trò có sẵn. Membership khoá: 403 `account_locked`; công ty khoá: 403 `company_locked` | #8 |
-| D4 | Topic và khung sự kiện | Mỗi module một topic `commerio.<module>`, key là mã đối tượng. Khung: `eventId` (uuid), `type`, `companyId`, `aggregateId`, `occurredAt`, `payload` | #38 |
+| D4 | Topic và khung sự kiện | Mỗi module một topic `commerio.<module>`, key là mã đối tượng. Khung: `eventId` (uuid), `type`, `companyId`, `aggregateId`, `occurredAt`, `payload`, `sequence` (số nguyên, bằng id dòng outbox). Relay luôn gửi `sequence`; consumer coi là tuỳ chọn (PR #68) | #38 |
 | D5 | Ngữ cảnh công ty ở worker | Xem V40 | #38 |
 | D6 | Thứ tự relay, chia tải | Mỗi lúc một relay (`pg_try_advisory_xact_lock`). Kafka dev 3 partition | #38 |
 | D7 | Phát lại để dựng báo cáo | Bỏ lời hứa phát lại Kafka (`Documents/17` mục 4). Dựng lại báo cáo bằng tính lại từ dữ liệu gốc | #38, #29 |
@@ -598,7 +599,7 @@ Không token, không quyền người dùng (T6). Mọi webhook làm theo D16: (
 | POST | `/payment/webhooks/zalopay` | body `{ data, mac, type }`, `mac` = HMAC-SHA256(`data`, `key2`) | `zp_trans_id` trong `data` | HTTP 200 `{ return_code, return_message }`: `1` đã ghi, `2` đã xử lý, `-1` sai `mac`, `0` lỗi khác (ZaloPay gửi lại) | `paymentCode` lấy từ `app_trans_id` (`yymmdd_<code>`) |
 | POST | `/payment/webhooks/sepay/:receiverKey` | `:receiverKey` xác định công ty; header `Authorization: Apikey <sepayApiKey>` so với khoá đã lưu | `id` của SePay | HTTP 200 `{ "success": true }` khi đã ghi, đã xử lý, hoặc bỏ qua tiền ra (`transferType = "out"`); 401 `{ "success": false }` sai key; 404 `receiverKey` không có | `paymentCode` tìm trong `code` hoặc `content` (regex `CM[A-HJ-NP-Z2-9]{10}`). Không có mã → khoản thu chưa khớp `no_payment_code` của công ty đó |
 
-Trang trả về cho trình duyệt của khách (`vnp_ReturnUrl`, MoMo `redirectUrl`, ZaloPay `redirecturl`) là một trang tĩnh của FE (`/thanh-toan/ket-qua`), chỉ báo "đã nhận yêu cầu"; BE không xử lý kết quả ở đường này vì chỉ IPN được tin (`Documents/04` §2). URL trang này hiện dựng từ origin của `PUBLIC_API_URL`; máy dev (FE ở :5173) cần thêm biến `PUBLIC_WEB_URL`, để PR dọn dẹp sau đợt (#23, 18/10).
+Trang trả về cho trình duyệt của khách (`vnp_ReturnUrl`, MoMo `redirectUrl`, ZaloPay `redirecturl`) là một trang tĩnh của FE (`/thanh-toan/ket-qua`), chỉ báo "đã nhận yêu cầu"; BE không xử lý kết quả ở đường này vì chỉ IPN được tin (`Documents/04` §2). Biến `PUBLIC_WEB_URL` là tuỳ chọn (PR #70): khi đặt, trang khách quay về sau thanh toán là `<PUBLIC_WEB_URL>/thanh-toan/ket-qua` trên domain FE; không đặt thì URL dựng từ origin của `PUBLIC_API_URL`. Máy dev (FE ở :5173) nên đặt biến này.
 
 Cho #27: VNPay khai IPN URL theo merchant, không gửi theo từng request, nên `GatewayConfig` của `vnpay` có lẽ cũng cần `webhookUrl` để Admin dán sang VNPay như SePay (#23, 18/10; chốt khi #27 lập plan).
 
@@ -786,6 +787,7 @@ Không cần mã mới. Mọi API trên dùng mã đã có ở mục 8: `payment
 | Heartbeat | Dòng chú thích `: ping` mỗi 25 s; FE bỏ qua |
 | Đóng | Server đóng stream **đúng lúc access token hết hạn** (15 phút). Stream kết thúc (hoặc mở ra 401) thì FE gọi `POST /identity/refresh` **trước**, rồi mở lại bằng token mới. Mở bằng token sắp hết hạn sẽ bị đóng ngay |
 | Lịch sử | Không lưu, không phát lại sự kiện lúc mất kết nối hay lúc realtime khởi động lại (D11). Sau khi nối lại, FE tải lại dữ liệu màn đang xem. Không có `Last-Event-ID` |
+| Cổng vận hành | Cổng `REALTIME_OPS_PORT` (mặc định 3003) phục vụ `/health` và `/metrics`; cổng 3002 chỉ phục vụ stream (PR #72). FE không gọi cổng này |
 | Giới hạn trình duyệt | HTTP/1.1 (máy dev qua Vite, Caddy `:80` trên máy) chỉ có 6 kết nối mỗi origin: mỗi tab giữ **một** stream |
 
 ### 13.2 Message
