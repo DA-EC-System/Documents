@@ -460,6 +460,8 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | sales | `getOrderForPayment(orderId, opts?: { lock?: 'share' })` → tổng tiền, phương thức, trạng thái, khách. `lock: 'share'` khoá dòng đơn (`FOR SHARE`) khi tạo mã; tham số tuỳ chọn, bên gọi cũ không đổi (#23, 18/10) | payment | Thành viết khung ở PR chuẩn bị; #24 giữ | chốt (D15 đổi; tham số khoá: #23 CỔNG C, 18/10) |
 | payment | `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment gọi) · `markPaid`, `markCodCollected`, `markRefunded`… (chỉ finance gọi) · `getOrderPayments`. Không export `createPaymentLink`: FE gọi `POST /payment/orders/:orderId/links`. Cho #25: huỷ đơn thì đổi `sales.orders` trước, gọi `cancelActiveLink` sau, cùng giao dịch (cùng thứ tự khoá với tạo mã, ngược lại PostgreSQL báo deadlock) (#23, 18/10) | fulfillment (#25), finance (#27) | #23, #27 (Thành) | chốt (D15 đổi) |
 | finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
+| finance, inventory, payment, sales | `getDailyFinanceTotals({from,to})`, `getOrderCogs(ids)`, `getDailyPaymentFees({from,to})`, `getOrderChannels(ids)`; gọi trong `withCompany` | report | #29 | đã làm (#29) |
+| channel | `getShops(ids)` → `{ id, shopName, platform }` | report (#29), đối soát (#30) | #29 (A6) | đã làm, báo Khang |
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
@@ -642,14 +644,14 @@ Gắn nhãn hoàn tiền là tự động khi khớp (UC-PF-10), không có API 
 
 ### 12.7 Hợp đồng API — báo cáo CEO (#29; FE#13)
 
-Quyền: `report.dashboard.view` **và** `finance.invoice.view` (D18); `cogs`, `profit` cần thêm `inventory.cost.view`, thiếu thì `null`. Phân hệ Report tắt: 403 `module_disabled`. `from`, `to` dạng `yyyy-mm-dd` theo giờ VN (C6), mặc định 30 ngày gần nhất tính đến hôm nay, tối đa 366 ngày; `from > to` hoặc quá dài: 422 `errors.from` / `errors.to`.
+Quyền: `report.dashboard.view` **và** `finance.invoice.view` (D18); `cogs`, `profit` cần thêm `inventory.cost.view`, thiếu thì `null`. Phân hệ Report tắt: 403 `module_disabled`. `from`, `to` dạng `yyyy-mm-dd` theo giờ VN (C6). Thiếu cả hai: 30 ngày gần nhất tính đến hôm nay. Chỉ có `to`: 30 ngày tính tới `to`. Chỉ có `from`: tới hôm nay (`from` sau hôm nay → 422 `errors.from`). `to` ở tương lai được nhận, ngày tương lai trả 0. Tối đa 366 ngày (quá → 422 `errors.to`); `from > to` → 422 `errors.from`. Phân hệ Report tắt: 403 `module_disabled`, kiểm trước `forbidden`.
 
 | Method | Đường dẫn | Quyền | Vào | Ra | Lỗi riêng | BE / FE |
 |---|---|---|---|---|---|---|
 | GET | `/report/overview?from&to` | như trên | — | `ReportFigures` của cả công ty + `{ from, to, asOf }` | 403 `module_disabled`; 422 | #29 / FE#13 Tổng quan, thẻ số |
 | GET | `/report/shops?from&to` | như trên | — | `{ from, to, asOf, items: ShopFigures[], total: ReportFigures }`; không phân trang | như trên | #29 / FE#13 bảng lãi theo gian hàng |
-| GET | `/report/daily?from&to&shopId&source` | như trên | `source` ∈ `marketplace`, `inbox`, `manual`; `shopId` chỉ hợp lệ với `marketplace` | `{ from, to, asOf, items: (ReportFigures & { day })[] }`, đủ mọi ngày trong khoảng, ngày không có số trả 0 | như trên; 422 `errors.shopId` | #29 / FE#13 biểu đồ theo ngày |
-| GET | `/report/export?report&from&to&shopId&source` | như trên **và** `report.dashboard.export` | `report` ∈ `overview`, `shops`, `daily`; `format` chỉ có CSV nên không cần tham số | 200 `text/csv; charset=utf-8`, UTF-8 có BOM, `Content-Disposition: attachment; filename="bao-cao-<report>-<from>-<to>.csv"`; cột theo `ReportFigures`, thiếu `inventory.cost.view` thì bỏ cột `cogs`, `profit` | như trên | #29 / FE#13 nút Xuất CSV |
+| GET | `/report/daily?from&to&shopId&source` | như trên | `source` ∈ `marketplace`, `inbox`, `manual`; `shopId` chỉ hợp lệ với `marketplace`; `shopId` không kèm `source` được hiểu là `marketplace`; `shopId` kèm `source` khác `marketplace` → 422 `errors.shopId` | `{ from, to, asOf, items: (ReportFigures & { day })[] }`, đủ mọi ngày trong khoảng, ngày không có số trả 0 | như trên; 422 `errors.shopId` | #29 / FE#13 biểu đồ theo ngày |
+| GET | `/report/export?report&from&to&shopId&source` | như trên **và** `report.dashboard.export` | `report` ∈ `overview`, `shops`, `daily`; `format` chỉ có CSV nên không cần tham số | 200 `text/csv; charset=utf-8`, UTF-8 có BOM, `Content-Disposition: attachment; filename="bao-cao-<report>-<from>-<to>.csv"`; cột theo `ReportFigures`, thiếu `inventory.cost.view` thì bỏ cột `cogs`, `profit`; tiêu đề cột CSV bằng tiếng Việt; `shops` có dòng "Tổng" cuối; `feesPending` ghi `có`/`không`; ô chữ bắt đầu bằng `= + - @`, Tab, CR được thêm dấu nháy | như trên; 422 `errors.report` khi thiếu hoặc sai `report` | #29 / FE#13 nút Xuất CSV |
 
 ### 12.8 Kiểu dữ liệu
 
@@ -678,8 +680,8 @@ Tiền là số nguyên đồng (T1). Thời điểm là chuỗi ISO 8601 có m�
 | `SettlementStatement` | `id`, `shop: { id, shopName, platform }`, `externalStatementId`, `statementTime`, `settlementAmount`, `paymentStatus: string` (giữ nguyên chữ của sàn: `PAID`, `FAILED`, `PROCESSING`), `lineCount`, `matchedCount`, `discrepancyCount`, `refundTaggedCount`, `receiptTotal` (tổng phiếu thu đã sinh) |
 | `SettlementFees` | `{ commission, transactionFee, infrastructureFee, affiliate, campaign, tax, other }`, mỗi ô là tiền; ánh xạ từ `fee_tax_breakdown` của sàn theo `Documents/12` §7.3 |
 | `SettlementLine` | `id`, `statementId`, `kind: 'order' \| 'adjustment' \| 'reserve'`, `externalTransactionId`, `externalOrderId \| null`, `order: OrderRef \| null`, `revenue`, `fees: SettlementFees`, `feeTotal`, `shippingCost`, `adjustment`, `settlement`, `orderTotal \| null` (tổng đơn trong hệ thống để so), `matchStatus: 'matched' \| 'discrepancy' \| 'refund_tagged'`, `discrepancyReason: 'order_not_found' \| 'revenue_mismatch' \| 'formula_mismatch' \| null`, `receipt: DocRef \| null`, `receiptPending: boolean` (khớp nhưng bảng kê chưa `PAID`) |
-| `ReportFigures` | `revenue`, `cashCollected`, `platformFee`, `paymentFee`, `shippingFee`, `cogs \| null`, `profit \| null`, `feesPending: boolean` (có ngày chưa đối soát nên phí sàn đang là 0) |
-| `ShopFigures` | `ReportFigures` + `source: 'marketplace' \| 'inbox' \| 'manual'`, `shop: { id, shopName, platform } \| null` (trống với `inbox`, `manual`) |
+| `ReportFigures` | `revenue`, `cashCollected`, `platformFee`, `paymentFee`, `shippingFee`, `cogs \| null`, `profit \| null`, `feesPending: boolean` (có ngày chưa đối soát nên phí sàn đang là 0). Mỗi thành phần đã làm tròn tới đồng trên từng dòng của bảng dựng sẵn; `profit` = `revenue − cogs − platformFee − paymentFee − shippingFee` trên số nguyên, nên `total` luôn bằng tổng các dòng |
+| `ShopFigures` | `ReportFigures` + `source: 'marketplace' \| 'inbox' \| 'manual'`, `shop: { id, shopName, platform } \| null` (trống với `inbox`, `manual`; gian hàng không còn trong `channel` thì `shopName`, `platform` là `null`) |
 
 ### 12.9 Mã lỗi
 
@@ -698,7 +700,7 @@ Tiền là số nguyên đồng (T1). Thời điểm là chuỗi ISO 8601 có m�
 | `not_posted` | 409 | Đảo phiếu chi còn nháp |
 | `run_in_progress` | 409 | Bấm đối soát khi lần chạy trước của công ty chưa xong |
 | `module_disabled` | 403 | API đối soát khi Channel tắt; API báo cáo khi Report tắt (M4) |
-| (lỗi theo ô) | 422 | `errors["credentials.<ô>"]`, `errors.gateway`, `errors.purpose`, `errors.orderId`, `errors.unmatchedReceiptId`, `errors.amount`, `errors.paidOn`, `errors.note`, `errors.reason`, `errors.orderIds`, `errors.shopId`, `errors.from`, `errors.to`, `errors.version` |
+| (lỗi theo ô) | 422 | `errors["credentials.<ô>"]`, `errors.gateway`, `errors.purpose`, `errors.orderId`, `errors.unmatchedReceiptId`, `errors.amount`, `errors.paidOn`, `errors.note`, `errors.reason`, `errors.orderIds`, `errors.shopId`, `errors.from`, `errors.to`, `errors.source`, `errors.report`, `errors.version` |
 
 Webhook không trả các mã trên; phản hồi theo cổng (12.4).
 
@@ -725,8 +727,8 @@ Webhook không trả các mã trên; phản hồi theo cổng (12.4).
 | T25 | Gắn nhãn hoàn tiền | `refund_tagged` khi dòng `order` có khoản hoàn của sàn (`refund_subtotal_before_discount_amount ≠ 0` hoặc `settlement < 0`); chỉ lưu trên dòng, không đổi `refund_status` của đơn (sàn hoàn, không phải công ty) | Đề xuất (soát #30) |
 | T26 | Chạy lại đối soát | Bảng kê, dòng chống trùng theo `external_statement_id`, `external_transaction_id`; chạy lại không thêm gì, trừ: dòng `discrepancy` lý do `order_not_found` được thử khớp lại (đơn sàn có thể kéo về muộn); bảng kê vừa sang `PAID` thì sinh phiếu cho dòng `matched` còn chờ | Đề xuất |
 | T27 | Nhãn đối soát trên màn đơn | `finance` export `getSettlementFlags(orderIds)`; sales trả cờ `marketplaceRefunded` trong chi tiết đơn nếu Khang đồng ý, nếu không thì FE#13 chỉ hiện ở màn đối soát | Đề xuất (soát #30) |
-| T28 | Kênh trong báo cáo | Theo gian hàng (V28): khoá (`company_id`, `day`, `source`, `shop_id`), `shop_id` trống với `inbox`, `manual`. FE gộp lên mức nguồn bằng phép cộng | Đã chốt (D18); khoá bảng: Đề xuất |
-| T29 | Nguồn số báo cáo | Doanh thu = hoá đơn đã ghi sổ theo ngày ghi sổ (chứng từ đảo trừ vào ngày đảo); tiền đã thu = phiếu thu; giá vốn = giá vốn của phiếu xuất theo đơn; phí sàn = `fees` của dòng đối soát (chưa đối soát thì 0, `feesPending: true`); phí cổng, chi phí vận chuyển của công ty chưa có cột nguồn → 0 (xem điểm mở). `profit = revenue − cogs − platformFee − paymentFee − shippingFee` (QT-45). `asOf` = lần tính lại gần nhất | Đề xuất (soát #29); tính lại từ nguồn: Đã chốt (D7, D18) |
+| T28 | Kênh trong báo cáo | Theo gian hàng (V28): khoá (`company_id`, `day`, `source`, `shop_id`), `shop_id` trống với `inbox`, `manual`. FE gộp lên mức nguồn bằng phép cộng | Đã chốt (D18, code #29) |
+| T29 | Nguồn số báo cáo | Doanh thu = hoá đơn đã ghi sổ (gốc và đảo) theo ngày ghi hoá đơn, hoá đơn đảo trừ vào ngày đảo. Tiền đã thu = phiếu thu có đơn − phiếu chi hoàn tiền khách không nháp, theo ngày chứng từ. Giá vốn, phí sàn (Σ `fees`), phí vận chuyển sàn (`shipping_cost`) của đơn đi theo ngày hoá đơn, nhân hệ số hoá đơn ròng (số hoá đơn gốc − số hoá đơn đảo của đơn trong ngày). Phí cổng = `payment_transactions.fee` của giao dịch thành công theo ngày giao dịch (chưa cổng nào trả phí → 0). Chi phí vận chuyển đơn hộp thư, đơn tạo tay chưa có nguồn → 0. Chứng từ không có đơn (hoàn khoản thu chưa khớp, điều chỉnh của sàn) không vào báo cáo. `feesPending`: đơn sàn có hoá đơn ròng dương mà chưa có dòng đối soát. `asOf` = lần tính lại gần nhất | Đã chốt (D7, D18, CỔNG C #29 18/10) |
 | T30 | Ai ghi `order_payments` | Payment giữ trạng thái tiền (D11). Đề xuất payment export `initOrderPayment(orderId, method)`, `cancelActiveLink(orderId)`, `markRefundPending(orderId)`, `markCodNotCollected(orderId)`; sales/fulfillment (#24, #25) gọi trong giao dịch của họ. Lệch với mục 11 và D15 (xem điểm mở) | Đề xuất |
 
 ### 12.11 Điểm đã chốt khi dán (từng là điểm mở của bản nháp)
