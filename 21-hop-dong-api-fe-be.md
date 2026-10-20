@@ -402,7 +402,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
-| V35 | Kafka, Redis ở staging | Chạy bằng `deploy/compose.yaml`; lên VPS dùng k3s (D13, #36). Không dựng Redis tới khi có bộ đệm | #37 |
+| V35 | Kafka, Redis ở staging | ~~Chạy bằng `deploy/compose.yaml`; lên VPS dùng k3s (D13, #36)~~ Đổi 20/10 (D12): Kafka là StatefulSet trong cụm Kubernetes (k3s) của VPS. Không dựng Redis tới khi có bộ đệm | #37 |
 | V36 | Chạy migration ở đâu | Runner CI chạy `drizzle-kit migrate` lên Supabase trước khi deploy | #37 |
 | V37 | Dữ liệu demo | `npm run db:seed`, chạy lại không sinh trùng | #37 |
 | V38 | Cookie refresh khi FE và API khác domain | Cùng domain: Caddy trên máy staging phục vụ FE ở `/` và API ở `/api`, HTTPS, giữ `SameSite=Strict` | #37 |
@@ -436,7 +436,7 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D9 | Ảnh, xoá sản phẩm, SKU trùng | Gửi ảnh trước khi #14 xong: 422. `product_has_active_orders` N/A tới khi #24 xong. Hai danh mục sinh trùng SKU: nhảy số kế tiếp. `renderSku` theo đúng hành vi FE | #12 |
 | D10 | Danh sách tồn, nhập hoàn | Gọi `catalog.getVariants` qua `index.ts`, lọc và phân trang trong bộ nhớ. Phiếu nhập hàng hoàn thuộc #16. Đơn mua nháp khi dưới ngưỡng để #35 | #16 |
 | D11 | Xác thực SSE | Bearer qua `fetch` (không dùng `EventSource`); stream đóng khi token hết hạn, FE nối lại bằng token mới. Sự kiện → quyền: đơn và thanh toán `sales.order.view` (thanh toán thêm `finance.invoice.view`), tồn `inventory.stock.view`, đơn mua `purchasing.order.approve`. Không lưu lịch sử thông báo | #33, FE#15 |
-| D12 | Staging | `deploy/staging/compose.yaml` (api, worker, realtime, Redis, Kafka, Caddy); FE và `/api` chung domain qua Caddy, không bật CORS (V38); `trust proxy`. Chạy local trước, DB staging Supabase; image build amd64 + arm64 đẩy GHCR; deploy SSH chờ VPS. Seed chỉ dữ liệu P1 | #37 |
+| D12 | Staging | ~~`deploy/staging/compose.yaml` (api, worker, realtime, Redis, Kafka, Caddy); chạy local trước; deploy SSH chờ VPS~~ Đổi 20/10 (commerio-backend#82, FE#50): chạy trên Kubernetes (bản phân phối k3s) ở VPS, `deploy/k8s/overlays/vps`; bỏ compose của staging. FE là image riêng (`ghcr.io/da-ec-system/commerio-fe`), Deployment `fe`. FE và `/api` chung domain qua Caddy, không bật CORS (V38); `trust proxy`. DB staging Supabase; image build amd64 + arm64 đẩy GHCR. Merge vào `develop` thì CI SSH vào tài khoản `ci-deploy` chỉ gửi tag `sha-…`, VPS chạy `kubectl set image` bằng ServiceAccount chỉ có quyền đổi image; bí mật của app nằm trên VPS, CI không gửi. Seed chỉ dữ liệu P1 | #37 |
 | D13 | Kubernetes, giám sát | Kustomize, thử trên Kubernetes của Docker Desktop, lên VPS dùng k3s. Prometheus + Grafana có dashboard. Migration chạy từ runner CI (V36), sửa `deploy/CLAUDE.md` | #36 |
 | D14 | Schema chung, lỗi ERD tài chính | PR chuẩn bị tạo toàn bộ schema còn lại theo ERD (sales, fulfillment, channel, payment, finance, report…). `sales_invoices` bỏ unique `order_id`; `payment_vouchers` cho số âm; `payment_code` unique toàn hệ thống. #17, #24 bỏ phần schema | PR chuẩn bị, #17, #24 |
 | D15 | Hàm ranh giới tiền của đơn | ~~trong module sales~~ Đổi 18/10 (A8 PR chuẩn bị): trạng thái tiền nằm ở `payment.order_payments` theo ERD, nên Thành viết ở **payment**: `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment #25 gọi) và `markPaid`… (chỉ finance gọi). Sales chỉ export `getOrderForPayment`. Sales không gọi payment; link/QR do FE gọi API payment. Chiều gọi một chiều: fulfillment → finance → payment → sales; pricing → catalog; staff → access | #23, #27, #24, #25 |
@@ -779,7 +779,7 @@ Không cần mã mới. Mọi API trên dùng mã đã có ở mục 8: `payment
 
 | Mục | Hợp đồng |
 |---|---|
-| Đường dẫn | `GET /notification/stream` (tức `/api/v1/notification/stream`), do tiến trình **realtime** phục vụ. Staging: Caddy chuyển đúng đường dẫn này sang realtime (#37); Kubernetes: Ingress (#36). Máy dev: Vite proxy `/api/v1/notification/stream` → `http://localhost:3002`, đặt **trước** dòng `/api` |
+| Đường dẫn | `GET /notification/stream` (tức `/api/v1/notification/stream`), do tiến trình **realtime** phục vụ. Staging và Kubernetes: Caddy (cổng vào duy nhất, không dùng Ingress) chuyển đúng đường dẫn này sang realtime (#36, #37). Máy dev: Vite proxy `/api/v1/notification/stream` → `http://localhost:3002`, đặt **trước** dòng `/api` |
 | Xác thực | `Authorization: Bearer <access token đã chọn công ty>`. Mở bằng `fetch` + đọc `ReadableStream` (gợi ý `@microsoft/fetch-event-source`), **không** dùng `EventSource` (không gửi được header) (D11) |
 | Quyền mở | Không cần mã quyền riêng. Mỗi sự kiện chỉ gửi cho người có quyền tương ứng (13.2). Người không có quyền nào trong bảng vẫn mở được, chỉ nhận heartbeat |
 | Kiểm truy cập | Lúc mở, từ DB như mọi API (D1). Stream giữ quyền chụp lúc mở tới khi đóng: khoá tài khoản, bớt quyền, tắt phân hệ có hiệu lực với thông báo chậm nhất 15 phút |
