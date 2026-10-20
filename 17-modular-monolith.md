@@ -87,7 +87,9 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 | Tiền | `BigDecimal` | `decimal.js` |
 | OpenAPI | springdoc-openapi | `@asteasolutions/zod-to-openapi` (sinh từ schema Zod) |
 | Lỗi tập trung | `@RestControllerAdvice` | middleware lỗi Express, Problem Details (RFC 9457) |
-| JWT, OAuth2 Google | Spring Security | `jose`, `openid-client` |
+| JWT, OAuth2 Google | Spring Security | `jose` (kiểm ID token Google bằng JWKS của Google). Bỏ thư viện OpenID client vì không làm luồng chuyển hướng OAuth2 (`Documents/21` A6). Sửa 21/10/2026 (#7) |
+| Email | JavaMailSender | `nodemailer` (SMTP: Gmail ở staging, Mailpit ở máy dev). Thêm 21/10/2026 (#7) |
+| Mã xác thực hai lớp | — | TOTP RFC 6238 tự viết bằng `node:crypto`, không thêm thư viện. Thêm 21/10/2026 (#7) |
 | Gọi API ngoài: timeout, retry, circuit breaker | Resilience4j | `cockatiel` |
 | AI | Spring AI | AI SDK (`ai`, `@ai-sdk/openai`) |
 | Unit test | JUnit 6, Mockito | Vitest |

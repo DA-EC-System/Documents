@@ -52,7 +52,7 @@ Gộp lại 16/10/2026: mỗi issue khoảng 3–5 ngày làm, gộp các việc
 | #4 | Schema nền tảng, đăng ký công ty, đăng nhập (UC-PI-01, 03) | P1 | L | Thành | — |
 | #8 | Phân quyền: vai trò tuỳ biến, middleware RBAC, RLS (UC-PI-06). PR1: `authorize` + helper công ty; PR2: API vai trò | P1 | L | Thành | 4 |
 | #37 | Staging: build image, đẩy GHCR, deploy nhánh develop, dữ liệu demo | P1 | M | Thành | 4 |
-| #7 | Đăng nhập Google, mời nhân viên, khoá tài khoản (UC-PI-05) | P1 | L | Khang | 4, 8 PR1 |
+| #7 | Đăng nhập Google, quản lý nhân viên, mời bằng link, xác thực hai lớp (UC-PI-03, 05, 09). Sửa 21/10/2026: vượt cỡ L nhưng không tách issue, chia PR theo phần [A] Google, [B] nhân viên, [C] mời bằng link, [D] 2FA; [D] cắt được | P1 | XL | Khang | 4, 8 PR1, 38 |
 | #10 | Bật phân hệ, khoá công ty, nhật ký thao tác (UC-PI-02, 07, 08) | P1 | L | Khang | 8 PR1 |
 | #12 | Schema sản phẩm, giá, kho; danh mục, sản phẩm, biến thể, SKU (UC-CP-01, 02). PR1: migration catalog, pricing, inventory (Khang duyệt bảng pricing); PR2: API | P2 | L | Thành | 4, 8 |
 | #16 | Tồn kho, phiếu nhập/xuất (kể cả phiếu nhập hàng hoàn, `receiveReturn`), giá vốn, ngưỡng tồn (UC-IN-01..03) | P2 | L | Thành | 8, 12, 38 |
