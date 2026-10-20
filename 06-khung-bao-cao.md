@@ -6,7 +6,9 @@
 >
 > Cập nhật 27/09/2026: bỏ mục Khảo sát nghiệp vụ và hệ thống tương tự theo quyết định của nhóm; các mục Phần 2 đánh số lại. Số liệu khảo sát vẫn còn ở `07-khao-sat-he-thong.md`.
 >
-> Cập nhật 20/10/2026: báo cáo cuối kỳ theo khung mẫu 10 mục (Report#53, khung LaTeX ở Report#54), gồm 12 phần. Khảo sát được thêm lại thành Phần 2, Kiến thức nền tảng là Phần 3. Giải pháp và Công nghệ lùi thành Phần 4 và 5, sau đó là Use Case, Phân tích yêu cầu, Thiết kế, Thực nghiệm, Kết quả, Đánh giá, Kết luận. Đánh số dưới đây theo bố cục mới.
+> Cập nhật 20/10/2026: báo cáo cuối kỳ theo khung mẫu 10 mục (Report#53, khung LaTeX ở Report#54), gồm 11 phần. Kiến thức nền tảng là Phần 2. Giải pháp và Công nghệ lùi thành Phần 3 và 4, sau đó là Use Case, Phân tích yêu cầu, Thiết kế, Thực nghiệm, Kết quả, Đánh giá, Kết luận. Đánh số dưới đây theo bố cục mới.
+>
+> Cập nhật 20/10/2026 (lần 2): nhóm quyết định không làm mục Khảo sát hệ thống hiện có (Report#48), bỏ khỏi báo cáo. Mục 2 "Lit review" của khung mẫu để trống.
 
 ---
 
@@ -36,7 +38,7 @@ Phân công hiện thực và báo cáo cuối kỳ, lấy theo người đượ
 
 | Họ và tên | Hiện thực | Báo cáo cuối kỳ | % |
 |---|---|---|---|
-| Nguyễn Công Thành | Backend: nền tảng, đăng ký, đăng nhập, phân quyền; sản phẩm và kho; outbox và Kafka; thông báo thời gian thực; thanh toán, hoá đơn, đối soát, bảng tổng quan; staging, Kubernetes, Prometheus và Grafana | Khảo sát; Đánh giá; Kết luận; kết quả đo phần thanh toán, bảo mật, triển khai | – |
+| Nguyễn Công Thành | Backend: nền tảng, đăng ký, đăng nhập, phân quyền; sản phẩm và kho; outbox và Kafka; thông báo thời gian thực; thanh toán, hoá đơn, đối soát, bảng tổng quan; staging, Kubernetes, Prometheus và Grafana | Đánh giá; Kết luận; kết quả đo phần thanh toán, bảo mật, triển khai | – |
 | Nguyễn Chí Duy Khang | Backend: quản trị công ty, đăng nhập Google, nhật ký; ảnh và bảng giá; sàn giả lập, kết nối gian hàng, ghép SKU, đồng bộ đơn và tồn; khách hàng, tạo đơn, duyệt đơn; trợ lý AI; hộp thư; mua hàng | Kiến thức nền tảng; kết quả đo phần đa kênh, kho, đơn hàng, trợ lý AI | – |
 | Trần Đăng Khoa | Frontend toàn bộ màn hình; acceptance criteria và kiểm thử E2E | Thực nghiệm; gom Kết quả | – |
 
@@ -102,48 +104,36 @@ Bản trong báo cáo ở `gioi-thieu.tex` mục Bố cục báo cáo; sửa ở
 
 **Phần 1** giới thiệu bối cảnh, mục tiêu và phạm vi của đồ án.
 
-**Phần 2** khảo sát các hệ thống bán hàng đa kênh hiện có và những vấn đề các hệ thống này chưa giải quyết.
+**Phần 2** giải thích các kiến thức nền tảng mà giải pháp và công nghệ của đồ án dựa vào.
 
-**Phần 3** giải thích các kiến thức nền tảng mà giải pháp và công nghệ của đồ án dựa vào.
+**Phần 3** phân tích nhóm người dùng cùng những khó khăn họ đang gặp, rồi trình bày hướng giải pháp, các phân hệ chức năng và tiêu chí đánh giá thành công.
 
-**Phần 4** phân tích nhóm người dùng cùng những khó khăn họ đang gặp, rồi trình bày hướng giải pháp, các phân hệ chức năng và tiêu chí đánh giá thành công.
+**Phần 4** trình bày các khó khăn kỹ thuật của hệ thống và công nghệ được chọn để giải quyết từng khó khăn đó.
 
-**Phần 5** trình bày các khó khăn kỹ thuật của hệ thống và công nghệ được chọn để giải quyết từng khó khăn đó.
+**Phần 5** mô tả các tác nhân và use case của hệ thống, chia theo nhóm chức năng. Mỗi nhóm có một biểu đồ Use Case và bảng đặc tả cho từng use case.
 
-**Phần 6** mô tả các tác nhân và use case của hệ thống, chia theo nhóm chức năng. Mỗi nhóm có một biểu đồ Use Case và bảng đặc tả cho từng use case.
+**Phần 6** phân tích yêu cầu bằng biểu đồ trạng thái, biểu đồ hoạt động và biểu đồ luồng dữ liệu. **Phần 7** trình bày thiết kế: mẫu thiết kế, biểu đồ lớp, biểu đồ tuần tự, kiến trúc và mô hình dữ liệu.
 
-**Phần 7** phân tích yêu cầu bằng biểu đồ trạng thái, biểu đồ hoạt động và biểu đồ luồng dữ liệu. **Phần 8** trình bày thiết kế: mẫu thiết kế, biểu đồ lớp, biểu đồ tuần tự, kiến trúc và mô hình dữ liệu.
+**Phần 8** mô tả môi trường, dữ liệu, điều kiện và kịch bản thực nghiệm. **Phần 9** trình bày kết quả đo theo từng tiêu chí thành công.
 
-**Phần 9** mô tả môi trường, dữ liệu, điều kiện và kịch bản thực nghiệm. **Phần 10** trình bày kết quả đo theo từng tiêu chí thành công.
+**Phần 10** đánh giá điểm mạnh và điểm yếu của hệ thống. **Phần 11** kết luận và nêu hướng phát triển.
 
-**Phần 11** đánh giá điểm mạnh và điểm yếu của hệ thống. **Phần 12** kết luận và nêu hướng phát triển.
+## 2. Kiến thức nền tảng — *Khang* (Report#49)
 
-## 2. Khảo sát hệ thống hiện có — *Thành* (Report#48)
+File `kien-thuc-nen-tang.tex`. Không cần MVP. Mỗi khái niệm 1–2 đoạn: nó là gì, giải quyết vấn đề gì, đồ án dùng nó ở đâu; ít nhất một nguồn trong `ref.bib`. Cơ chế cụ thể trong Commerio để ở Phần 4, không lặp lại.
 
-File `khao-sat.tex`. Không cần MVP.
+- **2.1 Kiến trúc modular monolith**, so với microservice (`17-modular-monolith.md`).
+- **2.2 Transactional outbox và hàng đợi sự kiện:** outbox, Kafka, consumer chống xử lý trùng.
+- **2.3 State Machine:** vòng đời đơn hàng, chuyển trạng thái hợp lệ (QT-25, `19-mo-hinh-du-lieu.md` §4).
+- **2.4 Xác thực và phân quyền:** OAuth2, JWT, RBAC, Row-Level Security theo `company_id`.
+- **2.5 Idempotency:** cổng thanh toán gửi lại webhook.
+- **2.6 Truyền dữ liệu thời gian thực:** WebSocket, SSE.
+- **2.7 Truy xuất tăng cường cho mô hình ngôn ngữ:** RAG, embedding, pgvector.
+- **2.8 Container, Kubernetes và giám sát:** mức khái niệm.
 
-- Đoạn mở: khảo sát bằng cách nào, bao nhiêu hệ thống, thời gian khảo sát.
-- **2.1 Các hệ thống đã có:** mỗi hệ thống một đoạn ngắn: Odoo, Sapo, Haravan, Nhanh.vn, KiotViet, Pancake, BigSeller, Seller Center của sàn.
-- **2.2 So sánh:** bảng theo tiêu chí, mỗi ô có nguồn và ngày truy cập. Kiểm lại từng ô theo `07-khao-sat-he-thong.md` §5.
-- **2.3 Những vấn đề chưa được giải quyết:** mỗi vấn đề nối tới một khó khăn KK-xx ở 4.2.
-- Nguồn nháp: Report `draft/2.1-khao-sat.md`. Bản nháp bị bỏ ngày 27/09/2026; đọc lại lý do trước khi dùng.
+## 3. Giải pháp
 
-## 3. Kiến thức nền tảng — *Khang* (Report#49)
-
-File `kien-thuc-nen-tang.tex`. Không cần MVP. Mỗi khái niệm 1–2 đoạn: nó là gì, giải quyết vấn đề gì, đồ án dùng nó ở đâu; ít nhất một nguồn trong `ref.bib`. Cơ chế cụ thể trong Commerio để ở Phần 5, không lặp lại.
-
-- **3.1 Kiến trúc modular monolith**, so với microservice (`17-modular-monolith.md`).
-- **3.2 Transactional outbox và hàng đợi sự kiện:** outbox, Kafka, consumer chống xử lý trùng.
-- **3.3 State Machine:** vòng đời đơn hàng, chuyển trạng thái hợp lệ (QT-25, `19-mo-hinh-du-lieu.md` §4).
-- **3.4 Xác thực và phân quyền:** OAuth2, JWT, RBAC, Row-Level Security theo `company_id`.
-- **3.5 Idempotency:** cổng thanh toán gửi lại webhook.
-- **3.6 Truyền dữ liệu thời gian thực:** WebSocket, SSE.
-- **3.7 Truy xuất tăng cường cho mô hình ngôn ngữ:** RAG, embedding, pgvector.
-- **3.8 Container, Kubernetes và giám sát:** mức khái niệm.
-
-## 4. Giải pháp
-
-### 4.1 Nhóm người dùng — *Khoa*
+### 3.1 Nhóm người dùng — *Khoa*
 - Bảng: vai trò, bối cảnh sử dụng, tần suất, việc chính.
 - Quản trị nền tảng: tạo và quản lý công ty.
 - Admin công ty: cấu hình danh mục, SKU Rules, kho, nhà cung cấp, nhân viên và vai trò, kết nối sàn; xem báo cáo và lãi theo kênh.
@@ -151,18 +141,18 @@ File `kien-thuc-nen-tang.tex`. Không cần MVP. Mỗi khái niệm 1–2 đoạ
 - Nhân viên kho (vai trò tuỳ biến): nhận hàng từ đơn mua, nhặt hàng, đóng gói, xuất đi.
 - Người mua không phải người dùng; họ xuất hiện như hồ sơ khách hàng và người nhận link thanh toán.
 
-### 4.2 Khó khăn của người dùng hiện nay — *Khoa*
+### 3.2 Khó khăn của người dùng hiện nay — *Khoa*
 - Bảng: khó khăn và hệ quả, theo từng vai trò.
 
-### 4.3 Hướng giải pháp — *Khoa*
-- Bảng ánh xạ khó khăn sang giải pháp: mỗi khó khăn ở 4.2 có một cơ chế cụ thể trong hệ thống trả lời.
+### 3.3 Hướng giải pháp — *Khoa*
+- Bảng ánh xạ khó khăn sang giải pháp: mỗi khó khăn ở 3.2 có một cơ chế cụ thể trong hệ thống trả lời.
 
-### 4.4 Các phân hệ chức năng — *Khoa*
+### 3.4 Các phân hệ chức năng — *Khoa*
 - Platform, Identity, Catalog, Pricing, Inventory, Logistics, Sales, Fulfillment, Finance, Payment, Channel, Inbox, Notification, Assistant, Report.
 - Mỗi phân hệ: làm được gì, cho vai trò nào, nối với phân hệ nào. Nguồn: `05-pham-vi-chuc-nang.md` §1, `03-thiet-ke-kien-truc.md` §2–12, `04-cong-thanh-toan.md`, `08-kenh-tin-nhan.md`, `09-tham-chieu-amoiq.md` §3.
 
-### 4.5 Tiêu chí thành công — *Thành*
-- Trong báo cáo chia sáu nhóm: Đồng bộ đa kênh, Kho và mua hàng, Đơn hàng và thanh toán, Bảo mật, Trợ lý AI, Triển khai và giám sát. Phần 9 và Phần 10 đo theo đúng sáu nhóm này.
+### 3.5 Tiêu chí thành công — *Thành*
+- Trong báo cáo chia sáu nhóm: Đồng bộ đa kênh, Kho và mua hàng, Đơn hàng và thanh toán, Bảo mật, Trợ lý AI, Triển khai và giám sát. Phần 8 và Phần 9 đo theo đúng sáu nhóm này.
 - Mỗi tiêu chí phải đo được. Ví dụ:
   - Đơn đặt trên sàn xuất hiện trong hệ thống sau tối đa N phút.
   - Bán một món ở một kênh thì tồn trên mọi kênh còn lại giảm theo.
@@ -175,9 +165,9 @@ File `kien-thuc-nen-tang.tex`. Không cần MVP. Mỗi khái niệm 1–2 đoạ
   - Trợ lý AI trả lời đúng một bộ câu hỏi mẫu về doanh thu, lãi, tồn so với truy vấn trực tiếp.
   - Cài mới toàn bộ hệ thống từ mã nguồn bằng một lệnh theo hướng dẫn.
 
-## 5. Công nghệ sử dụng — *Khang*
+## 4. Công nghệ sử dụng — *Khang*
 
-### 5.1 Khó khăn kỹ thuật
+### 4.1 Khó khăn kỹ thuật
 Mỗi khó khăn phát sinh từ bài toán, không phải từ điều kiện làm đồ án:
 - Một kho, nhiều kênh bán: đơn về từ nhiều sàn gần như cùng lúc, tồn trên sàn cập nhật có độ trễ, nên có thể bán quá số hàng có. Các nhà cung cấp hiện có tự thừa nhận điều này (`07` §2).
 - Mỗi sàn một API khác nhau (ký request, uỷ quyền OAuth, làm mới token, giới hạn số lần gọi, webhook hoặc phải hỏi định kỳ). Cần một lớp adapter chung để phần còn lại của hệ thống không phải biết sàn nào.
@@ -192,32 +182,32 @@ Mỗi khó khăn phát sinh từ bài toán, không phải từ điều kiện l
 - Tách dữ liệu giữa các công ty trên cùng một cơ sở dữ liệu: quên lọc `companyId` ở một truy vấn là lộ dữ liệu công ty khác. Trợ lý AI cũng không được đọc vượt công ty.
 - Phân quyền theo vai trò tuỳ biến trong từng công ty và theo quan hệ sở hữu dữ liệu.
 
-### 5.2 Công nghệ lựa chọn
-Stack theo đề bài, trừ cơ sở dữ liệu đổi sang PostgreSQL (`17-modular-monolith.md`). Mục này không so sánh các phương án, mà nói mỗi công nghệ giải khó khăn nào ở 5.1:
-- **5.2.1 Kiến trúc tổng thể:** modular monolith, 19 module (mỗi phân hệ một module, Identity tách auth/staff/access, thêm audit, files), mỗi module 4 lớp và một schema; ba tiến trình `api`, `realtime`, `worker` dùng chung một image.
-- **5.2.2 Backend:** Node.js/Express, TypeScript, Zod, xử lý lỗi tập trung.
-- **5.2.3 Cơ sở dữ liệu:** PostgreSQL 18, Row-Level Security theo `company_id`, khoá dòng, CHECK, UNIQUE, `numeric`, `jsonb`, pgvector; Redis cho bộ đệm, khoá, giới hạn gọi sàn.
-- **5.2.4 Frontend:** Next.js 16, React 19, TailwindCSS v4.
-- **5.2.5 Giao tiếp giữa các module:** gọi đồng bộ qua API công khai của module, cùng tiến trình và cùng giao dịch; sự kiện bất đồng bộ sang `worker`, `realtime` qua Kafka + transactional outbox (KT-13).
-- **5.2.6 Xác thực và phân quyền:** OAuth2, JWT mang công ty và vai trò, RBAC với vai trò tuỳ biến theo từng công ty, audit log.
-- **5.2.7 Thời gian thực:** WebSocket/SSE.
-- **5.2.8 Thanh toán:** link thanh toán VNPay, MoMo, ZaloPay, VietQR trên sandbox. Nguồn: `04-cong-thanh-toan.md`.
-- **5.2.9 Tích hợp sàn:** adapter chung cho từng sàn, hàng đợi đồng bộ trên Redis để chịu giới hạn số lần gọi và thử lại khi lỗi, nhận webhook của sàn.
-- **5.2.10 Trợ lý AI cho người bán:** hỏi đáp trên dữ liệu gộp, chỉ đọc, luôn lọc theo `companyId` của người hỏi.
-- **5.2.11 Kiểm thử:** unit test, E2E (Cypress).
-- **5.2.12 Triển khai và giám sát:** Docker, Kubernetes, Prometheus, Grafana; quy trình Git Flow.
+### 4.2 Công nghệ lựa chọn
+Stack theo đề bài, trừ cơ sở dữ liệu đổi sang PostgreSQL (`17-modular-monolith.md`). Mục này không so sánh các phương án, mà nói mỗi công nghệ giải khó khăn nào ở 4.1:
+- **4.2.1 Kiến trúc tổng thể:** modular monolith, 19 module (mỗi phân hệ một module, Identity tách auth/staff/access, thêm audit, files), mỗi module 4 lớp và một schema; ba tiến trình `api`, `realtime`, `worker` dùng chung một image.
+- **4.2.2 Backend:** Node.js/Express, TypeScript, Zod, xử lý lỗi tập trung.
+- **4.2.3 Cơ sở dữ liệu:** PostgreSQL 18, Row-Level Security theo `company_id`, khoá dòng, CHECK, UNIQUE, `numeric`, `jsonb`, pgvector; Redis cho bộ đệm, khoá, giới hạn gọi sàn.
+- **4.2.4 Frontend:** Next.js 16, React 19, TailwindCSS v4.
+- **4.2.5 Giao tiếp giữa các module:** gọi đồng bộ qua API công khai của module, cùng tiến trình và cùng giao dịch; sự kiện bất đồng bộ sang `worker`, `realtime` qua Kafka + transactional outbox (KT-13).
+- **4.2.6 Xác thực và phân quyền:** OAuth2, JWT mang công ty và vai trò, RBAC với vai trò tuỳ biến theo từng công ty, audit log.
+- **4.2.7 Thời gian thực:** WebSocket/SSE.
+- **4.2.8 Thanh toán:** link thanh toán VNPay, MoMo, ZaloPay, VietQR trên sandbox. Nguồn: `04-cong-thanh-toan.md`.
+- **4.2.9 Tích hợp sàn:** adapter chung cho từng sàn, hàng đợi đồng bộ trên Redis để chịu giới hạn số lần gọi và thử lại khi lỗi, nhận webhook của sàn.
+- **4.2.10 Trợ lý AI cho người bán:** hỏi đáp trên dữ liệu gộp, chỉ đọc, luôn lọc theo `companyId` của người hỏi.
+- **4.2.11 Kiểm thử:** unit test, E2E (Cypress).
+- **4.2.12 Triển khai và giám sát:** Docker, Kubernetes, Prometheus, Grafana; quy trình Git Flow.
 
-### 5.3 Tổng hợp
+### 4.3 Tổng hợp
 - Bảng: lớp, công nghệ, khó khăn được đáp ứng.
 
-## 6. Use Case — *cả nhóm*
+## 5. Use Case — *cả nhóm*
 
 File `use-case.tex`, mỗi use case một file trong `sections/uc/`. Danh sách use case ở `14-danh-sach-use-case.md`.
 
-- **6.1 Tác nhân.**
-- **6.2–6.12** mỗi gói một mục, có biểu đồ Use Case và bảng đặc tả: Nền tảng và tài khoản; Sản phẩm và giá; Kho; Mua hàng; Bán hàng và duyệt đơn; Thanh toán và tài chính; Kết nối sàn; Hộp thư; Thông báo; Trợ lý AI; Báo cáo. Gói ghi "tuỳ chọn" trong báo cáo giữ nguyên nhãn đó.
+- **5.1 Tác nhân.**
+- **5.2–5.12** mỗi gói một mục, có biểu đồ Use Case và bảng đặc tả: Nền tảng và tài khoản; Sản phẩm và giá; Kho; Mua hàng; Bán hàng và duyệt đơn; Thanh toán và tài chính; Kết nối sàn; Hộp thư; Thông báo; Trợ lý AI; Báo cáo. Gói ghi "tuỳ chọn" trong báo cáo giữ nguyên nhãn đó.
 
-## 7. Phân tích yêu cầu — *cả nhóm*
+## 6. Phân tích yêu cầu — *cả nhóm*
 
 File `phan-tich-yeu-cau.tex`. Danh sách hình, người vẽ và quy ước vẽ ở `18-danh-sach-bieu-do.md`.
 
@@ -225,7 +215,7 @@ File `phan-tich-yeu-cau.tex`. Danh sách hình, người vẽ và quy ước v�
 - **Biểu đồ hoạt động:** mua hàng → nhập kho, đơn không đủ hàng (Report#41); xử lý đơn sàn, đối soát tiền sàn, bán hàng → thu tiền (Report#38).
 - **DFD:** mức 0, mức 1, mức 2 Thanh toán (Report#34); mức 2 Bán hàng (Report#40); mức 2 Kết nối sàn (Report#37).
 
-## 8. Thiết kế — *cả nhóm*
+## 7. Thiết kế — *cả nhóm*
 
 File `thiet-ke.tex`. Pattern theo `16-design-pattern.md`, kiến trúc theo `17-modular-monolith.md`, dữ liệu theo `19-mo-hinh-du-lieu.md`.
 
@@ -234,38 +224,38 @@ File `thiet-ke.tex`. Pattern theo `16-design-pattern.md`, kiến trúc theo `17-
 - **Kiến trúc và triển khai:** package 19 module, kiến trúc tổng thể, deployment, CI/CD (Report#35).
 - **Mô hình dữ liệu:** ERD theo nhóm module và ERD tổng quát (Report#33, #37, #40).
 
-## 9. Thực nghiệm — *Khoa* (Report#50)
+## 8. Thực nghiệm — *Khoa* (Report#50)
 
 File `thuc-nghiem.tex`. Đợt 1 làm ngay, đợt 2 cần MVP.
 
-- Đoạn mở: thực nghiệm để kiểm các tiêu chí ở 4.5.
-- **9.1 Môi trường thực nghiệm:** cấu hình máy, cụm Kubernetes, tên miền; Docker Compose cho môi trường phát triển (đợt 2).
-- **9.2 Dữ liệu thực nghiệm:** dữ liệu giả, số công ty, sản phẩm, biến thể, đơn; cách sinh.
-- **9.3 Điều kiện thực nghiệm:** cổng thanh toán sandbox, sàn giả lập thay sàn thật và giới hạn của phép đo đối soát.
-- **9.4 Kịch bản đo:** bảng tiêu chí → cách đo (test tự động hay kiểm tay) → kịch bản → số liệu cần ghi; công cụ: unit test, Cypress E2E, công cụ tải.
+- Đoạn mở: thực nghiệm để kiểm các tiêu chí ở 3.5.
+- **8.1 Môi trường thực nghiệm:** cấu hình máy, cụm Kubernetes, tên miền; Docker Compose cho môi trường phát triển (đợt 2).
+- **8.2 Dữ liệu thực nghiệm:** dữ liệu giả, số công ty, sản phẩm, biến thể, đơn; cách sinh.
+- **8.3 Điều kiện thực nghiệm:** cổng thanh toán sandbox, sàn giả lập thay sàn thật và giới hạn của phép đo đối soát.
+- **8.4 Kịch bản đo:** bảng tiêu chí → cách đo (test tự động hay kiểm tay) → kịch bản → số liệu cần ghi; công cụ: unit test, Cypress E2E, công cụ tải.
 
-## 10. Kết quả — *cả nhóm, Khoa gom* (Report#51)
+## 9. Kết quả — *cả nhóm, Khoa gom* (Report#51)
 
-File `ket-qua.tex`. Cần MVP. Mỗi mục là một nhóm tiêu chí ở 4.5; người làm chức năng nào thì đo phần đó.
+File `ket-qua.tex`. Cần MVP. Mỗi mục là một nhóm tiêu chí ở 3.5; người làm chức năng nào thì đo phần đó.
 
-- **10.1 Đồng bộ đa kênh** — Khang. **10.2 Kho và mua hàng** — Khang.
-- **10.3 Đơn hàng và thanh toán** — State Machine: Khang; thanh toán, đối soát: Thành.
-- **10.4 Bảo mật** — Thành. **10.5 Trợ lý AI** — Khang. **10.6 Triển khai và giám sát** — Thành.
-- **10.7 Tổng hợp** — Khoa: bảng đạt / chưa đạt cho từng tiêu chí. Tiêu chí chưa đạt ghi rõ lý do; ghi rõ đo trên sàn thật hay sàn giả lập.
+- **9.1 Đồng bộ đa kênh** — Khang. **9.2 Kho và mua hàng** — Khang.
+- **9.3 Đơn hàng và thanh toán** — State Machine: Khang; thanh toán, đối soát: Thành.
+- **9.4 Bảo mật** — Thành. **9.5 Trợ lý AI** — Khang. **9.6 Triển khai và giám sát** — Thành.
+- **9.7 Tổng hợp** — Khoa: bảng đạt / chưa đạt cho từng tiêu chí. Tiêu chí chưa đạt ghi rõ lý do; ghi rõ đo trên sàn thật hay sàn giả lập.
 
-## 11. Đánh giá — *Thành* (Report#52)
+## 10. Đánh giá — *Thành* (Report#52)
 
-File `danh-gia.tex`. Chờ Phần 10; không viết cảm tính.
+File `danh-gia.tex`. Chờ Phần 9; không viết cảm tính.
 
-- **11.1 Điểm mạnh:** từ các tiêu chí đạt; so với các hệ thống ở Phần 2.
-- **11.2 Điểm yếu:** tiêu chí chưa đạt, phần dùng sàn giả lập, phần ngoài phạm vi.
+- **10.1 Điểm mạnh:** từ các tiêu chí đạt.
+- **10.2 Điểm yếu:** tiêu chí chưa đạt, phần dùng sàn giả lập, phần ngoài phạm vi.
 
-## 12. Kết luận và hướng phát triển — *Thành* (Report#52)
+## 11. Kết luận và hướng phát triển — *Thành* (Report#52)
 
 File `ket-luan.tex`.
 
-- **12.1 Kết luận:** đối chiếu từng mục tiêu ở 1.2.
-- **12.2 Hướng phát triển:** từ các việc còn dở lúc nộp, theo danh sách issue ở Report#52.
+- **11.1 Kết luận:** đối chiếu từng mục tiêu ở 1.2.
+- **11.2 Hướng phát triển:** từ các việc còn dở lúc nộp, theo danh sách issue ở Report#52.
 
 ## Tài liệu tham khảo
 - Theo mẫu báo cáo cũ: tác giả, tiêu đề, năm, URL, ngày truy cập.
@@ -274,16 +264,16 @@ File `ket-luan.tex`.
 
 ## Báo cáo cuối kỳ — khung mẫu 10 mục
 
-Cập nhật 19/10/2026 theo khung mẫu report và presentation của nhóm, sửa 20/10/2026 theo Report#54. Theo dõi chung ở Report#53. Bảng này nối mục trong mẫu với phần trong báo cáo; nội dung từng phần ở các mục 1–12 phía trên.
+Cập nhật 19/10/2026 theo khung mẫu report và presentation của nhóm, sửa 20/10/2026 theo Report#54. Theo dõi chung ở Report#53. Bảng này nối mục trong mẫu với phần trong báo cáo; nội dung từng phần ở các mục 1–11 phía trên.
 
 | # | Mục trong mẫu | Phần trong báo cáo | File | Người viết | Issue |
 |---|---|---|---|---|---|
 | 1 | Vấn đề → tóm tắt giải pháp | 1. Giới thiệu | `gioi-thieu.tex` | Thành | đã có |
-| 2 | Lit review | 2. Khảo sát hệ thống hiện có | `khao-sat.tex` | Thành | Report#48 |
-| 3 | Kiến thức nền tảng | 3. Kiến thức nền tảng | `kien-thuc-nen-tang.tex` | Khang | Report#49 |
-| 4 | Tiếp cận của nhóm | 4. Giải pháp, 5. Công nghệ, 6. Use Case, 7. Phân tích yêu cầu, 8. Thiết kế (Hiện thực còn để dành) | `giai-phap`, `cong-nghe`, `use-case`, `phan-tich-yeu-cau`, `thiet-ke` | cả nhóm | biểu đồ: Report#33–#42 |
-| 5 | Thí nghiệm | 9. Thực nghiệm | `thuc-nghiem.tex` | Khoa | Report#50 |
-| 6 | Kết quả | 10. Kết quả | `ket-qua.tex` | cả nhóm, Khoa gom | Report#51 |
-| 7–8 | Điểm mạnh, điểm yếu | 11. Đánh giá | `danh-gia.tex` | Thành | Report#52 |
-| 9 | Kết luận, hướng cải tiến | 12. Kết luận và hướng phát triển | `ket-luan.tex` | Thành | Report#52 |
+| 2 | Lit review | không làm (nhóm quyết định 20/10/2026) | — | — | Report#48 |
+| 3 | Kiến thức nền tảng | 2. Kiến thức nền tảng | `kien-thuc-nen-tang.tex` | Khang | Report#49 |
+| 4 | Tiếp cận của nhóm | 3. Giải pháp, 4. Công nghệ, 5. Use Case, 6. Phân tích yêu cầu, 7. Thiết kế (Hiện thực còn để dành) | `giai-phap`, `cong-nghe`, `use-case`, `phan-tich-yeu-cau`, `thiet-ke` | cả nhóm | biểu đồ: Report#33–#42 |
+| 5 | Thí nghiệm | 8. Thực nghiệm | `thuc-nghiem.tex` | Khoa | Report#50 |
+| 6 | Kết quả | 9. Kết quả | `ket-qua.tex` | cả nhóm, Khoa gom | Report#51 |
+| 7–8 | Điểm mạnh, điểm yếu | 10. Đánh giá | `danh-gia.tex` | Thành | Report#52 |
+| 9 | Kết luận, hướng cải tiến | 11. Kết luận và hướng phát triển | `ket-luan.tex` | Thành | Report#52 |
 | 10 | Phân công công việc | Danh sách thành viên | `danh-sach-thanh-vien.tex` | Thành | Report#52 (% hoàn thành) |
