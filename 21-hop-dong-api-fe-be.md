@@ -57,7 +57,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | A5 | Quy tắc mật khẩu | 8–72 ký tự, có chữ và số | Đồng ý. BE băm bằng argon2id |
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
-| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. FE không phải đổi gì (vẫn gọi `refresh` sau khi đổi) |
+| A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2, #62): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. Từ #62, mọi access token phát trước lần đổi (kể cả token của chính phiên vừa đổi) bị 401 `unauthorized` ở request kế tiếp, kể cả kênh SSE lúc mở hay nối lại. FE không bắt buộc đổi gì: interceptor gặp 401 thì gọi `refresh` bằng cookie mới rồi gọi lại. Nên gọi `refresh` ngay sau khi đổi (không chỉ khi `mustChangePassword`) để khỏi tốn một vòng 401 |
 
 ## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
@@ -349,7 +349,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V4 | Status chưa ghi | `email_taken` 409 kèm `errors["ceo.email"]`; `google_account_not_found` 401; ID token Google sai 401 `google_token_invalid`; `ai_consent_required` 422; `module_has_data` 409; `role_name_taken` 409 kèm `errors.name` | #4, #7, #8, #10 |
 | V5 | Thiếu quyền và chưa chọn công ty chưa có `code` | 403 `forbidden`; 403 `company_not_selected` | #8 |
 | V6 | Không tìm thấy dùng mã riêng (`role_not_found`) hay chung | Dùng chung 404 `not_found` | mock FE |
-| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204, kèm `Set-Cookie` refresh mới, mọi phiên refresh khác bị thu hồi (#8 PR2) | Mọi issue |
+| V7 | Status thành công chưa ghi | Tạo 201 trả bản ghi; sửa 200 trả bản ghi mới; xoá 204; `POST /files/uploads` 201; đổi mật khẩu 204, kèm `Set-Cookie` refresh mới, mọi phiên refresh khác bị thu hồi (#8 PR2); access token cũ hết hiệu lực ngay (#62) | Mọi issue |
 | V8 | `DELETE` thiếu `?version=` | 422 `errors.version`. Ngoại lệ (18/10, #12 B3): ngừng bán biến thể không nhận `?version=` (thao tác một chiều trên biến thể, không ghi đè dữ liệu người khác) | Mọi API xoá |
 
 ### 10.2 Xác thực và tài khoản
@@ -460,7 +460,7 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | inventory | `reserve(orderId, lines)` · `release(orderId)` · `issueForOrder(orderId, opts?: { actorId })` · `receiveReturn(orderId, lines, opts?: { note, actorId })`. Gọi lại an toàn: `issueForOrder` lần hai trả phiếu cũ; `receiveReturn` lần hai 409. Lỗi riêng cho bên gọi: `not_reserved` (xuất kho đơn chưa giữ hàng), `not_issued` (nhập hoàn đơn chưa xuất) | sales (#24), fulfillment (#25), channel (#21) | #16 | chốt chữ ký (#16 A11, 18/10) |
 | sales | `getOrderForPayment(orderId, opts?: { lock?: 'share' })` → tổng tiền, phương thức, trạng thái, khách. `lock: 'share'` khoá dòng đơn (`FOR SHARE`) khi tạo mã; tham số tuỳ chọn, bên gọi cũ không đổi (#23, 18/10) | payment | Thành viết khung ở PR chuẩn bị; #24 giữ | chốt (D15 đổi; tham số khoá: #23 CỔNG C, 18/10) |
 | payment | `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment gọi) · `markPaid`, `markCodCollected`, `markRefunded`… (chỉ finance gọi) · `getOrderPayments`. Không export `createPaymentLink`: FE gọi `POST /payment/orders/:orderId/links`. Cho #25: huỷ đơn thì đổi `sales.orders` trước, gọi `cancelActiveLink` sau, cùng giao dịch (cùng thứ tự khoá với tạo mã, ngược lại PostgreSQL báo deadlock) (#23, 18/10) | fulfillment (#25), finance (#27) | #23, #27 (Thành) | chốt (D15 đổi) |
-| finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
+| finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho; đơn không có dòng hàng → `AppError` 409 `order_has_no_lines`, không lập hoá đơn, #63 B16) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
 | finance, inventory, payment, sales | `getDailyFinanceTotals({from,to})`, `getOrderCogs(ids)`, `getDailyPaymentFees({from,to})`, `getOrderChannels(ids)`; gọi trong `withCompany` | report | #29 | đã làm (#29) |
 | channel | `getShops(ids)` → `{ id, shopName, platform }` | report (#29), đối soát (#30) | #29 (A6) | đã làm, báo Khang |
 
@@ -662,8 +662,8 @@ Tiền là số nguyên đồng (T1). Thời điểm là chuỗi ISO 8601 có m�
 |---|---|
 | `Gateway` | `'vnpay' \| 'momo' \| 'zalopay' \| 'vietqr'` |
 | `GatewayCredentialsInput` | `vnpay`: `{ tmnCode, hashSecret }` · `momo`: `{ partnerCode, accessKey, secretKey }` · `zalopay`: `{ appId, key1, key2 }` · `vietqr`: `{ bankBin, accountNo, accountName, sepayApiKey }` |
-| `GatewayConfig` | `gateway`, `configured: boolean`, `version` (chưa cấu hình: `0`, như V33), `updatedAt \| null`, `updatedBy: UserRef \| null`, `credentials: { [ô]: { last4 } } \| null` (null khi chưa cấu hình), `display: { bankBin, bankName, accountName } \| null` (chỉ `vietqr`, không phải khoá), `webhookUrl: string \| null` (chỉ `vietqr`: URL SePay riêng của công ty, dán vào SePay) |
-| `PaymentLink` | `id`, `orderId`, `gateway`, `paymentCode`, `amount`, `payUrl: string \| null` (VNPay, MoMo, ZaloPay), `qrContent: string` (chuỗi để FE vẽ QR, không phải ảnh, không mở như link: VietQR là chuỗi EMVCo; MoMo là `qrCodeUrl` dạng `momo://app?…isScanQR=true…`, không phải URL https; ZaloPay là `qr_code` (chuỗi EMVCo), riêng `app_id 554` không trả `qr_code` nên bằng `order_url`; VNPay bằng `payUrl` (#23, 18/10)), `bankTransfer: { bankBin, bankName, accountNo, accountName, content } \| null` (chỉ `vietqr`), `expiresAt`, `status: LinkStatus`, `createdAt`, `createdBy: UserRef` |
+| `GatewayConfig` | `gateway`, `configured: boolean`, `version` (chưa cấu hình: `0`, như V33), `updatedAt \| null`, `updatedBy: UserRef \| null`, `credentials: { [ô]: { last4 } } \| null` (null khi chưa cấu hình; hoặc khi đã cấu hình mà khoá đã lưu không giải mã được, vd đổi `PAYMENT_CREDENTIALS_KEY` hay bản mã hỏng: lúc đó `configured: true`, `version` thật, `display: null`, `webhookUrl` giữ nguyên; FE hiện "Khoá đã lưu không đọc được, nhập lại khoá" và gửi `PUT` với `version` đó như lưu lại bình thường, #63 B6), `display: { bankBin, bankName, accountName } \| null` (chỉ `vietqr`, không phải khoá), `webhookUrl: string \| null` (chỉ `vietqr`: URL SePay riêng của công ty, dán vào SePay) |
+| `PaymentLink` | `id`, `orderId`, `gateway`, `paymentCode`, `amount`, `payUrl: string \| null` (VNPay, MoMo, ZaloPay), `qrContent: string` (chuỗi để FE vẽ QR, không phải ảnh, không mở như link: VietQR là chuỗi EMVCo; MoMo là `qrCodeUrl` dạng `momo://app?…isScanQR=true…`, không phải URL https; ZaloPay là `qr_code` (chuỗi EMVCo), riêng `app_id 554` không trả `qr_code` nên bằng `order_url`; VNPay bằng `payUrl` (#23, 18/10)), `bankTransfer: { bankBin, bankName, accountNo, accountName, content } \| null` (chỉ `vietqr`; `accountName` là `''` khi khoá VietQR đã lưu không đọc được hoặc máy chủ thiếu `PAYMENT_CREDENTIALS_KEY`, các ô khác giải từ chuỗi QR nên khách vẫn chuyển khoản được, #63 B6), `expiresAt`, `status: LinkStatus`, `createdAt`, `createdBy: UserRef` |
 | `LinkStatus` | `'active' \| 'paid' \| 'expired' \| 'cancelled'` |
 | `PaymentStatus` | `'unpaid' \| 'paid' \| 'cod_pending' \| 'cod_collected' \| 'not_collected'` |
 | `RefundStatus` | `'none' \| 'pending_refund' \| 'refunded'` |
@@ -690,7 +690,8 @@ Tiền là số nguyên đồng (T1). Thời điểm là chuỗi ISO 8601 có m�
 | Mã | HTTP | Khi nào |
 |---|---|---|
 | `payment_not_allowed` | 409 | Tạo mã cho đơn COD, đơn sàn, đơn đã `paid`, đơn huỷ, tổng có phần lẻ đồng, hoặc ngoài hạn mức MoMo (1.000–50.000.000 đ, gồm hai đầu; #23, 18/10); `detail` nêu lý do |
-| `gateway_not_configured` | 422 | Tạo mã với cổng công ty chưa cấu hình; kèm `errors.gateway` |
+| `gateway_not_configured` | 422 | Tạo mã với cổng công ty chưa cấu hình, hoặc đã cấu hình mà khoá đã lưu không giải mã được (#63 B6); kèm `errors.gateway` |
+| `order_has_no_lines` | 409 | Lập hoá đơn bán (xuất kho đơn, #25) cho đơn không có dòng hàng nào. Thực tế kho đã chặn xuất kho đơn chưa giữ hàng bằng 409 `not_reserved` trước (#63 B16) |
 | `gateway_unavailable` | 502 | Cổng lỗi, quá thời gian, hoặc từ chối khoá khi tạo mã; không ghi gì |
 | `version_conflict` | 409 | Như C3; `current` là bản mới nhất (`GatewayConfig` đã che, `PaymentVoucher`, `UnmatchedReceipt`, chứng từ gốc khi đảo) |
 | `not_draft` | 409 | Sửa, xoá, ghi sổ phiếu chi không còn nháp (dùng chung mã của mục 7) |
@@ -711,7 +712,7 @@ Webhook không trả các mã trên; phản hồi theo cổng (12.4).
 | # | Điểm cần chốt | Đề xuất | Trạng thái |
 |---|---|---|---|
 | T9 | Hạn sống của mã | 15 phút cho cả bốn cổng (VNPay `vnp_ExpireDate`, ZaloPay `expire_duration_seconds`, MoMo theo tham số hết hạn của API, VietQR theo `expiresAt` của hệ thống) | Đề xuất (soát #23) |
-| T10 | Tạo mã khi đã có mã | Mã `active` còn hạn: trả 200 mã đó, không gọi cổng. Mã `active` đã quá `expiresAt`: chuyển `expired` rồi tạo mã mới trong cùng giao dịch (UC-PF-01 ngoại lệ b1). Gọi cổng **ngoài** giao dịch DB; hai yêu cầu song song chỉ để lại một mã `active` nhờ unique một phần (D21), yêu cầu thua nhận 200 mã của yêu cầu thắng | Đề xuất |
+| T10 | Tạo mã khi đã có mã | Mã `active` còn hạn: trả 200 mã đó, không gọi cổng. Mã `active` đã quá `expiresAt`: chuyển `expired` rồi tạo mã mới trong cùng giao dịch (UC-PF-01 ngoại lệ b1). Gọi cổng **ngoài** giao dịch DB; hai yêu cầu song song chỉ để lại một mã `active` nhờ unique một phần (D21), yêu cầu thua nhận 200 mã của yêu cầu thắng. Mã của yêu cầu thắng vừa rời `active` (đơn bị huỷ, khách vừa trả) trước khi yêu cầu thua đọc lại: yêu cầu thua làm lại từ đầu một lần, thường ra 409 `payment_not_allowed` với lý do theo trạng thái mới của đơn (#63 B8) | Đề xuất |
 | T11 | Lưu khoá cổng | Gửi đủ mọi ô của cổng mỗi lần lưu (FE không có khoá cũ để điền sẵn, T4). Không gọi thử cổng khi lưu; khoá sai lộ ra ở lần tạo mã đầu (502 `gateway_unavailable`). Mã hoá AES-256-GCM, khoá chủ `PAYMENT_CREDENTIALS_KEY` trong `.env`. Nhật ký thao tác chỉ ghi "đổi khoá cổng X" | Đề xuất (soát #23) |
 | T12 | URL webhook SePay | `receiverKey` 32 ký tự ngẫu nhiên, sinh lần đầu lưu cấu hình `vietqr`, không đổi khi lưu lại khoá; `webhookUrl` = `https://<host>/api/v1/payment/webhooks/sepay/<receiverKey>` | Đã chốt URL riêng mỗi công ty (D16); cách sinh: Đề xuất |
 | T13 | Ai thấy trạng thái thanh toán | `GET /payment/orders/:orderId` cần `sales.order.view`, để Sale theo dõi đơn mình tạo mã. Không trả giao dịch cổng (cần `payment.transaction.view`), không trả phiếu thu (cần `finance.invoice.view`) | Đề xuất |
