@@ -42,7 +42,7 @@ Kế thừa: CEO, Admin, Sale, Nhân viên kho, Kế toán → Nhân viên công
 | Tác nhân | Tương tác |
 |---|---|
 | Người đăng ký | Chưa có tài khoản; đăng ký công ty và trở thành CEO |
-| Người được mời | Chưa có tài khoản trong công ty; mở link mời, xác minh email bằng mã, đặt mật khẩu hoặc đăng nhập tài khoản đã có, thiết lập xác thực hai lớp, chờ Admin duyệt. Duyệt xong thành Nhân viên công ty (thêm 21/10/2026, #7, chờ Thành chốt) |
+| Người được mời | Chưa có tài khoản trong công ty; mở link mời, xác minh email bằng mã, đặt mật khẩu hoặc đăng nhập tài khoản đã có, thiết lập xác thực hai lớp, chờ Admin duyệt. Duyệt xong thành Nhân viên công ty (thêm 21/10/2026, #7, Thành chốt) |
 | Khách hàng | Không đăng nhập. Nhắn tin qua kênh tin nhắn, trả tiền qua mã QR hoặc link ở trang của cổng |
 | Sàn TMĐT | Sàn thật hoặc sàn giả lập: uỷ quyền OAuth, webhook đơn và trạng thái giao, nhận tồn, sản phẩm, trạng thái đơn, cung cấp báo cáo thanh toán |
 | Cổng thanh toán | VNPay, MoMo, ZaloPay: tạo mã, huỷ mã, webhook kết quả, tra cứu giao dịch |
@@ -68,7 +68,7 @@ Gói có chữ "(tuỳ chọn)" ứng với phân hệ tuỳ chọn ở bảng 2
 | UC-PI-06 | Quản lý vai trò tuỳ biến | Admin | | Chỉ chọn được quyền mình đang có; vai trò có sẵn không sửa được. CEO kế thừa, tạo được vai trò có quyền tài chính |
 | UC-PI-07 | Xem nhật ký thao tác trong công ty | Admin | | CEO kế thừa |
 | UC-PI-08 | Quản lý công ty | Quản trị nền tảng | | Xem danh sách, khoá, mở khoá công ty; xem nhật ký cấp nền tảng |
-| UC-PI-09 | Tham gia công ty qua link mời | Người được mời | | Xác minh email bằng mã, đặt mật khẩu, thiết lập xác thực hai lớp, chờ duyệt. Admin duyệt ở UC-PI-05 (thêm 21/10/2026, #7, chờ Thành chốt) |
+| UC-PI-09 | Tham gia công ty qua link mời | Người được mời | | Xác minh email bằng mã, đặt mật khẩu, thiết lập xác thực hai lớp, chờ duyệt. Admin duyệt ở UC-PI-05 (thêm 21/10/2026, #7, Thành chốt) |
 
 ### 3.2. Thông báo (NO) — Thành
 
