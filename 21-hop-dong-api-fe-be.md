@@ -17,6 +17,10 @@ Mọi đường dẫn trong file tính từ **`/api/v1`**. Đồng ý toàn bộ
 - [ ] Thuộc tính có ô `code` cho từng giá trị, `sku.ts` sinh SKU từ `code` (V21)
 - [ ] Ẩn tab Nhập hoàn khi `VITE_USE_MOCKS=false` tới P4 (V34)
 - [ ] Ghi quyết định dùng Vite + React 18 + MUI (khác CLAUDE.md) và lý do vào `docs/` (V44)
+- [ ] FE#3: bỏ dialog mời theo email; thêm nút "Tạo link mời" (chọn vai trò, hiện link để copy) và hàng đợi duyệt hai nút Có/Không (I10, I12, mục 3.1). Thêm 21/10/2026 (#7), chờ Thành chốt
+- [ ] Trang mới `/tham-gia`: đọc token sau `#`, nhập email và họ tên, nhập OTP, đặt mật khẩu hoặc đăng nhập tài khoản đã có, thiết lập 2FA, báo chờ duyệt (I11, mục 3.1). Thêm 21/10/2026 (#7), chờ Thành chốt
+- [ ] FE#2: bước nhập mã 2FA khi `/login` hoặc `/google` trả `mfaRequired`; màn thiết lập 2FA khi gặp 403 `two_factor_setup_required` (A9, mục 2.1). Thêm 21/10/2026 (#7), chờ Thành chốt
+- [x] Body `POST /identity/google` là `{ credential }` (A3): FE đã đúng
 
 **BE sửa:**
 - [x] Lỗi kiểm dữ liệu trả 422, `errors` dạng `{ "ceo.email": "…" }`; thêm trường `code`; mã lỗi viết gạch dưới (C1, C2): commerio-backend#41
@@ -52,19 +56,57 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 |---|---|---|---|
 | A1 | Lưu token | UC-PI-03 yêu cầu cookie HttpOnly. FE hiện giữ access token trong localStorage, chờ BE có refresh token | Đồng ý một phần: refresh token trong cookie `HttpOnly; Secure; SameSite=Strict`; access token trả trong body và FE **chỉ giữ trong bộ nhớ, không lưu localStorage**. Tải lại trang thì gọi `/identity/refresh` |
 | A2 | Refresh token | `POST /auth/refresh` bằng cookie HttpOnly; access token trả trong body, thời hạn ngắn | Đồng ý, đường dẫn là `POST /identity/refresh` (xem A3). Access token sống 15 phút |
-| A3 | Hợp đồng `/auth/*` | `login`, `select-company`, `register`, `google`, `change-password` (xem `src/types/auth.ts`) | Đồng ý một phần: giữ nội dung, đổi tiền tố `/auth/*` thành `/identity/*` (`/identity/login`, `/identity/register`, `/identity/google`, `/identity/select-company`, `/identity/change-password`, `/identity/me`, `/identity/refresh`, `/identity/logout`). Lý do: đường dẫn BE là `/api/v1/<module>/…` |
-| A4 | Mã lỗi | `email_taken`, `password_change_required` (403), `google_account_not_found`, `company_locked` (403) | Đồng ý |
+| A3 | Hợp đồng `/auth/*` | `login`, `select-company`, `register`, `google`, `change-password` (xem `src/types/auth.ts`) | Đồng ý một phần: giữ nội dung, đổi tiền tố `/auth/*` thành `/identity/*` (`/identity/login`, `/identity/register`, `/identity/google`, `/identity/select-company`, `/identity/change-password`, `/identity/me`, `/identity/refresh`, `/identity/logout`). Lý do: đường dẫn BE là `/api/v1/<module>/…`. Thêm 21/10 (#7): body `POST /identity/google` là `{ credential }` (ID token lấy từ Google Identity Services, 20–4096 ký tự); thành công trả như `/login` |
+| A4 | Mã lỗi | `email_taken`, `password_change_required` (403), `google_account_not_found`, `company_locked` (403) | Đồng ý. Thêm 21/10 (#7), chờ Thành chốt: 503 `google_unavailable` khi BE không lấy được khoá công khai của Google hoặc chưa cấu hình Google, để FE tách khỏi 401 `google_token_invalid` (token sai) |
 | A5 | Quy tắc mật khẩu | 8–72 ký tự, có chữ và số | Đồng ý. BE băm bằng argon2id |
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
 | A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2, #62): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. Từ #62, mọi access token phát trước lần đổi (kể cả token của chính phiên vừa đổi) bị 401 `unauthorized` ở request kế tiếp, kể cả kênh SSE lúc mở hay nối lại. FE không bắt buộc đổi gì: interceptor gặp 401 thì gọi `refresh` bằng cookie mới rồi gọi lại. Nên gọi `refresh` ngay sau khi đổi (không chỉ khi `mustChangePassword`) để khỏi tốn một vòng 401 |
+| A9 | Xác thực hai lớp (commerio-backend#7) | — (nhóm tự thêm, không có trong đề bài) | Đề xuất 21/10/2026 (Khang), chờ Thành chốt: mã TOTP từ app Authenticator, bắt buộc với mọi tài khoản kể cả CEO và quản trị nền tảng; nhập mã sau cả đăng nhập mật khẩu và Google; 10 mã khôi phục; quản trị nền tảng reset. Hợp đồng ở mục 2.1 |
 
-## 3. Nhân viên và vai trò — UC-PI-05, 06 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
+### 2.1 Xác thực hai lớp (A9, commerio-backend#7)
+
+> Đề xuất 21/10/2026 (Khang), chờ Thành chốt. Nguồn: `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 5.4, 6.5.
+
+**Luồng**
+
+```
+Đã bật 2FA
+  POST /identity/login | /identity/google   → 200 { mfaRequired: true, mfaToken }   (chưa có accessToken, chưa đặt cookie)
+  POST /identity/login/2fa                  → 200 như /login, kèm cookie refresh
+
+Chưa bật 2FA
+  POST /identity/login | /identity/google   → 200 như /login; access token mang cờ "chưa thiết lập 2FA"
+  API ngoài danh sách V10                   → 403 two_factor_setup_required
+  POST /identity/2fa/setup                  → { secret, otpauthUrl }   FE vẽ QR từ otpauthUrl, hiện secret làm setup key
+  POST /identity/2fa/confirm { code }       → { recoveryCodes }        2FA bật từ đây; FE gọi refresh để lấy token không còn cờ
+```
+
+**API**
+
+| Method, path | Xác thực | Body | Thành công | Lỗi theo thứ tự kiểm |
+|---|---|---|---|---|
+| `POST /identity/login/2fa` | `mfaToken` trong body | `{ mfaToken, code }` hoặc `{ mfaToken, recoveryCode }` (đúng một trong hai) | 200 như `/login`, kèm cookie refresh | 422 → 401 `unauthorized` (`mfaToken` sai hoặc quá 5 phút) → 429 `too_many_requests` (sai 5 lần trong 15 phút, kể cả lần sau nhập đúng) → 401 `two_factor_invalid` (mã sai, mã đã dùng, mã khôi phục đã dùng) |
+| `POST /identity/2fa/setup` | access token, được gọi khi còn cờ (V10) | — | 200 `{ secret, otpauthUrl }`; gọi lại sinh secret mới, không trả secret cũ | 409 `two_factor_already_enabled` |
+| `POST /identity/2fa/confirm` | như trên | `{ code }` | 200 `{ recoveryCodes: string[10] }`, chỉ trả lần này | 422 `errors.code` (mã sai) → 409 `two_factor_already_enabled` → 429 (sai 5 lần trong 15 phút) |
+| `POST /platform/accounts/:accountId/2fa/reset` | quản trị nền tảng | — | 204, gọi lại vẫn 204 | 401, 403 `forbidden` (Admin, CEO công ty), 404 |
+
+**Ngữ nghĩa**
+
+- Mã 6 chữ số, đổi mỗi 30 giây, nhận lệch một bước (±30 giây). Mỗi mã dùng được một lần.
+- `otpauthUrl` dạng `otpauth://totp/Commerio:<email>?secret=<base32>&issuer=Commerio`. BE không sinh ảnh QR.
+- `mfaToken` sống 5 phút, chỉ dùng cho `/login/2fa`; không dùng làm access token được.
+- Mã khôi phục chỉ hiện một lần lúc thiết lập; mỗi mã dùng một lần. Hết mã thì quản trị nền tảng reset; Admin, CEO công ty không reset được vì một tài khoản dùng chung nhiều công ty.
+- Reset xoá 2FA và mã khôi phục, thu hồi mọi refresh token; lần đăng nhập sau phải thiết lập lại. Ghi nhật ký cấp nền tảng.
+- Nhân viên mới thiết lập 2FA ngay trong luồng tham gia qua link (mục 3.1, `/join/2fa/*`); duyệt xong tài khoản có 2FA bật sẵn.
+- Trong các API của mục này và mục 3.1, chỉ `/login/2fa` trả 401 cho mã sai, giống `/login` trả 401 `invalid_credentials`; interceptor xử lý `/login/2fa` như `/login`.
+
+## 3. Nhân viên và vai trò — UC-PI-05, 06, 09 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
 | I1 | Hợp đồng `/identity/*` | `permissions`, `roles` (CRUD), `staff` (danh sách, thêm, đổi vai trò, `lock`/`unlock`); bảng chi tiết ở mô tả PR #27 | Đồng ý |
-| I2 | Thêm nhân viên | 201 `{ outcome: 'invited' \| 'added', member }`. Email đã có trong công ty: 409 `already_member` kèm `member`. Email có tài khoản ở công ty khác: thêm vào, không lộ công ty kia | Đồng ý |
+| I2 | Thêm nhân viên | 201 `{ outcome: 'invited' \| 'added', member }`. Email đã có trong công ty: 409 `already_member` kèm `member`. Email có tài khoản ở công ty khác: thêm vào, không lộ công ty kia | ~~Đồng ý~~ Đổi 21/10/2026 (#7), chờ Thành chốt: bỏ `POST /identity/staff` và mật khẩu thư mời; thay bằng mời bằng link một lần (I10–I12, mục 3.1). Ý "không lộ công ty kia" giữ nguyên |
 | I3 | Mã lỗi | `role_name_taken`, `permission_not_held`, `builtin_role`, `role_in_use`, `protected_account` | Đồng ý |
 | I4 | Danh mục mã quyền | `identity.account.view\|manage`, `identity.role.view\|manage`; docs/19 mới có hai ví dụ, cần danh mục đầy đủ | Đồng ý. Danh mục đầy đủ và quyền của vai trò có sẵn chốt ở mục 8; BE seed theo mục 8 (commerio-backend#4) |
 | I5 | Giới hạn gán quyền | Không gán vai trò CEO qua màn này; không thêm hay gỡ vai trò có quyền mình không có | Đồng ý |
@@ -72,6 +114,107 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | I7 | Quyền xem danh sách vai trò | `GET /identity/roles` nhận `identity.role.view` hoặc `identity.account.view` (màn nhân viên cần khi mời) | Đã làm (#8). `GET /identity/permissions` chỉ nhận `identity.role.view` |
 | I8 | Thứ tự kiểm khi sửa, xoá | Mock: 404 → `builtin_role` → `version_conflict` → `permission_not_held` → 422 → `role_name_taken` → `permission_not_held` | BE kiểm dữ liệu (`validate`) **trước** mọi bước trên, nên ba ca khác mock: body sai + vai trò có sẵn (BE 422, mock 403); `DELETE` thiếu `?version=` với vai trò có sẵn hoặc không tồn tại (BE 422, mock 403/404); `PUT` body sai + version cũ (BE 422, mock 409). `:id` không phải uuid: 404 `not_found` |
 | I9 | `permission_not_held` và phân hệ tắt | Mock `lacking()` bỏ qua quyền của phân hệ chưa bật | Khác mock: so với **mọi** quyền người gọi đang có, kể cả của phân hệ tắt (không ai sửa, xoá được vai trò mang quyền mình không có, dù phân hệ đang tắt). Gửi quyền của phân hệ tắt: 422 `errors.permissions`; `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có (D2). Mock FE nên đổi theo |
+| I10 | Tạo link mời | — (BE đề xuất, #7) | Đề xuất 21/10/2026 (Khang), chờ Thành chốt: Admin chọn vai trò, BE trả link một lần sống 72 giờ, Admin tự copy gửi. Hợp đồng ở mục 3.1 |
+| I11 | Tham gia qua link | — (BE đề xuất, #7) | Đề xuất 21/10/2026, chờ Thành chốt: người được mời nhập email và họ tên, xác minh bằng OTP gửi qua email, đặt mật khẩu (email mới) hoặc nhập mật khẩu tài khoản đã có, thiết lập 2FA, chờ duyệt. Mục 3.1 |
+| I12 | Duyệt yêu cầu tham gia | — (BE đề xuất, #7) | Đề xuất 21/10/2026, chờ Thành chốt: hàng đợi với hai nút Có/Không; chỉ khi duyệt mới tạo tài khoản; không gửi thư báo kết quả. Mục 3.1 |
+
+### 3.1 Nhân viên, mời và tham gia (I1, I10–I12, commerio-backend#7)
+
+> Đề xuất 21/10/2026 (Khang), chờ Thành chốt. Nguồn: `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 5.2, 5.3, 6.4, 6.5. Phần nhân viên (`/identity/staff`) giữ đường dẫn đã chốt ở I1.
+
+**Luồng mời**
+
+```
+Admin      POST /identity/invitations { roleIds }                  → link <PUBLIC_WEB_URL>/tham-gia#<token>, copy gửi tay
+Nhân viên  POST /identity/join/check    { token }                  → tên công ty, hạn link
+           POST /identity/join/otp      { token, email, fullName } → 202; thư OTP gửi tới email đó
+           POST /identity/join/verify   { token, email, code }     → registrationToken, next
+           POST /identity/join/2fa/setup, /join/2fa/confirm        (chỉ khi next = set_password, mục 2.1)
+           POST /identity/join/complete { registrationToken, … }   → chờ duyệt
+Admin      GET  /identity/invitations?status=pending               → hàng đợi
+           POST /identity/invitations/:id/approve | /reject { version }
+```
+
+- `next = set_password`: email chưa có tài khoản, nhập mật khẩu và nhập lại.
+- `next = sign_in`: email đã có tài khoản ở công ty khác, nhập mật khẩu của tài khoản đó (kèm mã 2FA nếu tài khoản đã bật). Không đặt lại mật khẩu, vì như vậy thành quên mật khẩu (A7).
+- Token đặt sau `#` để không lọt vào log proxy và header `Referer`. FE đọc rồi gửi trong body.
+
+**Kiểu dữ liệu**
+
+```ts
+StaffMember = {
+  accountId, email, fullName,
+  roles: { id, name }[],
+  status: 'active' | 'locked',
+  isCeo: boolean,
+  pendingFirstLogin: boolean,   // tài khoản còn phải đổi mật khẩu (V10)
+  joinedAt, version             // của membership
+}
+
+Invitation = {
+  id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected',
+  expired: boolean,             // suy ra từ expiresAt khi open, claimed
+  email, fullName,              // null khi open
+  roles: { id, name }[],
+  outdated: boolean,            // có vai trò đã bị xoá sau khi tạo link
+  existingAccount: boolean,     // email đã có tài khoản; không lộ công ty nào
+  createdBy: { id, fullName },
+  createdAt, expiresAt, submittedAt, decidedAt, version
+}
+```
+
+**Nhân viên** (quyền theo I4)
+
+| Method, path | Quyền | Body / query | Thành công | Lỗi theo thứ tự kiểm |
+|---|---|---|---|---|
+| `GET /identity/staff` | `identity.account.view` | `search` (≤ 100 ký tự, tìm theo tên, email, không phân biệt hoa thường), `status`, `roleId`, `page`, `pageSize` (1–100, mặc định 20) | 200 `{ items: StaffMember[], total, page, pageSize }` | 403, 422 |
+| `PUT /identity/staff/:accountId/roles` | `identity.account.manage` | `{ roleIds: uuid[1..20], version }` | 200 `StaffMember` | 404 → 403 `protected_account` (đích là CEO hoặc chính mình) → 409 `version_conflict` kèm `current` → 422 `errors.roleIds` (không tồn tại, của công ty khác) → 403 `protected_account` (gán CEO) → 403 `permission_not_held` (vai trò thêm hoặc gỡ có quyền người gọi không có) |
+| `POST /identity/staff/:accountId/lock`, `/unlock` | `identity.account.manage` | `{ version }` | 200 `StaffMember` | 404 → 403 `protected_account` → 409 `version_conflict` (lệch, hoặc đã ở trạng thái đích) |
+
+Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm nhất khi token hết hạn (mục 13.1).
+
+**Mời, phía Admin**
+
+| Method, path | Quyền | Body / query | Thành công | Lỗi theo thứ tự kiểm |
+|---|---|---|---|---|
+| `POST /identity/invitations` | `identity.account.manage` | `{ roleIds: uuid[1..20] }` | 201 `{ id, link, expiresAt }`. Link chỉ trả lần này, BE không lưu token | 422 `errors.roleIds` → 403 `protected_account` (có vai trò CEO) → 403 `permission_not_held` |
+| `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
+| `POST /identity/invitations/:id/approve` | `identity.account.manage` | `{ version }` | 200 `{ invitation, member: StaffMember }` | 404 → 409 `version_conflict` kèm `current` (kể cả không còn `pending`) → 409 `invitation_outdated` (vai trò đã bị xoá) → 403 `protected_account` → 403 `permission_not_held` → 409 `already_member` → 409 `email_taken` |
+| `POST /identity/invitations/:id/reject` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` | 404 → 409 `version_conflict` kèm `current` |
+
+**Tham gia, phía người được mời** (công khai, có rate limit, token trong body)
+
+| Method, path | Body | Thành công | Lỗi theo thứ tự kiểm |
+|---|---|---|---|
+| `POST /identity/join/check` | `{ token }` | 200 `{ companyName, expiresAt }` | 410 `invitation_invalid` → 409 `invitation_used` |
+| `POST /identity/join/otp` | `{ token, email (≤ 254), fullName (2–100) }` | 202 `{}`, như nhau dù email có tài khoản hay không | 422 → 410 `invitation_invalid` → 409 `invitation_used` (link đã gắn email khác, hoặc đã nộp) → 429 `too_many_requests` (chưa qua 60 giây, có `Retry-After`; hết 5 lần gửi; vượt giới hạn theo IP, email) |
+| `POST /identity/join/verify` | `{ token, email, code: 6 chữ số }` | 200 `{ registrationToken, next: 'set_password' \| 'sign_in' }` | 422 → 410 `invitation_invalid` → 409 `invitation_used` → 422 `errors.code` (mã sai, hết hạn, chưa xin mã, đã sai 5 lần) → 409 `already_member` (không kèm `member`) → 422 `errors.email` (email quản trị nền tảng, V15) |
+| `POST /identity/join/2fa/setup` | `{ registrationToken }` | 200 `{ secret, otpauthUrl }` | 410 `registration_expired` → 409 `invitation_used` |
+| `POST /identity/join/2fa/confirm` | `{ registrationToken, code }` | 200 `{ recoveryCodes: string[10] }` | 410 `registration_expired` → 409 `invitation_used` → 422 `errors.code` |
+| `POST /identity/join/complete` | `{ registrationToken, password, confirmPassword?, totpCode? }` | 200 `{ status: 'pending' }` | 422 (mật khẩu sai quy tắc A5; `confirmPassword` khác khi `set_password`) → 410 `registration_expired` → 410 `invitation_invalid` (link hết hạn) → 422 `errors.password` (sai mật khẩu khi `sign_in`) → 422 `errors.totpCode` → 409 `already_member` → 409 `invitation_used` |
+
+**Mã lỗi mới**
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `invitation_invalid` | 410 | Link sai chữ ký, không phải link mời, quá 72 giờ, hoặc không còn lời mời |
+| `invitation_used` | 409 | Link đã gắn email khác, đã nộp, đã duyệt hoặc đã từ chối |
+| `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
+| `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
+
+Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `too_many_requests`, `not_found`, `forbidden`, `validation_failed`. Mã của 2FA ở mục 2.1.
+
+**Ngữ nghĩa**
+
+- Link dùng cho một người. Mỗi lần bấm tạo là một link mới, độc lập; không thu hồi được link chưa dùng (mất link thì tạo link khác).
+- OTP 6 chữ số, sống 5 phút, sai tối đa 5 lần mỗi mã; xin lại sau 60 giây; tối đa 5 lần gửi mỗi link. Xin mã mới thì mã cũ mất hiệu lực ngay.
+- Email chuẩn hoá chữ thường, cắt khoảng trắng. Link gắn với email ở bước `verify` (OTP đúng), không phải lúc xin mã: gõ sai email lần đầu không làm hỏng link (V46).
+- `/join/otp` trả như nhau dù email có tài khoản hay không. Email đã là thành viên, email quản trị nền tảng chỉ báo ở `verify`, sau khi đã chứng minh sở hữu email (V47).
+- `/join/*` không trả 401, để interceptor của FE không gọi `refresh` (V49, V50).
+- Lúc chờ duyệt, dữ liệu nằm ở lời mời; tài khoản chỉ tạo khi Admin bấm Có. Bấm Không thì không còn gì ngoài dòng lời mời `rejected`.
+- Lúc duyệt BE kiểm lại luật vai trò (không CEO, không vượt quyền người duyệt), vì quyền của Admin có thể đã đổi từ lúc tạo link. Link hết hạn sau khi yêu cầu đã nộp không chặn việc duyệt.
+- Không gửi thư báo kết quả duyệt; người được mời biết khi đăng nhập.
+- Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`. Nộp yêu cầu không ghi nhật ký.
 
 ## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10)
 
@@ -357,12 +500,12 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V9 | `login` khi mọi công ty hoặc membership đều bị khoá | `login` vẫn 200 kèm `memberships` có trạng thái; chỉ `select-company` chặn; FE hiện mờ | #4, FE#2 |
-| V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout` | #4 |
-| V11 | Đăng nhập Google khi `google_sub` đã lưu khác `sub` mới | Từ chối 401 `google_account_not_found`; tài khoản còn mật khẩu thư mời thì vẫn phải đổi mật khẩu | #7 |
+| V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout`. Thêm 21/10 (#7, V51), chờ Thành chốt: `/identity/2fa/setup`, `/identity/2fa/confirm`. Cùng danh sách này áp dụng khi tài khoản chưa thiết lập 2FA (403 `two_factor_setup_required` cho API khác, mục 2.1); token mang cả hai cờ gọi được cả danh sách | #4, #7 |
+| V11 | Đăng nhập Google khi `google_sub` đã lưu khác `sub` mới | Từ chối 401 `google_account_not_found`; ~~tài khoản còn mật khẩu thư mời~~ tài khoản còn cờ phải đổi mật khẩu (V10) thì vẫn phải đổi mật khẩu. Sửa 21/10 (#7): không còn mật khẩu thư mời (I2) | #7 |
 | V12 | Nhật ký đổi mật khẩu mang `company_id` nào | Để trống, như nhật ký cấp nền tảng (D4) | #4 |
 | V13 | Đăng ký: giao dịch, bảng giá chuẩn | Tạo công ty, tài khoản, phân hệ, nhật ký trong một giao dịch, lỗi thì không còn gì. Bảng giá chuẩn: #14 thêm hàm trong `pricing/index.ts`, luồng đăng ký gọi khi pricing đã có; migration tạo cho công ty có sẵn | #4, #14 |
 | V14 | Quy tắc mã số thuế, độ dài tên | Theo `FE/src/**/schemas.ts` | #4 |
-| V15 | Mời email của tài khoản quản trị nền tảng | 422 `errors.email` | #7 |
+| V15 | Mời email của tài khoản quản trị nền tảng | 422 `errors.email`. Thêm 21/10 (#7, V47): báo ở `/identity/join/verify`, sau khi qua OTP | #7 |
 
 ### 10.3 Vai trò, phân hệ, quản trị nền tảng
 
@@ -445,6 +588,20 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D18 | Báo cáo CEO | Tổng quan, lãi theo gian hàng (V28), chuỗi theo ngày, CSV. Cần `report.dashboard.view` + `finance.invoice.view`; giá vốn, lãi cần thêm `inventory.cost.view`. Bảng dựng sẵn, sự kiện chỉ là tín hiệu tính lại từ hàm tổng hợp của module nguồn | #29 |
 | D19 | Đối soát sàn | Dòng khớp khi tìm được đơn, doanh thu sàn = `orders.total`, và `doanh thu − phí − vận chuyển ± điều chỉnh = tiền về`. Phiếu thu theo dòng khi bảng kê PAID, dòng âm không sinh phiếu. API tài chính của sàn giả lập do #30 thêm | #30 |
 | D20 | API thanh toán, tài chính cho FE | Viết thành mục 12 trước khi code P4 | Khoa FE#9, FE#12 |
+
+### 10.9 Quyết định khi thiết kế #7: mời bằng link, xác thực hai lớp (đề xuất 21/10/2026)
+
+Nguồn: spec `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 3 (Q13–Q19). Khang đề xuất, **chờ Thành chốt**. Hợp đồng đầy đủ ở mục 2.1 và 3.1.
+
+| # | Điểm | Đề xuất | Kéo theo |
+|---|---|---|---|
+| V46 | Link gắn với email lúc nào | Lúc `verify` (OTP đúng), không phải lúc xin mã. Gõ sai email lần đầu không làm hỏng link; muốn chiếm link phải sở hữu email thật | #7, FE#3 |
+| V47 | Báo `already_member`, email quản trị nền tảng ở bước nào | Ở `verify`, sau OTP. `/join/otp` trả 202 như nhau nên không dò được email nào có tài khoản | #7, FE#3 |
+| V48 | Mã lỗi cho OTP | Không thêm mã: sai, hết hạn, hết lượt 422 `errors.code`; vượt giới hạn 429 `too_many_requests`. FE hiện thông điệp trong `errors.code` | #7, FE#3 |
+| V49 | Sai mật khẩu khi tham gia bằng tài khoản đã có | 422 `errors.password` (như `change-password`), không 401, để interceptor của FE không gọi `refresh` | #7, FE#3 |
+| V50 | `registrationToken` hết hạn | 410 `registration_expired`, tách khỏi link hết hạn (`invitation_invalid`); FE đưa về bước nhập OTP | #7, FE#3 |
+| V51 | Tài khoản vừa phải đổi mật khẩu vừa chưa thiết lập 2FA | `me`, `change-password`, `2fa/setup`, `2fa/confirm`, `refresh`, `logout` gọi được với cả hai cờ (V10), làm theo thứ tự nào cũng không bế tắc | #7, FE#2 |
+| V52 | Nhật ký liên kết Google lần đầu | `action: update`, `entityType` tài khoản, `after: { googleLinked: true }`, không có `company_id` (như V12). Enum `action` chỉ có `create`, `update`, `delete` (M5) | #7 |
 
 ## 11. Hợp đồng giữa module (đề xuất 18/10/2026, chốt với Khang)
 
@@ -817,7 +974,8 @@ Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhậ
 | Mã | HTTP | Khi nào |
 |---|---|---|
 | `unauthorized` | 401 | Thiếu, sai, hết hạn token |
-| `password_change_required` | 403 | Còn mật khẩu thư mời (V10) |
+| `password_change_required` | 403 | Tài khoản phải đổi mật khẩu (V10) |
+| `two_factor_setup_required` | 403 | Tài khoản chưa thiết lập xác thực hai lớp (mục 2.1, V10) |
 | `company_not_selected` | 403 | Token chưa chọn công ty |
 | `not_found` | 404 | Không còn là thành viên công ty trong token (C4) |
 | `company_locked` | 403 | Công ty bị khoá |
