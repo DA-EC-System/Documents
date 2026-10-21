@@ -79,7 +79,7 @@ Chưa bật 2FA
   POST /identity/login | /identity/google   → 200 như /login; access token mang cờ "chưa thiết lập 2FA"
   API ngoài danh sách V10                   → 403 two_factor_setup_required
   POST /identity/2fa/setup                  → { secret, otpauthUrl }   FE vẽ QR từ otpauthUrl, hiện secret làm setup key
-  POST /identity/2fa/confirm { code }       → { recoveryCodes }        2FA bật từ đây; FE gọi refresh để lấy token không còn cờ
+  POST /identity/2fa/confirm { code }       → { recoveryCodes }        2FA bật từ đây; đặt cookie refresh mới, FE gọi refresh để lấy token không còn cờ
 ```
 
 **API**
@@ -88,7 +88,7 @@ Chưa bật 2FA
 |---|---|---|---|---|
 | `POST /identity/login/2fa` | `mfaToken` trong body | `{ mfaToken, code }` hoặc `{ mfaToken, recoveryCode }` (đúng một trong hai) | 200 như `/login`, kèm cookie refresh | 422 → 401 `unauthorized` (`mfaToken` sai hoặc quá 5 phút) → 429 `too_many_requests` (sai 5 lần trong 15 phút, kể cả lần sau nhập đúng) → 401 `two_factor_invalid` (mã sai, mã đã dùng, mã khôi phục đã dùng) |
 | `POST /identity/2fa/setup` | access token, được gọi khi còn cờ (V10) | — | 200 `{ secret, otpauthUrl }`; gọi lại sinh secret mới, không trả secret cũ | 409 `two_factor_already_enabled` |
-| `POST /identity/2fa/confirm` | như trên | `{ code }` | 200 `{ recoveryCodes: string[2] }`, chỉ trả lần này | 422 `errors.code` (mã sai) → 409 `two_factor_already_enabled` → 429 (sai 5 lần trong 15 phút) |
+| `POST /identity/2fa/confirm` | như trên | `{ code }` | 200 `{ recoveryCodes: string[2] }`, chỉ trả lần này; đặt cookie `commerio_refresh` mới, mọi phiên khác của tài khoản bị đăng xuất | 429 (sai 5 lần trong 15 phút) → 422 → 409 `two_factor_already_enabled` → 422 `errors.code` (mã sai) |
 | `POST /platform/accounts/:accountId/2fa/reset` | quản trị nền tảng | — | 204, gọi lại vẫn 204 | 401, 403 `forbidden` (Admin, CEO công ty), 404 |
 
 **Ngữ nghĩa**
@@ -97,7 +97,9 @@ Chưa bật 2FA
 - `otpauthUrl` dạng `otpauth://totp/Commerio:<email>?secret=<base32>&issuer=Commerio`. BE không sinh ảnh QR.
 - `mfaToken` sống 5 phút, chỉ dùng cho `/login/2fa`; không dùng làm access token được.
 - Mỗi tài khoản có 2 mã khôi phục, chỉ hiện một lần lúc thiết lập; mỗi mã dùng một lần. Hết mã thì quản trị nền tảng reset; Admin, CEO công ty không reset được vì một tài khoản dùng chung nhiều công ty.
-- Reset xoá 2FA và mã khôi phục, thu hồi mọi refresh token; lần đăng nhập sau phải thiết lập lại. Ghi nhật ký cấp nền tảng.
+- Reset xoá 2FA và mã khôi phục, thu hồi mọi refresh token; lần đăng nhập sau phải thiết lập lại. Ghi nhật ký cấp nền tảng. Access token đang dùng vẫn sống tới hết hạn (tối đa 15 phút): Khang chọn giữ như vậy (21/10/2026).
+- Xác nhận thiết lập (`/2fa/confirm`) thu hồi mọi phiên cũ của tài khoản: phiên cấp lúc chưa bật 2FA chỉ qua mật khẩu nên không được nâng thành phiên đầy đủ. Phiên đang xác nhận nhận cookie mới, FE chỉ cần gọi `refresh` như cũ.
+- Phản hồi chứa `secret` hay `recoveryCodes` có `Cache-Control: no-store`.
 - Nhân viên mới thiết lập 2FA ngay trong luồng tham gia qua link (mục 3.1, `/join/2fa/*`); duyệt xong tài khoản có 2FA bật sẵn.
 - Trong các API của mục này và mục 3.1, chỉ `/login/2fa` trả 401 cho mã sai, giống `/login` trả 401 `invalid_credentials`; interceptor xử lý `/login/2fa` như `/login`.
 
@@ -128,8 +130,8 @@ Chưa bật 2FA
 Admin      POST /identity/invitations { roleIds }                  → link <PUBLIC_WEB_URL>/tham-gia#<token>, copy gửi tay
 Nhân viên  POST /identity/join/check    { token }                  → tên công ty, hạn link
            POST /identity/join/otp      { token, email, fullName } → 202; thư OTP gửi tới email đó
-           POST /identity/join/verify   { token, email, code }     → registrationToken, next
-           POST /identity/join/2fa/setup, /join/2fa/confirm        (chỉ khi next = set_password, mục 2.1)
+           POST /identity/join/verify   { token, email, code }     → registrationToken, next, twoFactorRequired
+           POST /identity/join/2fa/setup, /join/2fa/confirm        (chỉ khi next = set_password và twoFactorRequired, mục 2.1)
            POST /identity/join/complete { registrationToken, … }   → chờ duyệt
 Admin      GET  /identity/invitations?status=pending               → hàng đợi
            POST /identity/invitations/:id/approve | /reject { version }
@@ -188,10 +190,10 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 |---|---|---|---|
 | `POST /identity/join/check` | `{ token }` | 200 `{ companyName, expiresAt }` | 410 `invitation_invalid` → 409 `invitation_used` |
 | `POST /identity/join/otp` | `{ token, email (≤ 254), fullName (2–100) }` | 202 `{}`, như nhau dù email có tài khoản hay không | 422 → 410 `invitation_invalid` → 409 `invitation_used` (link đã gắn email khác, hoặc đã nộp) → 429 `too_many_requests` (chưa qua 60 giây, có `Retry-After`; hết 5 lần gửi; vượt giới hạn theo IP, email) |
-| `POST /identity/join/verify` | `{ token, email, code: 6 chữ số }` | 200 `{ registrationToken, next: 'set_password' \| 'sign_in' }` | 422 → 410 `invitation_invalid` → 409 `invitation_used` → 422 `errors.code` (mã sai, hết hạn, chưa xin mã, đã sai 5 lần) → 409 `already_member` (không kèm `member`) → 422 `errors.email` (email quản trị nền tảng, V15) |
-| `POST /identity/join/2fa/setup` | `{ registrationToken }` | 200 `{ secret, otpauthUrl }` | 410 `registration_expired` → 409 `invitation_used` |
-| `POST /identity/join/2fa/confirm` | `{ registrationToken, code }` | 200 `{ recoveryCodes: string[2] }` | 410 `registration_expired` → 409 `invitation_used` → 422 `errors.code` |
-| `POST /identity/join/complete` | `{ registrationToken, password, confirmPassword?, totpCode? }` | 200 `{ status: 'pending' }` | 422 (mật khẩu sai quy tắc A5; `confirmPassword` khác khi `set_password`) → 410 `registration_expired` → 410 `invitation_invalid` (link hết hạn) → 422 `errors.password` (sai mật khẩu khi `sign_in`) → 422 `errors.totpCode` → 409 `already_member` → 409 `invitation_used` |
+| `POST /identity/join/verify` | `{ token, email, code: 6 chữ số }` | 200 `{ registrationToken, next: 'set_password' \| 'sign_in', twoFactorRequired: boolean }`. `twoFactorRequired`: `set_password` thì phải thiết lập 2FA trước khi nộp; `sign_in` thì tài khoản đã bật 2FA, nộp kèm `totpCode`. Hệ thống tắt 2FA thì luôn `false` | 422 → 410 `invitation_invalid` → 409 `invitation_used` → 422 `errors.code` (mã sai, hết hạn, chưa xin mã, đã sai 5 lần) → 409 `already_member` (không kèm `member`) → 422 `errors.email` (email quản trị nền tảng, V15) |
+| `POST /identity/join/2fa/setup` | `{ registrationToken }` | 200 `{ secret, otpauthUrl }`; gọi lại thì thay secret, phải xác nhận lại | 410 `registration_expired` → 409 `two_factor_disabled` (hệ thống tắt 2FA) → 422 `errors.registrationToken` (`next = sign_in`) → 410 `invitation_invalid` (link hết hạn) → 409 `invitation_used` |
+| `POST /identity/join/2fa/confirm` | `{ registrationToken, code }` | 200 `{ recoveryCodes: string[2] }` | 410 `registration_expired` → 409 `two_factor_disabled` → 422 `errors.registrationToken` → 410 `invitation_invalid` → 409 `invitation_used` → 422 `errors.code` → 429 (sai 5 lần trong 15 phút) |
+| `POST /identity/join/complete` | `{ registrationToken, password, confirmPassword?, totpCode? }` | 200 `{ status: 'pending' }` | 422 (mật khẩu sai quy tắc A5; `confirmPassword` khác khi `set_password`) → 410 `registration_expired` → 410 `invitation_invalid` (link hết hạn) → 422 `errors.password` (sai mật khẩu khi `sign_in`) → 422 `errors.totpCode` (`set_password` chưa xác nhận 2FA; `sign_in` thiếu hay sai mã của tài khoản) → 409 `already_member` → 409 `invitation_used`. Thiếu `confirmPassword` khi `set_password` thì 422 sau bước kiểm token. Lời mời đã nộp, đã quyết thì 409 `invitation_used` trước `errors.totpCode` |
 
 **Mã lỗi mới**
 
@@ -201,8 +203,11 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | `invitation_used` | 409 | Link đã gắn email khác, đã nộp, đã duyệt hoặc đã từ chối |
 | `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
 | `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
+| `two_factor_disabled` | 409 | Gọi `/join/2fa/*` khi hệ thống tắt 2FA (`twoFactorRequired: false`); FE bỏ qua bước này |
 
 Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `too_many_requests`, `not_found`, `forbidden`, `validation_failed`. Mã của 2FA ở mục 2.1.
+
+Mọi API `/join/*` có giới hạn tần suất (spec mục 6.11): vượt thì 429 `too_many_requests` kèm `Retry-After`. Giới hạn theo IP chạy trước bước kiểm dữ liệu, nên 429 có thể đến trước 422. Lời mời còn `open` trả `email`, `fullName` là `null` dù người cầm link đã xin mã (chưa qua OTP).
 
 **Ngữ nghĩa**
 

@@ -23,7 +23,7 @@
 - Tài khoản chưa thiết lập 2FA: đăng nhập vẫn 200, nhưng API ngoài danh sách V10 (kể cả `select-company`) trả 403 `two_factor_setup_required` → màn thiết lập:
   1. `POST /identity/2fa/setup` → `{ secret, otpauthUrl }`. Vẽ QR từ `otpauthUrl` ở FE (BE không trả ảnh), hiện `secret` làm setup key cho người không quét được.
   2. Người dùng nhập mã từ app → `POST /identity/2fa/confirm { code }` → `{ recoveryCodes }` (2 mã). Hiện mã khôi phục **một lần**, bắt người dùng xác nhận đã lưu.
-  3. Gọi `POST /identity/refresh` để lấy token không còn cờ, rồi đi tiếp như bình thường.
+  3. Gọi `POST /identity/refresh` để lấy token không còn cờ, rồi đi tiếp như bình thường. Bước confirm đã đặt cookie refresh mới (mọi phiên khác bị đăng xuất), trình duyệt tự gửi cookie đó.
 - Mất điện thoại và hết mã khôi phục: hiện hướng dẫn liên hệ quản trị nền tảng (reset ở `POST /platform/accounts/:accountId/2fa/reset`).
 
 ### FE#3: Nhân viên
@@ -42,17 +42,17 @@ Link dạng `<PUBLIC_WEB_URL>/tham-gia#<token>`. Token nằm sau `#` nên không
 
 1. `POST /identity/join/check { token }` → tên công ty, hạn link. 410 `invitation_invalid`: link sai hoặc hết hạn. 409 `invitation_used`: link đã dùng.
 2. Form email, họ tên → `POST /identity/join/otp` → 202. Hiện ô nhập mã, nút "Gửi lại" khoá 60 giây (429 có `Retry-After`).
-3. `POST /identity/join/verify { token, email, code }` → `{ registrationToken, next }`.
+3. `POST /identity/join/verify { token, email, code }` → `{ registrationToken, next, twoFactorRequired }`.
    - 422 `errors.code`: mã sai, hết hạn hoặc đã sai 5 lần (xin mã mới).
    - 409 `already_member`: email đã là thành viên công ty này, mời đăng nhập.
    - 422 `errors.email`: email không dùng được.
 4. Nhánh `next = 'set_password'` (email mới):
    1. Ô mật khẩu và nhập lại (quy tắc A5).
-   2. Thiết lập 2FA: `POST /identity/join/2fa/setup { registrationToken }` → QR, setup key → `POST /identity/join/2fa/confirm { registrationToken, code }` → hiện 2 mã khôi phục.
+   2. Chỉ khi `twoFactorRequired`: thiết lập 2FA `POST /identity/join/2fa/setup { registrationToken }` → QR, setup key → `POST /identity/join/2fa/confirm { registrationToken, code }` → hiện 2 mã khôi phục. Hệ thống tắt 2FA thì bỏ bước này (gọi vào sẽ 409 `two_factor_disabled`).
    3. `POST /identity/join/complete { registrationToken, password, confirmPassword }`.
 5. Nhánh `next = 'sign_in'` (đã có tài khoản ở công ty khác):
    1. Ô mật khẩu của tài khoản đó → `complete { registrationToken, password }`. Sai mật khẩu: 422 `errors.password`.
-   2. Nếu BE trả 422 `errors.totpCode` thì tài khoản đã bật 2FA: hiện thêm ô mã rồi gửi lại kèm `totpCode`.
+   2. `twoFactorRequired` là `true` thì tài khoản đã bật 2FA: hiện thêm ô mã từ app, gửi kèm `totpCode`. Sai mã: 422 `errors.totpCode`.
 6. Thành công `{ status: 'pending' }` → màn "Đã gửi yêu cầu, chờ Admin duyệt". BE không gửi thư báo kết quả; người được mời đăng nhập thử sau khi Admin duyệt.
 
 Ở bất kỳ bước nào sau `verify`, 410 `registration_expired` (quá 30 phút) thì đưa về bước 2 xin mã lại.
