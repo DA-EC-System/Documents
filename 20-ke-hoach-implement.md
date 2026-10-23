@@ -24,27 +24,31 @@ Theo đúng thứ tự Khoa đề xuất, mỗi giai đoạn gắn với một t
 | **P4** Bán hàng và thanh toán | Đơn tay, đơn sàn, duyệt đơn, mã QR/link 4 cổng sandbox, phiếu thu, hoá đơn | Mua bán cơ bản, liên kết thanh toán | Khang (đơn, duyệt đơn), Thành (thanh toán, tài chính), Khoa (FE) |
 | **P5** Doanh số | Bảng tổng quan, doanh thu và lãi theo kênh, đối soát tiền sàn | Quản lý doanh số | Thành |
 | **P6** Trợ lý AI | Hỏi số liệu theo quyền, hỏi tài liệu nội bộ | Chatbot AI | Khang (BE), Khoa (FE) |
-| **Sau** | Hộp thư chung, mua hàng, thông báo, vận hành | — | cả nhóm |
+| **Sau** | Hộp thư chung, mua hàng, vận hành (thông báo #33 vào MVP, mục 1b) | — | cả nhóm |
 
 P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 
 ## 1b. MVP (chốt 24/10/2026)
 
-MVP là một vòng bán hàng chạy trọn trên staging, cộng kết nối sàn: tạo công ty, tạo nhân viên, thêm sản phẩm, nhập kho, kết nối gian hàng (sàn giả lập trước), nhận đơn tạo tay và đơn từ sàn, khách trả qua mã QR, hệ thống lập phiếu thu, xuất kho kèm hoá đơn. Gồm 20 trên 53 use case (`docs/14`). Bản mẫu giao diện: `https://116-118-6-7.sslip.io/mock_test/` (repo `Test_UI`).
+MVP gồm đủ sáu gói bắt buộc, gói Kết nối sàn và hai gói Báo cáo, Trợ lý AI, để có đủ năm tính năng GVHD nêu ngày 15/10/2026: liệt kê sản phẩm; mua bán cơ bản và liên kết thanh toán; quản lý doanh số; chatbot AI; bảo mật. Tổng cộng 43 trên 53 use case (`docs/14`), tức các giai đoạn P1 tới P6 và issue #33. Bản mẫu giao diện: `https://116-118-6-7.sslip.io/mock_test/` (repo `Test_UI`).
 
-| Bước | Use case | Issue | Người |
+| Gói | Use case trong MVP | Issue | Người |
 |---|---|---|---|
-| Công ty, tài khoản | UC-PI-01 đăng ký công ty (chọn phân hệ tuỳ chọn lúc đăng ký), 03 đăng nhập, 04 đổi mật khẩu, 05 tài khoản nhân viên, 06 vai trò tuỳ biến | #4, #7, #8 | Thành, Khang |
-| Sản phẩm | UC-CP-01 danh mục, quy tắc SKU; 02 sản phẩm, biến thể; 04 tra cứu | #12 | Thành |
-| Kho | UC-IN-01 xem tồn (gồm phiếu nhập, phiếu xuất) | #16 | Thành |
-| Kết nối sàn | UC-CH-01 kết nối gian hàng, 02 ghép SKU và đẩy sản phẩm, giá; 03 xem đơn theo kênh; UC-SF-03 nhận đơn từ sàn | #17, #19, #21 | Khang |
-| Bán hàng | UC-SF-01 tạo đơn tay, 04 xác nhận đơn, 08 xuất kho, 10 theo dõi đơn | #24, #25 | Khang |
-| Thanh toán | UC-PF-01 tạo mã QR, 02 khách trả tiền, 03 nhận kết quả (tự lập phiếu thu) | #23, #27 | Thành |
+| Nền tảng, tài khoản (PI) | UC-PI-01 tới 08 | #4, #7, #8, #10 | Thành, Khang |
+| Sản phẩm, giá (CP) | UC-CP-01 tới 04 | #12, #14 | Thành, Khang |
+| Kho (IN) | UC-IN-01 tới 03 | #16 | Thành |
+| Kết nối sàn (CH) | UC-CH-01 tới 03, UC-SF-03 nhận đơn từ sàn | #17, #19, #21 | Khang |
+| Bán hàng, duyệt đơn (SF) | UC-SF-01, 02, 04 tới 10 | #24, #25 | Khang |
+| Thanh toán, tài chính (PF) | UC-PF-01 tới 07, 09 tới 11 | #23, #27, #30 | Thành |
+| Thông báo (NO) | UC-NO-01 | #33 | Thành |
+| Báo cáo (RP) | UC-RP-01, 02 | #29 | Thành |
+| Trợ lý AI (AI) | UC-AI-01, 02 | #31, #32 | Khang |
 
-- UC-CH-03 chưa có issue riêng; làm cùng #21 vì chỉ là lọc đơn theo kênh nguồn.
-- UC-SF-03 vào MVP cùng nhóm CH: kết nối gian hàng mà không nhận được đơn thì chưa dùng được.
-- #24 chỉ cần phần UC-SF-01, 04 cho MVP; UC-SF-02 (hồ sơ khách) làm sau. #25 chỉ cần UC-SF-08 và chuyển trạng thái tới Đã xuất kho; lô nhặt hàng, cập nhật giao, huỷ đơn làm sau.
-- Để sau MVP: UC-PI-02, 07, 08 (#10); UC-CP-03 bảng giá theo kênh (sàn dùng giá chuẩn); UC-IN-02, 03; UC-SF-02, 05, 06, 07, 09; UC-PF-04 tới 11; các gói NO, RP, AI, PU, IB.
+Để sau MVP:
+- Mua hàng (UC-PU-01 tới 05, #35) và UC-PF-08 ghi nhận hoá đơn nhà cung cấp, vì UC-PF-08 trỏ về đơn mua.
+- Hộp thư (UC-IB-01 tới 04, #34). Đơn trong MVP đến từ sàn hoặc do Sale tạo tay.
+
+Hệ quả: #33 chuyển từ "Sau" lên MVP. UC-CH-03 chưa có issue riêng; làm cùng #21 vì chỉ là lọc đơn theo kênh nguồn. Trợ lý AI trả lời trong phạm vi dữ liệu MVP có; phần câu hỏi về đơn mua và gợi ý trả lời trong hộp thư làm cùng hai gói để sau.
 
 **Quyền của Admin (chốt 24/10/2026).** UC-PI-05 bước 4 chỉ cho gán vai trò nằm trong quyền người gán, nên Admin giữ đủ quyền của Sale (tạo, xác nhận đơn, gửi mã QR, trả lời hộp thư) để tạo được tài khoản Sale. Admin vẫn không có quyền kho, mua hàng, tài chính, giá vốn (QT-08). QT-23 giữ nghĩa: Sale là người xác nhận đơn hằng ngày; Admin làm được khi cần.
 
