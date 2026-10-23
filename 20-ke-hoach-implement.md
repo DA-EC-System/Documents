@@ -28,6 +28,26 @@ Theo đúng thứ tự Khoa đề xuất, mỗi giai đoạn gắn với một t
 
 P2 và P3 chạy song song sau khi P1 có đăng nhập và RLS (issue #3, #5).
 
+## 1b. MVP (chốt 24/10/2026)
+
+MVP là một vòng bán hàng chạy trọn trên staging, cộng kết nối sàn: tạo công ty, tạo nhân viên, thêm sản phẩm, nhập kho, kết nối gian hàng (sàn giả lập trước), nhận đơn tạo tay và đơn từ sàn, khách trả qua mã QR, hệ thống lập phiếu thu, xuất kho kèm hoá đơn. Gồm 20 trên 53 use case (`docs/14`). Bản mẫu giao diện: `https://116-118-6-7.sslip.io/mock_test/` (repo `Test_UI`).
+
+| Bước | Use case | Issue | Người |
+|---|---|---|---|
+| Công ty, tài khoản | UC-PI-01 đăng ký công ty (chọn phân hệ tuỳ chọn lúc đăng ký), 03 đăng nhập, 04 đổi mật khẩu, 05 tài khoản nhân viên, 06 vai trò tuỳ biến | #4, #7, #8 | Thành, Khang |
+| Sản phẩm | UC-CP-01 danh mục, quy tắc SKU; 02 sản phẩm, biến thể; 04 tra cứu | #12 | Thành |
+| Kho | UC-IN-01 xem tồn (gồm phiếu nhập, phiếu xuất) | #16 | Thành |
+| Kết nối sàn | UC-CH-01 kết nối gian hàng, 02 ghép SKU và đẩy sản phẩm, giá; 03 xem đơn theo kênh; UC-SF-03 nhận đơn từ sàn | #17, #19, #21 | Khang |
+| Bán hàng | UC-SF-01 tạo đơn tay, 04 xác nhận đơn, 08 xuất kho, 10 theo dõi đơn | #24, #25 | Khang |
+| Thanh toán | UC-PF-01 tạo mã QR, 02 khách trả tiền, 03 nhận kết quả (tự lập phiếu thu) | #23, #27 | Thành |
+
+- UC-CH-03 chưa có issue riêng; làm cùng #21 vì chỉ là lọc đơn theo kênh nguồn.
+- UC-SF-03 vào MVP cùng nhóm CH: kết nối gian hàng mà không nhận được đơn thì chưa dùng được.
+- #24 chỉ cần phần UC-SF-01, 04 cho MVP; UC-SF-02 (hồ sơ khách) làm sau. #25 chỉ cần UC-SF-08 và chuyển trạng thái tới Đã xuất kho; lô nhặt hàng, cập nhật giao, huỷ đơn làm sau.
+- Để sau MVP: UC-PI-02, 07, 08 (#10); UC-CP-03 bảng giá theo kênh (sàn dùng giá chuẩn); UC-IN-02, 03; UC-SF-02, 05, 06, 07, 09; UC-PF-04 tới 11; các gói NO, RP, AI, PU, IB.
+
+**Quyền của Admin (chốt 24/10/2026).** UC-PI-05 bước 4 chỉ cho gán vai trò nằm trong quyền người gán, nên Admin giữ đủ quyền của Sale (tạo, xác nhận đơn, gửi mã QR, trả lời hộp thư) để tạo được tài khoản Sale. Admin vẫn không có quyền kho, mua hàng, tài chính, giá vốn (QT-08). QT-23 giữ nghĩa: Sale là người xác nhận đơn hằng ngày; Admin làm được khi cần.
+
 ## 2. Cách tổ chức trên GitHub
 
 - **Bảng:** GitHub Project của org `DA-EC-System`, dùng lại project #1 đang trống, đổi tên **"Commerio — Implement"**.
