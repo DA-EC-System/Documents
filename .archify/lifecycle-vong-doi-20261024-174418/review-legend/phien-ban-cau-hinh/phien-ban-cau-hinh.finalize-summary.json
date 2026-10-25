@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phien-ban-cau-hinh.json",
+    "sha256": "62e4e9cc0ed82f815df493950a0a5a12c7aa0a468655695daa46000d0417232a",
+    "bytes": 5247
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phien-ban-cau-hinh.html",
+    "sha256": "55d655aa4e6e202ce97224768b99ed7cf3728e6801e2b701bccf5c7e1fa47115",
+    "bytes": 822392
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-legend\\phien-ban-cau-hinh\\phien-ban-cau-hinh.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-legend\\phien-ban-cau-hinh\\phien-ban-cau-hinh.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-legend\\phien-ban-cau-hinh\\phien-ban-cau-hinh.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T07:13:38.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2604,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

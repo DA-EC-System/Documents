@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\de-nghi-nhap.json",
+    "sha256": "971987bb8511bf1d82cce833ef4fa3351a041609379e6261b81b6745a686b276",
+    "bytes": 8427
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\de-nghi-nhap.html",
+    "sha256": "85659dfb0aa34b106cb10706cd11379ba4393e297e07722bd22e057d69c5bc4f",
+    "bytes": 837582
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-giaothieu\\de-nghi-nhap.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-giaothieu\\de-nghi-nhap.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-giaothieu\\de-nghi-nhap.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T07:13:38.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3017,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

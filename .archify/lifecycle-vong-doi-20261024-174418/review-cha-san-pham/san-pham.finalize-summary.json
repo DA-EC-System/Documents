@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\san-pham.json",
+    "sha256": "dc09c4e19a491e2d817ced791aa2e6c25f2f6d880e4dc94f355694b15074ae55",
+    "bytes": 3643
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\san-pham.html",
+    "sha256": "67328c25fa5725448d4508f8621d93f97e7f321ef07f3506e11a638a790234aa",
+    "bytes": 815800
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-cha-san-pham\\san-pham.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-cha-san-pham\\san-pham.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-cha-san-pham\\san-pham.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T07:13:38.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2664,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

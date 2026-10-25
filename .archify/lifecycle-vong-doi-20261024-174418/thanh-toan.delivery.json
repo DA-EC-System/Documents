@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "201cb279-0417-4769-a703-82183498f69c",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\thanh-toan.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\thanh-toan.html",
+  "specification": {
+    "sha256": "364d0b58b80a3fb257a09befdbafa8d75e5b837865116d66c16e64a224431875",
+    "bytes": 4702
+  },
+  "artifact": {
+    "sha256": "66c1ccd33c7a4f3972a789b65f6883ec3a02891ef0720efe6845863fa41f8ce2",
+    "bytes": 817667
+  }
+}

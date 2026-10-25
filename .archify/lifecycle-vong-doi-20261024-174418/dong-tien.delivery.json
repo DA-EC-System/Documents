@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "66b4bcea-edde-4486-86df-878e2e2c04de",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\dong-tien.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\dong-tien.html",
+  "specification": {
+    "sha256": "707a1da18f418f2e9409f40a63d66fefea05d6dc87eebcacdf157d463c897e80",
+    "bytes": 9318
+  },
+  "artifact": {
+    "sha256": "fd09df15775a9365abc6eac677715607403440943c63baa4490a36d83fd62308",
+    "bytes": 838545
+  }
+}

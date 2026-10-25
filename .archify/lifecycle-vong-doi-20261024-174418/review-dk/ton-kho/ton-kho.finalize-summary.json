@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\ton-kho.json",
+    "sha256": "d25efcb5b78e4fa29f0015b9124427db48f1c0a5cc189592577dc4c3f605b592",
+    "bytes": 7711
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\ton-kho.html",
+    "sha256": "08a342b456c65715e54f56c7e1b762530dd8d82039e795299037abb6409662ae",
+    "bytes": 839676
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-dk\\ton-kho\\ton-kho.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-dk\\ton-kho\\ton-kho.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-dk\\ton-kho\\ton-kho.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T07:13:38.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2923,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 6
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "t-loi",
+            "from": "dang_ve",
+            "to": "cho_xu_ly",
+            "label": "nhận lỗi",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "t-khoa",
+            "from": "kha_dung",
+            "to": "tam_khoa",
+            "label": "lập phiếu giảm",
+            "collectionIndex": 13,
+            "artifactIndex": 14
+          },
+          "point": [
+            360.5,
+            186
+          ]
+        },
+        {
+          "left": {
+            "id": "t-loi",
+            "from": "dang_ve",
+            "to": "cho_xu_ly",
+            "label": "nhận lỗi",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "right": {
+            "id": "t-mo",
+            "from": "tam_khoa",
+            "to": "kha_dung",
+            "label": "từ chối",
+            "collectionIndex": 14,
+            "artifactIndex": 15
+          },
+          "point": [
+            386.5,
+            186
+          ]
+        },
+        {
+          "left": {
+            "id": "t-tra",
+            "from": "da_ban",
+            "to": "cho_xu_ly",
+            "label": "khách trả",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "right": {
+            "id": "t-lost",
+            "from": "da_xuat",
+            "to": "mat",
+            "label": "thất lạc",
+            "collectionIndex": 18,
+            "artifactIndex": 19
+          },
+          "point": [
+            900,
+            186
+          ]
+        },
+        {
+          "left": {
+            "id": "t-guincc",
+            "from": "cho_xu_ly",
+            "to": "tra_ncc",
+            "label": "gửi trả",
+            "collectionIndex": 10,
+            "artifactIndex": 11
+          },
+          "right": {
+            "id": "t-kk",
+            "from": "tam_khoa",
+            "to": "mat",
+            "label": "kiểm kê giảm",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "point": [
+            702,
+            342
+          ]
+        },
+        {
+          "left": {
+            "id": "t-nccve",
+            "from": "tra_ncc",
+            "to": "cho_xu_ly",
+            "label": "NCC không nhận",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "right": {
+            "id": "t-kk",
+            "from": "tam_khoa",
+            "to": "mat",
+            "label": "kiểm kê giảm",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "point": [
+            728,
+            342
+          ]
+        },
+        {
+          "left": {
+            "id": "t-huy-cxl",
+            "from": "cho_xu_ly",
+            "to": "da_huy",
+            "label": "xuất huỷ",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "right": {
+            "id": "t-kk",
+            "from": "tam_khoa",
+            "to": "mat",
+            "label": "kiểm kê giảm",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "point": [
+            622.5,
+            342
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

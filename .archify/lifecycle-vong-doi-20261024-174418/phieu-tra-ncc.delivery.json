@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1421cb52-4e74-4487-8396-b4d4b38f12be",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phieu-tra-ncc.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phieu-tra-ncc.html",
+  "specification": {
+    "sha256": "9f84c27bc0265bacec5498b91c0c642f9b814fad6468b3f29ae0042aaf563f35",
+    "bytes": 4582
+  },
+  "artifact": {
+    "sha256": "a29940f5cc4f6c25d30611d934df5c771fdfbf288b1bedf3064db97342c24191",
+    "bytes": 822309
+  }
+}

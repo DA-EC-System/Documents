@@ -1,0 +1,161 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Trạng thái kinh doanh của SKU",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/san-pham.html",
+    "quality_profile": "showcase",
+    "subtitle": "Đặt theo từng SKU. SKU mới luôn ở Kinh doanh; các trạng thái khác chỉ dùng về sau",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "selling",
+    "paused",
+    "discontinued",
+    "archived"
+  ],
+  "states": [
+    {
+      "id": "selling",
+      "type": "start",
+      "label": "Kinh doanh",
+      "sublabel": "mặc định của SKU mới",
+      "tag": "selling",
+      "step": "01"
+    },
+    {
+      "id": "discontinued",
+      "type": "active",
+      "label": "Ngừng nhập",
+      "sublabel": "bán hết tồn, không gợi ý nhập",
+      "tag": "discontinued",
+      "step": "03"
+    },
+    {
+      "id": "archived",
+      "type": "neutral",
+      "label": "Lưu trữ",
+      "sublabel": "gỡ mọi listing, ẩn",
+      "tag": "archived",
+      "step": "04"
+    },
+    {
+      "id": "paused",
+      "type": "waiting",
+      "label": "Tạm ngừng",
+      "sublabel": "listing live → ẩn",
+      "tag": "paused",
+      "step": "02"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-sell-disc",
+      "from": "selling",
+      "to": "discontinued",
+      "label": "ngừng nhập"
+    },
+    {
+      "id": "t-disc-arch",
+      "from": "discontinued",
+      "to": "archived",
+      "label": "lưu trữ",
+      "note": "tồn, đang về, chờ xử lý = 0; không chứng từ mở",
+      "variant": "security"
+    },
+    {
+      "id": "t-arch-disc",
+      "from": "archived",
+      "to": "discontinued",
+      "label": "khôi phục / hàng về"
+    },
+    {
+      "id": "t-disc-sell",
+      "from": "discontinued",
+      "to": "selling",
+      "label": "nhập lại"
+    },
+    {
+      "id": "t-sell-paused",
+      "from": "selling",
+      "to": "paused",
+      "label": "tạm ngừng"
+    },
+    {
+      "id": "t-paused-sell",
+      "from": "paused",
+      "to": "selling",
+      "label": "bỏ tạm ngừng",
+      "note": "listing ẩn → live"
+    },
+    {
+      "id": "t-paused-disc",
+      "from": "paused",
+      "to": "discontinued",
+      "label": "ngừng nhập",
+      "note": "listing ẩn → live"
+    },
+    {
+      "id": "t-disc-paused",
+      "from": "discontinued",
+      "to": "paused",
+      "label": "tạm ngừng"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "SKU mới",
+      "items": [
+        "Sinh ra khi CEO duyệt đề nghị nhập có dòng sản phẩm mới, hoặc Admin tạo tay",
+        "Luôn bắt đầu ở Kinh doanh, không ai phải chọn",
+        "Tạm ngừng, Ngừng nhập, Lưu trữ là quyết định về sau: tạm dừng bán, thôi nhập, bỏ mẫu"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Ba lớp, không trộn",
+      "items": [
+        "Độ hoàn thiện (tính): Chờ hoàn thiện / Sẵn sàng",
+        "Trạng thái kinh doanh (lưu): sơ đồ này",
+        "Hiện diện trên sàn (tính từ listing): Đang bán / Chờ sàn / Có lỗi / Chưa đăng"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Sản phẩm cha",
+      "items": [
+        "Gom các SKU cùng mặt hàng, tối đa 2 trục phân loại; hàng không biến thể có cha 1 SKU",
+        "Thao tác trên cha (tạm ngừng, ngừng nhập, lưu trữ) áp hàng loạt cho mọi SKU con",
+        "Nhãn cha suy từ con, ví dụ \"Đang bán 4/6\"; mọi SKU lưu trữ thì cha ẩn",
+        "Cha thiếu trường chung: mọi SKU con Chờ hoàn thiện; đã đăng thì không đổi trục"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hiển thị",
+      "items": [
+        "Nhãn chính: Lưu trữ → Ngừng nhập → Tạm ngừng → Hiện diện trên sàn",
+        "Chờ hoàn thiện và Có lỗi là nhãn phụ, không che nhau",
+        "Hết hàng không phải trạng thái: suy ra từ khả dụng"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Vòng hàng hoá khép kín: nhập, bán, nhập lại",
+    "locale": "vi",
+    "output": ".archify/workflow-vong-khep-kin-20261024-160000/vong-khep-kin.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "external": { "label": "Nhà cung cấp, khách hàng" },
+        "security": { "label": "Điểm kiểm tra" },
+        "frontend": { "label": "Thao tác ở kho" },
+        "backend": { "label": "Hệ thống xử lý" },
+        "database": { "label": "Tồn kho thay đổi" },
+        "cloud": { "label": "Đơn vị vận chuyển" },
+        "messagebus": { "label": "Ngoại lệ" }
+      }
+    }
+  },
+  "lanes": [
+    { "id": "nhap", "label": "Mua và nhập kho" },
+    { "id": "hethong", "label": "Hệ thống" },
+    { "id": "xuat", "label": "Kho xuất" },
+    { "id": "vanchuyen", "label": "Vận chuyển" },
+    { "id": "khach", "label": "Khách hàng" },
+    { "id": "ngoaile", "label": "Ngoại lệ", "variant": "exception" }
+  ],
+  "phases": [
+    { "id": "p-nhap", "label": "Nhập hàng", "fromCol": 0, "toCol": 2 },
+    { "id": "p-ban", "label": "Bán và giao", "fromCol": 3, "toCol": 5, "variant": "emphasis" }
+  ],
+  "mainPath": ["po", "match", "post", "ready", "reserve", "pick", "issue", "ship", "received", "done", "low"],
+  "nodes": [
+    { "id": "po", "lane": "nhap", "col": 0, "type": "external", "label": "Lập PO, NCC giao", "sublabel": "hàng tới kho" },
+    { "id": "match", "lane": "nhap", "col": 1, "type": "security", "label": "Khớp PO, QC?", "sublabel": "kiểm đếm số thực" },
+    { "id": "post", "lane": "nhap", "col": 2, "type": "database", "label": "Ghi sổ nhập", "sublabel": "định danh SKU, tồn tăng" },
+    { "id": "low", "lane": "nhap", "col": 5, "type": "security", "label": "Dưới ngưỡng?", "sublabel": "gợi ý lập PO" },
+    { "id": "ready", "lane": "hethong", "col": 2, "type": "backend", "label": "Sẵn sàng bán", "sublabel": "đẩy khả dụng lên sàn" },
+    { "id": "reserve", "lane": "hethong", "col": 3, "type": "database", "label": "Khách đặt, giữ chỗ", "sublabel": "khả dụng giảm" },
+    { "id": "done", "lane": "hethong", "col": 5, "type": "backend", "label": "Hoàn tất đơn", "sublabel": "hết hạn đổi trả" },
+    { "id": "pick", "lane": "xuat", "col": 3, "type": "frontend", "label": "Nhặt, đóng gói", "sublabel": "hàng vẫn trong kho" },
+    { "id": "issue", "lane": "xuat", "col": 4, "type": "database", "label": "Xuất kho", "sublabel": "tồn giảm, có hoá đơn" },
+    { "id": "ship", "lane": "vanchuyen", "col": 4, "type": "cloud", "label": "Đang giao", "sublabel": "ĐVVC giữ hàng" },
+    { "id": "received", "lane": "khach", "col": 5, "type": "external", "label": "Khách nhận hàng", "sublabel": "trả tiền nếu COD" },
+    { "id": "reject", "lane": "ngoaile", "col": 1, "type": "messagebus", "label": "Từ chối, trả NCC", "sublabel": "sai PO, hàng lỗi" },
+    { "id": "cancel", "lane": "ngoaile", "col": 3, "type": "messagebus", "label": "Huỷ đơn", "sublabel": "trả giữ chỗ" },
+    { "id": "returning", "lane": "ngoaile", "col": 4, "type": "messagebus", "label": "Chuyển hoàn", "sublabel": "nhập lại kho" },
+    { "id": "custreturn", "lane": "ngoaile", "col": 5, "type": "messagebus", "label": "Khách trả hàng", "sublabel": "kiểm, hoàn tiền" }
+  ],
+  "edges": [
+    { "id": "e-po-match", "from": "po", "to": "match" },
+    { "id": "e-match-post", "from": "match", "to": "post", "label": "đạt" },
+    { "id": "e-post-ready", "from": "post", "to": "ready", "variant": "emphasis" },
+    { "id": "e-ready-reserve", "from": "ready", "to": "reserve", "label": "có đơn" },
+    { "id": "e-reserve-pick", "from": "reserve", "to": "pick" },
+    { "id": "e-pick-issue", "from": "pick", "to": "issue" },
+    { "id": "e-issue-ship", "from": "issue", "to": "ship", "label": "bàn giao" },
+    { "id": "e-ship-received", "from": "ship", "to": "received", "label": "giao xong", "variant": "emphasis" },
+    { "id": "e-received-done", "from": "received", "to": "done" },
+    { "id": "e-done-low", "from": "done", "to": "low", "label": "kiểm tồn", "variant": "dashed" },
+    { "id": "e-low-po", "from": "low", "to": "po", "label": "lập PO mới", "variant": "emphasis", "role": "return" },
+    { "id": "e-match-reject", "from": "match", "to": "reject", "label": "không đạt", "role": "error", "variant": "security" },
+    { "id": "e-pick-cancel", "from": "pick", "to": "cancel", "label": "huỷ", "role": "error", "variant": "security" },
+    { "id": "e-ship-returning", "from": "ship", "to": "returning", "label": "thất bại", "role": "error", "variant": "security" },
+    { "id": "e-received-custreturn", "from": "received", "to": "custreturn", "label": "khách trả", "role": "branch", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Vòng khép kín", "items": [
+      "Nhập: PO → khớp, QC → ghi sổ, tồn tăng → sẵn sàng bán",
+      "Bán: giữ chỗ → nhặt → xuất kho → giao → hoàn tất",
+      "Khả dụng dưới ngưỡng: gợi ý lập PO, vòng quay lại từ đầu (thực tế kiểm ngay khi khả dụng giảm, không đợi đơn hoàn tất)"
+    ] },
+    { "dot": "cyan", "title": "Tồn đổi ở đâu", "items": [
+      "Ghi sổ nhập: tồn thực tăng, tự giữ cho đơn đang chờ",
+      "Giữ chỗ: khả dụng giảm, tồn thực giữ nguyên",
+      "Xuất kho: tồn thực giảm",
+      "Huỷ, chuyển hoàn, khách trả còn bán được: khả dụng tăng lại"
+    ] },
+    { "dot": "rose", "title": "Ngoại lệ", "items": [
+      "Nhập: sai PO thì từ chối; hàng lỗi trả NCC; lệch số nhận theo số thực; SKU mới tạo trước khi ghi sổ",
+      "Bán: thiếu hàng thì đơn chờ hàng về; huỷ trước xuất kho trả giữ chỗ",
+      "Giao: thất bại thì chuyển hoàn, nhập lại kho; khách trả hỏng thì xuất huỷ"
+    ] }
+  ]
+}

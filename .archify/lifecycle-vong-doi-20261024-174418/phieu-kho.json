@@ -1,0 +1,138 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về",
+    "subtitle": "Một vòng đời chung; kiểm hàng về đi thẳng Nháp → Ghi sổ trừ khi có phần thiếu",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phieu-kho.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "draft",
+    "pending",
+    "posted"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Nháp",
+      "sublabel": "kho lập, sửa tự do",
+      "tag": "draft",
+      "step": "01"
+    },
+    {
+      "id": "pending",
+      "type": "decision",
+      "label": "Chờ duyệt",
+      "sublabel": "khoá sửa; phiếu giảm làm tạm khoá tăng",
+      "tag": "pending",
+      "step": "02"
+    },
+    {
+      "id": "posted",
+      "type": "success",
+      "label": "Ghi sổ",
+      "sublabel": "đổi tồn trong một giao dịch, khoá",
+      "tag": "posted",
+      "step": "03"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Từ chối",
+      "sublabel": "hết tạm khoá, không đổi tồn",
+      "tag": "rejected"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-send",
+      "from": "draft",
+      "to": "pending",
+      "label": "gửi duyệt"
+    },
+    {
+      "id": "t-approve",
+      "from": "pending",
+      "to": "posted",
+      "label": "duyệt",
+      "note": "CEO; kiểm hàng về: người thứ hai",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-reject",
+      "from": "pending",
+      "to": "rejected",
+      "label": "từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-direct",
+      "from": "draft",
+      "to": "posted",
+      "label": "ghi sổ thẳng",
+      "note": "chỉ kiểm hàng về, phần thiếu = 0"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Tác động khi ghi sổ",
+      "items": [
+        "Kiểm kê: tồn thực ±Δ hoặc chờ xử lý ±Δ (chọn khu vực đếm); Δ = số đếm − tồn sổ lúc đếm",
+        "Xuất huỷ: tồn thực hoặc chờ xử lý giảm, tuỳ nguồn",
+        "Chuyển chờ xử lý: tồn thực giảm, chờ xử lý tăng (hàng lỗi trên kệ, lúc nhặt, hoặc ghi sổ phiếu nhận rồi mới thấy lỗi E156)",
+        "Kiểm hàng về: bán lại về tồn thực; hỏng sinh phiếu xuất huỷ; trả NCC sinh phiếu trả NCC"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Ai lập, ai duyệt",
+      "items": [
+        "Kiểm kê, xuất huỷ, chuyển chờ xử lý: kho lập, CEO duyệt mọi phiếu",
+        "Kiểm hàng về: sinh tự động khi kiện Đã hoàn về kho hoặc yêu cầu trả Đã nhận",
+        "Kiểm hàng về có phần thiếu ≠ 0: người thứ hai (CEO, hoặc kho khác người quét) duyệt",
+        "Kiểm kê CEO duyệt luôn ghi sổ được, kể cả khi làm vỡ bất biến (cờ Tồn âm)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Từ chối và sau ghi sổ",
+      "items": [
+        "Từ chối xuất huỷ có nguồn chờ xử lý: kho bắt buộc chọn nhập lại tồn hoặc lập phiếu trả NCC",
+        "Từ chối hoặc ghi sổ làm khả dụng tăng: chia hàng cho kiện Thiếu hàng trước, rồi đẩy tồn",
+        "Tồn thực xuống dưới đang giữ: lấy lại phần giữ của kiện Đã giữ hàng",
+        "Kiểm kê thấy kiện đóng thiếu món: tạo việc Mở kiện để kho kiểm lại"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Kiểm hàng về: chia từng dòng",
+      "items": [
+        "bán lại + hỏng + trả NCC = số quét; thiếu = số dự kiến − số quét",
+        "Thiếu: không đổi tồn, bật cờ khiếu nại ĐVVC hoặc sàn",
+        "Sai mẫu: ghi vào dòng SKU thực nhận; không rõ SKU thì tính là hỏng",
+        "Dòng nguồn chưa ghép SKU: phần bán lại chưa ghi sổ được tới khi ghép xong"
+      ]
+    }
+  ]
+}

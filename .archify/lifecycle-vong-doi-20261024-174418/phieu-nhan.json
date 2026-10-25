@@ -1,0 +1,176 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời phiếu nhận",
+    "subtitle": "Mỗi đợt NCC giao là một phiếu, thuộc một đề nghị nhập. Lập khi hàng tới, kiểm xong thì ghi sổ một lần; sau đó chỉ theo dõi chỗ lệch với NCC",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phieu-nhan.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "counting",
+    "short",
+    "resolved"
+  ],
+  "states": [
+    {
+      "id": "counting",
+      "type": "start",
+      "label": "Đang kiểm",
+      "sublabel": "hàng đã tới, chưa vào tồn",
+      "tag": "counting",
+      "step": "01"
+    },
+    {
+      "id": "short",
+      "type": "waiting",
+      "label": "Giao thiếu",
+      "sublabel": "có dòng thiếu so với phiếu giao",
+      "tag": "short",
+      "step": "02"
+    },
+    {
+      "id": "resolved",
+      "type": "success",
+      "label": "Đã xử lý",
+      "sublabel": "đã ghi kết quả với NCC",
+      "tag": "resolved",
+      "step": "03"
+    },
+    {
+      "id": "matched",
+      "type": "success",
+      "label": "Khớp",
+      "sublabel": "thiếu so với phiếu giao = 0",
+      "tag": "matched"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "lập nhầm, không tác động tồn",
+      "tag": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-short",
+      "from": "counting",
+      "to": "short",
+      "label": "ghi sổ, thiếu > 0",
+      "note": "báo mua hàng",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-match",
+      "from": "counting",
+      "to": "matched",
+      "label": "ghi sổ, thiếu = 0",
+      "note": "kể cả có hàng lỗi, trả lại"
+    },
+    {
+      "id": "t-cancel",
+      "from": "counting",
+      "to": "cancelled",
+      "label": "huỷ",
+      "note": "kho, lập nhầm, ghi lý do"
+    },
+    {
+      "id": "t-resolve",
+      "from": "short",
+      "to": "resolved",
+      "label": "ghi kết quả",
+      "note": "mua hàng hoặc CEO"
+    },
+    {
+      "id": "t-auto",
+      "from": "short",
+      "to": "resolved",
+      "label": "tự xử lý",
+      "note": "đề nghị nhận đủ hoặc đóng thiếu",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Hai cách giao",
+      "items": [
+        "Người giao chờ kiểm (đơn nhỏ, shipper đứng đợi): kiểm ngay, lỗi, sai mẫu, thừa trả tại chỗ, ghi sổ luôn",
+        "Người giao rời đi (lô lớn): ký biên bản theo số thùng; kiểm chi tiết sau trong 24 giờ",
+        "Kiểm sau mà thấy lỗi: giữ lại, ghi số lỗi; mở thùng thì chụp ảnh hoặc quay video",
+        "Đang kiểm: chưa đổi tồn, chưa bán được; đang về vẫn tính; quá 24 giờ thì nhắc kho và CEO"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Mỗi dòng ghi",
+      "items": [
+        "Số NCC báo giao (theo phiếu giao; không có phiếu thì số người giao khai)",
+        "Số nhận (đạt), số lỗi giữ lại, số trả lại tại chỗ, kèm lý do",
+        "Thiếu = báo giao − nhận − lỗi giữ lại − trả lại",
+        "nhận + lỗi giữ lại ≤ còn chờ, kiểm lúc ghi sổ có khoá dòng đề nghị"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Khi ghi sổ (4.2)",
+      "items": [
+        "Nhận: tồn thực tăng, còn chờ giảm, tính lại giá vốn theo giá dòng đề nghị",
+        "Lỗi giữ lại: chờ xử lý tăng, còn chờ giảm, tự sinh phiếu trả NCC ở Nháp",
+        "Trả lại tại chỗ, thiếu: không đổi tồn, vẫn trong còn chờ",
+        "Sau đó: chia hàng cho kiện Thiếu hàng, đẩy khả dụng lên sàn, kiểm đáy giá"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Giao thiếu và theo dõi NCC",
+      "items": [
+        "Kết quả bắt buộc: giao bù (tham chiếu phiếu bù), đóng thiếu, NCC nhận sai phiếu",
+        "Đề nghị nhận đủ hoặc CEO đóng thiếu: tự sang Đã xử lý; quá 7 ngày thì nhắc mua hàng",
+        "Đề nghị hiện cờ NCC giao thiếu khi còn phiếu ở Giao thiếu; suy ra, không lưu riêng",
+        "Báo cáo theo NCC: số phiếu từng Giao thiếu, tỉ lệ hàng lỗi; tham khảo, không chặn"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Chứng từ, sửa sai",
+      "items": [
+        "Lưu ảnh phiếu giao, biên bản có chữ ký người giao, ảnh hoặc video mở thùng",
+        "Người ghi sổ khác người lập đề nghị; phải trả NCC theo nhận + lỗi giữ lại",
+        "Còn phiếu Đang kiểm thì đề nghị không huỷ, không đóng thiếu được (E171)",
+        "Ghi nhầm số: không đảo phiếu; phiếu kiểm kê tham chiếu phiếu gốc, CEO duyệt (E11)"
+      ]
+    }
+  ]
+}

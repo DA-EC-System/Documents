@@ -1,0 +1,250 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Toàn bộ vòng đời đơn bán",
+    "subtitle": "4 trạng thái lưu, kèm các giai đoạn theo cờ và kết quả đơn",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/don-ban-full.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "unpaid",
+    "processing",
+    "cho_hoan_tat",
+    "giao_du"
+  ],
+  "states": [
+    {
+      "id": "unpaid",
+      "type": "start",
+      "label": "Chờ thanh toán",
+      "sublabel": "giữ hàng, chưa đóng gói",
+      "tag": "unpaid",
+      "step": "01"
+    },
+    {
+      "id": "processing",
+      "type": "active",
+      "label": "Đang xử lý",
+      "sublabel": "tiến độ xem theo kiện",
+      "tag": "processing",
+      "step": "02"
+    },
+    {
+      "id": "cho_hoan_tat",
+      "type": "waiting",
+      "label": "Chờ hoàn tất",
+      "sublabel": "kiện đã dừng",
+      "tag": "processing",
+      "step": "03"
+    },
+    {
+      "id": "giao_du",
+      "type": "success",
+      "label": "Giao đủ",
+      "sublabel": "completed",
+      "tag": "completed",
+      "step": "04"
+    },
+    {
+      "id": "giao_mot_phan",
+      "type": "neutral",
+      "label": "Giao một phần",
+      "sublabel": "completed; có kiện hoàn, mất",
+      "tag": "completed"
+    },
+    {
+      "id": "khong_giao_duoc",
+      "type": "failure",
+      "label": "Không giao được",
+      "sublabel": "completed; không kiện nào giao",
+      "tag": "completed"
+    },
+    {
+      "id": "dang_huy",
+      "type": "waiting",
+      "label": "Đang huỷ",
+      "sublabel": "cờ; chờ mở kiện đã đóng",
+      "tag": "processing"
+    },
+    {
+      "id": "san_da_huy",
+      "type": "external",
+      "label": "Sàn đã huỷ",
+      "sublabel": "cờ; kiện chạy theo sàn",
+      "tag": "processing"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "chưa kiện nào bàn giao",
+      "tag": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-pay",
+      "from": "unpaid",
+      "to": "processing",
+      "label": "đã trả"
+    },
+    {
+      "id": "t-stop",
+      "from": "processing",
+      "to": "cho_hoan_tat",
+      "label": "kiện dừng"
+    },
+    {
+      "id": "t-du",
+      "from": "cho_hoan_tat",
+      "to": "giao_du",
+      "label": "đủ ĐK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-mot-phan",
+      "from": "cho_hoan_tat",
+      "to": "giao_mot_phan",
+      "label": "đủ ĐK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-khong",
+      "from": "cho_hoan_tat",
+      "to": "khong_giao_duoc",
+      "label": "đủ ĐK",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-reopen",
+      "from": "cho_hoan_tat",
+      "to": "processing",
+      "label": "kiện mở lại"
+    },
+    {
+      "id": "t-unpaid-cancel",
+      "from": "unpaid",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-proc-cancel",
+      "from": "processing",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-proc-danghuy",
+      "from": "processing",
+      "to": "dang_huy",
+      "label": "huỷ, kiện đã đóng",
+      "variant": "security"
+    },
+    {
+      "id": "t-danghuy-cancel",
+      "from": "dang_huy",
+      "to": "cancelled",
+      "label": "mở xong mọi kiện"
+    },
+    {
+      "id": "t-danghuy-san",
+      "from": "dang_huy",
+      "to": "san_da_huy",
+      "label": "kiện đã bàn giao",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-proc-san",
+      "from": "processing",
+      "to": "san_da_huy",
+      "label": "sàn huỷ",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-san-cho",
+      "from": "san_da_huy",
+      "to": "cho_hoan_tat",
+      "label": "kiện dừng"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Trạng thái lưu và giai đoạn",
+      "items": [
+        "Chỉ lưu 4 trạng thái: unpaid, processing, completed, cancelled (nhãn xám trên mỗi thẻ)",
+        "Chờ hoàn tất, Đang huỷ, Sàn đã huỷ là giai đoạn của processing, nhận ra qua cờ và kiện",
+        "Giao đủ / Giao một phần / Không giao được là kết quả đơn, ghi lúc completed",
+        "Đơn mới về muộn có thể vào thẳng processing, completed hoặc cancelled (8.1)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Điều kiện",
+      "items": [
+        "Đã trả: đã thanh toán, hoặc COD sàn đã xác nhận, và hết thời gian khách được huỷ",
+        "Huỷ: chưa kiện nào bàn giao, không kiện nào chờ mở; mọi kiện huỷ (kể cả huỷ dòng hết món)",
+        "Đủ ĐK (đủ điều kiện): hết hạn trả tính từ kiện giao sau cùng, không yêu cầu trả mở, COD tự giao đã xác nhận",
+        "Không giao được không tính là đơn bán thành công"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Sàn huỷ và mở lại",
+      "items": [
+        "Sàn huỷ khi đã có kiện bàn giao: đơn không sang Đã huỷ; kiện chưa bàn giao huỷ",
+        "Kiện đã bàn giao chạy tiếp theo sàn; hoàn thẳng nếu lý do là giao không thành công",
+        "Đơn đã completed mà kiện mở lại: giữ completed, bật cờ Cần xử lý, cập nhật kết quả"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Hiển thị và cờ",
+      "items": [
+        "Hiển thị suy từ kiện: nhánh lỗi trước (Thất lạc → Giao thất bại → Đang hoàn), rồi kiện đi chậm nhất",
+        "Đơn nhiều kiện kèm nhãn x/y kiện đã giao",
+        "Cờ: Cần xử lý, Chưa ghép SKU, Đang yêu cầu huỷ, Đang huỷ, Sắp trễ hạn",
+        "Cờ: Có yêu cầu trả, Gian hàng đã ngắt, Sàn đã huỷ, Lệch COD"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Thanh toán, tách khỏi trạng thái đơn (10.3)",
+      "items": [
+        "none: chưa kiện nào giao; pending: có kiện đã giao, sàn chưa quyết toán",
+        "settled: lệch trong ngưỡng; mismatch: vượt ngưỡng; resolved: đã chốt kèm lý do",
+        "Đơn huỷ mà sàn vẫn thu tiền: none sang mismatch (E138)",
+        "Hoàn tất đơn không chờ tiền về; đơn completed vẫn nhận quyết toán và điều chỉnh",
+        "Lãi gộp chỉ tính phần đã giao, nhãn Ước tính; thấp hơn đáy thì cờ Dưới đáy thực tế"
+      ]
+    }
+  ]
+}

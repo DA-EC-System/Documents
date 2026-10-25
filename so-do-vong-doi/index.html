@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sơ đồ tổng vòng đời</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #161d2c; --text: #dbe4f3; --muted: #8796ad;
+    --line: #5b8def; --node: #1c2740; --node-border: #4a78d6; --node-hover: #26365a;
+    --static: #2a3142; --static-border: #6b7690; --accent: #7fd1a8;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f8fc; --panel: #ffffff; --text: #1d2738; --muted: #5d6b82;
+      --line: #2f63c9; --node: #eaf1ff; --node-border: #2f63c9; --node-hover: #d5e3ff;
+      --static: #f0f2f6; --static-border: #8c96a8; --accent: #1f8a5b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+  .board { background: var(--panel); border-radius: 12px; padding: 12px; overflow-x: auto; }
+  .board svg { width: 100%; min-width: 760px; height: auto; display: block; }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.6; }
+  .edge.dash { stroke-dasharray: 5 4; }
+  .elabel { fill: var(--muted); font-size: 12.5px; }
+  .node rect { fill: var(--node); stroke: var(--node-border); stroke-width: 1.5; transition: fill .15s; }
+  .node text { fill: var(--text); font-size: 15px; font-weight: 600; pointer-events: none; }
+  .node .hint { fill: var(--muted); font-size: 11px; font-weight: 400; }
+  a.node:hover rect, a.node:focus rect { fill: var(--node-hover); stroke-width: 2.4; }
+  a.node { cursor: pointer; outline: none; }
+  .node.static rect { fill: var(--static); stroke: var(--static-border); stroke-dasharray: 4 3; }
+  .node.core rect { stroke: var(--accent); stroke-width: 2; stroke-dasharray: none; }
+  ul.legend { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 8px 22px;
+    font-size: 13px; color: var(--muted); }
+  ul.legend span { display: inline-block; width: 22px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sơ đồ tổng vòng đời</h1>
+  <p class="sub">Bấm vào một khối để mở sơ đồ vòng đời chi tiết. Mọi luồng hàng đi qua TỒN: nhận hàng làm tăng, kiện làm giảm, hoàn và trả đưa hàng về. Tiền đi song song: kiện giao hoặc hoàn thì ghi sổ tiền, đối soát khớp với quyết toán của sàn.</p>
+  <div class="board">
+  <svg viewBox="0 0 1030 730" role="img" aria-label="Sơ đồ tổng liên hệ giữa các vòng đời">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="var(--line)"/>
+      </marker>
+    </defs>
+
+    <!-- cạnh -->
+    <path class="edge" marker-end="url(#arr)" d="M200,50 H298"/>
+    <text class="elabel" x="208" y="42">duyệt, NCC giao</text>
+    <path class="edge dash" marker-end="url(#arr)" d="M300,72 H202"/>
+    <text class="elabel" x="208" y="100">thiếu, trả lại tại chỗ: vẫn còn chờ;</text>
+    <text class="elabel" x="208" y="116">Giao thiếu thì đề nghị hiện cờ</text>
+    <path class="edge" marker-end="url(#arr)" d="M450,60 H558"/>
+    <text class="elabel" x="462" y="52">ghi sổ: tồn tăng</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M110,82 V150 H298"/>
+    <text class="elabel" x="150" y="142">tạo SP mới</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M370,172 V250 H478"/>
+
+    <path class="edge" marker-end="url(#arr)" d="M600,82 V226"/>
+    <text class="elabel" x="608" y="160">khả dụng</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M700,250 H622"/>
+    <text class="elabel" x="628" y="292">đẩy tồn, giá</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M760,272 V318 H560 V346"/>
+    <text class="elabel" x="768" y="306">kéo đơn</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M480,370 H60 V84"/>
+    <text class="elabel" x="200" y="362">khả dụng giảm</text>
+    <text class="elabel" x="70" y="250">gợi ý nhập lại</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M620,370 H698"/>
+    <text class="elabel" x="644" y="362">lập</text>
+
+    <path class="edge" marker-end="url(#arr)" d="M770,392 V458"/>
+    <text class="elabel" x="778" y="430">đã giao</text>
+
+    <path class="edge dash" marker-end="url(#arr)" d="M540,392 V480 H698"/>
+    <text class="elabel" x="550" y="500">chờ yêu cầu trả đóng</text>
+
+    <path class="edge" d="M840,370 H950"/>
+    <text class="elabel" x="860" y="362">hoàn</text>
+    <path class="edge" d="M840,480 H950"/>
+    <text class="elabel" x="860" y="472">trả về</text>
+    <path class="edge" marker-end="url(#arr)" d="M950,480 V60 H682"/>
+    <text class="elabel" x="942" y="200" text-anchor="end">kiểm hàng về</text>
+
+    <text class="elabel" x="40" y="565">Lỗi thấy sau khi nhận</text>
+    <path class="edge" marker-end="url(#arr)" d="M445,82 V536"/>
+    <text class="elabel" x="452" y="300">lỗi giữ lại</text><text class="elabel" x="452" y="316">khi kiểm sau</text>
+    <path class="edge" marker-end="url(#arr)" d="M200,560 H298"/>
+    <text class="elabel" x="458" y="565">trừ khỏi chờ xử lý</text>
+
+    <!-- khối -->
+    <a class="node" href="de-nghi-nhap.html">
+      <rect x="20" y="38" width="180" height="44" rx="8"/>
+      <text x="110" y="65" text-anchor="middle">Đề nghị nhập</text>
+    </a>
+    <path class="edge" marker-end="url(#arr)" d="M700,150 H660 V84"/>
+    <text class="elabel" x="706" y="118">kiểm kê, huỷ, chuyển</text>
+    <a class="node" href="phieu-nhan.html">
+      <rect x="300" y="38" width="150" height="44" rx="8"/>
+      <text x="375" y="58" text-anchor="middle">Phiếu nhận</text>
+      <text class="hint" x="375" y="74" text-anchor="middle">đang kiểm / giao thiếu</text>
+    </a>
+    <a class="node" href="phieu-kho.html">
+      <rect x="700" y="128" width="140" height="44" rx="8"/>
+      <text x="770" y="155" text-anchor="middle">Phiếu kho</text>
+    </a>
+    <a class="node core" href="ton-kho.html">
+      <rect x="560" y="38" width="120" height="44" rx="8"/>
+      <text x="620" y="58" text-anchor="middle">TỒN</text>
+      <text class="hint" x="620" y="74" text-anchor="middle">số theo SKU</text>
+    </a>
+    <a class="node" href="san-pham.html">
+      <rect x="300" y="128" width="140" height="44" rx="8"/>
+      <text x="370" y="155" text-anchor="middle">Sản phẩm</text>
+    </a>
+    <a class="node" href="listing.html">
+      <rect x="480" y="228" width="140" height="44" rx="8"/>
+      <text x="550" y="248" text-anchor="middle">Listing</text>
+      <text class="hint" x="550" y="264" text-anchor="middle">chờ duyệt / bán ngay</text>
+    </a>
+    <a class="node" href="gian-hang.html">
+      <rect x="700" y="228" width="140" height="44" rx="8"/>
+      <text x="770" y="255" text-anchor="middle">Gian hàng</text>
+    </a>
+    <a class="node" href="don-ban-full.html">
+      <rect x="480" y="348" width="140" height="44" rx="8"/>
+      <text x="550" y="375" text-anchor="middle">Đơn bán</text>
+    </a>
+    <a class="node" href="kien-full.html">
+      <rect x="700" y="348" width="140" height="44" rx="8"/>
+      <text x="770" y="375" text-anchor="middle">Kiện</text>
+    </a>
+    <a class="node" href="yeu-cau-tra.html">
+      <rect x="700" y="458" width="140" height="44" rx="8"/>
+      <text x="770" y="485" text-anchor="middle">Yêu cầu trả</text>
+    </a>
+    <path class="edge" marker-end="url(#arr)" d="M770,502 V536"/>
+    <text class="elabel" x="778" y="524">hoàn tiền</text>
+    <path class="edge dash" marker-end="url(#arr)" d="M500,392 V520 H670 V556 H698"/>
+    <text class="elabel" x="512" y="538">trạng thái thanh toán</text>
+    <path class="edge" marker-end="url(#arr)" d="M840,386 H880 V566 H842"/>
+    <text class="elabel" x="886" y="430">ghi khoản</text>
+    <path class="edge" marker-end="url(#arr)" d="M450,572 H698"/>
+    <text class="elabel" x="530" y="588">NCC hoàn tiền</text>
+    <path class="edge dash" marker-end="url(#arr)" d="M975,620 V258 H842"/>
+    <path class="edge" marker-end="url(#arr)" d="M770,582 V618"/>
+    <text class="elabel" x="776" y="614">theo đơn</text>
+    <path class="edge" marker-end="url(#arr)" d="M600,620 V600 H720 V584"/>
+    <text class="elabel" x="606" y="612">dòng thực tế</text>
+    <path class="edge" marker-end="url(#arr)" d="M840,240 H1010 V700 H570 V666"/>
+    <text class="elabel" x="640" y="716">kéo quyết toán: API, hoặc file báo cáo khi gian hàng đã ngắt</text>
+    <path class="edge" marker-end="url(#arr)" d="M640,642 H698"/>
+    <text class="elabel" x="648" y="634">khớp</text>
+    <path class="edge dash" marker-end="url(#arr)" d="M880,620 V598 H820 V584"/>
+    <text class="elabel" x="888" y="610">phí, thuế</text>
+    <a class="node" href="doi-soat.html">
+      <rect x="500" y="620" width="140" height="44" rx="8"/>
+      <text x="570" y="640" text-anchor="middle">Đối soát</text>
+      <text class="hint" x="570" y="656" text-anchor="middle">quyết toán của sàn</text>
+    </a>
+    <a class="node" href="thanh-toan.html">
+      <rect x="700" y="620" width="140" height="44" rx="8"/>
+      <text x="770" y="640" text-anchor="middle">Thanh toán</text>
+      <text class="hint" x="770" y="656" text-anchor="middle">trạng thái theo đơn</text>
+    </a>
+    <a class="node" href="phien-ban-cau-hinh.html">
+      <rect x="860" y="620" width="130" height="44" rx="8"/>
+      <text x="925" y="640" text-anchor="middle">Phiên bản</text>
+      <text class="hint" x="925" y="656" text-anchor="middle">cấu hình phí, thuế</text>
+    </a>
+    <text class="elabel" x="848" y="226">đổi phí, thuế:</text>
+    <text class="elabel" x="848" y="290">giá chờ duyệt</text>
+    <a class="node" href="dong-tien.html">
+      <rect x="700" y="538" width="140" height="44" rx="8"/>
+      <text x="770" y="558" text-anchor="middle">Dòng tiền</text>
+      <text class="hint" x="770" y="574" text-anchor="middle">sổ tiền, đối soát, thuế</text>
+    </a>
+    <a class="node" href="phieu-tra-ncc.html">
+      <rect x="300" y="538" width="150" height="44" rx="8"/>
+      <text x="375" y="565" text-anchor="middle">Phiếu trả NCC</text>
+    </a>
+  </svg>
+  </div>
+  <ul class="legend">
+    <li><span style="background:var(--node);border:1.5px solid var(--node-border)"></span>Bấm để mở sơ đồ</li>
+    <li><svg width="26" height="10" style="vertical-align:0;margin-right:6px"><line x1="0" y1="5" x2="26" y2="5" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 4"/></svg>Ràng buộc, không phải luồng hàng</li>
+  </ul>
+</main>
+</body>
+</html>

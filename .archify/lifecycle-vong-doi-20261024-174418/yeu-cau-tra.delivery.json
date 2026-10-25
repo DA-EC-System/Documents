@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "69138d22-cc65-4538-8122-c4ff522e9dd4",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\yeu-cau-tra.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\yeu-cau-tra.html",
+  "specification": {
+    "sha256": "7aaa6acd445323fb48d53a4b12e3da20a9ec48480ddc72b964c783874b370668",
+    "bytes": 4539
+  },
+  "artifact": {
+    "sha256": "3fe299277a47c451b8b275ac07137a175654d8b583d163a2d326239789ad3d00",
+    "bytes": 819868
+  }
+}

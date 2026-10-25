@@ -1,0 +1,296 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời đề nghị nhập",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/de-nghi-nhap.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "draft",
+    "pending_approval",
+    "approved",
+    "ordered",
+    "received"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Nháp",
+      "sublabel": "một NCC",
+      "tag": "draft",
+      "step": "01"
+    },
+    {
+      "id": "pending_approval",
+      "type": "decision",
+      "label": "Chờ duyệt",
+      "sublabel": "khoá sửa, chờ CEO",
+      "tag": "pending_approval",
+      "step": "02"
+    },
+    {
+      "id": "approved",
+      "type": "active",
+      "label": "Đã duyệt",
+      "sublabel": "giá chốt, sinh SKU mới",
+      "tag": "approved",
+      "step": "03"
+    },
+    {
+      "id": "ordered",
+      "type": "external",
+      "label": "Chờ vận chuyển",
+      "sublabel": "đang về tăng",
+      "tag": "ordered",
+      "step": "04"
+    },
+    {
+      "id": "partially_received",
+      "type": "active",
+      "label": "Đã nhận một phần",
+      "sublabel": "còn dòng chưa xong",
+      "tag": "partially_received"
+    },
+    {
+      "id": "received",
+      "type": "success",
+      "label": "Đã nhận xong",
+      "sublabel": "mọi dòng còn chờ = 0",
+      "tag": "received",
+      "step": "05"
+    },
+    {
+      "id": "changes_requested",
+      "type": "waiting",
+      "label": "Cần sửa",
+      "sublabel": "CEO trả về kèm lý do",
+      "tag": "changes_requested"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Bị từ chối",
+      "sublabel": "có lý do",
+      "tag": "rejected"
+    },
+    {
+      "id": "closed_short",
+      "type": "neutral",
+      "label": "Đóng, nhận thiếu",
+      "sublabel": "còn chờ → đã đóng thiếu",
+      "tag": "closed_short"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "chưa có phiếu nhận nào",
+      "tag": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-draft-pending",
+      "from": "draft",
+      "to": "pending_approval",
+      "label": "gửi"
+    },
+    {
+      "id": "t-pending-approved",
+      "from": "pending_approval",
+      "to": "approved",
+      "label": "CEO duyệt",
+      "variant": "security"
+    },
+    {
+      "id": "t-approved-ordered",
+      "from": "approved",
+      "to": "ordered",
+      "label": "đặt NCC"
+    },
+    {
+      "id": "t-ordered-partial",
+      "from": "ordered",
+      "to": "partially_received",
+      "label": "phiếu nhận, còn thiếu"
+    },
+    {
+      "id": "t-partial-received",
+      "from": "partially_received",
+      "to": "received",
+      "label": "nhận bù đủ"
+    },
+    {
+      "id": "t-ordered-received",
+      "from": "ordered",
+      "to": "received",
+      "label": "nhận đủ"
+    },
+    {
+      "id": "t-pending-draft",
+      "from": "pending_approval",
+      "to": "draft",
+      "label": "rút lại"
+    },
+    {
+      "id": "t-pending-changes",
+      "from": "pending_approval",
+      "to": "changes_requested",
+      "label": "CEO trả về"
+    },
+    {
+      "id": "t-changes-pending",
+      "from": "changes_requested",
+      "to": "pending_approval",
+      "label": "gửi lại"
+    },
+    {
+      "id": "t-pending-rejected",
+      "from": "pending_approval",
+      "to": "rejected",
+      "label": "CEO từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-partial-closed",
+      "from": "partially_received",
+      "to": "closed_short",
+      "label": "CEO đóng thiếu",
+      "note": "phần còn chờ thành đã đóng thiếu",
+      "variant": "security"
+    },
+    {
+      "id": "t-draft-cancel",
+      "from": "draft",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-changes-cancel",
+      "from": "changes_requested",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-pending-cancel",
+      "from": "pending_approval",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-approved-cancel",
+      "from": "approved",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-ordered-cancel",
+      "from": "ordered",
+      "to": "cancelled",
+      "label": "huỷ"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Số theo dòng",
+      "items": [
+        "còn chờ = số đặt − đã nhận − đã đóng thiếu, luôn ≥ 0",
+        "Giá nhập chốt theo thoả thuận, hợp đồng với NCC; là giá vốn của hàng nhận về",
+        "Đang về của SKU = tổng còn chờ của đề nghị ordered / partially_received, tính lại từ nguồn",
+        "CEO duyệt: người duyệt khác người lập; được loại từng dòng, phải còn ≥ 1 dòng"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Phiếu nhận (4.1)",
+      "items": [
+        "Mỗi đợt NCC giao là một phiếu: Đang kiểm → Khớp, hoặc Giao thiếu → Đã xử lý (xem sơ đồ phiếu nhận)",
+        "Người giao chờ: lỗi trả tại chỗ, vẫn trong còn chờ. Người giao đã đi: lỗi giữ lại, vào chờ xử lý, sinh phiếu trả NCC",
+        "Nhận và lỗi giữ lại làm còn chờ giảm; trả lại tại chỗ và thiếu thì không",
+        "Người ghi sổ khác người lập đề nghị"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Đổi sau khi duyệt",
+      "items": [
+        "Trước ordered: huỷ, lập đề nghị mới",
+        "NCC giao thiếu hoặc giao lỗi: chờ đợt sau, hoặc CEO đóng thiếu",
+        "NCC đòi đổi giá: không sửa; đóng thiếu hoặc huỷ phần còn chờ, lập đề nghị mới"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Ai được huỷ",
+      "items": [
+        "Nháp, Cần sửa, Chờ duyệt: người lập huỷ",
+        "Đã duyệt, Chờ vận chuyển: chỉ CEO, ghi lý do; đang về giảm",
+        "Chỉ huỷ khi chưa có phiếu nhận nào (không tính phiếu đã huỷ)",
+        "Còn phiếu Đang kiểm thì không huỷ, không đóng thiếu được (E171)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Dự báo dòng tiền (10.6, sau MVP)",
+      "items": [
+        "Đề nghị đã duyệt chưa trả NCC tính vào tiền sẽ ra",
+        "Gợi ý nhập lại hiện số tiền dự kiến còn lại sau khi nhập; chỉ tham khảo, không chặn"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ngoại lệ khi nhận (E154–E173)",
+      "items": [
+        "NCC giao bù phần lỗi, phần thiếu: phiếu nhận mới trên cùng đề nghị (E154, E166)",
+        "Ghi sổ rồi mới thấy lỗi: chuyển chờ xử lý, phiếu trả NCC (E156)",
+        "Hoá đơn khác giá: giá vốn và tiền trả theo đề nghị (E157)",
+        "Giao khi đã nhận đủ hoặc đã đóng: không ghi được (E158)",
+        "Lô lớn người giao đi: ký theo số thùng, kiểm trong 24 giờ (E168, E169)",
+        "Mở thùng thấy thiếu: ghi thiếu, ảnh hoặc video làm bằng chứng (E170)",
+        "Hàng thừa khi người giao đã đi: để riêng, NCC lấy lại hoặc đề nghị bổ sung (E6, E172)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Cờ NCC giao thiếu",
+      "items": [
+        "Đề nghị hiện cờ khi còn phiếu nhận ở Giao thiếu; suy ra, không lưu riêng",
+        "Đề nghị nhận đủ hoặc CEO đóng thiếu: phiếu Giao thiếu tự sang Đã xử lý (E165, E166)",
+        "Báo cáo theo NCC đếm số phiếu từng Giao thiếu (E164)"
+      ]
+    }
+  ]
+}

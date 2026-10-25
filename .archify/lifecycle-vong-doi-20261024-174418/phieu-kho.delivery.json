@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "be161446-ecdc-4447-a89f-ea917cbea547",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phieu-kho.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phieu-kho.html",
+  "specification": {
+    "sha256": "9da614f91ed4551b32ecc989a5330f51cc3fd1241359569c7eba3944803ed25f",
+    "bytes": 4522
+  },
+  "artifact": {
+    "sha256": "c823fa44dd976b782b769d3733c4c27dcf28ef67365d782b75e66b72096660ca",
+    "bytes": 813330
+  }
+}

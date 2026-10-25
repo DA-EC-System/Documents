@@ -1,0 +1,169 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời trạng thái thanh toán của đơn",
+    "subtitle": "Tách khỏi trạng thái đơn (N1); khớp theo quyết toán của sàn. Mục 10.3 file 25, sau MVP",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/thanh-toan.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "none",
+    "pending",
+    "settled"
+  ],
+  "states": [
+    {
+      "id": "none",
+      "type": "start",
+      "label": "Không phát sinh",
+      "sublabel": "chưa kiện nào giao; ở lại nếu đơn huỷ",
+      "tag": "none",
+      "step": "01"
+    },
+    {
+      "id": "pending",
+      "type": "waiting",
+      "label": "Chờ sàn quyết toán",
+      "sublabel": "có kiện đã giao, số tiền là ước tính",
+      "tag": "pending",
+      "step": "02"
+    },
+    {
+      "id": "settled",
+      "type": "success",
+      "label": "Đã quyết toán",
+      "sublabel": "lệch so với ước tính trong ngưỡng",
+      "tag": "settled",
+      "step": "03"
+    },
+    {
+      "id": "mismatch",
+      "type": "failure",
+      "label": "Lệch",
+      "sublabel": "vượt ngưỡng, ví dụ hơn 1.000đ hoặc 1%",
+      "tag": "mismatch"
+    },
+    {
+      "id": "resolved",
+      "type": "neutral",
+      "label": "Đã xử lý",
+      "sublabel": "chốt lệch kèm lý do",
+      "tag": "resolved"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-giao",
+      "from": "none",
+      "to": "pending",
+      "label": "kiện đầu tiên giao xong",
+      "note": "ghi các khoản ước tính (10.1)"
+    },
+    {
+      "id": "t-khop",
+      "from": "pending",
+      "to": "settled",
+      "label": "quyết toán khớp",
+      "note": "dòng thực tế thay dòng ước tính",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-lech",
+      "from": "pending",
+      "to": "mismatch",
+      "label": "lệch",
+      "variant": "security"
+    },
+    {
+      "id": "t-dieuchinh",
+      "from": "settled",
+      "to": "mismatch",
+      "label": "điều chỉnh muộn",
+      "note": "lệch luỹ kế vượt ngưỡng",
+      "variant": "security"
+    },
+    {
+      "id": "t-chot",
+      "from": "mismatch",
+      "to": "resolved",
+      "label": "chốt lệch",
+      "note": "Admin; vượt ngưỡng chốt cần CEO duyệt"
+    },
+    {
+      "id": "t-huy-lech",
+      "from": "none",
+      "to": "mismatch",
+      "label": "đơn huỷ có tiền",
+      "variant": "security"
+    },
+    {
+      "id": "t-xl-lech",
+      "from": "resolved",
+      "to": "mismatch",
+      "label": "điều chỉnh mới",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Nguồn và khớp",
+      "items": [
+        "API tài chính hoặc báo cáo quyết toán, kéo định kỳ theo gian hàng",
+        "Chống trùng theo (gian hàng, mã đơn, mã giao dịch sàn)",
+        "Dòng ước tính đánh dấu đã thay, không xoá (T1)",
+        "Sàn là nguồn sự thật cho số đã trừ (T4)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Không chặn đơn",
+      "items": [
+        "Đơn completed vẫn nhận quyết toán; chỉ sổ tiền đổi",
+        "Điều chỉnh trong ngưỡng: ghi dòng điều chỉnh, giữ settled",
+        "Người chốt lệch khác người soạn cấu hình phí của gian hàng"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Lệch thường gặp",
+      "items": [
+        "Cấu hình phí lỗi thời (E121, E132); phí khi hoàn khác ước tính (E123)",
+        "Sàn trừ thuế khác app: cờ Lệch thuế (E135)",
+        "Sàn thu tiền đơn đã huỷ: none sang mismatch (E138)",
+        "Điều chỉnh mới sau khi chốt: lệch tính từ lần chốt (E137)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Không tính là lệch",
+      "items": [
+        "Điều chỉnh trong ngưỡng trên đơn settled: giữ settled (E136)",
+        "Bồi thường về muộn: dòng thực tế gắn kiện lost, không có ước tính (E144)",
+        "Quyết toán về trước khi kiện delivered: chờ kiện delivered rồi mới xét (E139)"
+      ]
+    }
+  ]
+}
