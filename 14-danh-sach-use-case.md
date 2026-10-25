@@ -7,7 +7,7 @@
 
 | Người | Gói | Mã | Số UC |
 |---|---|---|---|
-| **Thành** | Nền tảng và tài khoản; Thông báo; Trợ lý AI; Báo cáo; biểu đồ tổng quát | PI, NO, AI, RP | 13 |
+| **Thành** | Nền tảng và tài khoản; Thông báo; Trợ lý AI; Báo cáo; biểu đồ tổng quát | PI, NO, AI, RP | 14 |
 | **Khoa** | Sản phẩm và giá; Kho; Mua hàng; Bán hàng và duyệt đơn | CP, IN, PU, SF | 22 |
 | **Khang** | Thanh toán và tài chính; Kết nối sàn; Hộp thư | PF, CH, IB | 18 |
 
@@ -42,6 +42,7 @@ Kế thừa: CEO, Admin, Sale, Nhân viên kho, Kế toán → Nhân viên công
 | Tác nhân | Tương tác |
 |---|---|
 | Người đăng ký | Chưa có tài khoản; đăng ký công ty và trở thành CEO |
+| Người được mời | Chưa có tài khoản trong công ty; mở link mời, xác minh email bằng mã, đặt mật khẩu hoặc đăng nhập tài khoản đã có, thiết lập xác thực hai lớp, chờ Admin duyệt. Duyệt xong thành Nhân viên công ty (thêm 21/10/2026, #7, chờ Thành chốt) |
 | Khách hàng | Không đăng nhập. Nhắn tin qua kênh tin nhắn, trả tiền qua mã QR hoặc link ở trang của cổng |
 | Sàn TMĐT | Sàn thật hoặc sàn giả lập: uỷ quyền OAuth, webhook đơn và trạng thái giao, nhận tồn, sản phẩm, trạng thái đơn, cung cấp báo cáo thanh toán |
 | Cổng thanh toán | VNPay, MoMo, ZaloPay: tạo mã, huỷ mã, webhook kết quả, tra cứu giao dịch |
@@ -63,10 +64,11 @@ Gói có chữ "(tuỳ chọn)" ứng với phân hệ tuỳ chọn ở bảng 2
 | UC-PI-02 | Bật, tắt phân hệ tuỳ chọn | CEO | | Tắt chỉ khi phân hệ chưa có dữ liệu |
 | UC-PI-03 | Đăng nhập | Nhân viên công ty, Quản trị nền tảng | Google | extend: đăng nhập bằng Google |
 | UC-PI-04 | Đổi mật khẩu, quên mật khẩu | Nhân viên công ty, Quản trị nền tảng | | |
-| UC-PI-05 | Quản lý tài khoản nhân viên | Admin | | Tạo, gán vai trò, tạm khoá, mở khoá. CEO kế thừa |
+| UC-PI-05 | Quản lý tài khoản nhân viên | Admin | | Tạo link mời, duyệt yêu cầu tham gia, gán vai trò, tạm khoá, mở khoá. CEO kế thừa |
 | UC-PI-06 | Quản lý vai trò tuỳ biến | Admin | | Chỉ chọn được quyền mình đang có; vai trò có sẵn không sửa được. CEO kế thừa, tạo được vai trò có quyền tài chính |
 | UC-PI-07 | Xem nhật ký thao tác trong công ty | Admin | | CEO kế thừa |
 | UC-PI-08 | Quản lý công ty | Quản trị nền tảng | | Xem danh sách, khoá, mở khoá công ty; xem nhật ký cấp nền tảng |
+| UC-PI-09 | Tham gia công ty qua link mời | Người được mời | | Xác minh email bằng mã, đặt mật khẩu, thiết lập xác thực hai lớp, chờ duyệt. Admin duyệt ở UC-PI-05 (thêm 21/10/2026, #7, chờ Thành chốt) |
 
 ### 3.2. Thông báo (NO) — Thành
 
@@ -207,7 +209,7 @@ Tổng hợp từ báo cáo bản `main` = `b3ed07e` (06/10/2026). Cột "Nguồ
 | QT-07 | Quyền xem doanh thu, dòng tiền, giá vốn, lãi và làm các việc liên quan tới tiền mặc định chỉ CEO có; CEO gán được các quyền này cho vai trò khác | 1.3, 2.1, 2.3 KK-02 |
 | QT-08 | Admin chỉ vận hành hệ thống: không có quyền kho, mua hàng, tài chính, không duyệt đơn mua; vì vậy nhân viên kho, kế toán do CEO tạo | 1.3, 2.1, 2.4 Identity |
 | QT-09 | Mọi thao tác thêm, sửa, xoá được ghi nhật ký: ai, lúc nào, sửa gì, giá trị trước và sau | 1.3, 2.4 Platform |
-| QT-10 | Đăng nhập bằng mật khẩu hoặc tài khoản Google. Tài khoản, công ty bị khoá hay phân hệ bị tắt thì bị chặn ngay, không chờ token hết hạn | 1.3, 2.4 Identity, Phần 3 module `identity` |
+| QT-10 | Đăng nhập bằng mật khẩu hoặc tài khoản Google, kèm mã xác thực hai lớp từ app Authenticator (thêm 21/10/2026, #7). Tài khoản, công ty bị khoá hay phân hệ bị tắt thì bị chặn ngay, không chờ token hết hạn | 1.3, 2.4 Identity, Phần 3 module `identity` |
 
 **Sản phẩm, giá**
 
