@@ -2,6 +2,8 @@
 
 Bản ý tưởng làm lại từ đầu, không dựa trên thiết kế cũ. Riêng phần onboarding (mục 6) mô tả theo code hiện có trên `develop`.
 
+> Cột MVP ở mục 7 là bản brainstorm, đã cũ. Phạm vi MVP chốt 26/10/2026 là toàn bộ `so-do-vong-doi/chuc-nang-vong-doi.html`, gồm cả trả hàng và đối soát tiền sàn; thiết kế đích ở `25-vong-doi-ly-tuong.md`.
+
 ## 1. Flow theo mô tả
 
 | Bước | Ai làm | Việc | Trạng thái sau bước |
