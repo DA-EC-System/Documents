@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\thanh-toan.json",
+    "sha256": "76356912075285ed424127b2a5fd26d39d1d090c8c5c36380365b1ba81311e34",
+    "bytes": 3760
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\thanh-toan.html",
+    "sha256": "b70e2a26ba6a875fe35d14186e3e677079a65610634805e84142a53ccfd65b58",
+    "bytes": 816975
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-edge\\thanh-toan-2\\thanh-toan.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-edge\\thanh-toan-2\\thanh-toan.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\review-edge\\thanh-toan-2\\thanh-toan.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-24T07:13:38.211Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 2629,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

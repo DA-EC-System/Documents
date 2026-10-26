@@ -1,0 +1,183 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời phiếu trả NCC",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phieu-tra-ncc.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "draft",
+    "pending_approval",
+    "sent",
+    "refunded"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Nháp",
+      "sublabel": "hàng ở chờ xử lý",
+      "tag": "draft",
+      "step": "01"
+    },
+    {
+      "id": "sent",
+      "type": "external",
+      "label": "Đã gửi trả",
+      "sublabel": "chờ xử lý giảm",
+      "tag": "sent",
+      "step": "03"
+    },
+    {
+      "id": "refunded",
+      "type": "success",
+      "label": "NCC hoàn tiền",
+      "sublabel": "bắt buộc ghi số tiền",
+      "tag": "refunded",
+      "step": "04"
+    },
+    {
+      "id": "pending_approval",
+      "type": "decision",
+      "label": "Chờ duyệt",
+      "sublabel": "CEO duyệt mọi phiếu",
+      "tag": "pending_approval",
+      "step": "02"
+    },
+    {
+      "id": "replaced",
+      "type": "success",
+      "label": "NCC bù hàng",
+      "sublabel": "lập đề nghị nhập mới",
+      "tag": "replaced"
+    },
+    {
+      "id": "returned_to_us",
+      "type": "failure",
+      "label": "NCC không nhận",
+      "sublabel": "hàng về lại chờ xử lý",
+      "tag": "returned_to_us"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "chọn nhập lại tồn / xuất huỷ",
+      "tag": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-sent-refunded",
+      "from": "sent",
+      "to": "refunded",
+      "label": "chốt: hoàn tiền",
+      "note": "mua hàng / CEO, khác người gửi",
+      "variant": "security"
+    },
+    {
+      "id": "t-draft-pending",
+      "from": "draft",
+      "to": "pending_approval",
+      "label": "gửi duyệt"
+    },
+    {
+      "id": "t-pending-draft",
+      "from": "pending_approval",
+      "to": "draft",
+      "label": "CEO trả về"
+    },
+    {
+      "id": "t-pending-sent",
+      "from": "pending_approval",
+      "to": "sent",
+      "label": "CEO duyệt, gửi",
+      "variant": "security"
+    },
+    {
+      "id": "t-sent-replaced",
+      "from": "sent",
+      "to": "replaced",
+      "label": "chốt: bù hàng",
+      "variant": "security"
+    },
+    {
+      "id": "t-sent-back",
+      "from": "sent",
+      "to": "returned_to_us",
+      "label": "chốt: NCC từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-draft-cancel",
+      "from": "draft",
+      "to": "cancelled",
+      "label": "CEO huỷ"
+    },
+    {
+      "id": "t-pending-cancel",
+      "from": "pending_approval",
+      "to": "cancelled",
+      "label": "CEO huỷ"
+    },
+    {
+      "id": "t-back-cancel",
+      "from": "returned_to_us",
+      "to": "cancelled",
+      "label": "CEO huỷ"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Nguồn",
+      "items": [
+        "Lỗi giữ lại khi kiểm sau lúc người giao đã đi: tự sinh khi ghi phiếu nhận (4.2)",
+        "Hàng lỗi thấy sau khi nhận: trên kệ, lúc nhặt hàng, khách trả vì lỗi sản xuất",
+        "Ghi sổ rồi mới thấy lỗi do kiểm sót (E156); CEO từ chối xuất huỷ hàng ở chờ xử lý",
+        "Lỗi khi người giao còn đó: trả ngay, không cần phiếu (E7)"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Khi huỷ",
+      "items": [
+        "Bắt buộc chọn: nhập lại tồn (giá vốn bình quân, hoặc giá trên dòng kiện nếu từ khách trả) hoặc lập phiếu xuất huỷ",
+        "Sent quá 14 ngày chưa chốt kết quả thì nhắc"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Tiền (10.1, 10.3)",
+      "items": [
+        "NCC hoàn tiền: ghi dòng tiền vào gắn phiếu trả, đối soát ở 10.3",
+        "NCC bù hàng hoặc không nhận: không phát sinh khoản tiền"
+      ]
+    }
+  ]
+}

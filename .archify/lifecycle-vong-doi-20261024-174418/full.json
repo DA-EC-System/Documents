@@ -1,0 +1,382 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Toàn bộ vòng đời kiện, kèm đơn",
+    "subtitle": "Từ lập kiện tới khi dừng; đơn và yêu cầu trả tóm ở thẻ bên dưới",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/full.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "reserved",
+    "packed",
+    "awaiting_pickup",
+    "in_transit",
+    "delivered"
+  ],
+  "states": [
+    {
+      "id": "reserved",
+      "type": "start",
+      "label": "Đã giữ hàng",
+      "sublabel": "giữ đủ cả kiện",
+      "tag": "reserved",
+      "step": "01"
+    },
+    {
+      "id": "packed",
+      "type": "active",
+      "label": "Đã đóng gói",
+      "sublabel": "đóng hộp, chưa dán nhãn",
+      "tag": "packed",
+      "step": "02"
+    },
+    {
+      "id": "awaiting_pickup",
+      "type": "waiting",
+      "label": "Chờ ĐVVC lấy",
+      "sublabel": "đã báo sàn, dán vận đơn",
+      "tag": "awaiting_pickup",
+      "step": "03"
+    },
+    {
+      "id": "in_transit",
+      "type": "external",
+      "label": "Đang giao",
+      "sublabel": "đã bàn giao, trừ tồn",
+      "tag": "in_transit",
+      "step": "04"
+    },
+    {
+      "id": "delivered",
+      "type": "success",
+      "label": "Đã giao",
+      "sublabel": "dừng; vẫn nhận yêu cầu trả",
+      "tag": "delivered",
+      "step": "05"
+    },
+    {
+      "id": "backordered",
+      "type": "waiting",
+      "label": "Thiếu hàng",
+      "sublabel": "chưa giữ đủ / chưa ghép",
+      "tag": "backordered"
+    },
+    {
+      "id": "cancelled",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "trả phần đã giữ",
+      "tag": "cancelled"
+    },
+    {
+      "id": "self_delivering",
+      "type": "active",
+      "label": "Đang tự giao",
+      "sublabel": "đã bàn giao, nhân viên giao",
+      "tag": "self_delivering"
+    },
+    {
+      "id": "delivery_failed",
+      "type": "failure",
+      "label": "Giao thất bại",
+      "sublabel": "chờ giao lại hoặc hoàn",
+      "tag": "delivery_failed"
+    },
+    {
+      "id": "returning",
+      "type": "external",
+      "label": "Đang hoàn",
+      "sublabel": "kiện quay về kho",
+      "tag": "returning"
+    },
+    {
+      "id": "returned",
+      "type": "neutral",
+      "label": "Đã hoàn về kho",
+      "sublabel": "sinh phiếu kiểm hàng về",
+      "tag": "returned"
+    },
+    {
+      "id": "lost",
+      "type": "failure",
+      "label": "Thất lạc",
+      "sublabel": "dừng; còn mở lại được",
+      "tag": "lost"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t1",
+      "from": "reserved",
+      "to": "packed",
+      "label": "quét đủ"
+    },
+    {
+      "id": "t2",
+      "from": "packed",
+      "to": "awaiting_pickup",
+      "label": "báo sàn"
+    },
+    {
+      "id": "t3",
+      "from": "awaiting_pickup",
+      "to": "in_transit",
+      "label": "bàn giao",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t4",
+      "from": "in_transit",
+      "to": "delivered",
+      "label": "đã giao"
+    },
+    {
+      "id": "t5",
+      "from": "backordered",
+      "to": "reserved",
+      "label": "giữ đủ"
+    },
+    {
+      "id": "t6",
+      "from": "reserved",
+      "to": "backordered",
+      "label": "bị lấy lại",
+      "variant": "security"
+    },
+    {
+      "id": "t7",
+      "from": "packed",
+      "to": "reserved",
+      "label": "mở kiện"
+    },
+    {
+      "id": "t8",
+      "from": "awaiting_pickup",
+      "to": "reserved",
+      "label": "mở kiện"
+    },
+    {
+      "id": "t9",
+      "from": "in_transit",
+      "to": "awaiting_pickup",
+      "label": "đảo bàn giao",
+      "variant": "security"
+    },
+    {
+      "id": "t10",
+      "from": "backordered",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t11",
+      "from": "reserved",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t12",
+      "from": "packed",
+      "to": "cancelled",
+      "label": "mở kiện, huỷ"
+    },
+    {
+      "id": "t13",
+      "from": "awaiting_pickup",
+      "to": "cancelled",
+      "label": "mở kiện, huỷ"
+    },
+    {
+      "id": "t14",
+      "from": "packed",
+      "to": "self_delivering",
+      "label": "tự giao",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t15",
+      "from": "self_delivering",
+      "to": "delivered",
+      "label": "đã giao",
+      "variant": "security"
+    },
+    {
+      "id": "t16",
+      "from": "in_transit",
+      "to": "delivery_failed",
+      "label": "thất bại"
+    },
+    {
+      "id": "t17",
+      "from": "self_delivering",
+      "to": "delivery_failed",
+      "label": "thất bại",
+      "variant": "security"
+    },
+    {
+      "id": "t18",
+      "from": "delivery_failed",
+      "to": "in_transit",
+      "label": "giao lại"
+    },
+    {
+      "id": "t19",
+      "from": "delivery_failed",
+      "to": "self_delivering",
+      "label": "giao lại"
+    },
+    {
+      "id": "t20",
+      "from": "delivery_failed",
+      "to": "delivered",
+      "label": "đã giao"
+    },
+    {
+      "id": "t21",
+      "from": "delivery_failed",
+      "to": "returning",
+      "label": "hoàn"
+    },
+    {
+      "id": "t22",
+      "from": "in_transit",
+      "to": "returning",
+      "label": "hoàn thẳng",
+      "variant": "dashed"
+    },
+    {
+      "id": "t23",
+      "from": "self_delivering",
+      "to": "returning",
+      "label": "hoàn",
+      "variant": "security"
+    },
+    {
+      "id": "t24",
+      "from": "returning",
+      "to": "returned",
+      "label": "quét nhận"
+    },
+    {
+      "id": "t25",
+      "from": "in_transit",
+      "to": "lost",
+      "label": "mất",
+      "variant": "dashed"
+    },
+    {
+      "id": "t26",
+      "from": "delivery_failed",
+      "to": "lost",
+      "label": "mất",
+      "variant": "dashed"
+    },
+    {
+      "id": "t27",
+      "from": "returning",
+      "to": "lost",
+      "label": "mất",
+      "variant": "dashed"
+    },
+    {
+      "id": "t28",
+      "from": "self_delivering",
+      "to": "lost",
+      "label": "mất",
+      "variant": "dashed"
+    },
+    {
+      "id": "t29",
+      "from": "awaiting_pickup",
+      "to": "lost",
+      "label": "mất",
+      "variant": "dashed"
+    },
+    {
+      "id": "t30",
+      "from": "lost",
+      "to": "returned",
+      "label": "tìm thấy"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Đơn bán (unpaid → processing → completed / cancelled)",
+      "items": [
+        "Đơn giữ phần của khách; giữ hàng, đóng gói, giao, hoàn tính theo kiện",
+        "Chỉ đóng gói khi đơn Đang xử lý; kiện vẫn giữ hàng khi đơn chưa thanh toán",
+        "Huỷ khi chưa kiện nào bàn giao; còn kiện đã đóng thì cờ Đang huỷ tới khi mở kiện xong",
+        "Hoàn tất khi mọi kiện dừng, hết hạn trả, COD tự giao đã xác nhận; kết quả Giao đủ / một phần / Không giao được"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Tồn",
+      "items": [
+        "Lập kiện: giữ đủ cả kiện thì Đã giữ hàng, không thì Thiếu hàng",
+        "Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): tồn thực và đang giữ giảm đúng một lần",
+        "Đảo bàn giao: cộng lại, CEO duyệt; Đã hoàn về kho: chờ xử lý + số quét",
+        "Huỷ hoặc mở kiện: trả phần đã giữ ra khả dụng"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Mở kiện và thất lạc",
+      "items": [
+        "Kiện đã đóng cần huỷ, huỷ dòng, đổi ánh xạ hoặc chia lại: cờ Chờ mở kiện, vẫn giữ hàng",
+        "Mở xong: còn món và mã kiện sàn còn hiệu lực → Đã giữ hàng; không thì Đã huỷ",
+        "Không tìm thấy kiện (kể cả Đã đóng gói): người thứ hai xác nhận, ghi bàn giao rồi Thất lạc",
+        "Đánh dấu Thất lạc tay cần mã khiếu nại và người thứ hai; tự giao thì người khác người giao"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Sàn và yêu cầu trả",
+      "items": [
+        "Chỉ áp chuyển có trong bảng; nhảy cóc tới trước bù tồn một lần; không áp được thì cờ Cần xử lý",
+        "Sàn huỷ đơn sau bàn giao: kiện chạy tiếp theo sàn, đơn mang cờ Sàn đã huỷ",
+        "Yêu cầu trả gắn với kiện Đã giao; hàng trả về đi phiếu kiểm hàng về (sơ đồ Yêu cầu trả)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Sổ tiền theo kiện (10.1)",
+      "items": [
+        "Đã giao: ghi doanh thu, sàn trợ giá, phí, thuế khấu trừ (ước tính) và giá vốn trên dòng kiện",
+        "Đã hoàn về kho: không doanh thu cho phần đó; ghi phí khi hoàn, ship chiều về",
+        "Thất lạc: bồi thường ghi dòng tiền vào gắn kiện, kể cả khi về muộn (E144)",
+        "Quyết toán về trước khi app thấy giao: kéo lại trạng thái kiện (E139)",
+        "Số ước tính thay bằng số quyết toán; trạng thái kiện không đổi"
+      ]
+    }
+  ]
+}

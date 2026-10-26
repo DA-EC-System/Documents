@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1bfbd481-214c-4e33-85fa-61cef834de74",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\ton-kho.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\ton-kho.html",
+  "specification": {
+    "sha256": "d25efcb5b78e4fa29f0015b9124427db48f1c0a5cc189592577dc4c3f605b592",
+    "bytes": 7711
+  },
+  "artifact": {
+    "sha256": "08a342b456c65715e54f56c7e1b762530dd8d82039e795299037abb6409662ae",
+    "bytes": 839676
+  }
+}

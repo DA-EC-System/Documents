@@ -1,0 +1,133 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời gian hàng",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/gian-hang.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "connecting",
+    "active"
+  ],
+  "states": [
+    {
+      "id": "connecting",
+      "type": "start",
+      "label": "Đang kết nối",
+      "sublabel": "qua bước OAuth",
+      "tag": "connecting",
+      "step": "01"
+    },
+    {
+      "id": "active",
+      "type": "success",
+      "label": "Hoạt động",
+      "sublabel": "đồng bộ bình thường",
+      "tag": "active",
+      "step": "02"
+    },
+    {
+      "id": "needs_reauth",
+      "type": "waiting",
+      "label": "Cần kết nối lại",
+      "sublabel": "việc cần đẩy nằm trong hàng chờ",
+      "tag": "needs_reauth"
+    },
+    {
+      "id": "disconnected",
+      "type": "neutral",
+      "label": "Đã ngắt",
+      "sublabel": "dừng đồng bộ",
+      "tag": "disconnected"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-conn-active",
+      "from": "connecting",
+      "to": "active",
+      "label": "OAuth xong",
+      "note": "lần đầu: ghép listing, kiểm kê đầu kỳ, mốc kéo đơn"
+    },
+    {
+      "id": "t-active-reauth",
+      "from": "active",
+      "to": "needs_reauth",
+      "label": "token hết hạn",
+      "variant": "security"
+    },
+    {
+      "id": "t-reauth-conn",
+      "from": "needs_reauth",
+      "to": "connecting",
+      "label": "kết nối lại"
+    },
+    {
+      "id": "t-active-disc",
+      "from": "active",
+      "to": "disconnected",
+      "label": "ngắt",
+      "note": "hỏi đặt tồn sàn về 0"
+    },
+    {
+      "id": "t-reauth-disc",
+      "from": "needs_reauth",
+      "to": "disconnected",
+      "label": "ngắt"
+    },
+    {
+      "id": "t-disc-conn",
+      "from": "disconnected",
+      "to": "connecting",
+      "label": "kết nối lại cùng shop"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Kết nối lại",
+      "items": [
+        "Định danh (sàn, mã shop): cùng shop dùng lại bản ghi cũ",
+        "Kéo đơn từ mốc cuối → tạo lại listing → đối chiếu tồn và giá"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Khi ngắt",
+      "items": [
+        "Listing chuyển delisted; đơn mở mang cờ Gian hàng đã ngắt",
+        "Admin chuyển tay đơn mở, người thứ hai xác nhận khi sang đã giao / hoàn / mất",
+        "Đơn còn chờ quyết toán: nhập file báo cáo quyết toán của sàn thay API (E143)"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Cấu hình tiền và số dư (6.2, 10.3)",
+      "items": [
+        "Cấu hình phí có phiên bản, CEO duyệt: phí bắt buộc, tuỳ chọn, phí khi hoàn, chu kỳ quyết toán",
+        "Kéo quyết toán định kỳ; chống trùng theo gian hàng, mã đơn, mã giao dịch sàn",
+        "Phạt, ads trừ số dư, quyết toán của đơn không có trong app: dòng của gian hàng (E140)",
+        "Số dư ví lệch số sàn báo, lần rút không thấy trên sao kê: bật cờ trên gian hàng (E145)"
+      ]
+    }
+  ]
+}

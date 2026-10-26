@@ -1,0 +1,191 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời phiên bản cấu hình tiền",
+    "subtitle": "Chung cho cấu hình phí gian hàng, loại hình thuế, quy tắc thuế và ngưỡng lệch. Mục 6.2, 10.4 file 25",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phien-ban-cau-hinh.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "draft",
+    "pending",
+    "scheduled",
+    "active"
+  ],
+  "states": [
+    {
+      "id": "draft",
+      "type": "start",
+      "label": "Nháp",
+      "sublabel": "soạn, chạy thử tự do",
+      "tag": "draft",
+      "step": "01"
+    },
+    {
+      "id": "pending",
+      "type": "decision",
+      "label": "Chờ duyệt",
+      "sublabel": "khoá sửa, kèm kết quả chạy thử",
+      "tag": "pending",
+      "step": "02"
+    },
+    {
+      "id": "scheduled",
+      "type": "waiting",
+      "label": "Chờ hiệu lực",
+      "sublabel": "đã duyệt, ngày hiệu lực ở tương lai",
+      "tag": "scheduled",
+      "step": "03"
+    },
+    {
+      "id": "active",
+      "type": "success",
+      "label": "Đang áp dụng",
+      "sublabel": "cho giao dịch từ ngày hiệu lực",
+      "tag": "active",
+      "step": "04"
+    },
+    {
+      "id": "superseded",
+      "type": "neutral",
+      "label": "Hết hiệu lực",
+      "sublabel": "vẫn dùng cho giao dịch cũ",
+      "tag": "superseded"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Bị từ chối",
+      "sublabel": "CEO không duyệt",
+      "tag": "rejected"
+    },
+    {
+      "id": "cancelled",
+      "type": "failure",
+      "label": "Đã huỷ",
+      "sublabel": "huỷ trước ngày hiệu lực",
+      "tag": "cancelled"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-gui",
+      "from": "draft",
+      "to": "pending",
+      "label": "gửi duyệt"
+    },
+    {
+      "id": "t-duyet",
+      "from": "pending",
+      "to": "scheduled",
+      "label": "CEO duyệt",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-duyet-ngay",
+      "from": "pending",
+      "to": "active",
+      "label": "duyệt, hiệu lực đã tới",
+      "note": "hồi tố: dòng điều chỉnh"
+    },
+    {
+      "id": "t-sua",
+      "from": "pending",
+      "to": "draft",
+      "label": "yêu cầu sửa"
+    },
+    {
+      "id": "t-tuchoi",
+      "from": "pending",
+      "to": "rejected",
+      "label": "từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-kichhoat",
+      "from": "scheduled",
+      "to": "active",
+      "label": "tới ngày hiệu lực",
+      "note": "giá mới chờ xác nhận",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-huy",
+      "from": "scheduled",
+      "to": "cancelled",
+      "label": "huỷ"
+    },
+    {
+      "id": "t-thay",
+      "from": "active",
+      "to": "superseded",
+      "label": "bản sau có hiệu lực"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Chạy thử",
+      "items": [
+        "Không ghi gì vào dữ liệu thật",
+        "Tổng phí % mới của từng gian hàng",
+        "Listing có giá đề xuất đổi hoặc rơi dưới đáy",
+        "Lãi gộp ước tính 30 ngày gần nhất nếu áp phiên bản mới"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Chọn phiên bản",
+      "items": [
+        "Theo ngày phát sinh: ngày kiện delivered, không theo ngày tính",
+        "Mỗi dòng sổ tiền và giá niêm yết lưu mã phiên bản đã dùng",
+        "Quy tắc thuế: chọn bậc theo doanh thu luỹ kế năm"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Kiểm soát",
+      "items": [
+        "Phiên bản đã duyệt không sửa; đổi thì tạo phiên bản mới",
+        "Người duyệt khác người soạn; CEO tự soạn cần người thứ hai xác nhận",
+        "Không hai bản cùng ngày hiệu lực, trừ bản sửa lỗi ghi rõ thay bản nào",
+        "Kiểu tính thuế chưa có (ví dụ luỹ tiến) phải sửa code, không cấu hình được"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ngoại lệ (E147–E153)",
+      "items": [
+        "Nhập sai số ở bản active: bản sửa lỗi cùng ngày hiệu lực; bản cũ sang superseded, ghi dòng điều chỉnh (E148)",
+        "Duyệt khi đã qua ngày hiệu lực: pending sang active, điều chỉnh từ ngày hiệu lực (E150)",
+        "Luật đổi tiếp khi đang scheduled: huỷ, soạn bản mới (E151)",
+        "Chạy thử thấy listing dưới đáy: vẫn duyệt được; listing vào giá chờ xác nhận kèm cờ (E153)"
+      ]
+    }
+  ]
+}

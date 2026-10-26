@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "1f393870-c0a3-4858-a6c7-e327b0d7eecc",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phien-ban-cau-hinh.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\phien-ban-cau-hinh.html",
+  "specification": {
+    "sha256": "62e4e9cc0ed82f815df493950a0a5a12c7aa0a468655695daa46000d0417232a",
+    "bytes": 5247
+  },
+  "artifact": {
+    "sha256": "55d655aa4e6e202ce97224768b99ed7cf3728e6801e2b701bccf5c7e1fa47115",
+    "bytes": 822392
+  }
+}

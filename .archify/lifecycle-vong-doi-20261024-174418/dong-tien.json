@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Dòng tiền bán hàng trên sàn: phí, thuế, lợi nhuận",
+    "subtitle": "Tiền đi từ khách qua ví sàn, bị trừ phí và thuế, quyết toán vào số dư shop, rút về ngân hàng rồi chia thành giá vốn, chi phí, thuế và lãi. Mục 10 file 25; mức phí tham khảo 10/2026, đối chiếu Seller Center",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/dong-tien.html",
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "Nguồn tiền"
+    },
+    {
+      "label": "Sàn giữ"
+    },
+    {
+      "label": "Sàn trừ"
+    },
+    {
+      "label": "Tiền của shop"
+    },
+    {
+      "label": "Chi ra và lãi"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "trogia",
+      "type": "external",
+      "label": "Sàn trợ giá",
+      "sublabel": "voucher sàn, freeship",
+      "stage": 0,
+      "row": 0
+    },
+    {
+      "id": "khach",
+      "type": "frontend",
+      "label": "Khách hàng",
+      "sublabel": "giá sau voucher + ship",
+      "stage": 0,
+      "row": 1,
+      "icon": "person"
+    },
+    {
+      "id": "boithuong",
+      "type": "external",
+      "label": "Bồi thường",
+      "sublabel": "kiện thất lạc, hỏng",
+      "stage": 0,
+      "row": 2
+    },
+    {
+      "id": "vi",
+      "type": "cloud",
+      "label": "Ví sàn thu hộ",
+      "sublabel": "giữ tới giao xong, hết hạn trả",
+      "tag": "phải thu sàn",
+      "stage": 1,
+      "row": 1
+    },
+    {
+      "id": "hoan",
+      "type": "external",
+      "label": "Hoàn tiền khách",
+      "sublabel": "trả hàng, hoàn tiền",
+      "stage": 1,
+      "row": 3
+    },
+    {
+      "id": "phibb",
+      "type": "backend",
+      "label": "Phí bắt buộc",
+      "sublabel": "cố định, giao dịch, hạ tầng",
+      "tag": "có phần không hoàn",
+      "stage": 2,
+      "row": 0
+    },
+    {
+      "id": "phitc",
+      "type": "backend",
+      "label": "Phí tuỳ chọn",
+      "sublabel": "Xtra, affiliate, ship",
+      "stage": 2,
+      "row": 1
+    },
+    {
+      "id": "thuehk",
+      "type": "security",
+      "label": "Thuế khấu trừ",
+      "sublabel": "1% GTGT + 0,5% TNCN",
+      "tag": "chỉ hộ KD",
+      "stage": 2,
+      "row": 2
+    },
+    {
+      "id": "phat",
+      "type": "backend",
+      "label": "Phạt, điều chỉnh",
+      "sublabel": "chỉ có từ quyết toán",
+      "stage": 2,
+      "row": 3
+    },
+    {
+      "id": "sodu",
+      "type": "cloud",
+      "label": "Số dư shop trên sàn",
+      "sublabel": "đã quyết toán, chưa rút",
+      "stage": 3,
+      "row": 1
+    },
+    {
+      "id": "nh",
+      "type": "database",
+      "label": "Ngân hàng shop",
+      "sublabel": "khớp sao kê",
+      "stage": 3,
+      "row": 3
+    },
+    {
+      "id": "ncc",
+      "type": "external",
+      "label": "Nhà cung cấp",
+      "sublabel": "tiền hàng = giá vốn",
+      "stage": 4,
+      "row": 0
+    },
+    {
+      "id": "ads",
+      "type": "external",
+      "label": "Quảng cáo",
+      "sublabel": "ads sàn, KOC",
+      "stage": 4,
+      "row": 1
+    },
+    {
+      "id": "vh",
+      "type": "backend",
+      "label": "Vận hành",
+      "sublabel": "lương, kho, bao bì",
+      "stage": 4,
+      "row": 2
+    },
+    {
+      "id": "nn",
+      "type": "security",
+      "label": "Nhà nước",
+      "sublabel": "GTGT, TNDN/TNCN",
+      "stage": 4,
+      "row": 3
+    },
+    {
+      "id": "lai",
+      "type": "database",
+      "label": "Lợi nhuận",
+      "sublabel": "giữ lại, nhập tiếp",
+      "stage": 4,
+      "row": 4
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-khach",
+      "from": "khach",
+      "to": "vi",
+      "label": "tiền đơn hàng",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-trogia",
+      "from": "trogia",
+      "to": "vi",
+      "label": "phần sàn bù"
+    },
+    {
+      "id": "f-boithuong",
+      "from": "boithuong",
+      "to": "vi",
+      "label": "tiền bồi thường"
+    },
+    {
+      "id": "f-hoan",
+      "from": "vi",
+      "to": "hoan",
+      "label": "hoàn tiền"
+    },
+    {
+      "id": "f-phibb",
+      "from": "vi",
+      "to": "phibb",
+      "label": "trừ phí sàn"
+    },
+    {
+      "id": "f-phitc",
+      "from": "vi",
+      "to": "phitc",
+      "label": "trừ dịch vụ"
+    },
+    {
+      "id": "f-thue",
+      "from": "vi",
+      "to": "thuehk",
+      "label": "khấu trừ thuế",
+      "variant": "security"
+    },
+    {
+      "id": "f-phat",
+      "from": "vi",
+      "to": "phat",
+      "label": "trừ phạt"
+    },
+    {
+      "id": "f-qt",
+      "from": "vi",
+      "to": "sodu",
+      "label": "quyết toán",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-noptay",
+      "from": "thuehk",
+      "to": "nn",
+      "label": "sàn nộp thay",
+      "variant": "security"
+    },
+    {
+      "id": "f-rut",
+      "from": "sodu",
+      "to": "nh",
+      "label": "rút tiền",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-adsdu",
+      "from": "sodu",
+      "to": "ads",
+      "label": "ads trừ số dư"
+    },
+    {
+      "id": "f-ncc",
+      "from": "nh",
+      "to": "ncc",
+      "label": "trả tiền hàng"
+    },
+    {
+      "id": "f-vh",
+      "from": "nh",
+      "to": "vh",
+      "label": "chi vận hành"
+    },
+    {
+      "id": "f-nn",
+      "from": "nh",
+      "to": "nn",
+      "label": "nộp thuế",
+      "variant": "security"
+    },
+    {
+      "id": "f-lai",
+      "from": "nh",
+      "to": "lai",
+      "label": "phần còn lại",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Lãi theo đơn (10.2)",
+      "items": [
+        "Chỉ tính phần đã giao; doanh nghiệp chia doanh thu cho 1 + v để bỏ GTGT đầu ra",
+        "Thực nhận = doanh thu thuần + sàn trợ giá ± ship − phí bắt buộc − phí tuỳ chọn − phí khi hoàn − thuế khấu trừ + bồi thường",
+        "Lãi gộp = thực nhận − giá vốn trên dòng kiện (7.1); nhãn Ước tính tới khi quyết toán",
+        "Lãi đóng góp = lãi gộp − ads chia theo doanh thu; lãi ròng chỉ tính ở cấp công ty"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Phí sàn tham khảo 10/2026 (10.1)",
+      "items": [
+        "Shopee: phí cố định theo ngành; xử lý giao dịch 6%; hạ tầng 3.000đ/đơn",
+        "TikTok Shop: hoa hồng 1–17% (mặc định 12,5%, Mall 14,5%); giao dịch 6%; xử lý 3.000đ/đơn",
+        "Lazada (sau MVP): cố định ≈ 3,3–4,4% (LazMall 5–12%); xử lý đơn ≈ 4,9%",
+        "Hoàn đơn vẫn mất phí: giao dịch Shopee (trừ chưa nhận hàng), xử lý đơn Lazada",
+        "Mọi mức phí là cấu hình có phiên bản, CEO duyệt (T5, 6.2)"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Sổ tiền và đối soát (T1–T4, 10.3)",
+      "items": [
+        "Mỗi khoản là một dòng: loại, đơn hoặc kiện, cờ ước tính hay thực tế; sai thì ghi điều chỉnh",
+        "Ghi gộp: doanh thu theo giá bán, từng loại phí riêng, không ghi thẳng thực nhận",
+        "Trạng thái thanh toán: none, pending, settled, mismatch, resolved; tách khỏi trạng thái đơn",
+        "Quyết toán thay số ước tính; số dư ví trong app lệch số sàn báo thì bật cờ"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Thuế theo loại hình (10.4)",
+      "items": [
+        "Hộ ≤ 500 triệu/năm: khoản sàn đã khấu trừ được hoàn",
+        "Hộ trên 500 triệu: sàn khấu trừ 1% GTGT + 0,5% TNCN (NĐ 117/2025), khai quý (NĐ 68/2026)",
+        "Hộ trên 3 tỷ: TNCN 17% trên lợi nhuận, trừ phần sàn đã nộp thay",
+        "Doanh nghiệp: tự xuất hoá đơn, GTGT khấu trừ; TNDN 15/17/20% (Luật 67/2025)",
+        "App không khai thuế; cảnh báo luỹ kế sắp vượt 500 triệu, 3 tỷ"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Khi luật thuế đổi (10.4)",
+      "items": [
+        "Bảng quy tắc thuế có phiên bản: văn bản gốc, ngày hiệu lực, bậc, thuế suất, kiểu tính",
+        "Chọn phiên bản theo ngày kiện giao; mỗi dòng thuế lưu mã phiên bản",
+        "Luật mới: soạn trước, chạy thử giá và lãi, CEO duyệt, tự kích hoạt ngày hiệu lực",
+        "Hồi tố: ghi dòng điều chỉnh; sàn trừ khác app: cờ Lệch thuế",
+        "Kiểu tính chưa có (ví dụ luỹ tiến) mới phải sửa code"
+      ]
+    },
+    {
+      "dot": "slate",
+      "title": "Ghi sổ kiểu MISA và dòng tiền (10.5, 10.6)",
+      "items": [
+        "Giao xong: Nợ 131 sàn / Có 511, 3331; phí sàn: Nợ 641 / Có 131; tiền về: Nợ 112 / Có 131",
+        "Số hiệu tài khoản là cấu hình; app xuất chứng từ, không làm sổ cái",
+        "Tiền sẽ về = thực nhận ước tính của đơn pending, theo ngày giao + hạn trả + chu kỳ quyết toán",
+        "Tiền sẽ ra: NCC đã duyệt chưa trả, ads cam kết, chi cố định"
+      ]
+    }
+  ]
+}

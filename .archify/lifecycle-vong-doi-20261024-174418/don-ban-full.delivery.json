@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "89212095-477f-4f74-b045-35196b42dd07",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\don-ban-full.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\don-ban-full.html",
+  "specification": {
+    "sha256": "8ff399239bf8aab75e1924e9809fcd52a8258cc9ab2d0bfd1ed2adb0f91b582e",
+    "bytes": 7185
+  },
+  "artifact": {
+    "sha256": "ef337a3645f12f56f431955febc2cbaca0aa968aa08a04d0bb96a7c64c9a2437",
+    "bytes": 832287
+  }
+}

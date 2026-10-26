@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f884273a-5c87-4c00-a89d-51574e72b95e",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\workflow-vong-khep-kin-20261024-160000\\vong-khep-kin.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\workflow-vong-khep-kin-20261024-160000\\vong-khep-kin.html",
+  "specification": {
+    "sha256": "74d0bfd28d93405a65c25f70717d27d978551a0770f5d8b528685aeea8b73196",
+    "bytes": 6120
+  },
+  "artifact": {
+    "sha256": "2b51ea296d66bf1de15c334c3a42771dabc3b16089801b27ae1da551f8d3befc",
+    "bytes": 838000
+  }
+}

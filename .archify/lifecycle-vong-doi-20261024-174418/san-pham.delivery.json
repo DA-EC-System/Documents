@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "00a90bed-e053-49b1-ba56-ade3a9b7ff57",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\san-pham.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\san-pham.html",
+  "specification": {
+    "sha256": "58aea4fbaf472319a31a0f5b058c56f021f132828f6f1251f034a7ce57ca3d50",
+    "bytes": 4407
+  },
+  "artifact": {
+    "sha256": "3f7328b62546e778a00acb4e5bdaae14786c03b0926d949957467384619f698b",
+    "bytes": 816459
+  }
+}

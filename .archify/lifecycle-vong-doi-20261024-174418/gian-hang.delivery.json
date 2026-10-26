@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a4f2078f-bf69-48d8-8f8d-6ff0e550c742",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\gian-hang.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\gian-hang.html",
+  "specification": {
+    "sha256": "26a96d9ef467ad4ef7d81f2b26d423d0369c5238ec1ae98e1f182b611852a258",
+    "bytes": 3610
+  },
+  "artifact": {
+    "sha256": "b74e770e9952a31f390737c948efc5112764457a44f2065d072e5c73f7981b84",
+    "bytes": 813380
+  }
+}

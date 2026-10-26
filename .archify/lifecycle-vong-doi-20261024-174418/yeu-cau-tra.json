@@ -1,0 +1,171 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời yêu cầu trả hàng",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/yeu-cau-tra.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "requested",
+    "awaiting_return",
+    "received",
+    "closed"
+  ],
+  "states": [
+    {
+      "id": "requested",
+      "type": "start",
+      "label": "Khách yêu cầu",
+      "sublabel": "đơn bật cờ Có YC trả",
+      "tag": "requested",
+      "step": "01"
+    },
+    {
+      "id": "awaiting_return",
+      "type": "waiting",
+      "label": "Chờ hàng về",
+      "sublabel": "khách gửi trả",
+      "tag": "awaiting_return",
+      "step": "02"
+    },
+    {
+      "id": "received",
+      "type": "active",
+      "label": "Đã nhận hàng trả",
+      "sublabel": "chờ xử lý + số quét",
+      "tag": "received",
+      "step": "03"
+    },
+    {
+      "id": "closed",
+      "type": "success",
+      "label": "Đóng",
+      "sublabel": "ghi kết quả hoàn tiền",
+      "tag": "closed",
+      "step": "04"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Không chấp nhận",
+      "sublabel": "sàn có thể mở lại",
+      "tag": "rejected"
+    },
+    {
+      "id": "refund_only",
+      "type": "neutral",
+      "label": "Chỉ hoàn tiền",
+      "sublabel": "không đổi tồn",
+      "tag": "refund_only"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-req-await",
+      "from": "requested",
+      "to": "awaiting_return",
+      "label": "chấp nhận trả hàng"
+    },
+    {
+      "id": "t-await-recv",
+      "from": "awaiting_return",
+      "to": "received",
+      "label": "kho quét nhận",
+      "note": "hoặc gắn kiện đã nhận thủ công"
+    },
+    {
+      "id": "t-recv-closed",
+      "from": "received",
+      "to": "closed",
+      "label": "kiểm hàng về đã ghi sổ",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-req-rejected",
+      "from": "requested",
+      "to": "rejected",
+      "label": "từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-req-refund",
+      "from": "requested",
+      "to": "refund_only",
+      "label": "hoàn tiền, giữ hàng"
+    },
+    {
+      "id": "t-rej-refund",
+      "from": "rejected",
+      "to": "refund_only",
+      "label": "sàn xử cho khách"
+    },
+    {
+      "id": "t-rej-await",
+      "from": "rejected",
+      "to": "awaiting_return",
+      "label": "sàn xử cho khách"
+    },
+    {
+      "id": "t-await-closed",
+      "from": "awaiting_return",
+      "to": "closed",
+      "label": "khách không gửi",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Gắn với đơn",
+      "items": [
+        "Gắn dòng đơn và kiện chứa phần trả; luôn nhận YC từ sàn, kiện chưa giao thì nhảy cóc tới Đã giao kèm cờ",
+        "Đơn có YC mở thì chưa hoàn tất; đơn đã hoàn tất vẫn nhận YC, chỉ bật cờ",
+        "Giá vốn hàng trả: bình quân các dòng kiện đã giao",
+        "Trả một phần: yêu cầu có dòng và số lượng riêng"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Hàng về lệch",
+      "items": [
+        "bán lại + hỏng + trả NCC = số quét; thiếu = dự kiến − số quét, bật cờ khiếu nại",
+        "Kiện không khớp yêu cầu nào: vào chờ xử lý, cờ Cần xử lý",
+        "Kiện hoàn trước khi khách nhận đi luồng Đang hoàn của chính kiện, không vào đây"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Tiền (10.1)",
+      "items": [
+        "Chỉ hoàn tiền hoặc đã nhận hàng trả: ghi hoàn tiền khách",
+        "Hàng trả bán lại được: giá vốn phần đó ghi giảm; hỏng, xuất huỷ: giá vốn vẫn tính vào đơn",
+        "Đóng: ghi phí khi hoàn theo cấu hình gian hàng; số thật lấy từ quyết toán"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Đối soát quyết toán của sàn",
+    "subtitle": "Một lần kéo quyết toán, khớp từng đơn, xử lý lệch và khớp tiền rút với sao kê. Mục 10.3 file 25, sau MVP",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/doi-soat.html",
+    "column_fit": "spread",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "san",
+      "type": "external",
+      "label": "Sàn",
+      "sublabel": "API tài chính"
+    },
+    {
+      "id": "job",
+      "type": "backend",
+      "label": "Việc nền đối soát",
+      "sublabel": "theo gian hàng"
+    },
+    {
+      "id": "so",
+      "type": "database",
+      "label": "Sổ tiền",
+      "sublabel": "dòng không sửa"
+    },
+    {
+      "id": "don",
+      "type": "backend",
+      "label": "Đơn bán",
+      "sublabel": "trạng thái thanh toán"
+    },
+    {
+      "id": "admin",
+      "type": "frontend",
+      "label": "Admin",
+      "sublabel": "xử lý lệch",
+      "icon": "person"
+    },
+    {
+      "id": "ceo",
+      "type": "security",
+      "label": "CEO",
+      "sublabel": "duyệt chốt lớn"
+    },
+    {
+      "id": "nh",
+      "type": "database",
+      "label": "Ngân hàng",
+      "sublabel": "sao kê"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 335,
+      "label": "Kéo và khớp"
+    },
+    {
+      "from": 361,
+      "to": 477,
+      "label": "Xử lý lệch"
+    },
+    {
+      "from": 503,
+      "to": 619,
+      "label": "Rút tiền và số dư"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m-keo",
+      "from": "job",
+      "to": "san",
+      "y": 165,
+      "label": "kéo quyết toán từ mốc cuối",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m-gd",
+      "from": "san",
+      "to": "job",
+      "y": 197,
+      "label": "giao dịch theo đơn, phí, thuế, phạt",
+      "variant": "return"
+    },
+    {
+      "id": "m-trung",
+      "from": "job",
+      "to": "so",
+      "y": 229,
+      "label": "bỏ trùng (gian hàng, mã đơn, mã GD)",
+      "variant": "dashed"
+    },
+    {
+      "id": "m-ghi",
+      "from": "job",
+      "to": "so",
+      "y": 261,
+      "label": "ghi dòng thực tế, ước tính → đã thay",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m-gh",
+      "from": "job",
+      "to": "so",
+      "y": 293,
+      "label": "phạt, ads: dòng của gian hàng"
+    },
+    {
+      "id": "m-tt",
+      "from": "job",
+      "to": "don",
+      "y": 325,
+      "label": "settled hoặc mismatch theo ngưỡng"
+    },
+    {
+      "id": "m-bao",
+      "from": "don",
+      "to": "admin",
+      "y": 371,
+      "label": "danh sách đơn lệch",
+      "variant": "return"
+    },
+    {
+      "id": "m-chot",
+      "from": "admin",
+      "to": "don",
+      "y": 403,
+      "label": "chốt lệch kèm lý do"
+    },
+    {
+      "id": "m-duyet",
+      "from": "admin",
+      "to": "ceo",
+      "y": 435,
+      "label": "lệch vượt ngưỡng chốt: xin duyệt",
+      "variant": "security"
+    },
+    {
+      "id": "m-ok",
+      "from": "ceo",
+      "to": "don",
+      "y": 467,
+      "label": "duyệt → resolved",
+      "variant": "return"
+    },
+    {
+      "id": "m-rut",
+      "from": "san",
+      "to": "job",
+      "y": 513,
+      "label": "lệnh rút về ngân hàng",
+      "variant": "return"
+    },
+    {
+      "id": "m-ghirut",
+      "from": "job",
+      "to": "so",
+      "y": 545,
+      "label": "ghi dòng rút tiền"
+    },
+    {
+      "id": "m-sk",
+      "from": "nh",
+      "to": "admin",
+      "y": 577,
+      "label": "sao kê: khớp từng lần rút",
+      "variant": "return"
+    },
+    {
+      "id": "m-sodu",
+      "from": "job",
+      "to": "san",
+      "y": 609,
+      "label": "so số dư ví; lệch thì cờ gian hàng",
+      "variant": "dashed"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "job",
+      "from": 160,
+      "to": 331,
+      "type": "backend"
+    },
+    {
+      "participant": "admin",
+      "from": 367,
+      "to": 441,
+      "type": "frontend"
+    },
+    {
+      "participant": "ceo",
+      "from": 431,
+      "to": 471,
+      "type": "security"
+    },
+    {
+      "participant": "job",
+      "from": 509,
+      "to": 615,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Kết quả mỗi lần chạy",
+      "items": [
+        "Mỗi đơn có giao dịch: pending sang settled hoặc mismatch",
+        "Điều chỉnh muộn trên đơn settled: lệch luỹ kế vượt ngưỡng thì về mismatch",
+        "Bồi thường, NCC hoàn tiền, COD tự giao cũng khớp ở đây"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Phân quyền",
+      "items": [
+        "Admin chốt lệch; vượt ngưỡng chốt cần CEO duyệt",
+        "Người chốt khác người soạn cấu hình phí của gian hàng",
+        "Không sửa dòng đã ghi, chỉ thêm dòng điều chỉnh"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Số dư ví",
+      "items": [
+        "Số dư trong app = đã quyết toán − đã rút − khoản trừ của gian hàng",
+        "Lệch số sàn báo: tìm dòng quyết toán hoặc rút tiền còn thiếu (E130)"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Ngoại lệ (E139–E145)",
+      "items": [
+        "Quyết toán về trước khi app thấy kiện delivered: kéo lại trạng thái kiện (E139)",
+        "Đơn không có trong app: dòng của gian hàng, cờ Không rõ đơn (E140)",
+        "Kéo trùng hoặc lỗi giữa chừng: chạy lại an toàn; mốc chỉ tiến khi cả lô ghi xong (E141, E142)",
+        "Gian hàng đã ngắt: nhập file báo cáo quyết toán thay API (E143)",
+        "Lần rút không thấy trên sao kê: cờ trên gian hàng (E145)"
+      ]
+    }
+  ]
+}

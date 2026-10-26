@@ -1,0 +1,278 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Vòng đời listing trên sàn",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/listing.html",
+    "quality_profile": "showcase",
+    "subtitle": "Một listing là một SKU trên một gian hàng, tức một phân loại của sản phẩm cha trên sàn",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "not_listed",
+    "pushing",
+    "under_review",
+    "live"
+  ],
+  "states": [
+    {
+      "id": "not_listed",
+      "type": "start",
+      "label": "Chưa đăng",
+      "sublabel": "có trong app",
+      "tag": "not_listed",
+      "step": "01"
+    },
+    {
+      "id": "pushing",
+      "type": "active",
+      "label": "Đang đẩy",
+      "sublabel": "việc nền đang chạy",
+      "tag": "pushing",
+      "step": "02"
+    },
+    {
+      "id": "under_review",
+      "type": "external",
+      "label": "Chờ sàn duyệt",
+      "sublabel": "lần đầu hoặc sau sửa",
+      "tag": "under_review",
+      "step": "03"
+    },
+    {
+      "id": "live",
+      "type": "success",
+      "label": "Đang hiển thị",
+      "sublabel": "khách mua được",
+      "tag": "live",
+      "step": "04"
+    },
+    {
+      "id": "push_failed",
+      "type": "failure",
+      "label": "Lỗi đẩy",
+      "sublabel": "kỹ thuật hoặc dữ liệu",
+      "tag": "push_failed"
+    },
+    {
+      "id": "rejected",
+      "type": "failure",
+      "label": "Sàn từ chối",
+      "sublabel": "kèm lý do",
+      "tag": "rejected"
+    },
+    {
+      "id": "hidden",
+      "type": "waiting",
+      "label": "Đã ẩn",
+      "sublabel": "SKU tạm ngừng",
+      "tag": "hidden"
+    },
+    {
+      "id": "platform_hold",
+      "type": "failure",
+      "label": "Sàn khoá",
+      "sublabel": "vi phạm, kèm lý do",
+      "tag": "platform_hold"
+    },
+    {
+      "id": "delisted",
+      "type": "neutral",
+      "label": "Đã gỡ",
+      "sublabel": "kết thúc",
+      "tag": "delisted"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-nl-push",
+      "from": "not_listed",
+      "to": "pushing",
+      "label": "đẩy"
+    },
+    {
+      "id": "t-push-review",
+      "from": "pushing",
+      "to": "under_review",
+      "label": "sàn nhận"
+    },
+    {
+      "id": "t-review-live",
+      "from": "under_review",
+      "to": "live",
+      "label": "sàn duyệt"
+    },
+    {
+      "id": "t-push-live",
+      "from": "pushing",
+      "to": "live",
+      "label": "sàn báo đang bán ngay",
+      "note": "thường gặp ở Shopee",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-push-failed",
+      "from": "pushing",
+      "to": "push_failed",
+      "label": "lỗi / quá 30 phút",
+      "variant": "security"
+    },
+    {
+      "id": "t-failed-push",
+      "from": "push_failed",
+      "to": "pushing",
+      "label": "đẩy lại"
+    },
+    {
+      "id": "t-review-rejected",
+      "from": "under_review",
+      "to": "rejected",
+      "label": "sàn từ chối",
+      "variant": "security"
+    },
+    {
+      "id": "t-rejected-push",
+      "from": "rejected",
+      "to": "pushing",
+      "label": "sửa, đẩy lại"
+    },
+    {
+      "id": "t-live-review",
+      "from": "live",
+      "to": "under_review",
+      "label": "sửa nội dung"
+    },
+    {
+      "id": "t-live-hidden",
+      "from": "live",
+      "to": "hidden",
+      "label": "tạm ngừng SP"
+    },
+    {
+      "id": "t-hidden-live",
+      "from": "hidden",
+      "to": "live",
+      "label": "bỏ tạm ngừng"
+    },
+    {
+      "id": "t-live-hold",
+      "from": "live",
+      "to": "platform_hold",
+      "label": "sàn khoá",
+      "variant": "security"
+    },
+    {
+      "id": "t-hidden-hold",
+      "from": "hidden",
+      "to": "platform_hold",
+      "label": "sàn khoá",
+      "variant": "security"
+    },
+    {
+      "id": "t-hold-live",
+      "from": "platform_hold",
+      "to": "live",
+      "label": "sàn gỡ khoá"
+    },
+    {
+      "id": "t-hold-push",
+      "from": "platform_hold",
+      "to": "pushing",
+      "label": "sửa, đẩy lại"
+    },
+    {
+      "id": "t-live-delisted",
+      "from": "live",
+      "to": "delisted",
+      "label": "gỡ",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-hidden-delisted",
+      "from": "hidden",
+      "to": "delisted",
+      "label": "gỡ",
+      "variant": "dashed"
+    },
+    {
+      "id": "t-hold-delisted",
+      "from": "platform_hold",
+      "to": "delisted",
+      "label": "gỡ",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "slate",
+      "title": "Gỡ (delisted)",
+      "items": [
+        "Từ mọi trạng thái trừ Đang đẩy: gỡ trong app, gỡ trên sàn, ngắt gian hàng, lưu trữ SP",
+        "Kết nối lại cùng shop: tạo listing mới ở live, liên kết listing cũ"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Đồng bộ là trường riêng",
+      "items": [
+        "Tồn và giá mỗi thứ có Đã đồng bộ / Chờ / Lỗi, không đổi trạng thái listing",
+        "Đẩy tồn cho mọi listing đã có trên sàn: chờ duyệt, live, ẩn, sàn khoá"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Quy tắc",
+      "items": [
+        "Lỗi tạm tự thử lại 5 lần, giãn cách; lỗi dữ liệu chờ người sửa",
+        "SP đang tạm ngừng mà listing lên live thì tự ẩn ngay",
+        "Ghép listing có sẵn trên sàn: tạo thẳng ở live, không đẩy lại"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Theo sản phẩm cha",
+      "items": [
+        "Listing cùng cha trên một gian hàng chung một mã sản phẩm sàn; đẩy chung một việc nền",
+        "Sàn duyệt, từ chối, khoá theo cả sản phẩm: áp cho mọi listing cùng mã",
+        "Sửa trường chung của cha: mọi listing live của cha sang chờ duyệt nếu sàn đòi",
+        "Sàn không ẩn riêng phân loại: đẩy tồn 0, vẫn ghi Đã ẩn; gỡ phân loại cuối thì gỡ cả sản phẩm"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Giá theo phí và thuế (6.2, 10.4)",
+      "items": [
+        "Tổng phí % gồm phí sàn và thuế theo loại hình: hộ KD +1,5%, doanh nghiệp + v / (1 + v)",
+        "Phiên bản phí, thuế mới có hiệu lực: chạy lại bộ lọc, giá mới chờ xác nhận",
+        "Giá mới dưới đáy: vẫn vào danh sách chờ xác nhận, kèm cờ Dưới đáy (E153)",
+        "Đơn đã phát sinh giữ phiên bản phí, thuế cũ"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Tồn kho: đường đi của một đơn vị hàng",
+    "subtitle": "Tồn không có trạng thái lưu; mỗi khối là một con số theo SKU mà đơn vị hàng đang được tính vào",
+    "locale": "vi",
+    "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/ton-kho.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "start": {
+          "label": "bắt đầu"
+        },
+        "active": {
+          "label": "đang xử lý"
+        },
+        "waiting": {
+          "label": "chờ"
+        },
+        "decision": {
+          "label": "chờ duyệt"
+        },
+        "success": {
+          "label": "hoàn tất"
+        },
+        "failure": {
+          "label": "thất bại"
+        },
+        "neutral": {
+          "label": "đóng, huỷ"
+        },
+        "external": {
+          "label": "bên ngoài"
+        }
+      }
+    }
+  },
+  "mainPath": [
+    "dang_ve",
+    "kha_dung",
+    "dang_giu",
+    "da_xuat",
+    "da_ban"
+  ],
+  "states": [
+    {
+      "id": "dang_ve",
+      "type": "start",
+      "label": "Đang về",
+      "sublabel": "còn chờ của đề nghị nhập",
+      "tag": "đang về",
+      "step": "01"
+    },
+    {
+      "id": "kha_dung",
+      "type": "active",
+      "label": "Khả dụng",
+      "sublabel": "tồn thực, chưa giữ",
+      "tag": "tồn thực",
+      "step": "02"
+    },
+    {
+      "id": "dang_giu",
+      "type": "waiting",
+      "label": "Đang giữ",
+      "sublabel": "cho kiện chưa bàn giao",
+      "tag": "tồn thực",
+      "step": "03"
+    },
+    {
+      "id": "da_xuat",
+      "type": "external",
+      "label": "Đã xuất",
+      "sublabel": "kiện đã bàn giao",
+      "tag": "ngoài kho",
+      "step": "04"
+    },
+    {
+      "id": "da_ban",
+      "type": "success",
+      "label": "Đã bán",
+      "sublabel": "kiện đã giao",
+      "tag": "ngoài kho",
+      "step": "05"
+    },
+    {
+      "id": "tam_khoa",
+      "type": "decision",
+      "label": "Tạm khoá",
+      "sublabel": "phiếu giảm chờ CEO duyệt",
+      "tag": "tồn thực"
+    },
+    {
+      "id": "cho_xu_ly",
+      "type": "waiting",
+      "label": "Chờ xử lý",
+      "sublabel": "lỗi, hoàn, trả chưa kiểm",
+      "tag": "chờ xử lý"
+    },
+    {
+      "id": "tra_ncc",
+      "type": "external",
+      "label": "Trả NCC",
+      "sublabel": "phiếu trả NCC đã gửi",
+      "tag": "ngoài kho"
+    },
+    {
+      "id": "da_huy",
+      "type": "neutral",
+      "label": "Đã huỷ",
+      "sublabel": "phiếu xuất huỷ",
+      "tag": "ngoài kho"
+    },
+    {
+      "id": "mat",
+      "type": "failure",
+      "label": "Hao hụt",
+      "sublabel": "kiểm kê giảm, thất lạc",
+      "tag": "ngoài kho"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "t-nhan",
+      "from": "dang_ve",
+      "to": "kha_dung",
+      "label": "nhận đạt"
+    },
+    {
+      "id": "t-giu",
+      "from": "kha_dung",
+      "to": "dang_giu",
+      "label": "kiện giữ"
+    },
+    {
+      "id": "t-bangiao",
+      "from": "dang_giu",
+      "to": "da_xuat",
+      "label": "bàn giao",
+      "variant": "emphasis"
+    },
+    {
+      "id": "t-giao",
+      "from": "da_xuat",
+      "to": "da_ban",
+      "label": "đã giao"
+    },
+    {
+      "id": "t-nha",
+      "from": "dang_giu",
+      "to": "kha_dung",
+      "label": "huỷ, lấy lại"
+    },
+    {
+      "id": "t-dao",
+      "from": "da_xuat",
+      "to": "dang_giu",
+      "label": "đảo bàn giao",
+      "variant": "security"
+    },
+    {
+      "id": "t-loi",
+      "from": "dang_ve",
+      "to": "cho_xu_ly",
+      "label": "nhận lỗi"
+    },
+    {
+      "id": "t-hoan",
+      "from": "da_xuat",
+      "to": "cho_xu_ly",
+      "label": "hoàn về"
+    },
+    {
+      "id": "t-tra",
+      "from": "da_ban",
+      "to": "cho_xu_ly",
+      "label": "khách trả"
+    },
+    {
+      "id": "t-banlai",
+      "from": "cho_xu_ly",
+      "to": "kha_dung",
+      "label": "bán lại"
+    },
+    {
+      "id": "t-guincc",
+      "from": "cho_xu_ly",
+      "to": "tra_ncc",
+      "label": "gửi trả"
+    },
+    {
+      "id": "t-nccve",
+      "from": "tra_ncc",
+      "to": "cho_xu_ly",
+      "label": "NCC không nhận"
+    },
+    {
+      "id": "t-huy-cxl",
+      "from": "cho_xu_ly",
+      "to": "da_huy",
+      "label": "xuất huỷ",
+      "variant": "security"
+    },
+    {
+      "id": "t-khoa",
+      "from": "kha_dung",
+      "to": "tam_khoa",
+      "label": "lập phiếu giảm"
+    },
+    {
+      "id": "t-mo",
+      "from": "tam_khoa",
+      "to": "kha_dung",
+      "label": "từ chối"
+    },
+    {
+      "id": "t-chuyen",
+      "from": "tam_khoa",
+      "to": "cho_xu_ly",
+      "label": "chuyển chờ xử lý",
+      "variant": "security"
+    },
+    {
+      "id": "t-huy-ke",
+      "from": "tam_khoa",
+      "to": "da_huy",
+      "label": "xuất huỷ",
+      "variant": "security"
+    },
+    {
+      "id": "t-kk",
+      "from": "tam_khoa",
+      "to": "mat",
+      "label": "kiểm kê giảm",
+      "variant": "security"
+    },
+    {
+      "id": "t-lost",
+      "from": "da_xuat",
+      "to": "mat",
+      "label": "thất lạc",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Các con số theo SKU",
+      "items": [
+        "Tồn thực = Khả dụng + Đang giữ + Tạm khoá; gồm cả hàng trong kiện chưa bàn giao",
+        "Khả dụng = max(0, tồn thực − đang giữ − tạm khoá); đây là số đẩy lên sàn",
+        "Đang về = tổng còn chờ (kể cả hàng ở phiếu nhận Đang kiểm); Chờ xử lý không bán được, không thuộc tồn thực",
+        "Đang thiếu = hàng kiện Thiếu hàng cần − khả dụng (không tính kiện chờ thay, chờ đầu kỳ)"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Giữ hàng và chia hàng",
+      "items": [
+        "Giữ nguyên kiện: mọi dòng có quản tồn đủ khả dụng mới giữ",
+        "Khả dụng tăng: chia hàng cho kiện Thiếu hàng trước (hạn sớm, đơn về trước), rồi mới đẩy tồn",
+        "Tồn thực xuống dưới đang giữ: lấy lại kiện Đã giữ hàng của đơn unpaid trước, giữ sau cùng trước",
+        "Kiện đã đóng không bị lấy lại; bàn giao bắt buộc theo sàn có thể làm tồn âm"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Bất biến và kiểm soát",
+      "items": [
+        "tồn thực ≥ 0, 0 ≤ đang giữ ≤ tồn thực, chờ xử lý ≥ 0, còn chờ ≥ 0",
+        "Làm vỡ thì từ chối; trừ bàn giao bắt buộc và kiểm kê CEO duyệt; SKU vỡ mang cờ Tồn âm",
+        "Kiểm kê, xuất huỷ, chuyển chờ xử lý đều cần CEO duyệt; kiểm kê có thể tăng (ngược chiều Hao hụt)",
+        "Kiểm hàng về có phần thiếu cần người thứ hai duyệt; tính theo số quét thực tế"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Trạng thái suy ra và nhập lại",
+      "items": [
+        "Còn hàng (khả dụng > ngưỡng), Sắp hết (0 < khả dụng ≤ ngưỡng), Hết hàng (= 0)",
+        "Nhãn: Đang về N, Thiếu N cho đơn, Lệch tồn, Tồn âm",
+        "Khả dụng + đang về − đang thiếu ≤ ngưỡng: gợi ý vào đề nghị nhập nháp, không tự gửi duyệt",
+        "Giá vốn bình quân cập nhật khi tồn thực tăng có giá; nhận hàng theo giá dòng đề nghị (E40, E157)"
+      ]
+    }
+  ]
+}

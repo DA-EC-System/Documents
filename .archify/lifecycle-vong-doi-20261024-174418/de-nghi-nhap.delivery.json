@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "a71305cf-50a3-479f-9df0-328fcad57955",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\de-nghi-nhap.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-vong-doi-20261024-174418\\de-nghi-nhap.html",
+  "specification": {
+    "sha256": "52a196b446666264ec4a43a53fbb769041d6198c2fa8876a01b68479e901ab10",
+    "bytes": 8534
+  },
+  "artifact": {
+    "sha256": "f8cc1ebc0d3584fb1a91ee923a0ed61becfdc82a2dd55e6d6ae5e67c770426d9",
+    "bytes": 837506
+  }
+}
