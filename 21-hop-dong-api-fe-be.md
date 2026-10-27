@@ -1239,3 +1239,83 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 | POST | `/channel/shops/:id/listings/push` | `listing.manage` | như mục 7 | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` (listing có sẵn chuyển `push_failed`) |
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
+
+## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
+
+Thay enum đơn 9 trạng thái (mục 12), lô nhặt và xuất kho theo đơn bằng hai máy trạng thái: đơn 4 trạng thái, kiện là đơn vị giữ hàng, đóng gói, bàn giao, giao. Bỏ route `/fulfillment/orders`, `/fulfillment/batches*`, `/sales/orders/:id/delivery`. Kiểu dữ liệu ở `FE/src/types/{sales,fulfillment}.ts`, bảng chuyển và luật suy ra ở `FE/src/lib/machines/order.ts`.
+
+### 19.1 Đơn
+
+| Thao tác | Từ | Đến | Ai | Điều kiện |
+|---|---|---|---|---|
+| `confirm` | `unpaid` | `processing` | `sales.order.create` | Chỉ đơn COD không phải đơn sàn: sai thì 409 `not_allowed_for_source` / `payment_required`. Thiếu hàng vẫn xác nhận, kiện ở `backordered` |
+| `pay` | `unpaid` | `processing` | hệ thống | Cổng thanh toán báo trả (mục 12), hoặc sàn báo đã trả |
+| `complete` | `processing` | `completed` | hệ thống | Xem `completionBlocker` dưới đây |
+| `cancel` | `unpaid`, `processing` | `cancelled` | `sales.order.cancel`, bắt buộc `reason` | Không phải đơn sàn (`not_allowed_for_source`); chưa kiện nào rời kho (`already_handed_over`) |
+| `platform_cancel` | `unpaid`, `processing` | `cancelled` | sàn | |
+
+`Order` thêm: `flags[]` (`needs_attention, unmapped_sku, cancel_requested, cancelling, platform_cancelled, due_soon, return_requested, cod_mismatch, shop_disconnected`), `stage` (giai đoạn hiển thị, suy ra), `outcome` (`full | partial | none`, khi hoàn tất), `completionBlocker` (`packages_open | return_window | return_requested | cod_unconfirmed | null`), `returnWindowEndsAt`, `rawMarketplaceStatus`, `shipBy`, `packages: PackageSummary[]`. Dòng đơn sàn thêm `externalSku`; `variantId = null` thì cờ `unmapped_sku`. Bỏ `isShortStock` và cột `available` ở dòng.
+
+**Giai đoạn** (`stageOf`): huỷ, hoàn tất giữ nguyên; `unmapped` khi có cờ; `unpaid` thì `awaiting_confirmation` (COD người bán) hoặc `awaiting_payment`; cờ Đang huỷ thì `cancelling`; có kiện `lost`, `delivery_failed`, `returning` thì hiện trạng thái đó; mọi kiện đã dừng thì `awaiting_completion`; còn lại là trạng thái của kiện chậm nhất. FE hiện kèm "x/y kiện đã giao".
+
+**Hoàn tất**: mọi kiện dừng (`delivered, returned, lost, cancelled`), qua 7 ngày từ kiện giao cuối, không còn yêu cầu trả mở, đơn COD người bán đã được kế toán xác nhận tiền. Kết quả tính trên kiện chưa huỷ.
+
+**Huỷ**: kiện `reserved`/`backordered` huỷ ngay và nhả hàng; kiện đã đóng gói (`packed`, `awaiting_pickup`) gắn cờ `needs_open`, `openPurpose = cancel`, đơn mang cờ `cancelling` tới khi mở hết rồi mới sang `cancelled`. Mã thanh toán còn hiệu lực bị huỷ; đơn đã trả trước sang Chờ hoàn tiền (mục 12).
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/sales/orders` | `sales.order.view` | thêm `stage`, `flag`; `status` nhận 4 giá trị mới | `Page<OrderSummary>` |
+| POST | `/sales/orders` | `sales.order.create` | như mục 12 | `Order`; tạo một kiện mặc định, giữ hàng ngay nếu đủ, không thì `backordered` (không còn 409 `insufficient_stock`) |
+| POST | `/sales/orders/:id/confirm` | `sales.order.create` | `{ version }` | `Order` |
+| POST | `/sales/orders/:id/cancel` | `sales.order.cancel` | `{ version, reason }` (≤ 500 ký tự) | `{ order, pendingOpen }` (số kiện chờ mở). Đơn đang huỷ: 409 `invalid_transition` |
+
+### 19.2 Kiện
+
+`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
+
+| Thao tác | Từ | Đến | Ai | Ghi chú |
+|---|---|---|---|---|
+| `hold` / `reclaim` | `backordered` ↔ `reserved` | | hệ thống | Khả dụng tăng thì chia cho kiện thiếu (hạn sớm, về trước), giữ nguyên kiện; tồn thực giảm thì lấy lại phần giữ của kiện chưa đóng gói, đơn chưa trả trước |
+| `pack` | `reserved` | `packed` | `fulfillment.order.process` | Đơn phải `processing` (`order_not_processing`); số quét khớp từng dòng (`scan_mismatch`) |
+| `mark_ready` | `packed` | `awaiting_pickup` | `fulfillment.order.process` | Không áp kiện tự giao (`self_delivery`). Sinh mã vận đơn, đơn sàn có mã kiện sàn |
+| `hand_over` | `awaiting_pickup` | `in_transit` | `fulfillment.order.process` | Phiếu xuất theo kiện, tồn thực giảm đúng một lần, nhả Đang giữ; hoá đơn lập ở lần bàn giao đầu của đơn |
+| `undo_handover` | `in_transit` | `awaiting_pickup` | `fulfillment.handover.revert`, bắt buộc lý do | Phiếu nhập đảo, hàng giữ lại cho kiện |
+| `open` / `open_cancel` | `packed`, `awaiting_pickup` | `reserved` / `cancelled` | `fulfillment.order.process` | `open_cancel` khi kiện chờ mở để huỷ hoặc đơn đã/đang huỷ; nhả hàng |
+| `self_deliver` | `packed` | `self_delivering` | `fulfillment.delivery.update` | Chỉ kiện tự giao (`carrier_delivery`); hàng rời kho như bàn giao |
+| `deliver` | `in_transit`, `self_delivering`, `delivery_failed` | `delivered` | `fulfillment.delivery.update` | Đơn sàn: `not_allowed_for_source` |
+| `fail` | `in_transit`, `self_delivering` | `delivery_failed` | `fulfillment.delivery.update`, bắt buộc lý do | như trên |
+| `redeliver` | `delivery_failed` | `in_transit` / `self_delivering` | `fulfillment.delivery.update` | Chọn nhánh theo `selfDelivery` |
+| `return` | `in_transit`, `delivery_failed`, `self_delivering` | `returning` | `fulfillment.delivery.update` | như trên |
+| `receive_return` | `returning` | `returned` | `fulfillment.order.process` | Mã quét là mã kiện hoặc mã vận đơn (`package_mismatch`); sinh phiếu kiểm hàng về (mục 15) |
+| `lose` | `awaiting_pickup`, `in_transit`, `delivery_failed`, `returning`, `self_delivering` | `lost` | `fulfillment.order.process`, người thứ hai | Hai bước: báo (mã khiếu nại) rồi người khác xác nhận; kiện tự giao còn phải khác người đi giao |
+| `found` | `lost` | `returned` | `fulfillment.order.process` | Sinh phiếu kiểm hàng về |
+
+Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần; còn lại gắn cờ `needs_attention`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo hạn bàn giao |
+| GET | `/fulfillment/packages/:id` | `fulfillment.order.process` | | `Package` |
+| GET | `/fulfillment/pick-list` | `fulfillment.order.process` | `ids` (phẩy), bỏ trống là mọi kiện Cần đóng gói | danh sách nhặt gộp theo biến thể, kèm số kiện |
+| POST | `/fulfillment/packages/:id/pack` | `fulfillment.order.process` | `{ version, lines: { variantId, quantity }[] }` | `Package`; lệch thì 422 `scan_mismatch`, `errors["lines.<variantId>"]` |
+| POST | `/fulfillment/packages/:id/ready` | `fulfillment.order.process` | `{ version }` | `Package` |
+| POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác |
+| POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
+| POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package` |
+| POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ |
+| POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
+| POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
+| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code }` | `Package` |
+| POST | `/fulfillment/packages/:id/report-lost` | `fulfillment.order.process` | `{ version, claimCode }` (≤ 100) | `Package` (trạng thái giữ nguyên, cờ `lost_reported`). Đã báo: 409 `already_reported` |
+| POST | `/fulfillment/packages/:id/confirm-lost` | `fulfillment.order.process` | `{ version }` | `Package`. Chưa báo: 409 `not_reported`; cùng người báo: 409 `second_person_required` |
+| POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version }` | `Package` |
+
+Mọi route kiện kiểm `version` (409 `version_conflict` kèm `current`) và trả 409 `invalid_transition` khi sai trạng thái, như mục 14. Mã lỗi mới FE đã có câu báo: `already_handed_over, order_not_processing, self_delivery, carrier_delivery, scan_mismatch, package_mismatch, package_sealed, already_reported, not_reported`.
+
+Sàn giả lập (mục 14) thêm sự kiện:
+
+- `order.created`: đơn `unpaid`, kiện giữ hàng ngay nếu đủ; SKU chưa ghép thì cờ `unmapped_sku`, chưa lập kiện.
+- `order.paid`: đơn sang `processing` (`READY_TO_SHIP`).
+- `package.shipping_update`: `params.target = "<mã kiện> <in_transit | delivered | delivery_failed | returning>"`, áp luật nhảy bước ở trên.
+- `order.platform_cancelled`: chưa kiện nào rời kho thì huỷ như người bán huỷ; đã có thì cờ `platform_cancelled`, kiện chạy tiếp.
+- `order.complete_job`: chạy job hoàn tất.
