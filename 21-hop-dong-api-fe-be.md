@@ -1141,3 +1141,50 @@ Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_req
 ### 16.5 Nhắc việc
 
 `GET /tasks` (mục 14) thêm: phiếu nhận "người giao đã đi" đang kiểm quá 24 giờ, phiếu giao thiếu chưa ghi kết quả quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả, đề nghị chờ duyệt (cho người có `request.approve`).
+
+## 17. Trạng thái sản phẩm (FE#57, sơ đồ B1; đề xuất 27/10/2026)
+
+Thay "xoá sản phẩm = lưu trữ" và "ngừng bán biến thể" ở mục 5 bằng trạng thái kinh doanh lưu trên từng SKU. Kiểu dữ liệu ở `FE/src/types/catalog.ts`, máy trạng thái ở `FE/src/lib/machines/product.ts`. Bỏ `DELETE /catalog/products/:id` và `DELETE /catalog/products/:id/variants/:variantId`; mã `last_variant`, `product_has_active_orders` không dùng nữa.
+
+### 17.1 Ba lớp nhãn
+
+| Lớp | Lưu hay tính | Giá trị |
+|---|---|---|
+| Độ hoàn thiện `readiness` | Tính | `incomplete` khi thiếu ảnh hoặc mô tả (ở cha) hoặc giá chuẩn (ở SKU); `missing` liệt kê phần thiếu. Không chặn thao tác nào |
+| Trạng thái kinh doanh `businessStatus` | Lưu theo SKU | `selling`, `paused`, `discontinued`, `archived`. SKU mới luôn `selling`. `archivedAt` có giá trị khi `archived` |
+| Hiện diện trên sàn `presence` | Tính từ listing | `live` (có listing đã đẩy), `pending` (đã ghép, chưa đẩy), `error` (từ FE#58), `not_listed` |
+
+Nhãn chính của SKU: `archived → discontinued → paused →` hiện diện (`error` hiện như `live` kèm nhãn phụ "Có lỗi"). "Hết hàng" không phải trạng thái. Nhãn cha suy từ con: mọi SKU lưu trữ thì cha `status = archived` và ẩn khỏi danh sách mặc định; có SKU `live` thì "Đang bán x/n", không thì nhãn của nhiều SKU nhất; `n` không tính SKU lưu trữ.
+
+`ProductListItem` thêm `variantTotal`, `labelCounts: Record<VariantMainLabel, number>`, `incompleteCount`, `errorCount`; `variantCount` là số SKU chưa lưu trữ. `ProductVariant` thêm `businessStatus, readiness, missing, presence, listingCount, archiveBlockers`.
+
+### 17.2 Hợp đồng API
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/catalog/products` | `product.view` | thêm `businessStatus` (có ít nhất một SKU ở trạng thái này; không nhận `archived`) | như cũ |
+| POST | `/catalog/products/:id/business-status` | `product.manage` | `{ action, variantIds? }` | `{ product: ProductDetail, applied: string[], skipped: { variantId, sku, code, reasons[] }[] }` |
+| POST | `/catalog/products/:id/variants` | `product.manage` | như cũ | tổ hợp trùng SKU đã lưu trữ: 409 `variant_archived` kèm `variantId` (dùng Khôi phục, không bán lại ngầm) |
+
+Không có `variantIds` thì áp cho mọi SKU con: SKU không có thao tác này từ trạng thái hiện tại nằm trong `skipped` (`invalid_transition`), SKU bị chặn lưu trữ nằm trong `skipped` với `reasons`. Có đúng một `variantIds` mà không làm được thì trả lỗi như máy trạng thái khác: 409 `invalid_transition` hoặc 409 `archive_blocked` kèm `reasons`. Mỗi SKU đổi trạng thái ghi một dòng nhật ký `catalog.product_variants`.
+
+### 17.3 Máy trạng thái
+
+| Thao tác | Từ | Đến | Việc kèm theo |
+|---|---|---|---|
+| `pause` | `selling`, `discontinued` | `paused` | Listing của SKU chuyển ẩn trên sàn |
+| `unpause` | `paused` | `selling` | Listing hiện lại |
+| `discontinue` | `selling`, `paused` | `discontinued` | Rời gợi ý nhập lại; từ `paused` thì listing hiện lại |
+| `reactivate` | `discontinued` | `selling` | |
+| `archive` | `discontinued` | `archived` | Gỡ mọi listing của SKU; chặn (`archive_blocked`) khi tồn thực, đang giữ, đang về hoặc chờ xử lý khác 0, hoặc còn đề nghị nhập chưa xong, phiếu nhận đang kiểm, phiếu trả NCC chưa có kết quả, phiếu kho nháp/chờ duyệt có SKU này |
+| `restore` | `archived` | `discontinued` | Giữ SKU cũ |
+| (hệ thống) | `archived` | `discontinued` | Có hàng vào tồn thực hoặc chờ xử lý (khách trả, NCC bù) |
+
+Quy tắc liên phân hệ: `discontinued`, `archived` không vào gợi ý nhập lại (`belowMin = false`) và không thêm được vào đề nghị nhập (`errors.variantId = 'SKU đã ngừng nhập'`). `paused` vẫn nhập và giữ tồn bình thường.
+
+### 17.4 Mã lỗi mới
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `archive_blocked` | 409 | Lưu trữ một SKU còn tồn hoặc chứng từ mở; `reasons` liệt kê lý do |
+| `variant_archived` | 409 | Thêm biến thể trùng tổ hợp của SKU đã lưu trữ |
