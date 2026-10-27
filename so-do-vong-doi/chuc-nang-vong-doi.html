@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chức năng vòng đời</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #161d2c; --text: #dbe4f3; --muted: #8796ad;
+    --node: #1c2740; --node-border: #4a78d6; --node-hover: #26365a; --accent: #7fd1a8;
+    --bad: #f08a7a; --warn: #e6b450;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f8fc; --panel: #ffffff; --text: #1d2738; --muted: #5d6b82;
+      --node: #eaf1ff; --node-border: #2f63c9; --node-hover: #d5e3ff; --accent: #1f8a5b;
+      --bad: #c0392b; --warn: #a86b00;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.6; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  nav.top { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  nav.top a, a.open { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text);
+    text-decoration: none; background: var(--node); border: 1.5px solid var(--node-border); }
+  nav.top a:hover, nav.top a:focus, a.open:hover, a.open:focus { background: var(--node-hover); }
+  h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.3; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .toc { background: var(--panel); border-radius: 12px; padding: 14px 18px; margin: 0 0 28px; font-size: 15px; }
+  .toc b { display: block; margin-bottom: 6px; }
+  .toc a { color: var(--text); text-decoration: none; margin-right: 14px; white-space: nowrap; }
+  .toc a:hover { color: var(--accent); }
+  h2 { font-size: 21px; margin: 32px 0 12px; padding-left: 10px; border-left: 4px solid var(--accent); }
+  h2 .later { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+  section { background: var(--panel); border-radius: 12px; padding: 16px 20px 6px; margin: 0 0 14px; scroll-margin-top: 12px; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 8px; }
+  h3 { font-size: 17px; margin: 0; }
+  h3 .id { color: var(--accent); margin-right: 6px; }
+  a.open { margin-left: auto; font-size: 13px; padding: 3px 10px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 4px 0; font-size: 15.5px; }
+  li ul { margin: 4px 0 6px; }
+  .st { font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1.5px solid currentColor; white-space: nowrap; }
+  .st.none { color: var(--bad); } .st.table { color: var(--warn); } .st.part { color: var(--node-border); } .st.good { color: var(--accent); }
+  h2 .st { vertical-align: middle; margin-left: 8px; }
+  p.now { font-size: 14.5px; margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; background: var(--node); }
+  p.now code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92em; }
+  table.sum { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.sum td, table.sum th { padding: 5px 8px; border-bottom: 1px solid color-mix(in srgb, var(--muted) 30%, transparent); text-align: left; }
+  table.sum th { color: var(--muted); font-weight: 600; }
+  .sumbox { background: var(--panel); border-radius: 12px; padding: 14px 18px; margin: 0 0 28px; overflow-x: auto; }
+  .sumbox p { margin: 10px 0 0; font-size: 14.5px; }
+  .note { color: var(--muted); font-size: 14.5px; margin-top: 28px; }
+  @media (max-width: 600px) { a.open { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a href="index.html">← Sơ đồ tổng</a>
+    <a href="tron-vong-doi.html">Trọn vòng đời</a>
+    <a href="trinh-bay-vong-doi.html">Kịch bản trình bày</a>
+  </nav>
+  <h1>Các chức năng phải hiện thực</h1>
+  <p class="sub">Rút ra từ 15 sơ đồ vòng đời, theo thứ tự của kịch bản trình bày. Mỗi nhóm có mã để tiện tham chiếu; nút "Sơ đồ" mở sơ đồ tương ứng. Nhóm D4 phần lớn để sau MVP.</p>
+  <div class="sumbox">
+    <b>Tiến độ hiện thực</b> <span style="color:var(--muted);font-size:14px">(đối chiếu BE nhánh <code>refactor/gom-6-module</code> = develop + gom module, FE nhánh <code>feature/fe13-bao-cao-doi-soat</code>; ngày 26/10/2026)</span>
+    <table class="sum">
+      <tr><th>Mã</th><th>Chức năng</th><th>Mức</th></tr>
+      <tr><td>A1</td><td>Đề nghị nhập</td><td><span class="st table">Mới có bảng / mock · 5%</span></td></tr>
+      <tr><td>A2</td><td>Phiếu nhận</td><td><span class="st part">Một phần · 20%</span></td></tr>
+      <tr><td>B1</td><td>Sản phẩm / SKU</td><td><span class="st part">Một phần · 40%</span></td></tr>
+      <tr><td>B2</td><td>Tồn kho (không lưu trạng thái)</td><td><span class="st part">Một phần · 45%</span></td></tr>
+      <tr><td>B3</td><td>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về</td><td><span class="st part">Một phần · 25%</span></td></tr>
+      <tr><td>B4</td><td>Phiếu trả NCC</td><td><span class="st none">Chưa có · 0%</span></td></tr>
+      <tr><td>C1</td><td>Gian hàng</td><td><span class="st table">Mới có bảng / mock · 15%</span></td></tr>
+      <tr><td>C2</td><td>Listing</td><td><span class="st table">Mới có bảng / mock · 10%</span></td></tr>
+      <tr><td>D1</td><td>Đơn bán</td><td><span class="st table">Mới có bảng / mock · 15%</span></td></tr>
+      <tr><td>D2</td><td>Kiện</td><td><span class="st none">Chưa có · 5%</span></td></tr>
+      <tr><td>D3</td><td>Yêu cầu trả</td><td><span class="st none">Chưa có · 0%</span></td></tr>
+      <tr><td>D4.1</td><td>Sổ tiền và lãi theo đơn</td><td><span class="st part">Một phần · 30%</span></td></tr>
+      <tr><td>D4.2</td><td>Trạng thái thanh toán của đơn</td><td><span class="st table">Mới có bảng / mock · 10%</span></td></tr>
+      <tr><td>D4.3</td><td>Đối soát</td><td><span class="st part">Một phần · 35%</span></td></tr>
+      <tr><td>D4.4</td><td>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, ngưỡng lệch</td><td><span class="st none">Chưa có · 0%</span></td></tr>
+      <tr><td>E</td><td>Nền tảng dùng chung</td><td><span class="st part">Một phần · 35%</span></td></tr>
+    </table>
+    <p><b>Nhận xét chung:</b> BE đang hiện thực theo mô hình cũ (Documents/21): đơn một enum, trừ tồn theo đơn, phiếu kho không duyệt, không có kiện. Phần lớn trạng thái trong sơ đồ vòng đời chưa có trong schema. Ba router <code>sales</code>, <code>channel</code> và <code>fulfillment</code> còn rỗng, nên các trang FE đơn, gian hàng, listing và lô nhặt chỉ chạy trên mock. Phần đã chạy thật: catalog, tồn kho và phiếu kho đơn giản, tài chính chứng từ, cổng thanh toán, đối soát TikTok, báo cáo, phân quyền và nhân viên.</p>
+    <p>Phần trăm là ước lượng theo số ý trong danh sách đã có code chạy được (BE có route hoặc service), không tính mock FE.</p>
+  </div>
+
+
+  <div class="toc">
+    <b>Nhóm</b>
+    <a href="#a">A. Nhập hàng</a>
+    <a href="#b">B. Sản phẩm và kho</a>
+    <a href="#c">C. Lên sàn</a>
+    <a href="#d">D. Bán, giao, trả</a>
+    <a href="#d4">D4. Tiền</a>
+    <a href="#e">E. Nền tảng dùng chung</a>
+  </div>
+
+  <h2 id="a">A. Nhập hàng</h2>
+
+  <section>
+    <div class="head"><h3><span class="id">A1</span>Đề nghị nhập</h3><span class="st table">Mới có bảng / mock · 5%</span><a class="open" href="de-nghi-nhap.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> BE chỉ có bảng <code>purchasing.suppliers</code>, <code>purchase_orders</code>, <code>purchase_order_lines</code>. Trạng thái <code>draft → pending_approval → approved → receiving → received / cancelled</code> chưa có <code>changes_requested</code>, <code>ordered</code>, <code>partially_received</code>, <code>closed_short</code>, cũng chưa có số đóng thiếu. Chưa có service, route hay trang FE.</p>
+    <ul>
+      <li>Lập, sửa và xoá đề nghị nháp. Mỗi đề nghị chỉ có một NCC, gồm nhiều dòng SKU, mỗi dòng có số lượng và giá nhập. Dòng có thể là sản phẩm mới.</li>
+      <li>Gửi duyệt, rút lại, gửi lại sau khi bị trả về.</li>
+      <li>CEO duyệt, trả về kèm lý do, hoặc từ chối.
+        <ul>
+          <li>CEO được loại từng dòng nhưng phải còn ít nhất một dòng.</li>
+          <li>Người duyệt phải khác người lập.</li>
+        </ul>
+      </li>
+      <li>Duyệt xong thì chốt giá và tự sinh SKU cho các dòng sản phẩm mới.</li>
+      <li>Đánh dấu đã đặt NCC: tăng số "đang về".</li>
+      <li>Huỷ theo quyền:
+        <ul>
+          <li>Người lập huỷ được khi đề nghị ở nháp, cần sửa hoặc chờ duyệt.</li>
+          <li>Từ khi đã duyệt thì chỉ CEO huỷ, kèm lý do.</li>
+          <li>Bị chặn nếu đã có phiếu nhận.</li>
+        </ul>
+      </li>
+      <li>CEO đóng thiếu phần còn chờ. Bị chặn nếu còn phiếu Đang kiểm.</li>
+      <li>Tính theo dòng: còn chờ = đặt − nhận − đóng thiếu. Tự chuyển sang nhận một phần hoặc nhận xong.</li>
+      <li>Hiện cờ "NCC giao thiếu", suy ra từ các phiếu nhận.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">A2</span>Phiếu nhận</h3><span class="st part">Một phần · 20%</span><a class="open" href="phieu-nhan.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập loại <code>purchase</code> gắn đơn mua; ghi sổ làm tăng tồn và tính lại giá vốn bình quân (<code>inventory/service/posting.ts</code>). Chưa có: trạng thái đang kiểm / khớp / giao thiếu; số báo giao, lỗi, trả tại chỗ; ảnh đính kèm; tự sinh phiếu trả NCC; quy tắc người thứ hai; nhắc việc; báo cáo theo NCC.</p>
+    <ul>
+      <li>Lập phiếu khi hàng tới, gắn với đề nghị.</li>
+      <li>Chọn cách giao: người giao đứng chờ, hoặc người giao đã đi (ký theo số thùng, kiểm trong 24 giờ).</li>
+      <li>Nhập từng dòng: số báo giao, số nhận đạt, số lỗi giữ lại, số trả tại chỗ, lý do. Tự tính số thiếu.</li>
+      <li>Đính kèm ảnh phiếu giao, biên bản, ảnh hoặc video mở thùng.</li>
+      <li>Ghi sổ trong một giao dịch:
+        <ul>
+          <li>Tồn thực tăng, còn chờ giảm, tính lại giá vốn bình quân.</li>
+          <li>Lỗi giữ lại vào ngăn chờ xử lý và tự sinh phiếu trả NCC ở trạng thái nháp.</li>
+          <li>Kiểm tra nhận + lỗi ≤ còn chờ, có khoá dòng.</li>
+          <li>Người ghi sổ phải khác người lập đề nghị.</li>
+        </ul>
+      </li>
+      <li>Kết quả ghi sổ: Khớp hoặc Giao thiếu. Ghi kết quả giao thiếu (giao bù, đóng thiếu, NCC nhận sai). Tự sang Đã xử lý khi đề nghị nhận đủ hoặc đã đóng thiếu.</li>
+      <li>Huỷ phiếu lập nhầm.</li>
+      <li>Nhắc việc: phiếu đang kiểm quá 24 giờ, phiếu giao thiếu quá 7 ngày.</li>
+      <li>Báo cáo theo NCC: số lần giao thiếu, tỉ lệ hàng lỗi.</li>
+    </ul>
+  </section>
+
+  <h2 id="b">B. Sản phẩm và kho</h2>
+
+  <section>
+    <div class="head"><h3><span class="id">B1</span>Sản phẩm / SKU</h3><span class="st part">Một phần · 40%</span><a class="open" href="san-pham.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có (BE và FE): CRUD danh mục, thuộc tính, sản phẩm, biến thể; tự cấp SKU; lưu trữ bằng <code>archived_at</code>; trang <code>catalog</code>. Chưa có: trạng thái kinh doanh Tạm ngừng / Ngừng nhập, điều kiện lưu trữ theo tồn và chứng từ, ba lớp nhãn, nhãn tổng hợp của cha, ẩn listing khi tạm ngừng.</p>
+    <ul>
+      <li>Tạo sản phẩm cha và SKU (tối đa 2 trục phân loại). Tạo tay hoặc tự sinh từ đề nghị nhập.</li>
+      <li>Đổi trạng thái kinh doanh: Kinh doanh, Tạm ngừng, Ngừng nhập, Lưu trữ, Khôi phục.
+        <ul>
+          <li>Thao tác trên cha áp cho mọi SKU con.</li>
+          <li>Lưu trữ chỉ được khi tồn, đang về và chờ xử lý đều bằng 0, và không còn chứng từ mở.</li>
+        </ul>
+      </li>
+      <li>Tạm ngừng thì tự ẩn listing đang hiển thị; bỏ tạm ngừng thì hiện lại.</li>
+      <li>Ba lớp nhãn: độ hoàn thiện, trạng thái kinh doanh, hiện diện trên sàn. Nhãn của cha suy ra từ con (ví dụ "Đang bán 4/6").</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">B2</span>Tồn kho (không lưu trạng thái)</h3><span class="st part">Một phần · 45%</span><a class="open" href="ton-kho.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có: <code>stock_levels</code> (tồn thực, đang giữ, giá vốn bình quân), khả dụng = thực − giữ; thẻ kho chỉ thêm <code>stock_moves</code>; ràng buộc tồn ≥ 0 và giữ ≤ thực; giữ hàng theo đơn; ngưỡng tồn kèm cảnh báo; trang Tồn kho FE. Chưa có: tạm khoá, đang về, chờ xử lý, đang thiếu; giữ theo kiện; chia hàng cho kiện thiếu; lấy lại phần giữ; cờ Tồn âm; gợi ý nhập lại đưa vào đề nghị nháp (hiện chỉ cảnh báo).</p>
+    <ul>
+      <li>Lưu và tính các số theo SKU: tồn thực, đang giữ, tạm khoá, khả dụng, đang về, chờ xử lý, đang thiếu.</li>
+      <li>Thẻ kho: mỗi biến động là một dòng gắn với chứng từ gốc.</li>
+      <li>Kiểm bất biến:
+        <ul>
+          <li>Tồn thực ≥ 0 và đang giữ ≤ tồn thực.</li>
+          <li>Vi phạm thì từ chối, trừ bàn giao bắt buộc theo sàn và kiểm kê CEO đã duyệt; hai trường hợp này gắn cờ Tồn âm.</li>
+        </ul>
+      </li>
+      <li>Giữ hàng nguyên kiện.</li>
+      <li>Khi khả dụng tăng: chia hàng cho các kiện Thiếu hàng trước, rồi mới đẩy tồn lên sàn.</li>
+      <li>Khi tồn thực tụt dưới số đang giữ: lấy lại phần giữ theo thứ tự ưu tiên (đơn chưa thanh toán trước, giữ sau cùng trước).</li>
+      <li>Nhãn suy ra: Còn hàng, Sắp hết, Hết hàng, Đang về N, Thiếu N, Lệch tồn, Tồn âm.</li>
+      <li>Gợi ý nhập lại khi khả dụng + đang về − đang thiếu ≤ ngưỡng: đưa vào đề nghị nháp, không tự gửi duyệt.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">B3</span>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về</h3><span class="st part">Một phần · 25%</span><a class="open" href="phieu-kho.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập và phiếu xuất tay, trạng thái <code>draft → done / cancelled</code>; nhập hoàn cho đơn giao thất bại (<code>delivery_return</code>); FE có trang phiếu và hộp thoại nhập hoàn. Chưa có: bước chờ duyệt với tạm khoá, kiểm kê Δ, chuyển chờ xử lý, chia bán lại / hỏng / trả NCC, cờ khiếu nại, việc mở kiện.</p>
+    <ul>
+      <li>Lập nháp, gửi duyệt, CEO duyệt hoặc từ chối. Phiếu giảm làm tạm khoá phần hàng trong lúc chờ duyệt.</li>
+      <li>Kiểm kê: chọn khu vực đếm (tồn thực hoặc chờ xử lý). Δ = số đếm − tồn sổ lúc đếm. Có thể làm tăng hoặc giảm.</li>
+      <li>Kiểm hàng về:
+        <ul>
+          <li>Tự sinh khi kiện đã hoàn về kho hoặc khi yêu cầu trả đã nhận hàng.</li>
+          <li>Chia từng dòng thành bán lại, hỏng, trả NCC; phần thiếu bật cờ khiếu nại.</li>
+          <li>Không có phần thiếu thì ghi sổ thẳng; có phần thiếu thì cần người thứ hai duyệt.</li>
+          <li>Sai mẫu ghi theo SKU thực nhận.</li>
+        </ul>
+      </li>
+      <li>Sinh phiếu tiếp theo: hàng hỏng sinh phiếu xuất huỷ, hàng trả NCC sinh phiếu trả NCC.</li>
+      <li>Từ chối phiếu xuất huỷ hàng ở chờ xử lý: bắt buộc chọn nhập lại tồn hoặc trả NCC.</li>
+      <li>Kiểm kê thấy kiện đóng thiếu món: tạo việc mở kiện.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">B4</span>Phiếu trả NCC</h3><span class="st none">Chưa có · 0%</span><a class="open" href="phieu-tra-ncc.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Chưa có bảng, service hay trang nào.</p>
+    <ul>
+      <li>Nguồn: tự sinh từ phiếu nhận hoặc từ kiểm hàng về, hoặc lập tay cho hàng lỗi trên kệ hay lúc nhặt.</li>
+      <li>Gửi duyệt, CEO trả về hoặc duyệt và gửi. Gửi xong thì số chờ xử lý giảm.</li>
+      <li>Ghi kết quả với NCC; người ghi phải khác người gửi:
+        <ul>
+          <li>Hoàn tiền: bắt buộc ghi số tiền, sinh dòng tiền vào.</li>
+          <li>Bù hàng: lập đề nghị nhập mới.</li>
+          <li>NCC không nhận: hàng về lại chờ xử lý.</li>
+        </ul>
+      </li>
+      <li>CEO huỷ: bắt buộc chọn nhập lại tồn hoặc xuất huỷ.</li>
+      <li>Nhắc khi phiếu đã gửi quá 14 ngày chưa có kết quả.</li>
+    </ul>
+  </section>
+
+  <h2 id="c">C. Lên sàn</h2>
+
+  <section>
+    <div class="head"><h3><span class="id">C1</span>Gian hàng</h3><span class="st table">Mới có bảng / mock · 15%</span><a class="open" href="gian-hang.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> BE có bảng <code>channel.shops</code> với trạng thái <code>connected / expiring / deauthorized / disconnected</code> (khác bộ trạng thái trong sơ đồ), <code>raw_orders</code>, <code>webhook_events</code>, nhưng router <code>channel</code> còn rỗng. FE có danh sách gian hàng và trang OAuth, đang chạy trên mock.</p>
+    <ul>
+      <li>Kết nối sàn qua OAuth.</li>
+      <li>Lần đầu kết nối: ghép listing có sẵn, kiểm kê đầu kỳ, đặt mốc kéo đơn.</li>
+      <li>Phát hiện token hết hạn thì chuyển sang Cần kết nối lại. Việc chưa đẩy được nằm trong hàng chờ, kết nối lại thì chạy tiếp.</li>
+      <li>Ngắt kết nối:
+        <ul>
+          <li>Hỏi có đặt tồn trên sàn về 0 không.</li>
+          <li>Gỡ mọi listing và gắn cờ cho đơn đang mở.</li>
+          <li>Admin chuyển tay các đơn đó; khi chuyển sang đã giao, hoàn hoặc mất thì cần người thứ hai xác nhận.</li>
+        </ul>
+      </li>
+      <li>Kết nối lại cùng shop: dùng lại bản ghi cũ, kéo đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá.</li>
+      <li>Kéo đơn định kỳ.</li>
+      <li>Quản lý cấu hình phí theo từng gian hàng (xem nhóm D4).</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">C2</span>Listing</h3><span class="st table">Mới có bảng / mock · 10%</span><a class="open" href="listing.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> BE có bảng <code>channel_listings</code> và <code>pricing</code> nhưng chưa có trạng thái listing, việc đẩy hay route nào (router <code>pricing</code> rỗng). FE có trang listing, hộp thoại ghép listing và bảng giá, chạy trên mock.</p>
+    <ul>
+      <li>Đẩy SKU lên sàn bằng việc nền. Lỗi tạm thì tự thử lại 5 lần; quá 30 phút thì báo lỗi đẩy.</li>
+      <li>Nhận kết quả từ sàn: đang chờ duyệt, bán ngay, từ chối kèm lý do, khoá, gỡ khoá.</li>
+      <li>Sửa nội dung rồi đẩy lại. Sửa trường chung của sản phẩm cha thì các listing cùng cha có thể quay về chờ duyệt.</li>
+      <li>Ẩn hoặc hiện theo trạng thái của SKU. Nếu sàn không cho ẩn riêng một phân loại thì đẩy tồn bằng 0.</li>
+      <li>Gỡ listing. Ghép listing có sẵn trên sàn thì tạo thẳng ở trạng thái live.</li>
+      <li>Đồng bộ tồn và giá là trường riêng, mỗi thứ có trạng thái Đã đồng bộ, Chờ hoặc Lỗi.</li>
+      <li>Tính giá theo tổng phí % và thuế.</li>
+      <li>Khi có phiên bản phí hoặc thuế mới: đưa giá mới vào danh sách chờ xác nhận, gắn cờ Dưới đáy nếu có.</li>
+    </ul>
+  </section>
+
+  <h2 id="d">D. Bán, giao, trả</h2>
+
+  <section>
+    <div class="head"><h3><span class="id">D1</span>Đơn bán</h3><span class="st table">Mới có bảng / mock · 15%</span><a class="open" href="don-ban-full.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> BE có bảng <code>sales.orders</code> và lịch sử chuyển trạng thái, nhưng dùng một enum 9 trạng thái (<code>pending_confirmation … delivered / delivery_failed / cancelled</code>) thay cho 4 trạng thái kèm cờ như sơ đồ; có cờ <code>is_short_stock</code>. Router <code>sales</code> rỗng. FE có danh sách, chi tiết và tạo đơn, chạy trên mock.</p>
+    <ul>
+      <li>Kéo đơn và cập nhật từ sàn. Đơn về muộn có thể vào thẳng processing, completed hoặc cancelled.</li>
+      <li>Lưu 4 trạng thái: unpaid, processing, completed, cancelled.</li>
+      <li>Chuyển sang processing khi đã thanh toán (hoặc COD đã được xác nhận) và hết thời gian khách được huỷ.</li>
+      <li>Tự hoàn tất khi mọi kiện đã dừng, hết hạn trả, không còn yêu cầu trả mở và COD tự giao đã xác nhận. Ghi kết quả: Giao đủ, Giao một phần hoặc Không giao được.</li>
+      <li>Huỷ đơn:
+        <ul>
+          <li>Chỉ huỷ được khi chưa có kiện nào bàn giao.</li>
+          <li>Còn kiện đã đóng gói thì gắn cờ Đang huỷ cho tới khi mở xong.</li>
+        </ul>
+      </li>
+      <li>Sàn huỷ khi đã có kiện bàn giao: kiện chạy tiếp theo sàn, đơn gắn cờ Sàn đã huỷ.</li>
+      <li>Trạng thái hiển thị suy từ kiện, kèm nhãn x/y kiện đã giao.</li>
+      <li>Các cờ: Cần xử lý, Chưa ghép SKU, Sắp trễ hạn, Có yêu cầu trả, Lệch COD…</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">D2</span>Kiện</h3><span class="st none">Chưa có · 5%</span><a class="open" href="kien-full.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Chưa có thực thể Kiện. Hiện có lô nhặt hàng (<code>pick_batches</code>, router rỗng; FE chạy trên mock) và phiếu xuất theo đơn (<code>stock_issues</code> loại <code>order</code>), tức trừ tồn theo đơn chứ không theo kiện.</p>
+    <ul>
+      <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Đã giữ hàng; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện.</li>
+      <li>Quét đóng gói đủ món, báo sàn, in và dán vận đơn.</li>
+      <li>Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): trừ tồn đúng một lần. Đảo bàn giao cần CEO duyệt.</li>
+      <li>Cập nhật vận chuyển từ sàn: đã giao, thất bại, giao lại, hoàn, quét nhận hoàn, mất, tìm thấy.
+        <ul>
+          <li>Chỉ áp những chuyển có trong bảng chuyển trạng thái.</li>
+          <li>Gặp chuyển nhảy cóc thì bù tồn một lần.</li>
+        </ul>
+      </li>
+      <li>Mở kiện để sửa, huỷ, huỷ dòng hoặc chia lại. Có cờ Chờ mở kiện.</li>
+      <li>Tự giao: giao xong cần xác nhận COD; thất lạc phải do người khác người giao xác nhận.</li>
+      <li>Đánh dấu thất lạc bằng tay: cần mã khiếu nại và người thứ hai.</li>
+      <li>Kiện về kho thì sinh phiếu kiểm hàng về.</li>
+      <li>Ghi sổ tiền theo kiện:
+        <ul>
+          <li>Đã giao: doanh thu, phí, thuế, giá vốn theo số ước tính.</li>
+          <li>Hoàn: phí khi hoàn.</li>
+          <li>Thất lạc: tiền bồi thường.</li>
+        </ul>
+      </li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">D3</span>Yêu cầu trả</h3><span class="st none">Chưa có · 0%</span><a class="open" href="yeu-cau-tra.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Chưa có yêu cầu trả. Chỉ có nhập hoàn cho đơn giao thất bại (xem B3).</p>
+    <ul>
+      <li>Nhận yêu cầu từ sàn, gắn với dòng đơn và kiện. Hỗ trợ trả một phần.</li>
+      <li>Chấp nhận, từ chối, hoặc chỉ hoàn tiền (khách giữ hàng).</li>
+      <li>Ghi nhận khi sàn xử cho khách.</li>
+      <li>Kho quét nhận hàng trả. Kiện không khớp yêu cầu nào thì vào chờ xử lý kèm cờ.</li>
+      <li>Đóng yêu cầu khi kiểm hàng về đã ghi sổ, hoặc khi khách không gửi hàng.</li>
+      <li>Ghi tiền hoàn cho khách, điều chỉnh giá vốn phần hàng trả, phí khi hoàn.</li>
+    </ul>
+  </section>
+
+  <h2 id="d4">D4. Tiền <span class="later">phần lớn sau MVP (mục 10 file 25)</span></h2>
+
+  <section>
+    <div class="head"><h3><span class="id">D4.1</span>Sổ tiền và lãi theo đơn</h3><span class="st part">Một phần · 30%</span><a class="open" href="dong-tien.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có (BE và FE): hoá đơn bán, phiếu thu, phiếu chi (<code>draft / posted / reversed</code>), hoàn tiền, xác nhận COD, tiền chưa khớp, báo cáo tổng quan / theo ngày / xuất file. Đây là mô hình chứng từ, chưa phải sổ dòng ước tính / thực tế với dòng điều chỉnh; chưa có lãi theo đơn, cảnh báo thuế, chứng từ kiểu MISA, dự báo dòng tiền.</p>
+    <ul>
+      <li>Sổ tiền:
+        <ul>
+          <li>Mỗi khoản là một dòng, có cờ ước tính hoặc thực tế.</li>
+          <li>Ghi gộp, không ghi thẳng số thực nhận.</li>
+          <li>Sai thì thêm dòng điều chỉnh, không sửa dòng cũ.</li>
+        </ul>
+      </li>
+      <li>Lãi theo đơn: thực nhận, lãi gộp (chỉ tính phần đã giao), lãi đóng góp sau khi chia chi phí ads.</li>
+      <li>Thuế:
+        <ul>
+          <li>Cảnh báo khi doanh thu luỹ kế sắp vượt 500 triệu hoặc 3 tỷ.</li>
+          <li>Cờ Lệch thuế khi sàn trừ thuế khác số app tính.</li>
+        </ul>
+      </li>
+      <li>Xuất chứng từ kiểu MISA. Dự báo tiền sẽ về và tiền sẽ ra.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">D4.2</span>Trạng thái thanh toán của đơn</h3><span class="st table">Mới có bảng / mock · 10%</span><a class="open" href="thanh-toan.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Có <code>payment.order_payments</code>, nhưng trạng thái là thanh toán qua cổng / COD (<code>unpaid, paid, cod_pending, cod_collected, not_collected</code>), không phải trạng thái quyết toán sàn <code>none → pending → settled / mismatch → resolved</code>.</p>
+    <ul>
+      <li>Các trạng thái none, pending, settled, mismatch, resolved, tách khỏi trạng thái đơn.</li>
+      <li>Có ngưỡng lệch. Có xử lý điều chỉnh muộn và trường hợp đơn đã huỷ mà sàn vẫn thu tiền.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">D4.3</span>Đối soát</h3><span class="st part">Một phần · 35%</span><a class="open" href="doi-soat.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có: nhận bảng kê TikTok (<code>settlement-ingest.ts</code>), khớp từng dòng với đơn, lý do lệch, bỏ trùng theo mã giao dịch, route xem bảng kê và nhập thử (<code>/settlements/dev/import</code>), trang Đối soát FE. Chưa có: việc nền kéo theo mốc, admin chốt lệch / CEO duyệt, khớp rút tiền với sao kê, so số dư ví.</p>
+    <ul>
+      <li>Việc nền kéo quyết toán từ mốc cuối, bằng API hoặc file khi gian hàng đã ngắt.</li>
+      <li>Bỏ trùng; ghi dòng thực tế thay dòng ước tính.</li>
+      <li>Gom danh sách đơn lệch.</li>
+      <li>Admin chốt lệch; lệch vượt ngưỡng chốt cần CEO duyệt.</li>
+      <li>Khớp các lần rút tiền với sao kê; so số dư ví, lệch thì bật cờ.</li>
+      <li>Chạy lại an toàn: mốc chỉ tiến khi cả lô ghi xong.</li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="head"><h3><span class="id">D4.4</span>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, ngưỡng lệch</h3><span class="st none">Chưa có · 0%</span><a class="open" href="phien-ban-cau-hinh.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Chưa có phiên bản cấu hình phí hay thuế.</p>
+    <ul>
+      <li>Soạn, chạy thử không ghi dữ liệu, duyệt, chờ hiệu lực, tự kích hoạt đúng ngày, hết hiệu lực, huỷ.</li>
+      <li>Có bản sửa lỗi và ghi điều chỉnh hồi tố.</li>
+      <li>Chọn phiên bản theo ngày kiện giao; mỗi dòng sổ lưu mã phiên bản đã dùng.</li>
+    </ul>
+  </section>
+
+  <h2 id="e">E. Nền tảng dùng chung <span class="st part">Một phần · 35%</span></h2>
+
+  <section>
+    <p class="now"><b>Hiện trạng:</b> Có phân quyền theo vai tự định nghĩa (<code>access</code>), nhật ký <code>audit_logs</code>, lịch sử trạng thái đơn, outbox và Kafka cho việc nền, việc nền của payment / report / staff, kênh thông báo SSE, module files. Chưa có: bảng chuyển trạng thái dùng chung cho mọi đối tượng, quy tắc người thứ hai, việc nền kéo đơn / đẩy listing / kéo quyết toán, nhắc việc theo hạn.</p>
+    <ul>
+      <li><b>Máy trạng thái:</b> một bảng chuyển trạng thái cho mỗi đối tượng. Mỗi lần chuyển đều kiểm điều kiện và ghi lịch sử: ai, lúc nào, từ trạng thái nào sang trạng thái nào, lý do.</li>
+      <li><b>Phân quyền</b> theo vai Nhân viên, Kho, Mua hàng, Admin, CEO.</li>
+      <li><b>Quy tắc người thứ hai:</b> người duyệt phải khác người lập. Áp cho duyệt nhập, ghi sổ, xác nhận thất lạc, chốt lệch, duyệt phiên bản.</li>
+      <li><b>Việc nền:</b> đẩy listing, đồng bộ tồn và giá, kéo đơn, kéo quyết toán, kích hoạt phiên bản. Có thử lại và chống trùng.</li>
+      <li><b>Nhắc việc:</b> phiếu đang kiểm quá 24 giờ, giao thiếu quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày, đơn sắp trễ hạn.</li>
+      <li><b>Lưu chứng từ đính kèm:</b> ảnh, video, biên bản.</li>
+    </ul>
+  </section>
+
+  <p class="note">Danh sách chỉ suy từ nội dung các sơ đồ, chưa đối chiếu với code hiện có. Nếu cần ưu tiên: làm A, B, C, D1–D3 và E trước, D4 sau.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trình bày sơ đồ vòng đời</title>
+<style>
+  :root {
+    --bg: #0f1420; --panel: #161d2c; --text: #dbe4f3; --muted: #8796ad;
+    --node: #1c2740; --node-border: #4a78d6; --node-hover: #26365a; --accent: #7fd1a8;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f6f8fc; --panel: #ffffff; --text: #1d2738; --muted: #5d6b82;
+      --node: #eaf1ff; --node-border: #2f63c9; --node-hover: #d5e3ff; --accent: #1f8a5b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.65; }
+  main { max-width: 820px; margin: 0 auto; padding: 24px 16px 64px; }
+  nav.top { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+  nav.top a, a.open { padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text);
+    text-decoration: none; background: var(--node); border: 1.5px solid var(--node-border); }
+  nav.top a:hover, nav.top a:focus, a.open:hover, a.open:focus { background: var(--node-hover); }
+  h1 { font-size: 26px; margin: 0 0 8px; line-height: 1.3; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .toc { background: var(--panel); border-radius: 12px; padding: 14px 18px; margin: 0 0 28px; }
+  .toc b { display: block; margin-bottom: 6px; }
+  .toc ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 28px; font-size: 15px; }
+  .toc a { color: var(--text); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .toc span { color: var(--muted); font-size: 13px; }
+  section { background: var(--panel); border-radius: 12px; padding: 18px 20px 8px; margin: 0 0 18px; scroll-margin-top: 12px; }
+  .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin: 0 0 10px; }
+  h2 { font-size: 19px; margin: 0; padding-left: 10px; border-left: 4px solid var(--accent); line-height: 1.35; }
+  .time { color: var(--muted); font-size: 13px; }
+  a.open { margin-left: auto; font-size: 13px; padding: 4px 10px; }
+  p, li { font-size: 16px; }
+  p { margin: 0 0 12px; }
+  ul, ol { margin: 0 0 12px; padding-left: 24px; }
+  li { margin: 4px 0; }
+  .cue { color: var(--muted); font-size: 14px; font-style: italic; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.88em; padding: 1px 6px; border-radius: 4px;
+    background: var(--node); border: 1px solid var(--node-border); white-space: nowrap; }
+  strong { color: var(--accent); }
+  @media (max-width: 600px) { .toc ol { columns: 1; } a.open { margin-left: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <nav class="top">
+    <a href="index.html">← Sơ đồ tổng</a>
+    <a href="tron-vong-doi.html">Trọn vòng đời</a>
+    <a href="chuc-nang-vong-doi.html">Chức năng phải hiện thực</a>
+  </nav>
+  <h1>Kịch bản trình bày toàn bộ sơ đồ vòng đời</h1>
+  <p class="sub">Lời nói cho sơ đồ tổng và 15 sơ đồ con, đi theo đường hàng rồi đường tiền. Tổng khoảng 25–30 phút. Dòng in nghiêng là gợi ý thao tác, không đọc lên. Bấm "Mở sơ đồ" ở mỗi phần để mở đúng sơ đồ đang nói.</p>
+
+  <div class="toc">
+    <b>Thứ tự trình bày</b>
+    <ol>
+      <li><a href="#tong">Sơ đồ tổng</a> <span>3'</span></li>
+      <li><a href="#de-nghi-nhap">Đề nghị nhập</a> <span>2'</span></li>
+      <li><a href="#phieu-nhan">Phiếu nhận</a> <span>2'</span></li>
+      <li><a href="#san-pham">Sản phẩm</a> <span>1'30</span></li>
+      <li><a href="#ton-kho">Tồn kho</a> <span>2'30</span></li>
+      <li><a href="#phieu-kho">Phiếu kho</a> <span>1'30</span></li>
+      <li><a href="#phieu-tra-ncc">Phiếu trả NCC</a> <span>1'30</span></li>
+      <li><a href="#gian-hang">Gian hàng</a> <span>1'30</span></li>
+      <li><a href="#listing">Listing</a> <span>2'</span></li>
+      <li><a href="#don-ban">Đơn bán</a> <span>2'</span></li>
+      <li><a href="#kien">Kiện</a> <span>2'30</span></li>
+      <li><a href="#yeu-cau-tra">Yêu cầu trả</a> <span>1'30</span></li>
+      <li><a href="#dong-tien">Dòng tiền</a> <span>2'</span></li>
+      <li><a href="#thanh-toan">Thanh toán</a> <span>1'30</span></li>
+      <li><a href="#doi-soat">Đối soát</a> <span>1'30</span></li>
+      <li><a href="#phien-ban">Phiên bản cấu hình</a> <span>1'30</span></li>
+      <li><a href="#ket">Kết</a> <span>1'</span></li>
+    </ol>
+  </div>
+
+  <section id="tong">
+    <div class="head"><h2>1. Sơ đồ tổng</h2><span class="time">khoảng 3 phút</span><a class="open" href="index.html">Mở sơ đồ</a></div>
+    <p class="cue">Mở trang tổng, chỉ vào khối TỒN viền xanh ở giữa phía trên.</p>
+    <p>"Đây là bản đồ của cả hệ thống. Mỗi khối là một đối tượng có vòng đời riêng, bấm vào khối nào thì mở sơ đồ chi tiết của khối đó. Mũi tên liền là luồng hàng hoặc luồng tiền; mũi tên nét đứt là ràng buộc, không phải hàng đi qua.</p>
+    <p>Muốn đọc sơ đồ này, chỉ cần nhớ một câu: <strong>mọi luồng hàng đều đi qua TỒN</strong>. Tồn là con số theo từng SKU, không phải một trạng thái.</p>
+    <ul>
+      <li><b>Hàng vào:</b> đề nghị nhập được duyệt, nhà cung cấp giao, phiếu nhận ghi sổ thì tồn tăng. Đề nghị có dòng sản phẩm mới thì sinh luôn sản phẩm.</li>
+      <li><b>Lên sàn:</b> sản phẩm có listing; tồn khả dụng và giá được đẩy lên sàn qua gian hàng.</li>
+      <li><b>Hàng ra:</b> gian hàng kéo đơn về, đơn lập kiện, kiện bàn giao thì tồn giảm. Khả dụng giảm tới ngưỡng thì hệ thống gợi ý nhập lại, quay về đề nghị nhập. Đó là vòng khép kín.</li>
+      <li><b>Hàng quay về:</b> kiện hoàn và yêu cầu trả đi qua kiểm hàng về rồi trở lại tồn. Hàng lỗi phát hiện sau khi nhận thì sang phiếu trả nhà cung cấp.</li>
+      <li><b>Điều chỉnh:</b> phiếu kho lo kiểm kê, xuất huỷ, chuyển hàng sang chờ xử lý.</li>
+    </ul>
+    <p>Phần dưới là <strong>đường tiền, chạy song song với đường hàng</strong>. Kiện giao hoặc hoàn thì ghi khoản vào dòng tiền. Thanh toán là trạng thái tiền của từng đơn. Đối soát kéo quyết toán của sàn về để khớp. Phiên bản cấu hình giữ các mức phí và thuế dùng để tính số ước tính.</p>
+    <p>Tôi sẽ đi lần lượt theo đúng hướng đó: nhập hàng, kho, lên sàn, bán và giao, hàng quay về, rồi tới tiền."</p>
+  </section>
+
+  <section id="de-nghi-nhap">
+    <div class="head"><h2>2. Đề nghị nhập</h2><span class="time">khoảng 2 phút</span><a class="open" href="de-nghi-nhap.html">Mở sơ đồ</a></div>
+    <p>"Đề nghị nhập là điểm bắt đầu của hàng. Mỗi đề nghị chỉ gắn với một nhà cung cấp.</p>
+    <p>Đường chính đi qua năm trạng thái: <code>draft</code> là nháp, gửi đi thì sang <code>pending_approval</code>, bị khoá sửa và chờ CEO. CEO duyệt thì sang <code>approved</code>: giá nhập được chốt, SKU mới được sinh ra. Đặt hàng với nhà cung cấp thì sang <code>ordered</code>, lúc này số 'đang về' của SKU tăng lên. Nhận đủ thì sang <code>received</code>.</p>
+    <p>Ở bước chờ duyệt, người lập có thể rút lại về nháp; CEO có thể trả về, đề nghị sang <code>changes_requested</code> để sửa rồi gửi lại, hoặc từ chối, đề nghị sang <code>rejected</code>. Người duyệt phải khác người lập.</p>
+    <p>Nếu nhà cung cấp giao thiếu, đề nghị sang <code>partially_received</code>. Sau đó hoặc nhận bù cho đủ, hoặc CEO đóng thiếu, đề nghị sang <code>closed_short</code>.</p>
+    <p>Về huỷ: chỉ huỷ được khi <strong>chưa có phiếu nhận nào</strong>. Từ nháp tới chờ duyệt thì người lập tự huỷ; từ khi đã duyệt thì chỉ CEO huỷ và phải ghi lý do. Nhà cung cấp đòi đổi giá thì không sửa đề nghị: đóng thiếu hoặc huỷ phần còn chờ, rồi lập đề nghị mới.</p>
+    <p>Con số cần nhớ ở mỗi dòng là <strong>còn chờ = số đặt − đã nhận − đã đóng thiếu</strong>, luôn lớn hơn hoặc bằng không."</p>
+  </section>
+
+  <section id="phieu-nhan">
+    <div class="head"><h2>3. Phiếu nhận</h2><span class="time">khoảng 2 phút</span><a class="open" href="phieu-nhan.html">Mở sơ đồ</a></div>
+    <p>"Mỗi đợt nhà cung cấp giao là một phiếu nhận, thuộc một đề nghị nhập. Phiếu lập khi hàng tới, ở trạng thái <code>counting</code>. Trong lúc đang kiểm, tồn chưa đổi và hàng chưa bán được; quá 24 giờ thì hệ thống nhắc kho và CEO.</p>
+    <p>Có hai cách giao. Đơn nhỏ thì người giao đứng chờ: kiểm ngay, hàng lỗi, sai mẫu, thừa thì trả tại chỗ. Lô lớn thì người giao rời đi: ký biên bản theo số thùng, kiểm chi tiết sau trong 24 giờ, hàng lỗi giữ lại kèm ảnh hoặc video mở thùng.</p>
+    <p>Mỗi dòng ghi số nhà cung cấp báo giao, số nhận đạt, số lỗi giữ lại và số trả tại chỗ. Từ đó tính <strong>thiếu = báo giao − nhận − lỗi giữ lại − trả lại</strong>.</p>
+    <p>Kiểm xong thì ghi sổ một lần. Thiếu bằng không thì phiếu sang <code>matched</code>. Thiếu lớn hơn không thì sang <code>short</code> và báo bộ phận mua hàng. Từ <code>short</code>, người phụ trách ghi kết quả: giao bù, đóng thiếu, hoặc nhà cung cấp nhận sai phiếu. Phiếu sang <code>resolved</code>. Nếu đề nghị đã nhận đủ hoặc CEO đã đóng thiếu, phiếu tự sang <code>resolved</code>. Lập nhầm thì huỷ, phiếu sang <code>cancelled</code>, không ảnh hưởng tồn.</p>
+    <p>Khi ghi sổ: hàng đạt làm tồn thực tăng và giá vốn được tính lại; hàng lỗi giữ lại vào ngăn chờ xử lý và <strong>tự sinh phiếu trả nhà cung cấp ở trạng thái nháp</strong>. Sau đó hệ thống chia hàng cho các kiện đang thiếu trước, rồi mới đẩy khả dụng lên sàn."</p>
+  </section>
+
+  <section id="san-pham">
+    <div class="head"><h2>4. Sản phẩm</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="san-pham.html">Mở sơ đồ</a></div>
+    <p>"Sơ đồ này là trạng thái kinh doanh của từng SKU. SKU sinh ra khi CEO duyệt đề nghị có dòng sản phẩm mới, hoặc khi Admin tạo tay, và <strong>luôn bắt đầu ở <code>selling</code></strong>, tức là đang kinh doanh. Không ai phải chọn trạng thái ban đầu.</p>
+    <p>Ba trạng thái còn lại là quyết định về sau. <code>paused</code> là tạm ngừng bán: listing đang hiển thị bị ẩn, bỏ tạm ngừng thì hiện lại. <code>discontinued</code> là ngừng nhập: vẫn bán hết tồn nhưng không còn gợi ý nhập lại. <code>archived</code> là lưu trữ: gỡ mọi listing và ẩn sản phẩm. Muốn lưu trữ thì tồn, đang về, chờ xử lý phải bằng không và không còn chứng từ nào mở. Hàng về lại thì khôi phục được.</p>
+    <p>Có ba lớp thông tin tách riêng, không trộn vào nhau: độ hoàn thiện (tính ra), trạng thái kinh doanh (lưu, chính là sơ đồ này), và hiện diện trên sàn (tính từ listing). 'Hết hàng' không phải trạng thái, nó suy ra từ số khả dụng.</p>
+    <p>Sản phẩm cha gom các SKU cùng mặt hàng, tối đa hai trục phân loại. Thao tác trên cha áp cho mọi SKU con, còn nhãn của cha suy từ con, ví dụ 'Đang bán 4/6'."</p>
+  </section>
+
+  <section id="ton-kho">
+    <div class="head"><h2>5. Tồn kho</h2><span class="time">khoảng 2 phút 30</span><a class="open" href="ton-kho.html">Mở sơ đồ</a></div>
+    <p>"Sơ đồ tồn kho khác các sơ đồ còn lại: <strong>tồn không có trạng thái lưu</strong>. Mỗi khối ở đây là một con số theo SKU, và sơ đồ cho thấy một đơn vị hàng được tính vào con số nào khi nó di chuyển.</p>
+    <p>Đường chính: hàng <em>Đang về</em> là phần còn chờ của đề nghị nhập. Nhận đạt thì vào <em>Khả dụng</em>. Kiện giữ hàng thì sang <em>Đang giữ</em>. Bàn giao cho đơn vị vận chuyển thì sang <em>Đã xuất</em>. Giao xong thì thành <em>Đã bán</em>. Huỷ kiện hoặc bị lấy lại thì hàng từ Đang giữ về Khả dụng.</p>
+    <p>Ngăn <em>Chờ xử lý</em> gom hàng có vấn đề từ ba nguồn: nhận lỗi, kiện hoàn về, khách trả. Từ đó hàng bán lại về Khả dụng, gửi trả nhà cung cấp, hoặc xuất huỷ. Nhà cung cấp không nhận thì hàng quay lại Chờ xử lý.</p>
+    <p>Mọi phiếu làm giảm tồn đều đi qua <em>Tạm khoá</em> trong lúc chờ CEO duyệt. Duyệt thì hàng chuyển chờ xử lý, xuất huỷ, hoặc thành hao hụt; từ chối thì hàng về Khả dụng. Hàng thất lạc khi đang giao cũng vào Hao hụt.</p>
+    <p>Hai công thức quan trọng nhất: <strong>tồn thực = khả dụng + đang giữ + tạm khoá</strong>, và <strong>khả dụng = tồn thực − đang giữ − tạm khoá</strong> (không âm). Khả dụng chính là số đẩy lên sàn.</p>
+    <p>Bất biến: tồn thực không âm, đang giữ không vượt tồn thực. Làm vỡ bất biến thì hệ thống từ chối, trừ hai trường hợp là bàn giao bắt buộc theo sàn và kiểm kê CEO đã duyệt; khi đó SKU mang cờ Tồn âm. Cuối cùng, khi khả dụng cộng đang về trừ đang thiếu xuống tới ngưỡng, hệ thống gợi ý đưa vào đề nghị nhập nháp, nhưng không tự gửi duyệt."</p>
+  </section>
+
+  <section id="phieu-kho">
+    <div class="head"><h2>6. Phiếu kho</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="phieu-kho.html">Mở sơ đồ</a></div>
+    <p>"Phiếu kho dùng chung một vòng đời cho bốn loại phiếu: kiểm kê, xuất huỷ, chuyển chờ xử lý, và kiểm hàng về.</p>
+    <p>Kho lập phiếu ở <code>draft</code>, gửi duyệt thì sang <code>pending</code>. Lúc này phiếu bị khoá sửa, và nếu là phiếu giảm thì phần hàng đó bị tạm khoá. CEO duyệt thì phiếu sang <code>posted</code>: tồn đổi trong đúng một giao dịch và phiếu bị khoá. Từ chối thì sang <code>rejected</code>, tạm khoá được gỡ và tồn không đổi.</p>
+    <p>Riêng phiếu kiểm hàng về được sinh tự động khi kiện đã hoàn về kho hoặc khi yêu cầu trả đã nhận hàng. Nếu không có phần thiếu, phiếu đi thẳng từ nháp sang ghi sổ. Có phần thiếu thì cần người thứ hai duyệt. Mỗi dòng chia thành <strong>bán lại + hỏng + trả nhà cung cấp = số quét</strong>: bán lại thì về tồn thực, hỏng thì sinh phiếu xuất huỷ, trả nhà cung cấp thì sinh phiếu trả nhà cung cấp. Phần thiếu không đổi tồn mà bật cờ khiếu nại với đơn vị vận chuyển hoặc sàn.</p>
+    <p>Từ chối một phiếu xuất huỷ lấy hàng từ chờ xử lý thì kho bắt buộc chọn: nhập lại tồn, hoặc lập phiếu trả nhà cung cấp."</p>
+  </section>
+
+  <section id="phieu-tra-ncc">
+    <div class="head"><h2>7. Phiếu trả NCC</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="phieu-tra-ncc.html">Mở sơ đồ</a></div>
+    <p>"Phiếu trả nhà cung cấp xử lý hàng lỗi đang nằm ở chờ xử lý. Phiếu có bốn nguồn: tự sinh khi ghi phiếu nhận có hàng lỗi giữ lại; hàng lỗi thấy trên kệ hoặc lúc nhặt; khách trả vì lỗi sản xuất; và hàng CEO từ chối xuất huỷ. Lỗi phát hiện khi người giao còn đứng đó thì trả ngay, không cần phiếu.</p>
+    <p>Phiếu bắt đầu ở <code>draft</code>, gửi thì sang <code>pending_approval</code>; CEO duyệt mọi phiếu. CEO có thể trả về nháp. Duyệt và gửi thì sang <code>sent</code>, và số chờ xử lý giảm.</p>
+    <p>Sau đó ghi kết quả với nhà cung cấp, có ba khả năng: <code>refunded</code>, nhà cung cấp hoàn tiền, bắt buộc ghi số tiền; <code>replaced</code>, nhà cung cấp bù hàng, khi đó lập đề nghị nhập mới; <code>returned_to_us</code>, nhà cung cấp không nhận, hàng về lại chờ xử lý. Người ghi kết quả phải khác người gửi. Phiếu đã gửi quá 14 ngày mà chưa có kết quả thì hệ thống nhắc.</p>
+    <p>CEO huỷ phiếu thì bắt buộc chọn nhập lại tồn hoặc xuất huỷ. Chỉ kết quả hoàn tiền mới sinh khoản tiền vào, và khoản này được đối soát ở phần tiền."</p>
+  </section>
+
+  <section id="gian-hang">
+    <div class="head"><h2>8. Gian hàng</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="gian-hang.html">Mở sơ đồ</a></div>
+    <p>"Trước khi lên sàn phải có gian hàng, tức kết nối tới một shop trên sàn. Gian hàng bắt đầu ở <code>connecting</code> trong lúc qua bước đăng nhập OAuth. Xong thì sang <code>active</code>. Lần kết nối đầu tiên, hệ thống ghép listing có sẵn, kiểm kê đầu kỳ và đặt mốc kéo đơn.</p>
+    <p>Token hết hạn thì gian hàng sang <code>needs_reauth</code>. Những việc cần đẩy lên sàn nằm trong hàng chờ, kết nối lại thì chạy tiếp. Ngắt thì sang <code>disconnected</code>: hệ thống hỏi có đặt tồn trên sàn về 0 không, mọi listing chuyển sang đã gỡ, đơn đang mở mang cờ 'Gian hàng đã ngắt'.</p>
+    <p>Kết nối lại cùng shop thì dùng lại bản ghi cũ: kéo đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá. Đơn còn chờ quyết toán của gian hàng đã ngắt thì nhập file báo cáo quyết toán thay cho API.</p>
+    <p>Gian hàng cũng giữ cấu hình phí, có phiên bản và CEO duyệt, và là nơi ghi các khoản không thuộc đơn nào như phạt hay quảng cáo trừ vào số dư."</p>
+  </section>
+
+  <section id="listing">
+    <div class="head"><h2>9. Listing</h2><span class="time">khoảng 2 phút</span><a class="open" href="listing.html">Mở sơ đồ</a></div>
+    <p>"Một listing là một SKU trên một gian hàng, tức một phân loại của sản phẩm cha trên sàn.</p>
+    <p>Listing bắt đầu ở <code>not_listed</code>: có trong app nhưng chưa có trên sàn. Bấm đẩy thì sang <code>pushing</code>, việc nền đang chạy. Sàn nhận thì sang <code>under_review</code>, chờ sàn duyệt; sàn duyệt thì sang <code>live</code>, khách mua được. Có sàn báo bán ngay, thường gặp ở Shopee, thì listing đi thẳng từ pushing sang live.</p>
+    <p>Các nhánh lỗi: lỗi hoặc quá 30 phút thì sang <code>push_failed</code>, đẩy lại được; lỗi tạm thì tự thử lại 5 lần. Sàn từ chối thì sang <code>rejected</code>, sửa rồi đẩy lại. Sàn khoá vì vi phạm thì sang <code>platform_hold</code>.</p>
+    <p>Khi đang live: sửa nội dung thì quay lại chờ duyệt; sản phẩm tạm ngừng thì sang <code>hidden</code>. Gỡ ở bất kỳ trạng thái nào, trừ lúc đang đẩy, thì sang <code>delisted</code> và kết thúc.</p>
+    <p>Lưu ý: <strong>đồng bộ tồn và giá là trường riêng</strong>, mỗi thứ có trạng thái Đã đồng bộ, Chờ hoặc Lỗi, và không làm đổi trạng thái listing. Sàn duyệt, từ chối hay khoá theo cả sản phẩm thì áp cho mọi listing cùng mã. Khi phiên bản phí hoặc thuế mới có hiệu lực, giá mới vào danh sách chờ xác nhận, kèm cờ nếu dưới giá đáy."</p>
+  </section>
+
+  <section id="don-ban">
+    <div class="head"><h2>10. Đơn bán</h2><span class="time">khoảng 2 phút</span><a class="open" href="don-ban-full.html">Mở sơ đồ</a></div>
+    <p>"Đơn kéo từ sàn về. Hệ thống <strong>chỉ lưu bốn trạng thái</strong>: <code>unpaid</code>, <code>processing</code>, <code>completed</code>, <code>cancelled</code>. Các khối còn lại trên sơ đồ là giai đoạn nhận ra qua cờ và kiện, hoặc là kết quả của đơn.</p>
+    <p>Đơn mới ở <code>unpaid</code>: hàng đã được giữ nhưng chưa đóng gói. Khi khách đã trả, hoặc COD đã được sàn xác nhận, và hết thời gian khách được huỷ, đơn sang <code>processing</code>. Tiến độ lúc này xem theo kiện.</p>
+    <p>Khi mọi kiện đã dừng, đơn ở giai đoạn chờ hoàn tất. Đủ điều kiện, tức hết hạn trả tính từ kiện giao sau cùng và không còn yêu cầu trả nào mở, thì đơn sang <code>completed</code>, kèm kết quả: <em>Giao đủ</em>, <em>Giao một phần</em> nếu có kiện hoàn hoặc mất, hoặc <em>Không giao được</em>. Kết quả cuối không tính là đơn bán thành công.</p>
+    <p>Về huỷ: chỉ huỷ khi chưa có kiện nào bàn giao. Nếu có kiện đã đóng gói thì đơn mang cờ 'Đang huỷ' cho tới khi mở xong các kiện. Nếu sàn huỷ khi đã có kiện bàn giao thì đơn không sang đã huỷ; kiện chạy tiếp theo sàn và đơn mang cờ 'Sàn đã huỷ'.</p>
+    <p>Trạng thái thanh toán tách riêng khỏi trạng thái đơn. <strong>Đơn hoàn tất không chờ tiền về</strong>; phần này tôi nói ở mục thanh toán."</p>
+  </section>
+
+  <section id="kien">
+    <div class="head"><h2>11. Kiện</h2><span class="time">khoảng 2 phút 30</span><a class="open" href="kien-full.html">Mở sơ đồ</a></div>
+    <p>"Kiện là đơn vị thực sự di chuyển: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Một đơn có thể có nhiều kiện.</p>
+    <p>Đường chính: lập kiện mà giữ đủ hàng cho cả kiện thì kiện ở <code>reserved</code>; không đủ thì ở <code>backordered</code>, chờ giữ đủ. Quét đủ món thì sang <code>packed</code>. Báo sàn và dán vận đơn thì sang <code>awaiting_pickup</code>. Bàn giao cho đơn vị vận chuyển thì sang <code>in_transit</code>, và <strong>đúng lúc này tồn thực bị trừ, đúng một lần</strong>. Giao xong thì sang <code>delivered</code>; kiện dừng nhưng vẫn nhận yêu cầu trả.</p>
+    <p>Các nhánh trước bàn giao: hàng đã giữ bị lấy lại thì về thiếu hàng; cần sửa thì mở kiện, kiện về <code>reserved</code>; huỷ thì sang <code>cancelled</code> và trả phần đã giữ ra khả dụng. Shop tự giao thì kiện đi từ packed sang <code>self_delivering</code>.</p>
+    <p>Các nhánh sau bàn giao: giao thất bại thì sang <code>delivery_failed</code>, rồi giao lại hoặc hoàn. Hoàn thì sang <code>returning</code>; kho quét nhận thì sang <code>returned</code> và sinh phiếu kiểm hàng về. Mất thì sang <code>lost</code>; tìm thấy thì vẫn về returned. Đánh dấu thất lạc bằng tay cần mã khiếu nại và người thứ hai xác nhận.</p>
+    <p>Về tiền: kiện giao xong thì ghi doanh thu, phí, thuế và giá vốn theo số ước tính trên dòng kiện. Kiện hoàn thì không có doanh thu cho phần đó, chỉ ghi phí khi hoàn. Kiện thất lạc được bồi thường thì ghi tiền vào gắn với kiện."</p>
+  </section>
+
+  <section id="yeu-cau-tra">
+    <div class="head"><h2>12. Yêu cầu trả</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="yeu-cau-tra.html">Mở sơ đồ</a></div>
+    <p>"Khách đã nhận hàng rồi mới muốn trả thì không mở lại kiện mà tạo một yêu cầu trả. Kiện hoàn trước khi khách nhận thì đi luồng hoàn của chính kiện, không vào đây.</p>
+    <p>Yêu cầu bắt đầu ở <code>requested</code>, đơn bật cờ 'Có yêu cầu trả'. Chấp nhận thì sang <code>awaiting_return</code>, chờ khách gửi hàng. Kho quét nhận thì sang <code>received</code>, hàng vào chờ xử lý. Phiếu kiểm hàng về ghi sổ xong thì yêu cầu sang <code>closed</code>. Khách không gửi hàng thì cũng đóng.</p>
+    <p>Nhánh khác: từ chối thì sang <code>rejected</code>, nhưng sàn có thể xử cho khách và mở lại. Hoàn tiền mà khách giữ hàng thì sang <code>refund_only</code>, tồn không đổi.</p>
+    <p>Đơn có yêu cầu trả đang mở thì chưa hoàn tất; đơn đã hoàn tất vẫn nhận yêu cầu, chỉ bật cờ. Về tiền: hàng trả bán lại được thì giá vốn phần đó ghi giảm; hàng hỏng thì giá vốn vẫn tính vào đơn."</p>
+  </section>
+
+  <section id="dong-tien">
+    <div class="head"><h2>13. Dòng tiền</h2><span class="time">khoảng 2 phút</span><a class="open" href="dong-tien.html">Mở sơ đồ</a></div>
+    <p class="cue">Chuyển sang nửa dưới sơ đồ tổng: đường tiền.</p>
+    <p>"Sơ đồ này không phải vòng đời mà là đường đi của tiền. Tiền khách trả, cùng phần sàn trợ giá và tiền bồi thường, vào <strong>ví sàn thu hộ</strong>. Sàn giữ tiền tới khi giao xong và hết hạn trả.</p>
+    <p>Từ ví, sàn trừ hoàn tiền cho khách, phí bắt buộc, phí tuỳ chọn, thuế khấu trừ và phạt. Phần còn lại được quyết toán vào số dư shop trên sàn. Từ số dư, quảng cáo bị trừ, phần còn lại rút về ngân hàng. Từ ngân hàng, tiền trả nhà cung cấp, chi vận hành, nộp thuế, và còn lại là lợi nhuận.</p>
+    <p>Công thức lãi theo đơn: <strong>thực nhận = doanh thu thuần + sàn trợ giá ± ship − các loại phí − thuế khấu trừ + bồi thường</strong>; <strong>lãi gộp = thực nhận − giá vốn</strong>. Chỉ tính phần đã giao, và mang nhãn ước tính cho tới khi có quyết toán.</p>
+    <p>Mỗi khoản là một dòng trong sổ tiền, có cờ ước tính hay thực tế; sai thì ghi dòng điều chỉnh, không sửa dòng cũ. Mọi mức phí và quy tắc thuế đều là cấu hình có phiên bản. App xuất chứng từ kiểu MISA nhưng không khai thuế, chỉ cảnh báo khi doanh thu luỹ kế sắp vượt các mốc 500 triệu và 3 tỷ."</p>
+  </section>
+
+  <section id="thanh-toan">
+    <div class="head"><h2>14. Thanh toán</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="thanh-toan.html">Mở sơ đồ</a></div>
+    <p>"Đây là trạng thái tiền của từng đơn, tách khỏi trạng thái đơn.</p>
+    <p>Đơn bắt đầu ở <code>none</code>: chưa kiện nào giao. Đơn huỷ thì ở lại đây. Kiện đầu tiên giao xong thì sang <code>pending</code>, các khoản được ghi theo số ước tính. Quyết toán của sàn về mà khớp trong ngưỡng thì sang <code>settled</code>, dòng thực tế thay dòng ước tính. Lệch vượt ngưỡng, ví dụ hơn 1.000 đồng hoặc 1%, thì sang <code>mismatch</code>. Admin chốt lệch kèm lý do thì sang <code>resolved</code>; lệch vượt ngưỡng chốt thì cần CEO duyệt.</p>
+    <p>Ba đường quay lại mismatch: đơn đã settled bị sàn điều chỉnh muộn làm lệch luỹ kế vượt ngưỡng; đơn đã resolved có điều chỉnh mới; và đơn đã huỷ mà sàn vẫn thu tiền.</p>
+    <p>Nguyên tắc: <strong>sàn là nguồn sự thật</strong> cho số tiền đã trừ, và thanh toán không bao giờ chặn đơn."</p>
+  </section>
+
+  <section id="doi-soat">
+    <div class="head"><h2>15. Đối soát</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="doi-soat.html">Mở sơ đồ</a></div>
+    <p>"Sơ đồ này là trình tự một lần chạy đối soát, giữa sàn, việc nền, sổ tiền, đơn, Admin, CEO và ngân hàng.</p>
+    <ol>
+      <li>Việc nền kéo quyết toán từ mốc cuối; sàn trả về giao dịch theo đơn, phí, thuế, phạt.</li>
+      <li>Việc nền bỏ trùng theo gian hàng, mã đơn và mã giao dịch; ghi dòng thực tế, đánh dấu dòng ước tính là đã thay. Phạt và quảng cáo ghi thành dòng của gian hàng.</li>
+      <li>Mỗi đơn có giao dịch được cập nhật sang settled hoặc mismatch theo ngưỡng.</li>
+      <li>Admin xem danh sách đơn lệch và chốt kèm lý do; lệch vượt ngưỡng thì xin CEO duyệt, duyệt xong đơn sang resolved.</li>
+      <li>Sàn báo lệnh rút tiền; việc nền ghi dòng rút. Admin khớp từng lần rút với sao kê ngân hàng; cuối cùng so số dư ví, lệch thì bật cờ trên gian hàng.</li>
+    </ol>
+    <p>Lần chạy có thể chạy lại an toàn: mốc chỉ tiến khi cả lô đã ghi xong. Bồi thường, tiền nhà cung cấp hoàn và COD tự giao cũng được khớp ở đây."</p>
+  </section>
+
+  <section id="phien-ban">
+    <div class="head"><h2>16. Phiên bản cấu hình</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="phien-ban-cau-hinh.html">Mở sơ đồ</a></div>
+    <p>"Mọi con số ước tính ở trên đều tính từ cấu hình: phí gian hàng, loại hình thuế, quy tắc thuế, ngưỡng lệch. Các cấu hình này dùng chung một vòng đời phiên bản.</p>
+    <p>Phiên bản bắt đầu ở <code>draft</code>, được soạn và <strong>chạy thử</strong> tự do. Chạy thử không ghi gì vào dữ liệu thật, chỉ cho xem tổng phí mới, listing nào đổi giá hoặc rơi dưới đáy, và lãi gộp 30 ngày gần nhất nếu áp bản mới. Gửi duyệt thì sang <code>pending</code>, kèm kết quả chạy thử. CEO có thể yêu cầu sửa, từ chối (<code>rejected</code>), hoặc duyệt.</p>
+    <p>Duyệt mà ngày hiệu lực còn ở tương lai thì sang <code>scheduled</code>, tới ngày thì tự sang <code>active</code>. Ngày hiệu lực đã qua thì sang active luôn và ghi dòng điều chỉnh hồi tố. Bản sau có hiệu lực thì bản cũ sang <code>superseded</code> nhưng vẫn dùng cho giao dịch cũ. Đang chờ hiệu lực mà luật đổi tiếp thì huỷ, sang <code>cancelled</code>, rồi soạn bản mới.</p>
+    <p>Phiên bản được chọn <strong>theo ngày kiện giao</strong>, và mỗi dòng sổ tiền lưu mã phiên bản đã dùng. Phiên bản đã duyệt không sửa được; muốn đổi thì tạo bản mới. Người duyệt phải khác người soạn."</p>
+  </section>
+
+  <section id="ket">
+    <div class="head"><h2>17. Kết</h2><span class="time">khoảng 1 phút</span><a class="open" href="tron-vong-doi.html">Mở trọn vòng đời</a></div>
+    <p class="cue">Quay về sơ đồ tổng, hoặc mở sơ đồ trọn vòng đời để tóm lại.</p>
+    <p>"Tóm lại, toàn bộ hệ thống dựa trên bốn nguyên tắc:</p>
+    <ol>
+      <li><b>Mỗi đối tượng có máy trạng thái riêng</b>, và mỗi lần chuyển đều kiểm điều kiện và ghi lịch sử.</li>
+      <li><b>Tồn là con số, không phải trạng thái.</b> Tồn chỉ đổi qua phiếu, mỗi lần là một dòng thẻ kho; hàng bán chỉ bị trừ khỏi tồn lúc bàn giao.</li>
+      <li><b>Mọi hàng có vấn đề đều về chờ xử lý</b>, rồi được bán lại, trả nhà cung cấp hoặc xuất huỷ.</li>
+      <li><b>Tiền chạy song song và không chặn đơn.</b> Ghi theo ước tính, thay bằng số quyết toán của sàn, mọi chỗ lệch được chốt có người duyệt.</li>
+    </ol>
+    <p>Mọi thao tác nhạy cảm, như duyệt nhập, ghi sổ, huỷ, đánh dấu thất lạc hay chốt lệch, đều yêu cầu người thứ hai khác người lập. Và vòng đời khép kín: bán làm khả dụng giảm, xuống tới ngưỡng thì gợi ý nhập lại, quay về đề nghị nhập.</p>
+    <p>Cảm ơn mọi người đã lắng nghe."</p>
+  </section>
+</main>
+</body>
+</html>

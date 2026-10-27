@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "366ef4fb-343b-447b-b8c7-aa6457f21281",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\candidate.json",
+  "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+  "specification": {
+    "sha256": "25afadec48ad57c42ee61deae236731c000e64a435ef59d8972c9faa5c20abdc",
+    "bytes": 17819
+  },
+  "artifact": {
+    "sha256": "afcb4059203562fd8dd6fc2656a15c4a1577542ef275e5ab4dc54013c0566261",
+    "bytes": 900131
+  }
+}
