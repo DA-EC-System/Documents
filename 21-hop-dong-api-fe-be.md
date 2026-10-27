@@ -985,3 +985,35 @@ Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhậ
 
 - T14 (mục 12.10) đã sửa theo A1 "hoặc" (commit `a31c70e`): Sale nhận `payment.succeeded` qua SSE. Đề xuất `sales.order_payment_changed` ở 12.11 đã gạch.
 - Bên phát (#16 tồn, #24/#25 đơn, #27 thanh toán, #35 đơn mua) phát đúng loại ở 13.2; `aggregateId` của `payment.succeeded` đặt là `orderId`.
+
+## 14. Vòng đời: nền dùng chung (FE#55, đề xuất 27/10/2026)
+
+Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các mục sau (phiếu kho, đề nghị nhập, phiếu nhận, đơn, kiện, yêu cầu trả...).
+
+### 14.1 Chuyển trạng thái
+
+- Mỗi thực thể có một bảng chuyển `{from, to, action}`. Thao tác là `POST /<thực thể>/:id/<action>`, body `{ reason?, version }`. FE lấy bảng ở `src/lib/stateMachine.ts` để chỉ hiện nút hợp lệ; BE kiểm lại theo cùng bảng.
+- Lịch sử trạng thái trả trong chi tiết bản ghi: `statusHistory: StatusChange[]`, `StatusChange = { at, from, to, by: {id, name} | null, source: 'user' | 'marketplace' | 'system', reason? }`. `by` là null khi sàn hoặc hệ thống chuyển.
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `invalid_transition` | 409 | Thao tác không đi ra từ trạng thái hiện tại; kèm `current` |
+| `forbidden` | 403 | Thiếu quyền của bước |
+| `second_person_required` | 409 | Bước cần người thứ hai, người làm trùng người lập (`createdBy`) |
+| `reason_required` | 422 | Bước bắt buộc lý do, `reason` trống |
+
+### 14.2 Việc cần làm
+
+| Method | Đường dẫn | Quyền | Vào | Ra | BE / FE |
+|---|---|---|---|---|---|
+| GET | `/tasks` | Mọi thành viên; mỗi loại việc lọc theo quyền riêng | — | `{ items: TaskItem[] }`, xếp `overdue` → `due_soon` → `normal`, rồi theo hạn | chưa có issue BE / FE#55 thẻ trên trang chủ công ty |
+
+`TaskItem = { id, kind, group, title, detail, dueAt, severity: 'overdue' | 'due_soon' | 'normal', ref: { type, id } }`. `due_soon` khi còn ≤ 25% thời hạn. Hạn nhắc: đơn chờ xác nhận 24h, phiếu nhận đang kiểm 24h, giao thiếu chưa ghi kết quả 7 ngày, phiếu trả NCC đã gửi 14 ngày; gian hàng cần kết nối lại là `overdue` ngay.
+
+### 14.3 Tệp đính kèm
+
+`POST /files/uploads` (mục 9) thêm `purpose: 'attachment'`: mọi thành viên, nhận JPG, PNG, WebP, PDF, tối đa 10 MB. `purpose: 'product_image'` giữ như cũ.
+
+### 14.4 Sàn giả lập (chỉ ở mock, BE không làm)
+
+`GET /dev/marketplace/events` trả `{ types, log }`; `POST /dev/marketplace/events` body `{ type, shopId?, params? }` phát một sự kiện như sàn đẩy về (webhook). Dùng để trình bày các luồng do sàn khởi phát.
