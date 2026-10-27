@@ -1188,3 +1188,54 @@ Quy tắc liên phân hệ: `discontinued`, `archived` không vào gợi ý nh�
 |---|---|---|
 | `archive_blocked` | 409 | Lưu trữ một SKU còn tồn hoặc chứng từ mở; `reasons` liệt kê lý do |
 | `variant_archived` | 409 | Thêm biến thể trùng tổ hợp của SKU đã lưu trữ |
+
+## 18. Gian hàng và listing (FE#58, sơ đồ C1, C2; đề xuất 27/10/2026)
+
+Thay trạng thái gian hàng ở mục 7 (`connected/expiring/deauthorized/disconnected`) và "đã đẩy / chưa đẩy" của listing bằng hai máy trạng thái. Kiểu dữ liệu ở `FE/src/types/shop.ts`, máy trạng thái và khác biệt theo sàn ở `FE/src/lib/machines/channel.ts`.
+
+### 18.1 Gian hàng
+
+| Thao tác | Từ | Đến | Ai | Việc kèm theo |
+|---|---|---|---|---|
+| (OAuth lần đầu) | — | `connecting` | `shop.connect` | Callback trả `created: true`; FE mở wizard thiết lập. Ghép, đẩy gọi được (token đã có) nhưng chưa kéo đơn |
+| `finish_setup` | `connecting` | `active` | `shop.connect` | Xem 18.2 |
+| `lose_auth` | `active` | `needs_reauth` | hệ thống | Refresh token thất bại hoặc webhook gỡ ứng dụng. Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
+| `reconnect` | `needs_reauth`, `disconnected` | `active` | `shop.connect` | Dùng lại bản ghi cũ; chạy hàng chờ, đưa lên lại listing gỡ do ngắt, kéo đơn từ `lastOrderSyncAt`. Callback trả `reconnect: { pulledFrom, relisted, jobsRun }` |
+| `disconnect` | `connecting`, `active`, `needs_reauth` | `disconnected` | `shop.disconnect` | Listing còn trên sàn chuyển `delisted` (đánh dấu gỡ do ngắt); `zeroStock: true` thì đẩy tồn 0 trước. Hàng chờ bỏ |
+
+"Sắp hết hạn" không còn là trạng thái: là nhãn phụ khi `active` và `accessExpiresAt` còn dưới 7 ngày (`tokenExpiringSoon`). Việc cần làm `shop.reauth` lấy gian hàng `needs_reauth` (quá hạn) hoặc sắp hết hạn (sắp đến hạn).
+
+`Shop` thêm `orderCutoffAt` (mốc kéo đơn, null khi chưa thiết lập) và `pendingJobs`. `listingCount` chỉ đếm listing còn trên sàn.
+
+### 18.2 Thiết lập lần đầu
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio. Gian hàng không ở `connecting`: 409 `invalid_transition` |
+| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake', orderCutoffAt }` | `{ shop, matched, stocktakeNumber }` |
+
+Kiểm: `orderCutoffAt` bắt buộc, không ở tương lai; `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy khả dụng ngay. `stocktake`: SKU có số trên sàn khác khả dụng giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì đẩy tồn.
+
+### 18.3 Listing
+
+`ChannelListing` thêm `status`, `rejectReason`, `pushError`, `pushAttempts`, `hiddenBy ('platform' | 'zero_stock' | null)`, `stockSync`, `priceSync` (`synced | pending | error`), `platformStock`. Chưa có bản ghi là `not_listed` (FE hiện "Chưa lên sàn").
+
+| Thao tác | Từ | Đến | Ai |
+|---|---|---|---|
+| `push` | `push_failed`, `rejected`, `delisted`, `live`, `under_review` (và tạo mới) | `pushing` | `listing.manage` |
+| `go_live` / `send_review` | `pushing` | `live` (Shopee, sàn giả lập) / `under_review` (Lazada, TikTok) | sàn |
+| `fail` | `pushing` | `push_failed` | sàn: lỗi vĩnh viễn, hoặc lỗi tạm thử 5 lần trong 30 phút vẫn hỏng |
+| `approve` / `reject` | `under_review` | `live` / `rejected` (kèm `rejectReason`) | sàn; duyệt theo sản phẩm nên mọi SKU cùng `externalProductId` đi cùng |
+| `hide` / `unhide` | `live` ↔ `hidden` | | hệ thống, theo trạng thái SKU (mục 17). Sàn không ẩn riêng phân loại (Shopee) thì đẩy tồn 0, `hiddenBy = zero_stock` |
+| `hold` / `release` | `live`, `hidden` → `platform_hold` → `live` | | sàn |
+| `delist` | mọi trạng thái còn trên sàn trừ `pushing` | `delisted` | `listing.manage`; giữ ghép để đẩy lại |
+
+Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push_failed`, `rejected`, `platform_hold` thì `error`; có `live`, `hidden` thì `live`; còn lại `pending`. Cờ "Lệch tồn sàn" ở tồn kho (mục 15) là có listing còn trên sàn với `stockSync = error`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| POST | `/channel/shops/:id/disconnect` | `shop.disconnect` | `{ version, zeroStock }` | `Shop`. `zeroStock` khi gian hàng không gọi được sàn: 422 `zero_stock_unavailable` |
+| POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Sai trạng thái: 409 `invalid_transition` |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | như mục 7 | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` (listing có sẵn chuyển `push_failed`) |
+
+Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
