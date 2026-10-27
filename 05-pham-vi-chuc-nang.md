@@ -75,8 +75,6 @@ Kết quả thử bằng tài khoản developer (26–27/10/2026, script `script
 | Sàn | Kết quả | Chi tiết |
 |---|---|---|
 | Lazada | **Chạy được** | App loại *Seller In-house APP* (loại LazPay không có quyền sản phẩm, đơn). Testing Tools → Loan Test Account cho mượn shop thử region VN, hạn vài ngày; nút Get Token ở API Explorer cấp token thẳng, không cần mật khẩu shop. `/seller/get`, `/products/get`, `/orders/get` đều trả `code: "0"`. Shop thử dùng chung, có sẵn hàng trăm sản phẩm và đơn, thông tin khách bị che. Create Test Case tạo 10 đơn thử mỗi ngày; đơn thử đi được pending → packed → ready to ship → delivered và có trả hàng, hoàn tiền |
-| Shopee | **Không lấy được quyền** | Loại tài khoản Shopee Seller (tự làm app cho shop mình) chỉ mở cho shop Mall hoặc Shop Yêu thích. Loại ISV (đối tác phần mềm) đòi thông tin doanh nghiệp. Mall cần pháp nhân và nhãn hiệu đã đăng ký, không khả thi trong thời gian đồ án |
-| TikTok Shop | Chưa thử | |
 
 Nguồn, truy cập 27/10/2026: [Lazada, Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260), [Lazada, Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10432&docId=108444), [Lazada, The Process of Creating Test Order](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=121061).
 
