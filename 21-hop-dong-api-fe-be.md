@@ -1017,3 +1017,59 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 ### 14.4 Sàn giả lập (chỉ ở mock, BE không làm)
 
 `GET /dev/marketplace/events` trả `{ types, log }`; `POST /dev/marketplace/events` body `{ type, shopId?, params? }` phát một sự kiện như sàn đẩy về (webhook). Dùng để trình bày các luồng do sàn khởi phát.
+
+## 15. Tồn kho và phiếu kho (FE#56, sơ đồ B2, B3; đề xuất 27/10/2026)
+
+Thay mục UC-IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con số, phiếu kho có duyệt, nhập hoàn thay bằng phiếu kiểm hàng về do hệ thống sinh. Phiếu nhập, xuất (`receipt`, `issue`) giữ để xem lịch sử, sẽ thay bằng phiếu nhận (FE#17) và kiện (FE#59).
+
+### 15.1 Bảy con số
+
+`tồn thực = khả dụng + đang giữ + tạm khoá`; `khả dụng = max(0, tồn thực − đang giữ − tạm khoá)` là số đẩy lên sàn. `chờ xử lý` nằm ngoài tồn thực. Nhãn suy ra, không lưu: `state` (`in_stock`/`low`/`out` theo khả dụng và ngưỡng), `belowMin` (khả dụng + đang về − đang thiếu ≤ ngưỡng), `negative` (tồn thực < 0), `drift` (số trên sàn khác khả dụng sau lần đẩy gần nhất).
+
+### 15.2 Hợp đồng API
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/inventory/stock` | `inventory.stock.view` | `page, pageSize, search, categoryId, belowMin, quarantine` | `{ items: StockLevel[], total, page, pageSize, summary }` |
+| GET | `/inventory/stock/:variantId` | `inventory.stock.view` | — | `{ level: StockLevel, moves: StockMove[] }` (thẻ kho, mới nhất trước) |
+| PUT | `/inventory/stock/:variantId/reorder-rule` | `inventory.reorder.manage` | `{ minQty \| null, version }` | `StockLevel` |
+| GET | `/inventory/documents` | `inventory.stock.view` | `page, pageSize, type, status, search` | `{ items: StockDocSummary[], total, page, pageSize }` |
+| GET | `/inventory/documents/:id` | `inventory.stock.view` | — | `StockDoc` |
+| POST | `/inventory/documents` | `inventory.receipt.create` | `StockDocCreateInput` (chỉ `stocktake`, `write_off`, `to_quarantine`) | `StockDoc` nháp |
+| PUT | `/inventory/documents/:id` | `inventory.receipt.create` | `StockDocUpdateInput` (chỉ phiếu nháp) | `StockDoc` |
+| POST | `/inventory/documents/:id/:action` | theo bảng 15.3 | `{ version, reason? }` | `StockDoc` |
+| POST | `/inventory/documents/:id/decide` | `inventory.receipt.create` | `{ decision: 'restock' \| 'supplier_return', version }` | `StockDoc` |
+
+Kiểu dữ liệu đầy đủ ở `FE/src/types/inventory.ts`. `StockLevel` thêm `locked, incoming, quarantine, shortage, state, negative, drift`; `StockMove` thêm `area` và `document.type`; `StockDoc` thêm `area, source: DocRef | null, claimFlag, statusHistory, followUps, rejectDecision, needsDecision`; dòng phiếu thêm `bookQty, counted` (kiểm kê), `expected, resell, damaged, toSupplier` (kiểm hàng về), `locked`.
+
+### 15.3 Máy trạng thái (`FE/src/lib/machines/stockDocument.ts`)
+
+Kiểm kê, xuất huỷ, chuyển chờ xử lý:
+
+| Từ | Thao tác | Đến | Quyền | Ghi chú |
+|---|---|---|---|---|
+| draft | submit | pending | `inventory.receipt.create` | Phiếu trống: `empty_document`. Phiếu giảm tồn tạm khoá số giảm; thiếu hàng: 422 `stock_insufficient` kèm `errors["lines.i.quantity"]` |
+| draft | cancel | cancelled | `inventory.receipt.create` | |
+| pending | approve | posted | `inventory.document.approve` | Ghi sổ, mở khoá |
+| pending | reject | rejected | `inventory.document.approve` | Bắt buộc lý do; mở khoá. Xuất huỷ hàng chờ xử lý bị từ chối: `needsDecision = true` tới khi kho gọi `/decide` |
+
+Kiểm hàng về (hệ thống sinh khi kiện hoặc yêu cầu trả quay về; `kind = 'auto'`):
+
+| Từ | Thao tác | Đến | Quyền | Ghi chú |
+|---|---|---|---|---|
+| draft | post | posted | `inventory.receipt.create` | Chỉ khi không thiếu, ngược lại `shortage_needs_review` |
+| draft | submit | pending | `inventory.receipt.create` | Chỉ khi có thiếu (`no_shortage`); bật `claimFlag` |
+| pending | approve | posted | `inventory.receipt.create` | Người thứ hai: khác người quét (`second_person_required`) |
+| pending | reject | draft | `inventory.receipt.create` | Yêu cầu kiểm lại, bắt buộc lý do |
+
+Ghi sổ kiểm hàng về: bán lại vào tồn thực, hỏng và trả NCC vào chờ xử lý; phần hỏng sinh phiếu xuất huỷ nháp `area = 'quarantine'` (ghi ở `followUps`). Dòng phải có `resell + damaged + toSupplier = scanned`; dòng `expected = 0` là sai mẫu.
+
+### 15.4 Mã lỗi mới
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `empty_document` | 409 | Gửi duyệt phiếu không có dòng |
+| `shortage_needs_review` | 409 | Ghi sổ thẳng kiểm hàng về có phần thiếu |
+| `no_shortage` | 409 | Gửi duyệt kiểm hàng về không thiếu |
+| `stock_insufficient` | 422 | Không đủ khả dụng hoặc chờ xử lý để giảm; `errors` theo dòng |
+| `decision_made` | 409 | `/decide` khi đã chọn cách xử lý |
