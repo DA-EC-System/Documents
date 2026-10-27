@@ -1073,3 +1073,71 @@ Ghi sổ kiểm hàng về: bán lại vào tồn thực, hỏng và trả NCC v
 | `no_shortage` | 409 | Gửi duyệt kiểm hàng về không thiếu |
 | `stock_insufficient` | 422 | Không đủ khả dụng hoặc chờ xử lý để giảm; `errors` theo dòng |
 | `decision_made` | 409 | `/decide` khi đã chọn cách xử lý |
+
+## 16. Nhập hàng: đề nghị nhập, phiếu nhận, trả NCC (FE#17, sơ đồ A1, A2, B4; đề xuất 27/10/2026)
+
+Phân hệ tuỳ chọn `purchasing`. Phiếu nhận thay phiếu nhập `receipt` cũ ở mục 15 cho hàng mua từ NCC. Kiểu dữ liệu đầy đủ ở `FE/src/types/purchasing.ts`, máy trạng thái ở `FE/src/lib/machines/purchasing.ts`. Mọi thao tác ghi gửi `version`; lệch thì 409 `version_conflict` kèm `current`.
+
+### 16.1 Quyền
+
+| Quyền | Vai mẫu | Dùng cho |
+|---|---|---|
+| `purchasing.request.manage` | Mua hàng, CEO | NCC; lập, gửi, rút đề nghị; đặt NCC; ghi kết quả giao thiếu |
+| `purchasing.request.approve` | CEO | Duyệt, trả về, từ chối, loại dòng, đóng thiếu, huỷ đề nghị đã duyệt; duyệt và gửi, trả về, huỷ phiếu trả NCC |
+| `purchasing.receipt.manage` | Nhân viên kho, CEO | Lập, kiểm đếm, ghi sổ, huỷ phiếu nhận |
+| `purchasing.return.manage` | Mua hàng, CEO | Lập, gửi duyệt phiếu trả NCC; ghi kết quả từ NCC |
+
+Xem danh sách và chi tiết: có ít nhất một quyền trên. Người thứ hai: người duyệt đề nghị khác người lập; người ghi sổ phiếu nhận khác người lập đề nghị; người ghi kết quả trả NCC khác người gửi. Vi phạm trả 403 `second_person_required`.
+
+### 16.2 Hợp đồng API
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/purchasing/suppliers` | xem | `search, active` | `Supplier[]` |
+| GET | `/purchasing/suppliers/report` | xem | — | `SupplierReport[]` (số phiếu nhận, số lần giao thiếu, tỉ lệ lỗi) |
+| POST, PUT | `/purchasing/suppliers`, `/purchasing/suppliers/:id` | `request.manage` | `SupplierInput` (+ `version` khi sửa) | `Supplier` |
+| GET | `/purchasing/requests` | xem | `page, pageSize, search, status, supplierId` | `{ items: PurchaseRequestSummary[], total, page, pageSize }` |
+| GET | `/purchasing/requests/:id` | xem | — | `PurchaseRequest` (dòng có `received, defective, outstanding, closedShort, excluded`) |
+| POST | `/purchasing/requests` | `request.manage` | `PurchaseRequestInput` (`sourceReturnId` khi lập đề nghị bù hàng) | `PurchaseRequest` nháp |
+| PUT | `/purchasing/requests/:id` | `request.manage` | `PurchaseRequestInput` + `version` (nháp hoặc bị trả về) | `PurchaseRequest` |
+| POST | `/purchasing/requests/add-line` | `request.manage` | `{ requestId \| null, supplierId \| null, variantId, quantity }` | `PurchaseRequest` (cộng dồn khi trùng biến thể; `requestId = null` thì lập nháp mới) |
+| POST | `/purchasing/requests/:id/lines/:lineId/exclude` | `request.approve` | `{ excluded, version }` (chỉ khi chờ duyệt) | `PurchaseRequest` |
+| POST | `/purchasing/requests/:id/:action` | theo máy trạng thái | `{ version, reason? }` | `PurchaseRequest` |
+| GET | `/purchasing/goods-receipts` | xem | `page, pageSize, search, status, requestId` | `{ items: GoodsReceiptSummary[], … }` |
+| GET | `/purchasing/goods-receipts/:id` | xem | — | `GoodsReceipt` |
+| POST | `/purchasing/goods-receipts` | `receipt.manage` | `{ requestId, deliveryMode, note }` (đề nghị `ordered` hoặc `partially_received`) | `GoodsReceipt` đang kiểm |
+| PUT | `/purchasing/goods-receipts/:id` | `receipt.manage` | `GoodsReceiptUpdateInput` | `GoodsReceipt` |
+| POST | `/purchasing/goods-receipts/:id/short-resolution` | `request.manage` | `{ kind, followUpNumber?, note, version }` | `GoodsReceipt` |
+| POST | `/purchasing/goods-receipts/:id/:action` | theo máy trạng thái | `{ version, reason? }` | `GoodsReceipt` |
+| GET | `/purchasing/supplier-returns` | xem | `page, pageSize, search, status, supplierId` | `{ items: SupplierReturnSummary[], … }` |
+| GET | `/purchasing/supplier-returns/:id` | xem | — | `SupplierReturn` |
+| POST, PUT | `/purchasing/supplier-returns`, `/:id` | `return.manage` | `SupplierReturnInput` (dòng `quantity ≤ chờ xử lý`) | `SupplierReturn` |
+| POST | `/purchasing/supplier-returns/:id/:action` | theo máy trạng thái | `{ version, reason?, refundAmount?, cancelDecision? }` | `SupplierReturn` |
+
+### 16.3 Máy trạng thái
+
+Đề nghị nhập: `draft → pending_approval` (submit) `→ approved` (approve, chốt giá, tạo SKU cho dòng sản phẩm mới) `→ ordered` (order, cộng "đang về") `→ partially_received / received` (hệ thống, theo phiếu nhận ghi sổ). Rút lại về nháp; trả về (`changes_requested`, bắt buộc lý do) rồi gửi lại; từ chối (lý do). Đóng thiếu từ `ordered`/`partially_received` (lý do; không còn phiếu đang kiểm, ngược lại `receipt_counting`): phần còn chờ bị bỏ, "đang về" giảm. Huỷ: nháp, bị trả về, chờ duyệt thì không cần lý do; đã duyệt, đã đặt cần `request.approve` và lý do; có phiếu nhận thì `has_receipts`.
+
+Phiếu nhận: `counting → matched` (post, chỉ khi không thiếu; ngược lại `has_shortage`), `counting → short` (post_short, khi thiếu > 0), `counting → cancelled` (lý do). Dòng: `thiếu = báo giao − đạt − lỗi giữ − trả tại chỗ`; `đạt + lỗi giữ + trả tại chỗ ≤ báo giao`, `đạt + lỗi giữ ≤ còn chờ` (`over_outstanding`); có thiếu, lỗi hoặc trả tại chỗ thì bắt buộc `reason`. Ghi sổ: đạt vào tồn thực theo giá đề nghị, lỗi giữ vào chờ xử lý và sinh phiếu trả NCC nháp (ghi ở `followUps`), "đang về" giảm theo đạt + lỗi. `short → resolved` khi ghi kết quả: `follow_up` (số phiếu nhận khác, cùng đề nghị, chưa huỷ; sai thì `errors.followUpNumber`), `close_short` (cần `request.approve`, lý do; đóng thiếu cả đề nghị), `supplier_wrong` (lý do). Ghi lần hai: 409 `resolution_recorded`.
+
+Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_required` và dòng `empty_document`) `→ sent` (approve_send, chờ xử lý giảm). Trả về nháp (lý do). Từ `sent`: `refunded` (record_refund, `refundAmount ≥ 1`), `replaced` (record_replaced; sau đó lập đề nghị bù hàng với `sourceReturnId`), `returned_to_us` (record_rejected, hàng quay lại chờ xử lý). Huỷ (`request.approve`, lý do, `cancelDecision: 'restock' | 'write_off'`, thiếu thì `cancel_decision_required`).
+
+### 16.4 Mã lỗi mới
+
+| Mã | HTTP | Khi nào |
+|---|---|---|
+| `all_lines_excluded` | 409 | Duyệt đề nghị mà mọi dòng đã bị loại |
+| `has_receipts` | 409 | Huỷ đề nghị đã có phiếu nhận |
+| `receipt_counting` | 409 | Đóng thiếu khi còn phiếu đang kiểm |
+| `has_shortage` | 409 | Ghi sổ thường phiếu có thiếu |
+| `supplier_required` | 409 | Gửi duyệt phiếu trả chưa chọn NCC |
+| `over_outstanding` | 422 | Đạt + lỗi giữ vượt còn chờ; `errors` theo dòng |
+| `resolution_recorded` | 409 | Ghi kết quả giao thiếu lần hai |
+| `refund_required` | 422 | Ghi hoàn tiền thiếu số tiền |
+| `cancel_decision_required` | 422 | Huỷ phiếu trả không chọn cách xử lý hàng |
+| `follow_up_invalid` | 422 | Số phiếu giao bù không hợp lệ |
+| `supplier_inactive` | 422 | Chọn NCC đã ngừng giao dịch |
+
+### 16.5 Nhắc việc
+
+`GET /tasks` (mục 14) thêm: phiếu nhận "người giao đã đi" đang kiểm quá 24 giờ, phiếu giao thiếu chưa ghi kết quả quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả, đề nghị chờ duyệt (cho người có `request.approve`).
