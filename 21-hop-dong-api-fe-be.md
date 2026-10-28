@@ -1319,3 +1319,43 @@ Sàn giả lập (mục 14) thêm sự kiện:
 - `package.shipping_update`: `params.target = "<mã kiện> <in_transit | delivered | delivery_failed | returning>"`, áp luật nhảy bước ở trên.
 - `order.platform_cancelled`: chưa kiện nào rời kho thì huỷ như người bán huỷ; đã có thì cờ `platform_cancelled`, kiện chạy tiếp.
 - `order.complete_job`: chạy job hoàn tất.
+
+## 20. Yêu cầu trả (FE#60, sơ đồ D3; đề xuất 28/10/2026)
+
+Yêu cầu trả gắn với dòng đơn và kiện đã giao; trả một phần được, đơn đã hoàn tất vẫn nhận yêu cầu. Đơn sàn: yêu cầu do sàn đẩy về (Shopee Returns API, Lazada reverse order), không lập tay. Đơn tạo tay: Sale lập tay. Yêu cầu còn mở (`requested`, `awaiting_return`, `received`) thì đơn mang cờ `return_requested` và chưa hoàn tất.
+
+Quyền mới: `sales.return.view` (Sale, Kho), `sales.return.process` (Sale). Quét nhận hàng trả dùng `fulfillment.order.process`. Giá vốn giảm theo phần bán lại chỉ trả về khi có `inventory.cost.view`, không có thì `null`.
+
+| Thao tác | Từ | Sang | Quyền / điều kiện | Ghi chú |
+|---|---|---|---|---|
+| `accept` | `requested` | `awaiting_return` | `sales.return.process` | Sàn: `ACCEPTED` |
+| `reject` | `requested` | `rejected` | `sales.return.process`, bắt buộc lý do | Sàn: `SELLER_DISPUTE` |
+| `refund_only` | `requested` | `refund_only` | `sales.return.process` | Hoàn tiền, khách giữ hàng |
+| `platform_reopen` | `rejected` | `awaiting_return` | `sales.return.process`, chỉ yêu cầu từ sàn (`not_marketplace`) | Ghi nhận sàn xử cho khách (JUDGING) |
+| `platform_refund` | `rejected` | `refund_only` | như trên | |
+| `receive` | `awaiting_return` | `received` | `fulfillment.order.process` | Qua quét nhận; sinh phiếu kiểm hàng về (mục 15) với `source = { type: 'return_request' }` |
+| `no_show` | `awaiting_return` | `closed` (`closeResult = no_show`) | `sales.return.process`, bắt buộc lý do | Không hoàn tiền |
+| `close` | `received` | `closed` (`closeResult = inspected`) | hệ thống | Khi phiếu kiểm hàng về ghi sổ; ghi `resellQty` |
+| `buyer_cancel` | `requested`, `awaiting_return` | `closed` (`closeResult = buyer_cancelled`) | hệ thống (sàn) | |
+
+Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `refund_only` hoặc đóng do kiểm hàng về. `resellCost` = Σ min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu. Phí trả hàng của sàn để FE#61 (sổ tiền).
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/returns` | `sales.return.view` | `status`, `search` (mã yêu cầu, mã đơn, tên khách), `source`, `orderId`, phân trang | `Page<ReturnRequestSummary> & { counts: Record<ReturnStatus, number> & { unmatched } }` |
+| GET | `/returns/:id` | `sales.return.view` | | `ReturnRequest` (dòng kèm kiện, `inspection`, `money`, `statusHistory`) |
+| GET | `/returns/returnable` | `sales.return.process` | `orderId` | `ReturnableLine[]`: đã giao trừ phần đã nằm ở yêu cầu khác (bị từ chối, khách rút thì không tính) |
+| POST | `/returns` | `sales.return.process` | `{ orderId, reason, lines: { variantId, quantity }[] }` | `ReturnRequest` (201). Đơn sàn: 422 `marketplace_return`; vượt: 422 `return_exceeds_delivered`, `errors["lines.<i>.quantity"]` |
+| POST | `/returns/:id/:action` | theo bảng | `{ version, reason? }`; `action` ∈ `accept, reject, refund-only, platform-reopen, platform-refund, no-show` | `ReturnRequest`; sai trạng thái 409 `invalid_transition`; lệch `version` 409 `version_conflict` kèm `current` |
+| POST | `/returns/receive` | `fulfillment.order.process` | `{ code, note? }`: mã yêu cầu, mã vận đơn chiều về hoặc mã đơn | `{ kind: 'matched', request }` hoặc `{ kind: 'unmatched', parcel }`. Khớp yêu cầu chưa ở `awaiting_return`: 409 `return_not_awaiting` |
+| GET | `/returns/unmatched` | `sales.return.view` | `status` (`open, attached, dismissed`) | `UnmatchedParcel[]` |
+| POST | `/returns/unmatched/:id/attach` | `fulfillment.order.process` | `{ version, returnRequestId }` | `UnmatchedParcel`; yêu cầu được nhận như quét khớp. Kiện đã xử lý: 409 `parcel_resolved` |
+| POST | `/returns/unmatched/:id/dismiss` | `fulfillment.order.process` | `{ version, reason }` | `UnmatchedParcel` |
+
+Kiện không khớp nằm ở khu chờ xử lý và sinh việc `return.unmatched` (hạn 24 giờ, nhóm Giao vận). Yêu cầu mới sinh việc `return.requested` (hạn 2 ngày).
+
+Sàn giả lập (mục 14) thêm sự kiện:
+
+- `return.requested`: `params.target = "<mã đơn> [SKU:số ...]"`, chỉ đơn sàn; kiện đã rời kho mà chưa giao thì nhảy sang `delivered`, gắn cờ cần xử lý.
+- `return.judged`: `params.target = "<mã yêu cầu> return | refund"`, yêu cầu đang `rejected`.
+- `return.buyer_cancelled`: `params.code = <mã yêu cầu>`.
