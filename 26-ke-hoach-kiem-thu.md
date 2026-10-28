@@ -106,7 +106,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 - Lãi theo đơn chỉ tính phần đã giao. Thiếu `inventory.cost.view` thì `cogs`, `gross` là `null`.
 - Mỗi dòng ước tính lưu mã phiên bản cấu hình đã dùng. Kéo lại cùng kỳ quyết toán không ghi trùng (bỏ trùng theo `txnId`).
 
-**D4.2 Thanh toán của đơn, D4.3 Đối soát, D4.4 Phiên bản cấu hình.** Lấy từ `21` §21.2–§21.4 (đang NHÁP). Sinh lại bằng script khi FE#78, FE#79 có bảng chuyển.
+**D4.2 Trạng thái tiền của đơn, D4.3 Đối soát, D4.4 Phiên bản cấu hình.** Lấy từ `21` §21.2–§21.4 (đề xuất chốt 28/10/2026). Sinh lại bằng script khi FE#78, FE#79 có bảng chuyển.
 
 | Mã ca | Sơ đồ | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|---|
@@ -115,16 +115,19 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D42-03 | D4.2 | `pending` | `mismatch` | `mismatch` | Hệ thống | Lệch quá ngưỡng; đơn có cờ `payment_mismatch` |
 | D42-04 | D4.2 | `settled` | `late_adjust` | `mismatch` | Hệ thống | Lệch luỹ kế vượt ngưỡng |
 | D42-05 | D4.2 | `none` | `cancelled_charged` | `mismatch` | Hệ thống | Sàn thu tiền đơn đã huỷ |
-| D42-06 | D4.2 | `mismatch` | `resolve` | `resolved` | CEO, Admin | Bắt buộc lý do; khác người soạn cấu hình phí (409 `second_person_required`); vượt `resolveLimit` thì cần CEO duyệt trước (409 `ceo_approval_required`) |
+| D42-06 | D4.2 | `mismatch` | `resolve` | `resolved` | CEO, Admin | Bắt buộc lý do; khác người soạn cấu hình phí (409 `second_person_required`); vượt `resolveLimit` thì Admin cần CEO duyệt trước (409 `ceo_approval_required`), CEO tự chốt được |
 | D42-07 | D4.2 | `resolved` | `new_adjust` | `mismatch` | Hệ thống | |
-| D43-01 | D4.3 | — | Chạy đối soát | `running` → `done` | CEO, Admin | 202; đang có lần chạy thì 409 `settlement_running`; mốc chỉ tiến khi cả lô ghi xong; chạy lại không ghi trùng |
-| D44-01 | D4.4 | `draft` | `submit` | `pending` | Người soạn | Chưa chạy thử thì 422 `dry_run_required` |
-| D44-02 | D4.4 | `pending` | `request-changes` | `draft` | CEO | Khác người soạn |
-| D44-03 | D4.4 | `pending` | `approve` | `scheduled` | CEO | Khác người soạn (409 `second_person_required`); ngày hiệu lực đã qua thì áp ngay và ghi điều chỉnh hồi tố |
-| D44-04 | D4.4 | `pending` | `reject` | `rejected` | CEO | Bắt buộc lý do |
-| D44-05 | D4.4 | `draft`, `pending`, `scheduled` | `cancel` | `cancelled` | Người soạn, CEO | Chỉ trước ngày hiệu lực |
-| D44-06 | D4.4 | `scheduled` | (việc nền) | `active` | Hệ thống | Đúng ngày hiệu lực; phát `finance.fee_config_activated`; bản trước sang `superseded` |
-| D44-07 | D4.4 | — | Tạo bản trùng ngày hiệu lực cùng ô | — | Người soạn | 409 `config_overlap`, trừ bản sửa lỗi (`replaces`) |
+| D42-08 | D4.2 | `mismatch` | `ceo-approve` | `mismatch` | CEO | Trạng thái không đổi; người duyệt khác người chốt sau đó |
+| D43-01 | D4.3 | — | Chạy đối soát | `running` → `done` | CEO, Admin | 202; đang có lần chạy thì 409 `settlement_running`; mốc chỉ tiến khi cả lô ghi xong; chạy lại không ghi trùng, `duplicates` đếm đúng |
+| D43-02 | D4.3 | — | Khớp dòng với sao kê | — | CEO, Admin | Dòng đã khớp: 409 `already_matched` |
+| D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
+| D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |
+| D44-03 | D4.4 | `pending_approval` | `approve` | `scheduled` | CEO | Khác người soạn (409 `second_person_required`), CEO tự duyệt thì ghi `selfApproved`; ngày hiệu lực đã qua thì sang `active` và ghi điều chỉnh hồi tố |
+| D44-04 | D4.4 | `pending_approval` | `reject` | `rejected` | CEO | Bắt buộc lý do |
+| D44-05 | D4.4 | `draft`, `pending_approval`, `scheduled` | `cancel` | `cancelled` | CEO, Admin | Chỉ trước ngày hiệu lực |
+| D44-06 | D4.4 | `scheduled` | `activate` (việc nền) | `active` | Hệ thống | Đúng ngày hiệu lực; phát `finance.fee_config_activated` |
+| D44-07 | D4.4 | `active` | `expire` (việc nền) | `expired` | Hệ thống | Bản sau cùng ô có hiệu lực; `effectiveTo` là ngày trước đó |
+| D44-08 | D4.4 | — | Tạo bản trùng ngày hiệu lực cùng ô | — | CEO, Admin | 409 `config_overlap`, trừ bản sửa lỗi (`isCorrection`) |
 
 **Toàn vòng (`tron-vong-doi.html`).** Kiểm bằng spec trọn vòng của FE#69 và kịch bản trình bày `trinh-bay-vong-doi.html`.
 
@@ -144,7 +147,7 @@ Cách kiểm:
 |---|---|---|---|
 | Q1 | `25` §11 ghi Nhân viên kho "gửi phiếu trả NCC", nhưng bước `submit` của B4 cần `purchasing.return.manage`, mà vai trò Kho không có | `catalog.ts`, FE `machines/purchasing.ts` | `davidnguyen1802` |
 | Q2 | `25` §11 ghi Sale được "ghép SKU", nhưng `channel.listing.manage` chỉ CEO, Admin có | `catalog.ts` | `ThanhNguyenNCT` |
-| Q3 | `21` §21 dùng `finance.ledger.view`, `finance.ledger.export`, `finance.config.view`, `finance.config.edit`, `finance.settlement.view`, `finance.settlement.run`; danh mục BE có `finance.config.manage`, `finance.config.approve`, `finance.settlement.resolve`, `finance.settlement.approve` và chưa có các quyền xem, chạy, xuất | `21` §21, `catalog.ts` | `binhvu284`, chốt cùng §21 |
+| Q3 | Bản nháp `21` §21 dùng sáu quyền chưa có trong danh mục BE (`finance.ledger.view`, `finance.ledger.export`, `finance.config.view`, `finance.config.edit`, `finance.settlement.view`, `finance.settlement.run`). Bản đề xuất chốt 28/10/2026 bỏ cả sáu, dùng quyền đã có (§21.0) | `21` §21, `catalog.ts` | `binhvu284`, chờ Khoa xác nhận §21 |
 
 ## 5. Mức độ lỗi và nhãn
 
