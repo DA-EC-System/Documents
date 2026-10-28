@@ -35,7 +35,7 @@ Testing Tools → **Loan Test Account** → **Loan New Account** → chọn **Vi
 
 - Hết hạn thì mượn lại, lấy token mới. Shop mượn lần sau có thể khác mã.
 - Shop thử **dùng chung** với developer khác: có sẵn hàng trăm sản phẩm và hàng nghìn đơn; thông tin khách bị Lazada che. Đừng sửa hay xoá sản phẩm của người khác.
-- Không có mật khẩu. Nút Login cạnh tài khoản dẫn sang trang đăng ký seller thật, không dùng được.
+- Không có mật khẩu. Nút **Login** cạnh tài khoản mở thẳng Seller Center của shop thử (đã vào được 28/10/2026). Đơn thử đổi trạng thái trong Seller Center: pending → packed ("print only" ở To Pack) → ready to ship → delivered; bước delivered chỉ đặt tay được với sản phẩm giao bằng "Shipped by Seller" (tài liệu chính thức "The Process of Creating Test Order", docId 121061, mục 2.2.2, 2.4). Mỗi app tạo tối đa 10 đơn thử/ngày; hết lượt thì trả tài khoản và mượn lại. Shop dùng chung: chỉ thao tác đơn thử của mình.
 
 ### 2.2 Lấy token
 
