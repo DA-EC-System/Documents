@@ -13,9 +13,10 @@ App Console (`isvconsole.lazada.com`) → Development → App Management.
 | Category | **Seller In-house APP** |
 | Trạng thái | Testing |
 | Callback URL | `https://116-118-6-7.sslip.io/` (staging) |
-| Giới hạn | 10.000 lần gọi/ngày; access token 7 ngày, refresh token 30 ngày; tối đa 5 shop uỷ quyền |
+| Giới hạn | 10.000 lần gọi/ngày; access token 7 ngày, refresh token 30 ngày; tối đa 5 shop uỷ quyền (App Console, app đang Testing; tài liệu "Seller authorization" ghi chính sách ABA tối đa 60 shop) |
 | Chính sách uỷ quyền | *Allow binding users to authorize*: chỉ seller có trong Authorized Seller Whitelist (cuối trang Manage) |
 
+- Chính sách ABA (app tự phát triển) bắt chủ app điền email và mật khẩu Seller Center khi thêm shop vào whitelist trên App Console của Lazada; Commerio không bao giờ nhận mật khẩu. Bán cho doanh nghiệp khác thì đổi sang tài khoản developer Enterprise Commercial, chính sách ALA: seller tự đăng nhập trên trang Lazada và uỷ quyền, không cần whitelist (tra 28/10/2026).
 - App Secret: trang Manage → **View**. Chỉ để trong `backend/.env`, không commit, không gửi qua chat.
 - Chọn category **Seller In-house APP**. Các loại LazPay, Loyalty, IM Chat, Logistics không có quyền sản phẩm và đơn. App `Commerio_test` (loại LazPay) tạo nhầm, bỏ không dùng.
 

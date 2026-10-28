@@ -1342,14 +1342,13 @@ Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage
 | POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ code, state }` | 201 khi tạo mới, 200 khi nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null }` như 18.1. FE mở wizard khi `shop.status = connecting` |
 | POST | `/channel/shops/:platform/token` | `shop.connect` | `{ accessToken, refreshToken? }` | Như `callback`. Nối bằng token lấy trên console của sàn: shop thử Lazada không có mật khẩu nên không đi OAuth được (`tich-hop-san/lazada.md` §2). Có `refreshToken` thì BE làm mới một lần để biết hạn; không có thì `accessExpiresAt`, `refreshExpiresAt` là null, hết hạn thì dán token mới (commerio-backend#103) |
 
-Trang FE `/channel/:platform/callback` đọc `code`, `state`, `error` trên URL. Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE.
+Trang FE `/channel/:platform/callback` đọc `code`, `state`, `error` trên URL. Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE. Seller ngoài whitelist của app (app in-house đang thử) bị Lazada chặn ngay trên trang uỷ quyền, không có `code`: BE không nhận được lỗi này nên không có mã `seller_not_whitelisted` (tài liệu Lazada "Seller authorization" FAQ Q2; `/auth/token/create` chỉ có lỗi `MissingParameter`, `IncompleteSignature`, `InvalidCode`).
 
 Mã lỗi mới:
 
 | HTTP | `code` | Khi nào | FE báo |
 |---|---|---|---|
 | 422 | `oauth_state_invalid` | `state` sai hoặc quá 10 phút | Phiên kết nối đã hết hạn, bấm Kết nối lại |
-| 422 | `seller_not_whitelisted` | App đang ở chế độ thử, seller chưa trong danh sách (tối đa 5) | Gian hàng chưa được cấp quyền thử, liên hệ quản trị |
 | 409 | `shop_connected_elsewhere` | Seller đang gắn (chưa ngắt) với công ty khác | Gian hàng này đã kết nối ở công ty khác |
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm đẩy tồn | Chưa hỗ trợ đẩy tồn 0 khi ngắt |
 
