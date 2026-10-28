@@ -1581,7 +1581,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí đang áp dụng cho gian hàng (409 `second_person_required`). Lệch vượt `resolveLimit`: người không có `finance.settlement.approve` cần CEO duyệt trước (409 `ceo_approval_required`); CEO tự chốt được, không cần bước duyệt |
 | `new_adjust` | `resolved` | `mismatch` | hệ thống |
 
-`ceo-approve` không đổi trạng thái (vẫn `mismatch`), chỉ ghi người duyệt; người duyệt khác người chốt sau đó (CHECK `order_settlements_approver`).
+`ceo-approve` không đổi trạng thái (vẫn `mismatch`), chỉ ghi người duyệt; người duyệt khác người chốt sau đó (CHECK `order_settlements_approver`; người duyệt tự chốt thì bỏ dấu duyệt). Lệch chưa vượt `resolveLimit` thì `ceo-approve` trả 409 `approval_not_needed`; đơn không ở `mismatch` thì 409 `invalid_transition`.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
@@ -1594,16 +1594,16 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 
 ### 21.3 Đối soát (D4.3)
 
-`SettlementRun` (bảng `settlement_batches`): `id, shopId, source (api, file), fileId, from, to, status (running, done, failed), lineCount, duplicates, error, createdBy, createdAt`. Mốc kéo của gian hàng chỉ tiến khi lô `done`; chạy lại bỏ trùng theo `txnId` (unique `external_transaction_id`), `duplicates` đếm số dòng bỏ.
+`SettlementRun` (bảng `settlement_batches`): `id, shopId, source (api, file), fileId, from, to, status (running, done, failed), lineCount, duplicates, walletDiff, error, createdBy, createdAt`. `walletDiff` = số dư cuối kỳ sàn báo trừ `platformBalance` của sổ (null khi sàn không trả kỳ quyết toán), khác 0 là lệch ví. Mốc kéo của gian hàng chỉ tiến khi lô `done`; chạy lại bỏ trùng theo `txnId` (unique `external_transaction_id`), `duplicates` đếm số dòng bỏ.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/finance/settlement-runs` | xem | `shopId`, phân trang | `Page<SettlementRun>` |
-| POST | `/finance/settlement-runs` | `finance.settlement.resolve` | `{ shopId, fileId? }`. `fileId` (tệp báo cáo tải từ Seller Center) dùng khi gian hàng đã ngắt | 202 `SettlementRun` ở `running` (R12). Đang có lần chạy: 409 `settlement_running` |
+| POST | `/finance/settlement-runs` | `finance.settlement.resolve` | `{ shopId, fileId? }`. `fileId` (tệp báo cáo tải từ Seller Center) dùng khi gian hàng đã ngắt; **MVP chưa làm**: 422 `file_import_unsupported` | 202 `SettlementRun` ở `running` (R12). Đang có lần chạy: 409 `settlement_running`; gian hàng không thuộc công ty: 404 |
 | GET | `/finance/bank-matching` | xem | `kind` (`withdrawal, supplier_refund, lost_compensation`), `matched` | `Page<LedgerLine>` |
-| POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine`. Đã khớp: 409 `already_matched` |
+| POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine`. Đã khớp: 409 `already_matched`; dòng ước tính hoặc loại khác ba loại trên: 422 `not_bank_matchable` |
 
-`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ.
+`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ (**MVP chưa làm**; FE đọc `walletDiff` của lần chạy gần nhất).
 
 ### 21.4 Phiên bản cấu hình (D4.4)
 
