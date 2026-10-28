@@ -52,9 +52,9 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
 ];
 
 const fromList = (t: Transition) => (typeof t.from === 'string' ? [t.from] : [...t.from]);
-/** Mã lỗi guard trả về, đọc từ thân hàm (guard chỉ trả chuỗi hằng). */
+/** Mã lỗi guard trả về, đọc từ thân hàm (guard chỉ trả chuỗi hằng; Vite đổi nháy đơn thành nháy kép). */
 const guardCodes = (t: Transition) =>
-  t.guard ? [...new Set(String(t.guard).match(/'([a-z][a-z0-9_]+)'/g) ?? [])].map((s) => s.slice(1, -1)) : [];
+  t.guard ? [...new Set(String(t.guard).match(/['"]([a-z][a-z0-9_]+)['"]/g) ?? [])].map((s) => s.slice(1, -1)) : [];
 
 const sections: string[] = [];
 const summary: string[] = [];

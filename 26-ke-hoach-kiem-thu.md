@@ -73,21 +73,21 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 ### 3.2 Ca sinh từ bảng chuyển của FE
 
-`kiem-thu/ca-theo-so-do.md` sinh bằng `kiem-thu/sinh-ca-kiem-thu.ts` từ bảng chuyển của FE (`src/lib/machines`, cùng hình với khung BE `core/platform/domain/state-machine.ts`) và vai trò có sẵn của BE. Bản 28/10/2026 (FE `develop` `2c95bf4`, BE `develop` `585f61b`):
+`kiem-thu/ca-theo-so-do.md` sinh bằng `kiem-thu/sinh-ca-kiem-thu.ts` từ bảng chuyển của FE (`src/lib/machines`, cùng hình với khung BE `core/platform/domain/state-machine.ts`) và vai trò có sẵn của BE. Bản 29/10/2026 (FE `develop` `62bac4c`, BE `develop` `bbda0dc`):
 
 | Sơ đồ | Chứng từ | Mũi tên | Ca đúng | Ca bị chặn |
 |---|---|---|---|---|
-| A1 | Đề nghị nhập | 12 | 18 | 37 |
-| A2 | Phiếu nhận hàng | 4 | 4 | 12 |
-| B1 | Trạng thái kinh doanh sản phẩm | 6 | 8 | 12 |
-| B3 | Phiếu kho; phiếu kiểm hàng về | 4; 4 | 8 | 20 |
-| B4 | Phiếu trả NCC | 7 | 8 | 21 |
+| A1 | Đề nghị nhập | 12 | 18 | 44 |
+| A2 | Phiếu nhận hàng | 4 | 4 | 14 |
+| B1 | Trạng thái kinh doanh sản phẩm | 6 | 8 | 13 |
+| B3 | Phiếu kho; phiếu kiểm hàng về | 4; 4 | 8 | 23 |
+| B4 | Phiếu trả NCC | 7 | 8 | 23 |
 | C1 | Gian hàng | 4 | 7 | 11 |
 | C2 | Listing | 11 | 21 | 29 |
-| D1 | Đơn bán | 5 | 7 | 13 |
-| D2 | Kiện hàng | 18 | 30 | 55 |
-| D3 | Yêu cầu trả hàng | 9 | 10 | 18 |
-| | **Tổng** | **84** | **121** | **228** |
+| D1 | Đơn bán | 6 | 9 | 31 |
+| D2 | Kiện hàng | 18 | 30 | 77 |
+| D3 | Yêu cầu trả hàng | 9 | 10 | 22 |
+| | **Tổng** | **85** | **123** | **287** |
 
 Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phải trùng bảng FE. Lệch thì sửa một chỗ theo sơ đồ, rồi chạy lại script.
 
