@@ -1290,13 +1290,14 @@ Thay trạng thái gian hàng ở mục 7 (`connected/expiring/deauthorized/disc
 | `finish_setup` | `connecting` | `active` | `shop.connect` | Xem 18.2 |
 | `lose_auth` | `active` | `needs_reauth` | hệ thống | Refresh token thất bại hoặc webhook gỡ ứng dụng. Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
 | `reconnect` | `needs_reauth`, `disconnected` | `active` | `shop.connect` | Dùng lại bản ghi cũ; chạy hàng chờ, đưa lên lại listing gỡ do ngắt, kéo đơn từ `lastOrderSyncAt`. Callback trả `reconnect: { pulledFrom, relisted, jobsRun }` |
-| `disconnect` | `connecting`, `active`, `needs_reauth` | `disconnected` | `shop.disconnect` | Listing còn trên sàn chuyển `delisted` (đánh dấu gỡ do ngắt); `zeroStock: true` thì đẩy tồn 0 trước. Hàng chờ bỏ |
+| `disconnect` | `connecting`, `active`, `needs_reauth` | `disconnected` | `shop.disconnect` | Listing còn trên sàn chuyển `delisted` (đánh dấu gỡ do ngắt); `zeroStock: true` thì đẩy tồn 0 trước. Hàng chờ bỏ. Xoá token |
+| `resume_setup` (chỉ BE) | `disconnected` | `connecting` | `shop.connect` | Nối lại gian hàng ngắt khi chưa thiết lập (chưa có `orderCutoffAt`): về `connecting` để chạy thiết lập, callback trả `created: false`, `reconnect: null` (commerio-backend#103) |
 
 "Sắp hết hạn" không còn là trạng thái: là nhãn phụ khi `active` và `accessExpiresAt` còn dưới 7 ngày (`tokenExpiringSoon`). Việc cần làm `shop.reauth` lấy gian hàng `needs_reauth` (quá hạn) hoặc sắp hết hạn (sắp đến hạn).
 
 `Shop` thêm `orderCutoffAt` (mốc kéo đơn, null khi chưa thiết lập) và `pendingJobs`. `listingCount` chỉ đếm listing còn trên sàn.
 
-### 18.2 Thiết lập lần đầu
+### 18.2 Thiết lập lần đầu (commerio-backend#104)
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
@@ -1335,8 +1336,11 @@ Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | `shopId?` (khi kết nối lại) | `{ url }`. BE sinh `state` ngẫu nhiên, lưu 10 phút; FE chuyển trang sang `url` |
-| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ code, state }` | `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null }` như 18.1. FE mở wizard khi `created` |
+| GET | `/channel/shops` | `shop.view` | | `{ items: Shop[] }` (R6), cũ trước. Thay `Page<Shop>` của mock cũ |
+| GET | `/channel/shops/:id` | `shop.view` | | `Shop` kèm `statusHistory` (R7). Công ty khác: 404 |
+| GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | | `{ url }`. `state` là token ký, hết hạn sau 10 phút, gắn công ty, người bấm và sàn (không lưu DB, không cần Redis). Nối lại cũng dùng route này: gian hàng nhận ra theo mã seller sàn trả về, không cần `shopId`. FE chuyển trang sang `url` |
+| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ code, state }` | 201 khi tạo mới, 200 khi nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null }` như 18.1. FE mở wizard khi `shop.status = connecting` |
+| POST | `/channel/shops/:platform/token` | `shop.connect` | `{ accessToken, refreshToken? }` | Như `callback`. Nối bằng token lấy trên console của sàn: shop thử Lazada không có mật khẩu nên không đi OAuth được (`tich-hop-san/lazada.md` §2). Có `refreshToken` thì BE làm mới một lần để biết hạn; không có thì `accessExpiresAt`, `refreshExpiresAt` là null, hết hạn thì dán token mới (commerio-backend#103) |
 
 Trang FE `/channel/:platform/callback` đọc `code`, `state`, `error` trên URL. Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE.
 
@@ -1346,9 +1350,10 @@ Mã lỗi mới:
 |---|---|---|---|
 | 422 | `oauth_state_invalid` | `state` sai hoặc quá 10 phút | Phiên kết nối đã hết hạn, bấm Kết nối lại |
 | 422 | `seller_not_whitelisted` | App đang ở chế độ thử, seller chưa trong danh sách (tối đa 5) | Gian hàng chưa được cấp quyền thử, liên hệ quản trị |
-| 409 | `shop_connected_elsewhere` | Seller đã gắn với công ty khác | Gian hàng này đã kết nối ở công ty khác |
+| 409 | `shop_connected_elsewhere` | Seller đang gắn (chưa ngắt) với công ty khác | Gian hàng này đã kết nối ở công ty khác |
+| 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm đẩy tồn | Chưa hỗ trợ đẩy tồn 0 khi ngắt |
 
-`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập). Access token tự làm mới khi còn dưới 24 giờ (#102), nên nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo `refreshExpiresAt` còn dưới 3 ngày**, thay cho "access token dưới 7 ngày" ở 18.1. Hết refresh token thì chỉ người dùng kết nối lại được.
+`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi còn dưới 24 giờ (#102), nên nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo `refreshExpiresAt` còn dưới 3 ngày**, thay cho "access token dưới 7 ngày" ở 18.1. Hết refresh token thì chỉ người dùng kết nối lại được.
 
 `ChannelListing` thêm:
 - `qcAlert: { reason: string, at: string } | null`: sàn báo lỗi QC (`GetQCAlertProducts`).
