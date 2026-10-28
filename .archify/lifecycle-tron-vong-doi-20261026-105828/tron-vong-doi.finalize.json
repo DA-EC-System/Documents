@@ -1,0 +1,2696 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "standard",
+  "startedAt": "2026-10-26T04:05:55.197Z",
+  "specification": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\candidate.json",
+    "sha256": "25afadec48ad57c42ee61deae236731c000e64a435ef59d8972c9faa5c20abdc",
+    "bytes": 17819
+  },
+  "artifact": {
+    "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+    "sha256": "afcb4059203562fd8dd6fc2656a15c4a1577542ef275e5ab4dc54013c0566261",
+    "bytes": 900131
+  },
+  "stages": {
+    "validate": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": null,
+      "execution": "embedded-in-deliver",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\candidate.json",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "--quality",
+        "standard",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "validate",
+        "specification": {
+          "sha256": "25afadec48ad57c42ee61deae236731c000e64a435ef59d8972c9faa5c20abdc",
+          "bytes": 17819
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 8,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_cho_lay",
+                "to": "kien_dang_giao",
+                "label": "bàn giao",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "otherRelationship": {
+                "from": "kien_tu_giao",
+                "to": "kien_da_giao",
+                "label": "đã giao",
+                "collectionIndex": 29,
+                "artifactIndex": 30
+              },
+              "point": [
+                642.4,
+                852
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_giao_tb",
+                "label": "thất bại",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                784.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_that_lac",
+                "label": "mất",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                871.6,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_giao_tb",
+                "to": "kien_dang_giao",
+                "label": "giao lại",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                848.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "dn_cho_van_chuyen",
+                "to": "dn_huy",
+                "label": "huỷ",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                174
+              ],
+              "to": [
+                20,
+                254
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                274
+              ],
+              "to": [
+                20,
+                354
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "pn_dang_kiem",
+                "to": "ton_cho_xu_ly",
+                "label": "hàng lỗi",
+                "collectionIndex": 36,
+                "artifactIndex": 37
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 3,
+              "otherSegmentIndex": 1,
+              "overlapLength": 58.2,
+              "from": [
+                438,
+                484
+              ],
+              "to": [
+                496.2,
+                484
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "ton_cho_xu_ly",
+              "owner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": null,
+              "requestedTargetMet": null,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1119,
+              "scale": 0.8310991957104558,
+              "text": "Chờ xử lý: lỗi, hàng về",
+              "detail": "context",
+              "sourceFontPx": 6,
+              "projectedFontPx": 4.986595174262734,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        }
+      }
+    },
+    "deliver": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 1013,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "deliver",
+        "workflow",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\candidate.json",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "--quality",
+        "standard",
+        "--json"
+      ],
+      "receipt": {
+        "schemaVersion": 1,
+        "receiptId": "366ef4fb-343b-447b-b8c7-aa6457f21281",
+        "ok": true,
+        "command": "deliver",
+        "type": "workflow",
+        "input": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\candidate.json",
+        "output": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "specification": {
+          "sha256": "25afadec48ad57c42ee61deae236731c000e64a435ef59d8972c9faa5c20abdc",
+          "bytes": 17819
+        },
+        "artifact": {
+          "sha256": "afcb4059203562fd8dd6fc2656a15c4a1577542ef275e5ab4dc54013c0566261",
+          "bytes": 900131
+        },
+        "validation": {
+          "checksPassed": 9,
+          "checkCount": 9,
+          "compositionProfile": "standard",
+          "compositionStatus": "pass",
+          "errors": 0,
+          "warnings": 8,
+          "compositionIssues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_cho_lay",
+                "to": "kien_dang_giao",
+                "label": "bàn giao",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "otherRelationship": {
+                "from": "kien_tu_giao",
+                "to": "kien_da_giao",
+                "label": "đã giao",
+                "collectionIndex": 29,
+                "artifactIndex": 30
+              },
+              "point": [
+                642.4,
+                852
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_giao_tb",
+                "label": "thất bại",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                784.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_that_lac",
+                "label": "mất",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                871.6,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_giao_tb",
+                "to": "kien_dang_giao",
+                "label": "giao lại",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                848.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "dn_cho_van_chuyen",
+                "to": "dn_huy",
+                "label": "huỷ",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                174
+              ],
+              "to": [
+                20,
+                254
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                274
+              ],
+              "to": [
+                20,
+                354
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "pn_dang_kiem",
+                "to": "ton_cho_xu_ly",
+                "label": "hàng lỗi",
+                "collectionIndex": 36,
+                "artifactIndex": 37
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 3,
+              "otherSegmentIndex": 1,
+              "overlapLength": 58.2,
+              "from": [
+                438,
+                484
+              ],
+              "to": [
+                496.2,
+                484
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "ton_cho_xu_ly",
+              "owner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": null,
+              "requestedTargetMet": null,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1119,
+              "scale": 0.8310991957104558,
+              "text": "Chờ xử lý: lỗi, hàng về",
+              "detail": "context",
+              "sourceFontPx": 6,
+              "projectedFontPx": 4.986595174262734,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "diagnostics": [
+          {
+            "code": "i18n/locale-fallback",
+            "severity": "warning",
+            "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+            "subject": {
+              "diagramType": "workflow",
+              "path": "/meta/locale"
+            },
+            "evidence": {
+              "locale": "vi",
+              "bundledLocales": [
+                "en",
+                "zh-CN",
+                "zh-TW",
+                "es",
+                "ko",
+                "ar"
+              ]
+            },
+            "supportedFixes": [
+              "Supply meta.translations for this locale.",
+              "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+            ]
+          }
+        ],
+        "update": {
+          "status": "unavailable",
+          "installedVersion": null,
+          "availableVersion": null,
+          "releaseNotes": null,
+          "checkedAt": null,
+          "source": null,
+          "noticeRequired": false,
+          "noticeText": null,
+          "reason": "disabled"
+        }
+      },
+      "stderr": "archify: meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English."
+    },
+    "check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 248,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "check",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "--require-provenance"
+      ],
+      "receipt": {
+        "ok": true,
+        "file": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "artifact": {
+          "sha256": "afcb4059203562fd8dd6fc2656a15c4a1577542ef275e5ab4dc54013c0566261",
+          "bytes": 900131
+        },
+        "checks": [
+          {
+            "name": "single_svg",
+            "ok": true,
+            "details": [
+              "found 1 <svg> block(s)"
+            ]
+          },
+          {
+            "name": "finite_svg",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "orthogonal_arrows",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "label_route_clearance",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "relationship_crossings",
+            "ok": true,
+            "details": [
+              "[composition/proper-crossing] standard relationship \"kien_cho_lay\" -> \"kien_dang_giao\" crosses relationship \"kien_tu_giao\" -> \"kien_da_giao\" at [642.4, 852]",
+              "[composition/proper-crossing] standard relationship \"kien_dang_giao\" -> \"kien_giao_tb\" crosses relationship \"yct_yeu_cau\" -> \"pk_kiem_hang_ve\" at [784.8, 1120]",
+              "[composition/proper-crossing] standard relationship \"kien_dang_giao\" -> \"kien_that_lac\" crosses relationship \"yct_yeu_cau\" -> \"pk_kiem_hang_ve\" at [871.6, 1120]",
+              "[composition/proper-crossing] standard relationship \"kien_giao_tb\" -> \"kien_dang_giao\" crosses relationship \"yct_yeu_cau\" -> \"pk_kiem_hang_ve\" at [848.8, 1120]"
+            ]
+          },
+          {
+            "name": "relationship_corridors",
+            "ok": true,
+            "details": [
+              "[composition/ambiguous-corridor] standard relationship \"dn_cho_duyet\" -> \"dn_can_sua\" shares a 80px corridor with relationship \"dn_cho_van_chuyen\" -> \"dn_huy\" at [20, 174] -> [20, 254]",
+              "[composition/ambiguous-corridor] standard relationship \"dn_cho_duyet\" -> \"dn_can_sua\" shares a 80px corridor with relationship \"ton_kha_dung\" -> \"dn_nhap\" at [20, 274] -> [20, 354]",
+              "[composition/ambiguous-corridor] standard relationship \"pn_dang_kiem\" -> \"ton_cho_xu_ly\" shares a 58.2px corridor with relationship \"ton_kha_dung\" -> \"dn_nhap\" at [438, 484] -> [496.2, 484]"
+            ]
+          },
+          {
+            "name": "container_border_runs",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "route_rhythm",
+            "ok": true,
+            "details": []
+          },
+          {
+            "name": "legend_clearance",
+            "ok": true,
+            "details": []
+          }
+        ],
+        "composition": {
+          "schemaVersion": 1,
+          "profile": "standard",
+          "status": "pass",
+          "summary": {
+            "errors": 0,
+            "warnings": 8
+          },
+          "metrics": {
+            "properCrossings": 4,
+            "resolvedCrossovers": 0,
+            "ambiguousCorridors": 3,
+            "arrowheadCollisions": 0,
+            "containerBorderRuns": 0,
+            "labelRouteClearanceIssues": 0,
+            "labelCanvasOverflowIssues": 0,
+            "minLabelRouteClearance": 6,
+            "desktopReadabilityIssues": 1,
+            "viewportHeightIssues": 0,
+            "minProjectedNodeTextPx": 4.986595174262734,
+            "maxBends": 0,
+            "routesOverSuggestedBends": 0,
+            "maxStretch": 1,
+            "routesOverSuggestedStretch": 0,
+            "minSegmentPx": 8,
+            "minInteriorSegmentPx": null,
+            "shortSegmentCount": 27,
+            "shortEndpointSegmentCount": 27,
+            "shortInteriorSegmentCount": 0,
+            "microSegmentCount": 0
+          },
+          "suggestedLimits": {
+            "bendsPerRelationship": 2,
+            "stretch": 1.35,
+            "segmentPx": 16,
+            "microSegmentPx": 8
+          },
+          "routeReview": {
+            "crossings": [],
+            "detours": []
+          },
+          "leadingSpace": {
+            "measured": false,
+            "reviewSuggested": false
+          },
+          "desktopReadability": {
+            "budgetBasis": "legacy-930",
+            "readerContract": "declared-wide-v1",
+            "availableDiagramWidth": 930,
+            "actualBudgetPx": 930,
+            "limit": "legacy",
+            "requestedTargetPx": null,
+            "requestedTargetMet": null,
+            "hardFloorPx": 6,
+            "hardFloorMet": false,
+            "minimumOwner": {
+              "kind": "node",
+              "id": "ton_cho_xu_ly"
+            },
+            "minimumSourceTextPx": 6,
+            "minimumProjectedTextPx": 4.986595174262734,
+            "semanticTextCount": 123
+          },
+          "issues": [
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_cho_lay",
+                "to": "kien_dang_giao",
+                "label": "bàn giao",
+                "collectionIndex": 12,
+                "artifactIndex": 13
+              },
+              "otherRelationship": {
+                "from": "kien_tu_giao",
+                "to": "kien_da_giao",
+                "label": "đã giao",
+                "collectionIndex": 29,
+                "artifactIndex": 30
+              },
+              "point": [
+                642.4,
+                852
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_giao_tb",
+                "label": "thất bại",
+                "collectionIndex": 18,
+                "artifactIndex": 19
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                784.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_dang_giao",
+                "to": "kien_that_lac",
+                "label": "mất",
+                "collectionIndex": 19,
+                "artifactIndex": 20
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                871.6,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/proper-crossing",
+              "relationship": {
+                "from": "kien_giao_tb",
+                "to": "kien_dang_giao",
+                "label": "giao lại",
+                "collectionIndex": 23,
+                "artifactIndex": 24
+              },
+              "otherRelationship": {
+                "from": "yct_yeu_cau",
+                "to": "pk_kiem_hang_ve",
+                "label": "kho quét nhận",
+                "collectionIndex": 50,
+                "artifactIndex": 51
+              },
+              "point": [
+                848.8,
+                1120
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "dn_cho_van_chuyen",
+                "to": "dn_huy",
+                "label": "huỷ",
+                "collectionIndex": 4,
+                "artifactIndex": 5
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                174
+              ],
+              "to": [
+                20,
+                254
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "dn_cho_duyet",
+                "to": "dn_can_sua",
+                "label": "trả về",
+                "collectionIndex": 1,
+                "artifactIndex": 2
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 2,
+              "otherSegmentIndex": 2,
+              "overlapLength": 80,
+              "from": [
+                20,
+                274
+              ],
+              "to": [
+                20,
+                354
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/ambiguous-corridor",
+              "relationship": {
+                "from": "pn_dang_kiem",
+                "to": "ton_cho_xu_ly",
+                "label": "hàng lỗi",
+                "collectionIndex": 36,
+                "artifactIndex": 37
+              },
+              "otherRelationship": {
+                "from": "ton_kha_dung",
+                "to": "dn_nhap",
+                "label": "≤ ngưỡng: nhập lại",
+                "collectionIndex": 43,
+                "artifactIndex": 44
+              },
+              "segmentIndex": 3,
+              "otherSegmentIndex": 1,
+              "overlapLength": 58.2,
+              "from": [
+                438,
+                484
+              ],
+              "to": [
+                496.2,
+                484
+              ]
+            },
+            {
+              "severity": "warning",
+              "code": "composition/desktop-readability",
+              "nodeId": "ton_cho_xu_ly",
+              "owner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "viewportWidth": 1440,
+              "viewportHeight": 900,
+              "availableDiagramWidth": 930,
+              "budgetBasis": "legacy-930",
+              "readerContract": "declared-wide-v1",
+              "requestedTargetPx": null,
+              "requestedTargetMet": null,
+              "budgetLimit": "legacy",
+              "viewBoxWidth": 1119,
+              "scale": 0.8310991957104558,
+              "text": "Chờ xử lý: lỗi, hàng về",
+              "detail": "context",
+              "sourceFontPx": 6,
+              "projectedFontPx": 4.986595174262734,
+              "minimumProjectedFontPx": 6
+            }
+          ]
+        },
+        "provenance": "current",
+        "deliveryReceiptId": "366ef4fb-343b-447b-b8c7-aa6457f21281"
+      }
+    },
+    "browser-check": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 2111,
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\Admin\\.claude\\skills\\archify\\bin\\archify.mjs",
+        "browser-check",
+        "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+        "--json",
+        "--require-provenance"
+      ],
+      "execution": "in-process",
+      "receipt": {
+        "schemaVersion": 1,
+        "ok": true,
+        "command": "browser-check",
+        "evidenceKind": "automated-browser",
+        "status": "pass",
+        "visualReview": "not-requested",
+        "provenance": "current",
+        "deliveryReceiptId": "366ef4fb-343b-447b-b8c7-aa6457f21281",
+        "artifact": {
+          "path": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.html",
+          "sha256": "afcb4059203562fd8dd6fc2656a15c4a1577542ef275e5ab4dc54013c0566261",
+          "bytes": 900131
+        },
+        "state": {
+          "detail": "read",
+          "motion": "still"
+        },
+        "chrome": {
+          "status": "available",
+          "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+        },
+        "diagnostics": [],
+        "containment": {
+          "status": "pass",
+          "policy": "fit-or-reader-declared-readable-vertical-scroll",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 2243,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 2100,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 358,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 358,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 358,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 358,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 358,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2559,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2350,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 401,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 401,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 401,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 401,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 401,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2828,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1856,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2846,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "themeStates": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "light",
+              "resolvedTheme": "light",
+              "ok": true
+            },
+            {
+              "width": 1440,
+              "height": 900,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "requestedTheme": "dark",
+              "resolvedTheme": "dark",
+              "ok": true
+            }
+          ]
+        },
+        "readability": {
+          "status": "pass",
+          "minimumProjectedNodeTextPx": 6,
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 2243,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 2100,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 358,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 358,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 358,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 358,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 358,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2559,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2350,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 401,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 401,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 401,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 401,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 401,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2828,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1856,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2846,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "viewerChrome": {
+          "status": "pass",
+          "viewports": [
+            {
+              "width": 1440,
+              "height": 900,
+              "theme": "light",
+              "innerWidth": 1440,
+              "innerHeight": 900,
+              "scrollWidth": 1440,
+              "scrollHeight": 2243,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1376,
+              "diagramWidth": 1346,
+              "pageComposition": {
+                "bodyPaddingPx": 12,
+                "headerPx": 52,
+                "diagramChromePx": 78,
+                "svgPx": 2100,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 358,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 358,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 358,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 313,
+                  "spaceAboveNodesPx": 41,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 358,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 358,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 197,
+                  "spaceAboveNodesPx": 156,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1600,
+              "height": 1000,
+              "theme": "light",
+              "innerWidth": 1600,
+              "innerHeight": 1000,
+              "scrollWidth": 1600,
+              "scrollHeight": 2559,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1536,
+              "diagramWidth": 1506,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2350,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 401,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 401,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 401,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 350,
+                  "spaceAboveNodesPx": 46,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 401,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 401,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 221,
+                  "spaceAboveNodesPx": 175,
+                  "spaceBelowNodesPx": 5
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 1920,
+              "height": 1080,
+              "theme": "light",
+              "innerWidth": 1920,
+              "innerHeight": 1080,
+              "scrollWidth": 1920,
+              "scrollHeight": 2828,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1856,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 60,
+                "diagramChromePx": 84,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 54,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            },
+            {
+              "width": 2048,
+              "height": 1320,
+              "theme": "light",
+              "innerWidth": 2048,
+              "innerHeight": 1320,
+              "scrollWidth": 2048,
+              "scrollHeight": 2846,
+              "overflowX": false,
+              "overflowY": true,
+              "verticalScrollAccepted": true,
+              "overflowDisposition": "readable-vertical-scroll",
+              "readerLayout": "adaptive",
+              "readerOverflow": "authored",
+              "readerFit": "width-first",
+              "ok": true,
+              "readerWidth": 1920,
+              "diagramWidth": 1678.5,
+              "pageComposition": {
+                "bodyPaddingPx": 64,
+                "headerPx": 68,
+                "diagramChromePx": 94,
+                "svgPx": 2619,
+                "cardsPx": 0,
+                "viewBoxHeight": 1746
+              },
+              "viewBoxWidth": 1119,
+              "workflowLanes": [
+                {
+                  "frameId": "lane-0",
+                  "heightPx": 447,
+                  "nodeCount": 9,
+                  "nodeIds": [
+                    "dn_huy",
+                    "dn_nhap",
+                    "dn_can_sua",
+                    "dn_cho_duyet",
+                    "dn_cho_van_chuyen",
+                    "dn_tu_choi",
+                    "pn_dang_kiem",
+                    "pn_giao_thieu",
+                    "dn_dong_thieu"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-1",
+                  "heightPx": 447,
+                  "nodeCount": 8,
+                  "nodeIds": [
+                    "pk_kiem_hang_ve",
+                    "ptn_tra",
+                    "ton_cho_xu_ly",
+                    "ton_xuat_huy",
+                    "ton_kha_dung",
+                    "ls_cho_duyet",
+                    "ls_dang_hien_thi",
+                    "ls_tu_choi"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-2",
+                  "heightPx": 447,
+                  "nodeCount": 10,
+                  "nodeIds": [
+                    "don_cho_tt",
+                    "don_dang_xu_ly",
+                    "don_huy",
+                    "kien_da_giu",
+                    "kien_thieu_hang",
+                    "kien_dong_goi",
+                    "kien_cho_lay",
+                    "kien_tu_giao",
+                    "kien_dang_giao",
+                    "kien_da_giao"
+                  ],
+                  "nodeSpanPx": 390,
+                  "spaceAboveNodesPx": 51,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-3",
+                  "heightPx": 447,
+                  "nodeCount": 5,
+                  "nodeIds": [
+                    "kien_hoan_ve",
+                    "kien_dang_hoan",
+                    "kien_giao_tb",
+                    "kien_that_lac",
+                    "yct_yeu_cau"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                },
+                {
+                  "frameId": "lane-4",
+                  "heightPx": 447,
+                  "nodeCount": 4,
+                  "nodeIds": [
+                    "tt_cho_quyet_toan",
+                    "tt_da_xu_ly",
+                    "tt_da_quyet_toan",
+                    "tt_lech"
+                  ],
+                  "nodeSpanPx": 246,
+                  "spaceAboveNodesPx": 195,
+                  "spaceBelowNodesPx": 6
+                }
+              ],
+              "minimumProjectedNodeTextPx": 6,
+              "minimumProjectedNonEdgeTextPx": 6,
+              "minimumProjectedEdgeTextPx": 8,
+              "minimumProjectedNodeText": "Chờ xử lý: lỗi, hàng về",
+              "minimumProjectedNodeTextDetail": "context",
+              "minimumProjectedNodeTextOwner": {
+                "kind": "node",
+                "id": "ton_cho_xu_ly"
+              },
+              "minimumRequiredNodeTextPx": 6,
+              "readabilityOk": true,
+              "hasLegend": true,
+              "hasNavigationDock": true,
+              "legendDockIntersectionArea": 0,
+              "dockStageIntersectionArea": 0,
+              "dockStageGap": 10,
+              "requiredDockStageGap": 10,
+              "viewerChromeStageOk": true,
+              "viewerChromeReserve": 44,
+              "viewerChromeActive": true,
+              "viewerChromeOk": true,
+              "resolvedTheme": "light"
+            }
+          ]
+        },
+        "captures": {
+          "status": "not-requested",
+          "screenshots": [],
+          "contactSheet": null
+        },
+        "sidecars": {
+          "receipt": "tron-vong-doi.browser-check.json",
+          "files": []
+        }
+      }
+    }
+  },
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"vi\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "vi",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar."
+      ]
+    }
+  ],
+  "evidence": {
+    "receipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.finalize.json",
+    "summaryReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.finalize-summary.json",
+    "browserCheckReceipt": "D:\\HK261\\Đồ án chuyên ngành\\Documents\\.archify\\lifecycle-tron-vong-doi-20261026-105828\\tron-vong-doi.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "finishedAt": "2026-10-26T04:05:58.951Z",
+  "durationMs": 3753,
+  "update": {
+    "status": "current",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.2.0",
+    "releaseNotes": null,
+    "checkedAt": "2026-10-26T03:59:16.044Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  }
+}

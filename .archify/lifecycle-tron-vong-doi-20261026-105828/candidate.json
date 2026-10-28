@@ -1,0 +1,785 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Trọn vòng đời hàng hoá: các trạng thái và khi nào chuyển",
+    "locale": "vi",
+    "output": ".archify/lifecycle-tron-vong-doi-20261026-105828/tron-vong-doi.html",
+    "quality_profile": "standard",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "bắt đầu"
+        },
+        "backend": {
+          "label": "đang xử lý"
+        },
+        "messagebus": {
+          "label": "chờ, chờ duyệt"
+        },
+        "external": {
+          "label": "bên ngoài: NCC, sàn, ĐVVC"
+        },
+        "cloud": {
+          "label": "hoàn tất"
+        },
+        "security": {
+          "label": "thất bại, từ chối, lệch"
+        },
+        "database": {
+          "label": "đóng, huỷ"
+        }
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "nhap",
+      "label": "1. Nhập hàng · Đề nghị nhập, Phiếu nhận"
+    },
+    {
+      "id": "ton",
+      "label": "2. Tồn và đăng sàn · Tồn, Listing, Phiếu trả NCC"
+    },
+    {
+      "id": "don",
+      "label": "3. Bán và giao · Đơn bán, Kiện"
+    },
+    {
+      "id": "le",
+      "label": "3b. Giao lỗi, hoàn, trả · Kiện, Yêu cầu trả",
+      "variant": "exception"
+    },
+    {
+      "id": "tien",
+      "label": "4. Tiền · Thanh toán của đơn"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "dn_nhap",
+      "lane": "nhap",
+      "col": 0,
+      "type": "frontend",
+      "icon": "start",
+      "label": "draft",
+      "sublabel": "Nháp",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "dn_cho_duyet",
+      "lane": "nhap",
+      "col": 1,
+      "type": "messagebus",
+      "icon": "decision",
+      "label": "pending_approval",
+      "sublabel": "Chờ CEO duyệt",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "dn_cho_van_chuyen",
+      "lane": "nhap",
+      "col": 2,
+      "type": "external",
+      "icon": "external",
+      "label": "ordered",
+      "sublabel": "Đã đặt NCC, chờ về",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "pn_dang_kiem",
+      "lane": "nhap",
+      "col": 3,
+      "type": "backend",
+      "icon": "active",
+      "label": "counting",
+      "sublabel": "Đang kiểm, quét đếm",
+      "tag": "Phiếu nhận"
+    },
+    {
+      "id": "dn_huy",
+      "lane": "nhap",
+      "col": 0,
+      "yOffset": 96,
+      "type": "database",
+      "icon": "neutral",
+      "label": "cancelled",
+      "sublabel": "Huỷ trước khi hàng về",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "dn_can_sua",
+      "lane": "nhap",
+      "col": 1,
+      "yOffset": 96,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "changes_requested",
+      "sublabel": "CEO trả về sửa",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "dn_tu_choi",
+      "lane": "nhap",
+      "col": 2,
+      "yOffset": 96,
+      "type": "security",
+      "icon": "failure",
+      "label": "rejected",
+      "sublabel": "CEO từ chối",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "pn_giao_thieu",
+      "lane": "nhap",
+      "col": 4,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "short",
+      "sublabel": "Giao thiếu, phần đạt đã vào tồn",
+      "tag": "Phiếu nhận"
+    },
+    {
+      "id": "dn_dong_thieu",
+      "lane": "nhap",
+      "col": 5,
+      "type": "database",
+      "icon": "neutral",
+      "label": "closed_short",
+      "sublabel": "Đóng, nhận thiếu",
+      "tag": "Đề nghị nhập"
+    },
+    {
+      "id": "ptn_tra",
+      "lane": "ton",
+      "col": 1,
+      "type": "external",
+      "icon": "external",
+      "label": "refunded / replaced",
+      "sublabel": "NCC hoàn tiền hoặc bù hàng",
+      "tag": "Phiếu trả NCC",
+      "yOffset": 96
+    },
+    {
+      "id": "ton_cho_xu_ly",
+      "lane": "ton",
+      "col": 2,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "quarantined",
+      "sublabel": "Chờ xử lý: lỗi, hàng về",
+      "tag": "Tồn"
+    },
+    {
+      "id": "ton_xuat_huy",
+      "lane": "ton",
+      "col": 2,
+      "yOffset": 96,
+      "type": "database",
+      "icon": "neutral",
+      "label": "written_off",
+      "sublabel": "Xuất huỷ, CEO duyệt",
+      "tag": "Tồn"
+    },
+    {
+      "id": "ton_kha_dung",
+      "lane": "ton",
+      "col": 3,
+      "type": "backend",
+      "icon": "active",
+      "label": "available",
+      "sublabel": "Khả dụng, tồn tăng",
+      "tag": "Tồn"
+    },
+    {
+      "id": "ls_dang_hien_thi",
+      "lane": "ton",
+      "col": 4,
+      "type": "backend",
+      "icon": "active",
+      "label": "live",
+      "sublabel": "Đang hiển thị trên sàn",
+      "tag": "Listing"
+    },
+    {
+      "id": "ls_cho_duyet",
+      "lane": "ton",
+      "col": 4,
+      "yOffset": -96,
+      "type": "external",
+      "icon": "external",
+      "label": "under_review",
+      "sublabel": "Chờ sàn duyệt",
+      "tag": "Listing"
+    },
+    {
+      "id": "ls_tu_choi",
+      "lane": "ton",
+      "col": 5,
+      "yOffset": -96,
+      "type": "security",
+      "icon": "failure",
+      "label": "rejected",
+      "sublabel": "Sàn từ chối",
+      "tag": "Listing"
+    },
+    {
+      "id": "don_dang_xu_ly",
+      "lane": "don",
+      "col": 0,
+      "type": "backend",
+      "icon": "active",
+      "label": "processing",
+      "sublabel": "Đang xử lý, đã trả",
+      "tag": "Đơn bán"
+    },
+    {
+      "id": "kien_da_giu",
+      "lane": "don",
+      "col": 1,
+      "type": "backend",
+      "icon": "active",
+      "label": "reserved",
+      "sublabel": "Đã giữ hàng, khả dụng giảm",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_dong_goi",
+      "lane": "don",
+      "col": 2,
+      "type": "backend",
+      "icon": "active",
+      "label": "packed",
+      "sublabel": "Đã đóng gói",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_cho_lay",
+      "lane": "don",
+      "col": 3,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "awaiting_pickup",
+      "sublabel": "Chờ ĐVVC lấy",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_dang_giao",
+      "lane": "don",
+      "col": 4,
+      "type": "external",
+      "icon": "external",
+      "label": "in_transit",
+      "sublabel": "Đang giao, trừ tồn",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_da_giao",
+      "lane": "don",
+      "col": 5,
+      "type": "cloud",
+      "icon": "success",
+      "label": "delivered",
+      "sublabel": "Đã giao; đơn completed khi mọi kiện dừng",
+      "tag": "Kiện → Đơn"
+    },
+    {
+      "id": "don_cho_tt",
+      "lane": "don",
+      "col": 0,
+      "yOffset": -96,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "unpaid",
+      "sublabel": "Chờ thanh toán",
+      "tag": "Đơn bán"
+    },
+    {
+      "id": "don_huy",
+      "lane": "don",
+      "col": 0,
+      "yOffset": 96,
+      "type": "database",
+      "icon": "neutral",
+      "label": "cancelled",
+      "sublabel": "Huỷ, trả phần đã giữ",
+      "tag": "Đơn bán, Kiện"
+    },
+    {
+      "id": "kien_thieu_hang",
+      "lane": "don",
+      "col": 1,
+      "yOffset": 96,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "backordered",
+      "sublabel": "Thiếu hàng",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_tu_giao",
+      "lane": "don",
+      "col": 3,
+      "type": "backend",
+      "icon": "active",
+      "label": "self_delivering",
+      "sublabel": "Đang tự giao",
+      "tag": "Kiện",
+      "yOffset": 96
+    },
+    {
+      "id": "kien_giao_tb",
+      "lane": "le",
+      "col": 4,
+      "type": "security",
+      "icon": "failure",
+      "label": "delivery_failed",
+      "sublabel": "Giao thất bại",
+      "tag": "Kiện"
+    },
+    {
+      "id": "yct_yeu_cau",
+      "lane": "le",
+      "col": 5,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "requested",
+      "sublabel": "Khách yêu cầu trả",
+      "tag": "Yêu cầu trả"
+    },
+    {
+      "id": "kien_hoan_ve",
+      "lane": "le",
+      "col": 3,
+      "yOffset": 96,
+      "type": "database",
+      "icon": "neutral",
+      "label": "returned",
+      "sublabel": "Đã hoàn về kho",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_dang_hoan",
+      "lane": "le",
+      "col": 4,
+      "yOffset": 96,
+      "type": "external",
+      "icon": "external",
+      "label": "returning",
+      "sublabel": "Đang hoàn",
+      "tag": "Kiện"
+    },
+    {
+      "id": "kien_that_lac",
+      "lane": "le",
+      "col": 5,
+      "yOffset": 96,
+      "type": "security",
+      "icon": "failure",
+      "label": "lost",
+      "sublabel": "Thất lạc, ghi hao hụt",
+      "tag": "Kiện"
+    },
+    {
+      "id": "tt_cho_quyet_toan",
+      "lane": "tien",
+      "col": 4,
+      "type": "messagebus",
+      "icon": "waiting",
+      "label": "pending",
+      "sublabel": "Chờ sàn quyết toán",
+      "tag": "Thanh toán"
+    },
+    {
+      "id": "tt_da_quyet_toan",
+      "lane": "tien",
+      "col": 5,
+      "type": "cloud",
+      "icon": "success",
+      "label": "settled",
+      "sublabel": "Đã quyết toán",
+      "tag": "Thanh toán"
+    },
+    {
+      "id": "tt_da_xu_ly",
+      "lane": "tien",
+      "col": 4,
+      "yOffset": 96,
+      "type": "database",
+      "icon": "neutral",
+      "label": "resolved",
+      "sublabel": "Đã xử lý lệch",
+      "tag": "Thanh toán"
+    },
+    {
+      "id": "tt_lech",
+      "lane": "tien",
+      "col": 5,
+      "yOffset": 96,
+      "type": "security",
+      "icon": "failure",
+      "label": "mismatch",
+      "sublabel": "Lệch so với ước tính",
+      "tag": "Thanh toán"
+    },
+    {
+      "id": "pk_kiem_hang_ve",
+      "lane": "ton",
+      "col": 1,
+      "type": "backend",
+      "icon": "active",
+      "label": "inspecting",
+      "sublabel": "Kiểm hàng về",
+      "tag": "Phiếu kho"
+    }
+  ],
+  "edges": [
+    {
+      "from": "dn_nhap",
+      "to": "dn_cho_duyet",
+      "label": "gửi",
+      "role": "main"
+    },
+    {
+      "from": "dn_cho_duyet",
+      "to": "dn_cho_van_chuyen",
+      "label": "duyệt",
+      "variant": "security",
+      "role": "main"
+    },
+    {
+      "from": "dn_cho_van_chuyen",
+      "to": "pn_dang_kiem",
+      "label": "hàng tới",
+      "role": "main"
+    },
+    {
+      "from": "pn_dang_kiem",
+      "to": "ton_kha_dung",
+      "label": "ghi sổ, đủ",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "from": "ton_kha_dung",
+      "to": "ls_dang_hien_thi",
+      "label": "bán ngay",
+      "role": "main"
+    },
+    {
+      "from": "don_dang_xu_ly",
+      "to": "kien_da_giu",
+      "label": "lập kiện",
+      "role": "main"
+    },
+    {
+      "from": "kien_da_giu",
+      "to": "kien_dong_goi",
+      "label": "quét đủ",
+      "role": "main"
+    },
+    {
+      "from": "kien_dong_goi",
+      "to": "kien_cho_lay",
+      "label": "báo sàn",
+      "role": "main"
+    },
+    {
+      "from": "kien_cho_lay",
+      "to": "kien_dang_giao",
+      "label": "bàn giao",
+      "role": "main"
+    },
+    {
+      "from": "kien_dang_giao",
+      "to": "kien_da_giao",
+      "label": "đã giao",
+      "role": "main"
+    },
+    {
+      "from": "kien_da_giao",
+      "to": "tt_cho_quyet_toan",
+      "label": "ghi khoản",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "from": "tt_cho_quyet_toan",
+      "to": "tt_da_quyet_toan",
+      "label": "khớp",
+      "role": "main"
+    },
+    {
+      "from": "ton_kha_dung",
+      "to": "dn_nhap",
+      "label": "≤ ngưỡng: nhập lại",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "from": "dn_nhap",
+      "to": "dn_huy",
+      "label": "huỷ",
+      "role": "branch"
+    },
+    {
+      "from": "dn_cho_van_chuyen",
+      "to": "dn_huy",
+      "label": "huỷ",
+      "role": "branch"
+    },
+    {
+      "from": "dn_cho_duyet",
+      "to": "dn_can_sua",
+      "label": "trả về",
+      "role": "branch"
+    },
+    {
+      "from": "dn_can_sua",
+      "to": "dn_cho_duyet",
+      "label": "gửi lại",
+      "role": "return"
+    },
+    {
+      "from": "dn_cho_duyet",
+      "to": "dn_tu_choi",
+      "label": "từ chối",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "pn_dang_kiem",
+      "to": "pn_giao_thieu",
+      "label": "ghi sổ, thiếu",
+      "role": "branch"
+    },
+    {
+      "from": "pn_giao_thieu",
+      "to": "dn_cho_van_chuyen",
+      "label": "chờ giao bù",
+      "role": "return"
+    },
+    {
+      "from": "pn_giao_thieu",
+      "to": "dn_dong_thieu",
+      "label": "CEO đóng",
+      "role": "branch"
+    },
+    {
+      "from": "pn_dang_kiem",
+      "to": "ton_cho_xu_ly",
+      "label": "hàng lỗi",
+      "role": "branch"
+    },
+    {
+      "from": "ton_cho_xu_ly",
+      "to": "ton_kha_dung",
+      "label": "bán lại",
+      "role": "branch"
+    },
+    {
+      "from": "ton_cho_xu_ly",
+      "to": "ptn_tra",
+      "label": "CEO duyệt trả",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "from": "ton_cho_xu_ly",
+      "to": "ton_xuat_huy",
+      "label": "xuất huỷ",
+      "role": "branch"
+    },
+    {
+      "from": "ton_kha_dung",
+      "to": "ls_cho_duyet",
+      "label": "cần duyệt",
+      "role": "branch"
+    },
+    {
+      "from": "ls_cho_duyet",
+      "to": "ls_dang_hien_thi",
+      "label": "sàn duyệt",
+      "role": "branch"
+    },
+    {
+      "from": "ls_cho_duyet",
+      "to": "ls_tu_choi",
+      "label": "từ chối",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "ls_tu_choi",
+      "to": "ls_cho_duyet",
+      "label": "đẩy lại",
+      "role": "return"
+    },
+    {
+      "from": "ls_dang_hien_thi",
+      "to": "don_cho_tt",
+      "label": "kéo đơn",
+      "role": "main",
+      "variant": "emphasis"
+    },
+    {
+      "from": "don_cho_tt",
+      "to": "don_dang_xu_ly",
+      "label": "đã trả",
+      "role": "main"
+    },
+    {
+      "from": "don_dang_xu_ly",
+      "to": "don_huy",
+      "label": "huỷ",
+      "role": "branch"
+    },
+    {
+      "from": "kien_da_giu",
+      "to": "kien_thieu_hang",
+      "label": "bị lấy lại",
+      "role": "branch"
+    },
+    {
+      "from": "kien_thieu_hang",
+      "to": "kien_da_giu",
+      "label": "giữ đủ",
+      "role": "return"
+    },
+    {
+      "from": "kien_thieu_hang",
+      "to": "don_huy",
+      "label": "huỷ",
+      "role": "branch"
+    },
+    {
+      "from": "kien_cho_lay",
+      "to": "kien_da_giu",
+      "label": "mở kiện",
+      "role": "return"
+    },
+    {
+      "from": "kien_dong_goi",
+      "to": "kien_tu_giao",
+      "label": "tự giao",
+      "role": "branch"
+    },
+    {
+      "from": "kien_tu_giao",
+      "to": "kien_da_giao",
+      "label": "đã giao",
+      "role": "branch"
+    },
+    {
+      "from": "kien_dang_giao",
+      "to": "kien_giao_tb",
+      "label": "thất bại",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "kien_giao_tb",
+      "to": "kien_dang_giao",
+      "label": "giao lại",
+      "role": "return"
+    },
+    {
+      "from": "kien_giao_tb",
+      "to": "kien_dang_hoan",
+      "label": "hoàn",
+      "role": "branch"
+    },
+    {
+      "from": "kien_dang_giao",
+      "to": "kien_that_lac",
+      "label": "mất",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "kien_that_lac",
+      "to": "kien_hoan_ve",
+      "label": "tìm thấy",
+      "role": "branch"
+    },
+    {
+      "from": "kien_dang_hoan",
+      "to": "kien_hoan_ve",
+      "label": "quét nhận",
+      "role": "branch"
+    },
+    {
+      "from": "kien_hoan_ve",
+      "to": "pk_kiem_hang_ve",
+      "label": "quét kiểm",
+      "role": "return"
+    },
+    {
+      "from": "kien_da_giao",
+      "to": "yct_yeu_cau",
+      "label": "khách trả",
+      "role": "branch"
+    },
+    {
+      "from": "yct_yeu_cau",
+      "to": "pk_kiem_hang_ve",
+      "label": "kho quét nhận",
+      "role": "return"
+    },
+    {
+      "from": "tt_cho_quyet_toan",
+      "to": "tt_lech",
+      "label": "lệch",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "from": "tt_da_quyet_toan",
+      "to": "tt_lech",
+      "label": "điều chỉnh muộn",
+      "role": "branch"
+    },
+    {
+      "from": "tt_lech",
+      "to": "tt_da_xu_ly",
+      "label": "chốt lệch",
+      "role": "branch"
+    },
+    {
+      "from": "pk_kiem_hang_ve",
+      "to": "ton_cho_xu_ly",
+      "label": "ghi sổ",
+      "role": "branch"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Đọc sơ đồ",
+      "items": [
+        "Tên ô là mã status (tiếng Anh); dòng dưới là nghĩa, nhãn nhỏ là đối tượng giữ status",
+        "Đường chính: đề nghị nhập, tồn, sàn, đơn, kiện, tới tiền về",
+        "Khả dụng ≤ ngưỡng thì gợi ý đề nghị mới: khép vòng"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Chạy song song",
+      "items": [
+        "Sản phẩm tạo khi đề nghị được duyệt, điền lúc chờ hàng về",
+        "Gian hàng phải Hoạt động mới đẩy listing, kéo đơn được",
+        "Một đơn nhiều kiện; đơn Giao đủ khi mọi kiện dừng"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Hàng quay về",
+      "items": [
+        "Hàng lỗi khi nhận, kiện hoàn, khách trả đều về quarantined",
+        "Từ quarantined: bán lại, trả NCC hoặc xuất huỷ",
+        "Tồn không lưu status: available, quarantined, written_off là các ngăn số tồn"
+      ]
+    }
+  ]
+}

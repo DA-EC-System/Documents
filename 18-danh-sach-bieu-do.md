@@ -17,15 +17,15 @@ Báo cáo đang có Phần 1–4. Phân tích yêu cầu, Thiết kế, Hiện t
 | Phần / mục | Diagram | Số hình | Đề bài bắt buộc | Nội dung |
 |---|---|---|---|---|
 | 2. Giải pháp → Hướng giải pháp | Activity có swimlane: quy trình nghiệp vụ | 4 | Không; phục vụ bước "khảo sát quy trình" của đề bài | Bán hàng → thu tiền (đơn hộp thư, đơn tạo tay); Mua hàng → nhập kho; Xử lý đơn sàn; Đối soát tiền sàn |
-| 2. Giải pháp → Các phân hệ chức năng | Package diagram | 1 | Không | 19 module và chiều phụ thuộc (`docs/17` mục 2, `docs/03` mục 2) |
+| 2. Giải pháp → Các phân hệ chức năng | Package diagram | 1 | Không | 6 module lớn, các module con và chiều phụ thuộc theo lớp (`docs/17` mục 2, sửa 28/10/2026) |
 | 3. Công nghệ → Kiến trúc tổng thể | Kiến trúc tổng thể | 1 (vẽ lại) | | Theo `docs/17` |
 | 4. Use Case | Use Case tổng quát + 11 gói | đã có | **Có** | SF vẽ lại theo `docs/15` |
 | 4. Use Case → đặc tả UC-SF-05 | Activity | 1 | Không | Đơn không đủ hàng, nhiều nhánh. UC-SF-03, UC-PF-10 trỏ về activity ở Phần 2, không vẽ lại |
 | 5. Phân tích yêu cầu | DFD mức 0 (ngữ cảnh) | 1 | **Có** | Hệ thống là một tiến trình; tác nhân ngoài theo `docs/14` mục 2.2 |
-| | DFD mức 1 | 1 | **Có** | Mỗi module một tiến trình, kho dữ liệu ứng với schema |
+| | DFD mức 1 | 1 | **Có** | Mỗi module lớn một tiến trình, kho dữ liệu ứng với schema của module lớn (6 schema) |
 | | DFD mức 2 | 2 (+1 nếu kịp) | **Có** | Bán hàng và duyệt đơn; Kết nối sàn; (Thanh toán) |
 | | State diagram | 3 | Không; đề bài nêu "State Machine" | Đơn hàng, phiếu xuất, hoá đơn |
-| 6. Thiết kế | ERD theo nhóm module | 8 (đã có bản nháp) | **Có** | 19 module gộp thành 8 hình ở `report/assets/erd/`; quyết định dữ liệu ở `docs/19` |
+| 6. Thiết kế | ERD theo module lớn | 6 (bản nháp 8 hình theo 19 module cũ phải vẽ lại) | **Có** | Mỗi module lớn (một schema) một hình ở `report/assets/erd/`; thiết kế dữ liệu ở `docs/19` (viết lại 28/10/2026) |
 | | ERD tổng | 1 (đã có bản nháp) | **Có** | Bảng chính và quan hệ chính, không có cột |
 | | Class diagram cho pattern | 4 | Không | `docs/16` dòng #1, #4, #8, #9 |
 | | Sequence diagram | 6 | Không | Nhận đơn sàn; Thanh toán qua cổng; Duyệt đơn → xuất kho; Đẩy tồn lên sàn; Tạo đơn từ hội thoại; Middleware (`docs/16` #11) |
@@ -56,7 +56,7 @@ Nguyên tắc: biểu đồ thuộc gói nào thì người giữ gói đó vẽ
 | T1 | DFD mức 0 | 5 | 1 |
 | T2 | DFD mức 1 | 5 | 1 |
 | T3 | DFD mức 2: Thanh toán (chuyển từ Khang) | 5 | 1 |
-| T4 | Package diagram 19 module | 2 | 2 |
+| T4 | Package diagram 6 module lớn | 2 | 2 |
 | T5 | Vẽ lại kiến trúc tổng thể theo `docs/17` | 3 | 2 |
 | T7 | Sequence: middleware xác thực → phân quyền → kiểm dữ liệu (`docs/16` #11) | 6 | 4 |
 | T8 | Deployment diagram | 8 | 5 |
@@ -123,7 +123,7 @@ Số hình phải vẽ: Thành 10 (T9 tuỳ chọn), Khang 8, Khoa 9. Ngày 16/1
 Phụ thuộc phải giữ:
 - **T2 trước K1, G1, T3.** DFD mức 2 phải cân bằng với tiến trình cha ở mức 1: luồng vào, ra của tiến trình cha bằng tổng luồng của các tiến trình con.
 - **S1–S3 trước S4.** Sửa ERD module nào thì sửa luôn ERD tổng. Sửa bằng file `.json` rồi chạy `node build_erd.mjs <file>.json`, không sửa tay `.drawio`; chạy thêm `node build_dbml.mjs` để DBML khớp.
-- **Kho dữ liệu trong DFD khớp với schema trong ERD.** Đặt tên kho theo tên module (`D-sales`, `D-inventory`…) để dò chéo được.
+- **Kho dữ liệu trong DFD khớp với schema trong ERD.** Đặt tên kho theo tên schema của module lớn (`D-order`, `D-product`…) để dò chéo được.
 - **K2 trước K6.** Class diagram của pattern State dùng đúng danh sách trạng thái ở state diagram.
 
 ## 5. Quy ước vẽ

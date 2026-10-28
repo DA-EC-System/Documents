@@ -70,6 +70,14 @@ Nhóm chốt ngày 26/09/2026.
 
 **Tích hợp sàn.** Shopee, Lazada, TikTok Shop, mỗi sàn qua một adapter chung. Cả ba có cổng cho nhà phát triển và cho gian hàng uỷ quyền qua OAuth; TikTok Shop tạo được gian hàng thử nghiệm trong Partner Center. Chưa kiểm tra: tài khoản sinh viên có được duyệt không, sandbox có mở cho Việt Nam không. Sàn nào không lấy được quyền thì dùng sàn giả lập theo đúng định dạng API công khai. Nguồn, truy cập 26/09/2026: [TikTok Shop Partner Center](https://partner.tiktokshop.com/docv2/page/seller-center-development-shops), [Lazada Open Platform](https://open.lazada.com/apps/doc/doc?nodeId=10434&docId=108056), [Shopee Open Platform (bên thứ ba)](https://publicapis.io/shopee-api).
 
+Kết quả thử bằng tài khoản developer (26–27/10/2026, script `scripts/smoke/` của repo backend):
+
+| Sàn | Kết quả | Chi tiết |
+|---|---|---|
+| Lazada | **Chạy được** | App loại *Seller In-house APP* (loại LazPay không có quyền sản phẩm, đơn). Testing Tools → Loan Test Account cho mượn shop thử region VN, hạn vài ngày; nút Get Token ở API Explorer cấp token thẳng, không cần mật khẩu shop. `/seller/get`, `/products/get`, `/orders/get` đều trả `code: "0"`. Shop thử dùng chung, có sẵn hàng trăm sản phẩm và đơn, thông tin khách bị che. Create Test Case tạo 10 đơn thử mỗi ngày; đơn thử đi được pending → packed → ready to ship → delivered và có trả hàng, hoàn tiền |
+
+Nguồn, truy cập 27/10/2026: [Lazada, Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260), [Lazada, Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10432&docId=108444), [Lazada, The Process of Creating Test Order](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=121061).
+
 **Mô hình cho trợ lý AI** (27/09/2026, Claude đề xuất theo yêu cầu của nhóm). Trợ lý gọi mô hình qua một lớp giao tiếp chung, chọn nhà cung cấp bằng biến môi trường. Mặc định chạy một mô hình mã nguồn mở trên máy chủ của doanh nghiệp. Doanh nghiệp muốn câu trả lời tốt hơn thì cấu hình gọi API của một nhà cung cấp mô hình. Lý do: giữ được yêu cầu tự cài đặt không phụ thuộc dịch vụ trả phí bắt buộc (§2), và không phải gửi dữ liệu bán hàng ra ngoài khi doanh nghiệp không muốn. Chọn mô hình cụ thể (cần đọc hiểu tiếng Việt, chạy được trên máy chủ cỡ nhỏ) để ở giai đoạn thiết kế.
 
 ### Lệch so với đề bài
