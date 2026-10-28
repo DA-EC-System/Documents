@@ -1326,7 +1326,7 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 |---|---|---|---|---|
 | POST | `/channel/shops/:id/disconnect` | `shop.disconnect` | `{ version, zeroStock }` | `Shop`. `zeroStock` khi gian hàng không gọi được sàn: 422 `zero_stock_unavailable` |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Sai trạng thái: 409 `invalid_transition` |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | như mục 7 | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` (listing có sẵn chuyển `push_failed`) |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds, imageUrls? }` (18.5) | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` và các mã ở 18.5 |
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
 
@@ -1359,6 +1359,48 @@ Mã lỗi mới:
 - `stockSyncError`, `priceSyncError: { code: string, message: string, at: string } | null`: lỗi lần đẩy gần nhất **của riêng SKU đó**. Đẩy theo lô, SKU lỗi không đánh lỗi cả lô. `message` là câu của sàn, FE hiện nguyên văn.
 
 Webhook `POST /channel/webhooks/:platform` (#133) FE không gọi: không đăng nhập, trả 200 rỗng; sai chữ ký 401; `:platform` không nhận push thì 404. Tin xử lý xong thì BE phát sự kiện ở mục 13.2.
+
+### 18.5 Listing trên sàn thật (commerio-backend#104; FE#73; 28/10/2026)
+
+Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên sàn, chưa dùng phân loại; SellerSku = SKU Commerio. Gọi sàn ngoài giao dịch: listing ghi `pushing` trước, gọi sàn, rồi ghi kết quả.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/channel/shops/:id/categories?search=` | `listing.manage` | | `{ items: { externalId, name }[] }`: danh mục lá của sàn, `name` là cả đường dẫn, tối đa 50 |
+| GET | `/channel/shops/:id/categories/:externalId/attributes` | `listing.manage` | | `{ items: { name, label, options[] }[] }`: thuộc tính bắt buộc cấp sản phẩm; tên, mô tả, giá, kích thước gói BE tự điền |
+| GET | `/channel/shops/:id/category-maps` | `shop.view` | | `{ items: CategoryMap[] }` |
+| PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, version, updatedAt`). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
+| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl: null` |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới |
+| POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | `{ checked, changed, pushed, errors }`. Xem dưới |
+| POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Tắt sản phẩm trên sàn rồi `delisted` |
+| GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2. `openingStock: 'stocktake'` chưa hỗ trợ (cần phiếu kiểm kê, #112): 422 `errors.openingStock`. `unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung) |
+
+Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_not_connected`.
+
+**Ghép danh mục.** Lazada cần danh mục lá và thuộc tính bắt buộc của danh mục. Ghép theo danh mục Commerio, lưu ở `channel.category_maps`. `product.product_channel_specs` (theo từng sản phẩm, `Documents/19`) chưa dùng: làm khi cần đặt danh mục riêng cho một sản phẩm.
+
+**Đẩy.** Ảnh: catalog chưa lưu ảnh nên lần đầu đẩy một sản phẩm phải gửi `imageUrls` (URL công khai, JPG/PNG ≥ 330×330, ≤ 1MB); BE đưa lên sàn và giữ URL trên sàn cho lần sau. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
+
+| `code` | Khi nào |
+|---|---|
+| `not_found` | Biến thể không có hoặc ngừng bán |
+| `push_in_progress`, `platform_hold` | Như 18.3 |
+| `already_listed` | Đã có sản phẩm trên sàn: giá, tồn cập nhật bằng `sync`; sửa nội dung chưa làm |
+| `price_missing` | Chưa có giá chuẩn |
+| `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
+| `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
+| `images_missing` | Chưa có ảnh trên sàn và không gửi `imageUrls` |
+| `marketplace_rejected` | Sàn từ chối; `message` là câu của sàn; listing `push_failed` |
+| `marketplace_unavailable` | Sàn lỗi tạm; listing `push_failed`, `pushAttempts + 1` |
+
+**Đồng bộ.** Đọc trạng thái sàn chỉ theo SellerSku của công ty: duyệt → `approve`, từ chối → `reject` kèm `rejectReason`, khoá → `hold`, gỡ khoá → `release`; listing kẹt `pushing` quá 30 phút → `fail`. Rồi đẩy giá chuẩn và số khả dụng của listing có `stockSync`/`priceSync` khác `synced`, theo lô 20; lỗi ghi vào `stockSyncError`/`priceSyncError` của đúng SKU. `inventory.stock_changed` chỉ đánh dấu `stockSync = pending`, lần `sync` sau mới đẩy. Chạy tay tới khi #102 chạy định kỳ.
+
+**Ngắt kèm `zeroStock`.** Đẩy tồn 0 cho listing còn trên sàn trước khi ngắt; không gọi được sàn: 422 `zero_stock_unavailable`, chưa ngắt (thay `marketplace_unsupported` ở 18.4).
+
+`ChannelListing` thêm `stockSyncError`, `priceSyncError` (`{ code, message, at } | null`), `qcAlert` (luôn `null`, chưa đọc QC), `lastPushedAt`, `lastPushedPrice`; `externalProductId`, `externalSkuId`, `sellerSku` null được (listing đang đẩy lần đầu).
+
+Lazada (gọi thật 28/10/2026, `tich-hop-san/lazada.md`): đổi giá, tồn phải gửi `ItemId` + `SkuId` (Lazada đã bỏ `SellerSku` ở API này); lỗi nghiệp vụ sản phẩm cũng mang `type: ISP`.
 
 ## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
 
