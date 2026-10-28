@@ -73,7 +73,7 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 ### 3.2 Ca sinh từ bảng chuyển của FE
 
-`kiem-thu/ca-theo-so-do.md` sinh bằng `kiem-thu/sinh-ca-kiem-thu.ts` từ bảng chuyển của FE (`src/lib/machines`, cùng hình với khung BE `core/platform/domain/state-machine.ts`) và vai trò có sẵn của BE. Bản 28/10/2026 (FE `develop` `2b4baa1`, BE `develop` `a85c280`):
+`kiem-thu/ca-theo-so-do.md` sinh bằng `kiem-thu/sinh-ca-kiem-thu.ts` từ bảng chuyển của FE (`src/lib/machines`, cùng hình với khung BE `core/platform/domain/state-machine.ts`) và vai trò có sẵn của BE. Bản 28/10/2026 (FE `develop` `2c95bf4`, BE `develop` `585f61b`):
 
 | Sơ đồ | Chứng từ | Mũi tên | Ca đúng | Ca bị chặn |
 |---|---|---|---|---|
