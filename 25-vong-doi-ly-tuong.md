@@ -9,6 +9,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 - Đơn và kiện tách riêng; một đơn có thể nhiều kiện. App chỉ tự lập một kiện mỗi đơn, nhận nhiều kiện khi sàn đã chia (8).
 - Tiền tính bằng VND.
 - Bán trên TikTok Shop và Shopee; thiết kế để thêm sàn khác được.
+- Dòng tiền và đối soát (mục 10) thuộc MVP trọn vẹn, kể cả khớp quyết toán, xuất chứng từ kế toán, dự báo dòng tiền (chốt 26/10/2026). Danh sách chức năng và tiến độ: `so-do-vong-doi/chuc-nang-vong-doi.html`.
 - Những phần chừa chỗ cho sau MVP: xem mục 13.
 
 | # | Nguyên tắc | Hệ quả |
@@ -957,8 +958,8 @@ Tiền đi theo một chiều:
 4. Từ ngân hàng, tiền đi trả NCC, quảng cáo, vận hành, thuế; phần còn lại là lợi nhuận.
 
 **Phạm vi:**
-- MVP: sổ tiền theo đơn với số **ước tính** (10.1), lãi theo đơn và SKU (10.2), loại hình thuế của công ty (10.4).
-- Sau MVP: khớp quyết toán của sàn (10.3), xuất sang phần mềm kế toán (10.5), dự báo dòng tiền (10.6).
+- MVP, làm trước: sổ tiền theo đơn với số **ước tính** (10.1), lãi theo đơn và SKU (10.2), loại hình thuế của công ty (10.4).
+- MVP, làm sau nhóm nhập–kho–sàn–đơn (từ 26/10/2026, trước đó để sau MVP): khớp quyết toán của sàn (10.3), xuất sang phần mềm kế toán (10.5), dự báo dòng tiền (10.6).
 - MVP không chờ tiền về mới hoàn tất đơn (8.2).
 
 **Nguyên tắc:**
@@ -1032,7 +1033,7 @@ Lãi gộp         = thực nhận − giá vốn
 - Lãi ròng = lãi đóng góp − chi vận hành − thuế thu nhập. Chỉ tính ở cấp công ty theo kỳ, không chia xuống đơn.
 - Tiền tách hai chỗ (T3): **đang ở sàn** (đã giao, chưa về) và **đã về ngân hàng**.
 
-### 10.3 Đối soát quyết toán (sau MVP)
+### 10.3 Đối soát quyết toán
 
 Mỗi đơn có **trạng thái thanh toán** riêng, tách khỏi trạng thái đơn (N1):
 
@@ -1132,7 +1133,7 @@ Trường hợp đặc biệt:
 - Hai phiên bản thường không được cùng ngày hiệu lực. Ngoại lệ: phiên bản sửa lỗi, ghi rõ thay cho bản nào.
 - Ngày hiệu lực ở quá khứ (hồi tố): khi sang `active` ghi dòng điều chỉnh cho giao dịch trong khoảng hồi tố.
 
-### 10.5 Ghi sổ kế toán (sau MVP)
+### 10.5 Ghi sổ kế toán
 
 Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn sàn:
 - Mỗi gian hàng là một **đối tượng công nợ**.
@@ -1155,7 +1156,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - App xuất chứng từ ra mẫu nhập của phần mềm kế toán (Excel hoặc API), không tự làm sổ cái.
 - Hoá đơn điện tử (doanh nghiệp): app cung cấp dữ liệu đơn đã giao để phần mềm hoá đơn lập.
 
-### 10.6 Dự báo dòng tiền (sau MVP)
+### 10.6 Dự báo dòng tiền
 
 - **Tiền sẽ về**: Σ thực nhận ước tính của đơn `pending`, xếp theo ngày dự kiến. Ngày dự kiến = ngày giao + hạn trả hàng + chu kỳ quyết toán của sàn (cấu hình gian hàng).
 - **Tiền sẽ ra**: tiền đề nghị nhập đã duyệt chưa trả NCC (3), quảng cáo đã cam kết, chi cố định hằng tháng.
@@ -1436,5 +1437,4 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Đảo phiếu nhận có đảo giá vốn. MVP dùng phiếu kiểm kê.
 - Vòng giao bù gắn trực tiếp vào phiếu trả NCC. MVP lập đề nghị nhập mới.
 - Đơn bán tại chỗ hoặc qua mạng xã hội: dùng lại máy trạng thái đơn, bỏ bước kéo đơn.
-- Khớp quyết toán của sàn, xuất sang phần mềm kế toán, dự báo dòng tiền (10.3, 10.5, 10.6).
 - Hoá đơn điện tử.
