@@ -337,6 +337,8 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 
 ## 7. Kho — UC-IN-01, 02, 03 (FE PR #32, commerio-backend#16)
 
+> **Thay 28/10/2026.** Phiếu nhập/xuất tay và giữ hàng theo đơn đã bỏ cùng CSDL mới (commerio-backend#129). Tồn và phiếu kho theo mục 15; giữ, xuất, hoàn theo kiện qua cổng tồn mục 11.1.
+
 ### 7.1 Hợp đồng API
 
 | Method | Đường dẫn | Ghi chú |
@@ -605,7 +607,7 @@ Nguồn: spec `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-
 
 ## 11. Hợp đồng giữa module (đề xuất 18/10/2026, chốt với Khang)
 
-> **Sửa 28/10/2026.** Module gọi nhau theo **module lớn** (`docs/17` mục 2): khác module lớn thì import `src/modules/<lớn>/index.ts`, cùng module lớn thì import `index.ts` của module con. Cột "Module cung cấp" dưới đây đọc là module con thuộc module lớn: `access`, `platform` thuộc `core`; `catalog`, `inventory` thuộc `product`; `sales` thuộc `order`; `payment`, `finance` thuộc `finance`; `channel` thuộc `channel`; `report` thuộc `insight`. Các hàm giữ hàng, xuất kho theo đơn của `inventory` (`reserve`, `release`, `issueForOrder`, `receiveReturn`) **bỏ**: giữ hàng, bàn giao, hoàn đi theo kiện (mục 19) và phiếu kiểm hàng về (mục 15). Hàm thay thế chốt ở issue của kiện.
+> **Sửa 28/10/2026.** Module gọi nhau theo **module lớn** (`docs/17` mục 2): khác module lớn thì import `src/modules/<lớn>/index.ts`, cùng module lớn thì import `index.ts` của module con. Cột "Module cung cấp" dưới đây đọc là module con thuộc module lớn: `access`, `platform` thuộc `core`; `catalog`, `inventory` thuộc `product`; `sales` thuộc `order`; `payment`, `finance` thuộc `finance`; `channel` thuộc `channel`; `report` thuộc `insight`. Các hàm giữ hàng, xuất kho theo đơn của `inventory` (`reserve`, `release`, `issueForOrder`, `receiveReturn`) **bỏ**: giữ hàng, bàn giao, hoàn đi theo kiện (mục 19) và phiếu kiểm hàng về (mục 15). Hàm thay thế: mục 11.1.
 
 Module gọi nhau qua hàm export ở `src/modules/<tên>/index.ts` (luật ranh giới, `backend/CLAUDE.md`). Chốt chữ ký ở đây **trước khi** bên gọi bắt đầu code, để hai người làm song song: bên cung cấp export đúng chữ ký (có thể là bản tạm ném lỗi `not_implemented`), bên gọi code và test theo đó. Đổi chữ ký sau khi chốt thì sửa mục này trong cùng PR.
 
@@ -623,12 +625,46 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | finance, inventory, payment, sales | `getDailyFinanceTotals({from,to})`, `getOrderCogs(ids)`, `getDailyPaymentFees({from,to})`, `getOrderChannels(ids)`; gọi trong `withCompany` | report | #29 | đã làm (#29) |
 | channel | `getShops(ids)` → `{ id, shopName, platform }` | report (#29), đối soát (#30) | #29 (A6) | đã làm, báo Khang |
 
+### 11.1 Cổng tồn theo kiện (đề xuất 28/10/2026, commerio-backend#101, chờ Khang xác nhận)
+
+`inventory` cung cấp, `fulfillment` (#106) và yêu cầu trả (#107) gọi; bản thật và bản tạm ở #111. Hàng đang giữ nằm ở `"order".package_lines.reserved_qty`, `inventory` (lớp 2) không đọc được `order` (lớp 3), nên mọi hàm nhận dòng `{ variantId, quantity }[]`. Gọi trong giao dịch của bên gọi.
+
+| Hàm | Việc | Ghi chú |
+|---|---|---|
+| `reserve(packageId, lines)` → `{ reserved: boolean }` | Giữ hàng cho một kiện | Nguyên kiện: đủ hết thì giữ, thiếu một dòng thì không giữ gì (`reserved: false`, kiện vào Thiếu hàng). Gọi lại cùng kiện không giữ hai lần (#111 chốt cách chống lặp) |
+| `release(packageId, lines)` | Trả phần đang giữ | Huỷ kiện, mở kiện, đơn huỷ. Gọi lại không trả hai lần |
+| `ship(packageId, lines, { actorId })` → phiếu `shipment` | Bàn giao: trừ tồn thực đúng một lần | Gọi lại cùng kiện trả phiếu cũ |
+| `reverseShipment(packageId, lines, { actorId, reason })` → phiếu `shipment_reversal` | Đảo bàn giao (CEO duyệt ở #106) | |
+| `receiveBack(source: { type: 'package' \| 'return_request', id }, lines)` → phiếu `return_inspection` | Kiện hoàn hoặc hàng trả về kho | Tồn chưa đổi tới khi phiếu kiểm hàng về ghi sổ (mục 15.3) |
+| `availableOf(variantIds)` → `Map<variantId, number>` | Số khả dụng | Cho đẩy tồn lên sàn và chia hàng |
+
+Chiều ngược: khi tồn thực tụt dưới số giữ hoặc khả dụng tăng, `inventory` phát `inventory.stock_changed` (đã có type, #111 phát ở mọi chỗ đổi số); `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Tạm khoá và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
+
+### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101, chờ Bình xác nhận)
+
+Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm type vào `events.ts` khi issue phát làm. Tiền là chuỗi thập phân.
+
+| Sự kiện | Ai phát (issue) | Payload | Ai nghe |
+|---|---|---|---|
+| `inventory.stock_changed` | inventory (#111) | đã có | channel đẩy tồn (#104), fulfillment chia hàng (#106) |
+| `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
+| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | finance |
+| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, deliveredAt }` | finance sổ tiền (#116) |
+| `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
+| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, returnFee }` | finance |
+| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | finance |
+| `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
+| `sales.return_received` | sales (#107) | `{ returnRequestId, orderId, refundAmount, lines: { variantId, quantity }[] }` | finance (#116) |
+| `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId }` | channel tính lại giá (#104) |
+
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
 - ~~ERD tài chính~~ đã chốt D14, sửa trong PR chuẩn bị (không còn ở #23 PR1): `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
 - API thanh toán và tài chính cho FE#9, FE#12: đã có ở mục 12 (D20).
 
 ## 12. Thanh toán và tài chính — UC-PF-01, 03..07, 09..11, UC-RP-01, 02 (FE#9, FE#12, FE#13; commerio-backend#23, #27, #29, #30)
+
+> **Sẽ viết lại (28/10/2026).** Sổ tiền theo đơn, trạng thái tiền của đơn, đối soát theo sàn, phiên bản cấu hình phí và thuế viết lại ở commerio-backend#116–#118. Phần dưới là mô hình chứng từ đang chạy.
 
 > Thành chốt 18/10/2026 theo D20 (mục 10.8): các đề xuất của bản nháp được duyệt hết, trừ bộ lọc `paymentStatus` ở sales (thay bằng R1 dưới đây); điều chỉnh theo PR chuẩn bị CB-3 (A8: hàm trạng thái tiền ở payment, fulfillment gọi; R1; R2). Nguồn: bản soát P0–T2 của #23, #27, #29, #30 (`.claude/issues/backend-*/audit.md`), D14–D19 (mục 10.8), `Documents/14` mục 3.9, `Documents/19` (D11, D17–D22), ERD `Documents/erd/commerio-core.dbml` và `commerio-mo-rong.dbml`, `Documents/04`, `Documents/12` §7 (viết theo kiến trúc cũ, chỉ dùng phần mô tả API sàn), đặc tả UC trong `report/sections/uc/`. FE chưa có mock thanh toán, tài chính, báo cáo (`FE/src/mocks/handlers.ts` trên `origin/develop` `3bbb870`, đọc 18/10/2026). Khoa làm mock theo mục này; đổi hợp đồng thì sửa mục này trước.
 >
@@ -932,6 +968,8 @@ Không cần mã mới. Mọi API trên dùng mã đã có ở mục 8: `payment
 
 ## 13. Thông báo thời gian thực (SSE) — UC-NO-01 (commerio-backend#33, FE#15)
 
+> **28/10/2026.** Sự kiện vòng đời ở mục 11.2 thêm vào luật thông báo khi issue phát chúng làm; `fulfillment.order_status_changed` cũ (vẫn còn trong code) bỏ khi đơn 4 trạng thái làm ở commerio-backend#105.
+
 > Thành chốt 18/10/2026 theo D11 (mục 10.8) và CỔNG C của #33 (A1 = "hoặc"). Nguồn: `src/modules/notification/` (backend#33), `.claude/issues/backend-33/plan.md`. Đổi hợp đồng thì sửa mục này trước.
 
 ### 13.1 Kết nối
@@ -995,6 +1033,7 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 ### 14.1 Chuyển trạng thái
 
 - Mỗi thực thể có một bảng chuyển `{from, to, action}`. Thao tác là `POST /<thực thể>/:id/<action>`, body `{ reason?, version }`. FE lấy bảng ở `src/lib/stateMachine.ts` để chỉ hiện nút hợp lệ; BE kiểm lại theo cùng bảng.
+- BE (commerio-backend#101): bảng chuyển khai bằng `defineMachine` và kiểm bằng `assertTransition` (`core`), cùng trường với `FE/src/lib/stateMachine.ts` cộng `allowSelfApproval` (bước người thứ hai cho CEO hoặc khách thuê một người tự làm, chỉ ở bảng có cột `self_approved`); lịch sử ghi `recordTransition`, đọc `getStatusHistory`. Hướng dẫn: `backend/src/modules/CLAUDE.md` mục Máy trạng thái.
 - Lịch sử trạng thái trả trong chi tiết bản ghi: `statusHistory: StatusChange[]`, `StatusChange = { at, from, to, by: {id, name} | null, source: 'user' | 'marketplace' | 'system', reason? }`. `by` là null khi sàn hoặc hệ thống chuyển.
 
 | Mã | HTTP | Khi nào |
@@ -1089,7 +1128,7 @@ Phân hệ tuỳ chọn `purchasing`. Phiếu nhận thay phiếu nhập `receip
 | `purchasing.receipt.manage` | Nhân viên kho, CEO | Lập, kiểm đếm, ghi sổ, huỷ phiếu nhận |
 | `purchasing.return.manage` | Mua hàng, CEO | Lập, gửi duyệt phiếu trả NCC; ghi kết quả từ NCC |
 
-Xem danh sách và chi tiết: có ít nhất một quyền trên. Người thứ hai: người duyệt đề nghị khác người lập; người ghi sổ phiếu nhận khác người lập đề nghị; người ghi kết quả trả NCC khác người gửi. Vi phạm trả 403 `second_person_required`.
+Xem danh sách và chi tiết: có ít nhất một quyền trên. Người thứ hai: người duyệt đề nghị khác người lập; người ghi sổ phiếu nhận khác người lập đề nghị; người ghi kết quả trả NCC khác người gửi. Vi phạm trả 409 `second_person_required` (mục 14.1).
 
 ### 16.2 Hợp đồng API
 
