@@ -1616,11 +1616,11 @@ Máy trạng thái (khớp enum `config_status`):
 | `request_changes` | `pending_approval` | `draft` | `finance.config.approve` | Khác người soạn, bắt buộc lý do |
 | `approve` | `pending_approval` | `scheduled` | `finance.config.approve` | Khác người soạn (409 `second_person_required`; CEO tự duyệt được, ghi `selfApproved`). Ngày hiệu lực đã qua thì sang thẳng `active` và ghi điều chỉnh hồi tố |
 | `reject` | `pending_approval` | `rejected` | `finance.config.approve` | Bắt buộc lý do |
-| `cancel` | `draft`, `pending_approval`, `scheduled` | `cancelled` | `finance.config.manage` | Chỉ trước ngày hiệu lực |
+| `cancel` | `draft`, `pending_approval`, `scheduled` | `cancelled` | `finance.config.manage` | Chỉ trước ngày hiệu lực (409 `config_already_effective`) |
 | `activate` | `scheduled` | `active` | hệ thống | Việc nền, đúng ngày hiệu lực; phát `finance.fee_config_activated` |
 | `expire` | `active` | `expired` | hệ thống | Khi bản sau cùng ô có hiệu lực; `effectiveTo` = ngày trước đó |
 
-Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hàng) mà không phải bản sửa lỗi: 409 `config_overlap`.
+Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hàng) mà không phải bản sửa lỗi: 409 `config_overlap`. Chạy thử không ghi sổ; `listingsRepriced`, `belowFloor` là `null` tới khi C2 (#104) có giá theo sàn. BE #118 làm theo bản đề xuất này (`createdBy`, `approvedBy` dạng `{ id, name }`, thêm `createdAt`).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
