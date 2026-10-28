@@ -1,6 +1,6 @@
 # Lazada
 
-Lazada Open Platform: [open.lazada.com](https://open.lazada.com). Gọi được API từ 27/10/2026. Lazada không có sandbox tách riêng: cho **mượn shop thử** có sẵn sản phẩm và đơn, và cấp token thẳng trên console. Danh sách API đã gọi được ở mục 7.
+Lazada Open Platform: [open.lazada.com](https://open.lazada.com). Gọi được API từ 27/10/2026. Lazada không có sandbox tách riêng: cho **mượn shop thử** có sẵn sản phẩm và đơn, và cấp token thẳng trên console. Danh sách API đã gọi được ở mục 7; push, huỷ đơn và chứng chỉ ở mục 8–10.
 
 ## 1. App của nhóm
 
@@ -241,6 +241,98 @@ Hai API này là nguồn số thực cho sổ tiền và đối soát (`25` §10
 npm run smoke:lazada -- call GET /finance/transaction/details/get start_time=2026-10-01 end_time=2026-10-27 limit=20
 ```
 
+## 8. Push (Message Service)
+
+Lazada đẩy tin về app khi đơn hoặc đơn ngược đổi trạng thái. App dùng push làm nguồn chính và vẫn kéo định kỳ để bù (commerio-backend#133). **Chưa thử**: cần URL có chứng chỉ OV/EV (mục 10).
+
+Cấu hình: App Console → **Message Service** → khai URL, chọn loại tin Order và Reverse Order → **Verify**. URL của app: `https://api.<domain>/api/v1/channel/webhooks/lazada`.
+
+Body một tin:
+
+```json
+{
+  "seller_id": "200185074242",
+  "message_type": 0,
+  "data": {
+    "order_status": "packed",
+    "status_update_time": 1761634800,
+    "trade_order_id": "533667506980318",
+    "trade_order_line_id": "533667507080318"
+  },
+  "timestamp": 1761634801,
+  "site": "lazada_vn"
+}
+```
+
+Tin đơn ngược có thêm `reverse_order_id`, `reverse_order_line_id`. Giá trị `message_type` của từng loại tin xem ở trang Push Mechanism; ví dụ trên chỉ minh hoạ cấu trúc.
+
+| Điểm | Lazada | App xử lý |
+|---|---|---|
+| Chữ ký | Header `Authorization` = `hex( HMAC_SHA256( app_secret, app_key + rawBody ) )` | Ký trên raw body, so bằng `crypto.timingSafeEqual`; sai thì 401 |
+| Nhận diện shop | Chỉ có `seller_id` | Tìm `channel.shops.external_shop_id`; không thấy thì log, trả 200 |
+| Ack | Phải trả 200 trong 500 ms | Chỉ ghi `channel.webhook_events` rồi trả; không gọi Lazada trong request |
+| Gửi lại | Không ack thì gửi lại 30 phút một lần, tối đa 12 lần | |
+| Trùng | Giao ít nhất một lần; tin không có `notification_id` | Khoá `message_type:trade_order_line_id\|reverse_order_line_id:order_status:status_update_time`, trùng thì bỏ |
+| Thứ tự | Không bảo đảm | Tin có `status_update_time` cũ hơn lần cập nhật cuối của dòng đơn thì bỏ |
+| Nội dung | Chỉ báo có thay đổi | Việc nền gọi `/order/get`, `/order/items/get` (đơn ngược: `GetReverseOrderDetail`) lấy bản đầy đủ |
+| Loại tin | Đơn và đơn ngược; chưa có tin sản phẩm, tồn | Sản phẩm và tồn vẫn kéo |
+
+Kéo bù: `/orders/get` với `update_after` = mốc lần trước, `sort_by=updated_at`, `limit=100`, phân trang `offset`. 2 phút một lần khi `LAZADA_PUSH_ENABLED=false`, 15 phút khi bật. Mốc chỉ tiến khi cả lô đã ghi xong.
+
+Thử khi chưa có OV: lệnh gửi tin có ký vào webhook ở WireMock (commerio-backend#115).
+
+## 9. Huỷ đơn và duyệt huỷ
+
+**Chưa gọi thử.** Lấy từ API Reference.
+
+### 9.1 Shop huỷ
+
+| Bước | API | Method | Tham số | Ghi chú |
+|---|---|---|---|---|
+| 1 | `/order/reverse/cancel/validate` | GET | `order_id`, `order_item_id_list` | Trả các lý do được phép (`reason_id`, tên). Đơn không còn huỷ được thì trả lỗi |
+| 2 | `/order/reverse/cancel/create` | GET | `order_id`, `order_item_id_list`, `reason_id` | Tạo đơn ngược loại CANCEL. Đơn sang `canceled` khi sàn xác nhận |
+
+Trong app: `GET /sales/orders/:id/cancel-reasons` gọi bước 1, `POST /sales/orders/:id/platform-cancel` gọi bước 2 (`21` §19.3). Đơn mang cờ `cancelling` tới khi sàn xác nhận.
+
+### 9.2 Khách xin huỷ
+
+Dòng đơn có `is_cancel_pending` hoặc `need_cancel_confirm`, hoặc có đơn ngược loại CANCEL do khách tạo. App bật cờ `cancel_requested`; shop chọn đồng ý hoặc từ chối, BE gọi `InitReverseOrderCancelDecide`. Route: `POST /sales/orders/:id/cancel-request` (`21` §19.3).
+
+Đơn ngược loại CANCEL thuộc đơn bán (D1), không vào bảng yêu cầu trả (D3).
+
+### 9.3 Trạng thái đơn
+
+`status` của `/orders/get` có 20 giá trị. App lưu giá trị gốc vào `raw_marketplace_status`, ánh xạ trong `marketplaces/lazada.ts` (commerio-backend#105):
+
+| Nhóm | Giá trị |
+|---|---|
+| Chờ, đang xử lý | `unpaid`, `pending`, `topack`, `toship`, `packed`, `ready_to_ship` |
+| Đang giao, đã giao | `shipping`, `shipped`, `delivered` |
+| Huỷ, trả | `canceled`, `returned`, `failed`, `failed_delivery` |
+| Mất, hỏng | `lost`, `lost_by_3pl`, `damaged_by_3pl`, `package_scrapped` |
+| Hoàn về | `shipped_back`, `shipped_back_success`, `shipped_back_failed` |
+
+## 10. Chứng chỉ OV cho push
+
+Lazada chỉ đẩy tới HTTPS dùng chứng chỉ **OV hoặc EV**. Không nhận DV (Let's Encrypt, ZeroSSL, Cloudflare Universal, AWS ACM) và không nhận tự ký. Staging `116-118-6-7.sslip.io` không dùng được: nhóm không sở hữu `sslip.io`. Việc theo dõi ở commerio-backend#135.
+
+1. Mua domain riêng, trỏ `api.<domain>` về IP staging.
+2. Tìm tổ chức đứng tên. OV xác minh một tổ chức có đăng ký kinh doanh; cá nhân hay nhóm sinh viên không xin được. Nhờ một công ty đứng tên (giấy phép kinh doanh, số điện thoại tra được công khai), hoặc hỏi khoa xem trường có subdomain đã có OV không.
+3. Mua OV SSL (Sectigo, GlobalSign, DigiCert), trực tiếp hoặc qua nhà bán lại ở VN (PA Vietnam, Mắt Bão, iNET). Thường vài triệu đồng một năm; kiểm giá lúc mua.
+4. Tạo CSR trên staging, khoá riêng không commit:
+   ```
+   openssl req -new -newkey rsa:2048 -nodes -keyout api.key -out api.csr
+   ```
+5. Xác minh domain bằng DNS TXT hoặc email `admin@<domain>`. CA gọi điện xác minh tổ chức, mất khoảng 1–5 ngày làm việc.
+6. Cài chứng chỉ kèm chuỗi trung gian vào Caddy của staging, tắt cấp chứng chỉ tự động cho host này. Kiểm:
+   ```
+   openssl s_client -connect api.<domain>:443 -showcerts
+   ```
+   Subject phải có `O=<tên tổ chức>`.
+7. Khai URL ở Message Service (mục 8), bấm **Verify**, đặt `LAZADA_PUSH_ENABLED=true`.
+
+Chưa có OV thì giữ push tắt; kéo bù 2 phút một lần đủ cho demo.
+
 ## Nguồn
 
 Truy cập 27/10/2026:
@@ -248,3 +340,7 @@ Truy cập 27/10/2026:
 - [Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10432&docId=108444)
 - [The Process of Creating Test Order](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=121061)
 - [API Reference](https://open.lazada.com/apps/doc/api)
+
+Truy cập 28/10/2026:
+- [Lazada Push Mechanism](https://open.lazada.com/apps/doc/doc?nodeId=29524&docId=120168)
+- [OrderCancelValidate](https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Fcancel%2Fvalidate), [InitReverseOrderCancel](https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Fcancel%2Fcreate)
