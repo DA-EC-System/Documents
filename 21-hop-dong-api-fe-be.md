@@ -50,6 +50,40 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | C6 | Múi giờ của bộ lọc ngày | `from`/`to` dạng `yyyy-mm-dd`, tính trọn ngày theo giờ Việt Nam (UTC+7) | Đồng ý |
 | C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 5 MB, mục 5.3) | Đã chốt (PR #61) |
 
+
+### 1.1 Giao kèo response (28/10/2026, chờ Thành và Khoa chốt)
+
+Mục 1 chốt cách gửi lỗi và phân trang. Mục này chốt **hình dạng dữ liệu trả về**, để FE hiện đúng mà không phải đoán. Mọi mục từ 14 trở đi theo các luật dưới đây, trừ khi mục đó ghi khác.
+
+| # | Luật | Ví dụ |
+|---|---|---|
+| R1 | Tên trường camelCase. `id` là uuid dạng chuỗi; mã người đọc là `code` (`KH-000001`) | `{ "id": "…", "code": "DH-000123" }` |
+| R2 | Tiền là **số nguyên đồng**, kiểu `number`, có dấu (âm là tiền ra). Không gửi chuỗi thập phân. Phần trăm là `number` theo đơn vị % (`4.5` là 4,5%) | `"amount": -12000`, `"fixedPct": 4` |
+| R3 | Thời điểm là chuỗi ISO 8601 giờ UTC có `Z`. Ngày không có giờ là `yyyy-mm-dd` (C6). FE đổi sang giờ Việt Nam khi hiện | `"deliveredAt": "2026-10-28T02:15:00.000Z"` |
+| R4 | Trường đã khai báo **luôn có mặt**. Không có giá trị thì `null`, không bỏ khoá. Mảng rỗng là `[]`, không phải `null`. Trường theo quyền (giá vốn, mã giao dịch) trả `null` khi thiếu quyền, không bỏ khoá | `"trackingCode": null`, `"flags": []` |
+| R5 | Enum là chuỗi chữ thường, gạch dưới, đúng bảng của từng mục. BE **không** trả nhãn tiếng Việt; FE giữ bảng nhãn. FE gặp giá trị lạ thì hiện nguyên giá trị, không vỡ trang. Thêm giá trị enum là đổi hợp đồng | `"status": "awaiting_pickup"` |
+| R6 | Danh sách có phân trang trả `Page<T>` (C5), được kèm `counts` cho tab. Route **mới** không phân trang trả `{ items: T[] }`, không trả mảng trần. Route đã chốt trả mảng thì giữ | `{ "items": [], "total": 0, "page": 1, "pageSize": 20 }` |
+| R7 | Danh sách trả bản tóm tắt (`XSummary`: đủ cột của bảng). Chi tiết trả bản đủ, kèm `version` và `statusHistory` (mục 14). Thao tác (`POST …/:action`) trả **bản chi tiết mới nhất** để FE ghi thẳng vào cache, không cần gọi lại | `POST /fulfillment/packages/:id/ready` → `Package` |
+| R8 | Lỗi theo C1, C2. Mỗi `code` mới phải nằm trong bảng mã lỗi của mục và có câu báo ở `FE/src/api/problemMessages.ts`. Lỗi của sàn: mã số của sàn không đưa vào `code`; BE đổi sang mã app và giữ mã gốc ở `platformCode` | 409 `{ "code": "item_not_packable", "platformCode": "700026" }` |
+| R9 | Lỗi khi gọi sàn dùng chung: 503 `marketplace_unavailable` (lỗi tạm, thử lại được); 409 `marketplace_rejected` kèm `platformCode`, `platformMessage` (sàn từ chối, chưa có mã riêng); 422 `marketplace_unsupported` (sàn này không có năng lực đó, ví dụ chưa có adapter OAuth) | |
+| R10 | Route trả tệp (vận đơn, xuất CSV) trả nhị phân, có `Content-Type` và `Content-Disposition: attachment; filename="…"`. Lỗi vẫn là Problem Details JSON | `GET /fulfillment/packages/documents` |
+| R11 | Trường gốc của sàn (`rawMarketplaceStatus`, `platform.*`) chỉ để hiện. FE không rẽ nhánh theo các trường này; nút thao tác chỉ dựa vào `status`, `flags` và quyền | |
+| R12 | Việc chạy lâu (đọc file AI, chạy đối soát) trả 202 kèm bản ghi ở trạng thái đang chạy. FE theo dõi bằng `GET` chi tiết hoặc sự kiện SSE (mục 13), không giữ request mở | `202 { "id": "…", "status": "parsing" }` |
+
+**Nguồn sự thật và thứ tự sửa.** File này → schema Zod của response ở BE → kiểu ở `FE/src/types/*.ts` và mock MSW. Đổi hợp đồng thì mở PR sửa file này trước, Thành (BE) và Khoa (FE) cùng duyệt, rồi mỗi bên sửa phần mình. Đang làm mà thấy lệch thì không tự sửa một phía: ghi comment vào issue, sửa file này trước.
+
+**Cách kiểm hai bên khớp.**
+- BE: mỗi route khai schema request và response trong `api/openapi.ts` của module, dùng `.meta({ id: '<TênKiểu>' })` trùng tên kiểu ở FE. Swagger ở `/api/docs`, tài liệu máy đọc ở `/api/openapi.json`. Test integration của route parse body trả về bằng đúng schema đó, nên trả thừa hay thiếu trường là test đỏ.
+- FE: kiểu ở `src/types/*.ts` đặt cùng tên với schema BE. Handler MSW trả dữ liệu có kiểu (`HttpResponse.json<Package>(…)`), nên mock lệch kiểu là typecheck đỏ.
+- Hai bên gặp nhau: Cypress chạy với BE thật (`pnpm e2e:be`, DB `commerio_e2e`) cho màn của issue. Đạt thì coi như khớp.
+- Đề xuất, chốt khi làm: FE chạy `openapi-typescript` trên `/api/openapi.json` của BE `develop` để sinh kiểu, rồi so với kiểu viết tay bằng một file test typecheck. Lệch tên trường hay enum thì báo ngay, không đợi tới e2e.
+
+**Definition of Done về hợp đồng** cho mọi issue có API (BE và FE):
+- [ ] Mục tương ứng trong file này đã có hoặc đã cập nhật (PR Documents đã merge).
+- [ ] BE: schema response đăng ký trong OpenAPI, test integration parse body bằng schema đó.
+- [ ] FE: kiểu và mock theo mục; mã lỗi mới có câu báo trong `problemMessages.ts`.
+- [ ] `pnpm e2e:be` đạt cho màn liên quan.
+
 ## 2. Xác thực — UC-PI-01, 03, 04 (FE PR #24, #26)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
@@ -1009,6 +1043,20 @@ data: {"eventId":"3f6c…","type":"payment.succeeded","occurredAt":"2026-10-18T0
 
 Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhận cả sáu; Admin, Sale nhận đơn và thanh toán (Admin thêm tồn, nhập hàng); Nhân viên kho nhận tồn và nhập hàng. Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
 
+#### Sự kiện của mô hình mới (commerio-backend#134, FE#81; 28/10/2026)
+
+Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự kiện dưới đây. Dòng `fulfillment.order_status_changed` ở bảng trên **bỏ** khi #134 xong. Payload chỉ mang id, `from`/`to` và cờ: FE dùng để làm mới dữ liệu (gọi lại `GET`), không dựng màn hình từ payload.
+
+| Sự kiện | `event` | Ai nhận | `payload` | FE làm mới |
+|---|---|---|---|---|
+| Đơn đổi trạng thái hoặc cờ | `sales.order_status_changed` | `sales.order.view` | `orderId`, `code`, `from`, `to`, `flags` (mảng cờ hiện tại của đơn) | nhóm `sales`, `fulfillment`, `tasks` |
+| Kiện đổi trạng thái | `fulfillment.package_status_changed` | `sales.order.view` hoặc `fulfillment.order.process` | `packageId`, `orderId`, `from`, `to` | `fulfillment`, `sales`, `tasks` |
+| Yêu cầu trả đổi trạng thái | `sales.return_status_changed` | `sales.return.view` | `returnId`, `orderId`, `from`, `to` | `returns`, `sales` |
+| Gian hàng đổi trạng thái | `channel.shop_status_changed` | `channel.shop.view` | `shopId`, `from`, `to` | `shops` |
+| Đồng bộ listing đổi | `channel.listing_sync_changed` | `channel.shop.view` | `shopId`, `listingId`, `stockSync`, `priceSync`, `status` | `shops` |
+
+`sales.order_created` giữ như bảng trên; FE hiện thông báo "Có đơn mới {code}". `from` là `null` khi bản ghi mới tạo. Đổi tên hay thêm trường payload là đổi hợp đồng (mục 1.1).
+
 ### 13.3 Mã lỗi (trước khi mở stream, Problem Details như mục 1)
 
 | Mã | HTTP | Khi nào |
@@ -1281,6 +1329,33 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
 
+### 18.4 Kết nối sàn thật và đồng bộ theo SKU (commerio-backend#103, #104, #133; FE#73; đề xuất 28/10/2026)
+
+Đường dẫn dùng `:platform` (`lazada`, sau này `shopee`, `tiktok`) theo adapter sàn ở #103. Sàn chưa có adapter cho năng lực đó: 422 `marketplace_unsupported` (mục 1.1 R9).
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | `shopId?` (khi kết nối lại) | `{ url }`. BE sinh `state` ngẫu nhiên, lưu 10 phút; FE chuyển trang sang `url` |
+| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ code, state }` | `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null }` như 18.1. FE mở wizard khi `created` |
+
+Trang FE `/channel/:platform/callback` đọc `code`, `state`, `error` trên URL. Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE.
+
+Mã lỗi mới:
+
+| HTTP | `code` | Khi nào | FE báo |
+|---|---|---|---|
+| 422 | `oauth_state_invalid` | `state` sai hoặc quá 10 phút | Phiên kết nối đã hết hạn, bấm Kết nối lại |
+| 422 | `seller_not_whitelisted` | App đang ở chế độ thử, seller chưa trong danh sách (tối đa 5) | Gian hàng chưa được cấp quyền thử, liên hệ quản trị |
+| 409 | `shop_connected_elsewhere` | Seller đã gắn với công ty khác | Gian hàng này đã kết nối ở công ty khác |
+
+`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập). Access token tự làm mới khi còn dưới 24 giờ (#102), nên nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo `refreshExpiresAt` còn dưới 3 ngày**, thay cho "access token dưới 7 ngày" ở 18.1. Hết refresh token thì chỉ người dùng kết nối lại được.
+
+`ChannelListing` thêm:
+- `qcAlert: { reason: string, at: string } | null`: sàn báo lỗi QC (`GetQCAlertProducts`).
+- `stockSyncError`, `priceSyncError: { code: string, message: string, at: string } | null`: lỗi lần đẩy gần nhất **của riêng SKU đó**. Đẩy theo lô, SKU lỗi không đánh lỗi cả lô. `message` là câu của sàn, FE hiện nguyên văn.
+
+Webhook `POST /channel/webhooks/:platform` (#133) FE không gọi: không đăng nhập, trả 200 rỗng; sai chữ ký 401; `:platform` không nhận push thì 404. Tin xử lý xong thì BE phát sự kiện ở mục 13.2.
+
 ## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
 
 Thay enum đơn 9 trạng thái (mục 12), lô nhặt và xuất kho theo đơn bằng hai máy trạng thái: đơn 4 trạng thái, kiện là đơn vị giữ hàng, đóng gói, bàn giao, giao. Bỏ route `/fulfillment/orders`, `/fulfillment/batches*`, `/sales/orders/:id/delivery`. Kiểu dữ liệu ở `FE/src/types/{sales,fulfillment}.ts`, bảng chuyển và luật suy ra ở `FE/src/lib/machines/order.ts`.
@@ -1361,6 +1436,34 @@ Sàn giả lập (mục 14) thêm sự kiện:
 - `order.platform_cancelled`: chưa kiện nào rời kho thì huỷ như người bán huỷ; đã có thì cờ `platform_cancelled`, kiện chạy tiếp.
 - `order.complete_job`: chạy job hoàn tất.
 
+### 19.3 Thao tác đơn sàn như trên Seller Center (commerio-backend#105, #106; FE#74; đề xuất 28/10/2026)
+
+Việc làm được trên Seller Center thì làm được trong app. Route `POST /sales/orders/:id/cancel` ở 19.1 vẫn chặn đơn sàn (`not_allowed_for_source`); đơn sàn huỷ bằng route riêng dưới đây.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/sales/orders/:id/cancel-reasons` | `sales.order.cancel` | | `{ items: { id: string, label: string }[] }`. BE gọi validate của sàn; sàn không cho huỷ thì 409 `marketplace_rejected` kèm `platformMessage`. Đơn tay: 422 `not_allowed_for_source` |
+| POST | `/sales/orders/:id/platform-cancel` | `sales.order.cancel` | `{ version, reasonId }` | `{ order, pendingOpen }` như 19.1. Đơn mang cờ `cancelling` tới khi sàn xác nhận. `reasonId` không có trong danh sách: 422 `errors.reasonId` |
+| POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject' }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ |
+| PUT | `/sales/orders/:id/invoice-number` | `sales.order.create` | `{ version, invoiceNumber }` (≤ 50 ký tự) | `Order` |
+| GET | `/fulfillment/packages/:id/carriers` | `fulfillment.order.process` | | `{ items: { code, name, isDefault }[] }`. Kiện đơn tay: `{ items: [] }` |
+| GET | `/fulfillment/packages/documents` | `fulfillment.order.process` | `ids` (phẩy, 1..50), `kind` (`awb`) | Tệp PDF hoặc HTML (mục 1.1 R10). Kiện chưa có mã kiện sàn: 409 `document_not_ready`, `detail` liệt kê mã kiện |
+
+Thay đổi kiểu dữ liệu:
+- `Order` thêm `invoiceNumber: string | null`. `rawMarketplaceStatus` (đã có) là giá trị gốc của sàn, ví dụ `ready_to_ship`, `lost_by_3pl`; chỉ để hiện (R11).
+- `Package` thêm `carrier: { code, name } | null`.
+- `POST /fulfillment/packages/:id/pack` thêm `carrierCode`. Đơn sàn cần nhà vận chuyển mà thiếu: 422 `errors.carrierCode`.
+- `open` kiện sàn đã có `platformPackageCode` thì BE gọi đóng gói lại (repack) phía sàn. Không thêm route; FE dùng nút Mở kiện như cũ.
+
+Mã lỗi sàn đổi sang mã app (R8), đều 409:
+
+| `code` | `platformCode` (Lazada) | FE báo |
+|---|---|---|
+| `package_status_not_allowed` | `700000` | Sàn không cho thao tác ở trạng thái hiện tại của kiện, tải lại để xem trạng thái mới |
+| `item_not_packable` | `700026` | Có món sàn không cho đóng gói (đã huỷ hoặc đang xin huỷ) |
+| `rts_package_not_found` | `30012` | Sàn không thấy kiện để báo sẵn sàng giao, đóng gói lại rồi thử lại |
+| `document_not_ready` | — | Kiện chưa có mã kiện sàn nên chưa in được vận đơn |
+
 ## 20. Yêu cầu trả (FE#60, sơ đồ D3; đề xuất 28/10/2026)
 
 Yêu cầu trả gắn với dòng đơn và kiện đã giao; trả một phần được, đơn đã hoàn tất vẫn nhận yêu cầu. Đơn sàn: yêu cầu do sàn đẩy về (Shopee Returns API, Lazada reverse order), không lập tay. Đơn tạo tay: Sale lập tay. Yêu cầu còn mở (`requested`, `awaiting_return`, `received`) thì đơn mang cờ `return_requested` và chưa hoàn tất.
@@ -1379,7 +1482,7 @@ Quyền mới: `sales.return.view` (Sale, Kho), `sales.return.process` (Sale). Q
 | `close` | `received` | `closed` (`closeResult = inspected`) | hệ thống | Khi phiếu kiểm hàng về ghi sổ; ghi `resellQty` |
 | `buyer_cancel` | `requested`, `awaiting_return` | `closed` (`closeResult = buyer_cancelled`) | hệ thống (sàn) | |
 
-Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `refund_only` hoặc đóng do kiểm hàng về. `resellCost` = Σ min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu. Phí trả hàng của sàn để FE#61 (sổ tiền).
+Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `refund_only` hoặc đóng do kiểm hàng về. `resellCost` = Σ min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu. Phí trả hàng của sàn ghi ở sổ tiền (mục 21).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
@@ -1400,3 +1503,118 @@ Sàn giả lập (mục 14) thêm sự kiện:
 - `return.requested`: `params.target = "<mã đơn> [SKU:số ...]"`, chỉ đơn sàn; kiện đã rời kho mà chưa giao thì nhảy sang `delivered`, gắn cờ cần xử lý.
 - `return.judged`: `params.target = "<mã yêu cầu> return | refund"`, yêu cầu đang `rejected`.
 - `return.buyer_cancelled`: `params.code = <mã yêu cầu>`.
+
+### 20.1 Yêu cầu trả từ sàn thật (commerio-backend#107; FE#75; đề xuất 28/10/2026)
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/returns/:id/reasons` | `sales.return.process` | `action` (`reject`, `refuse-refund`) | `{ items: { id: string, label: string, requiresImage: boolean }[] }`. Yêu cầu tạo tay: 422 `not_marketplace` |
+| GET | `/returns/:id/platform-history` | `sales.return.view` | | `{ items: { at, reverseStatus, ofcStatus, note: string \| null }[] }`, mới nhất trước. Yêu cầu tạo tay: 422 `not_marketplace` |
+
+`POST /returns/:id/:action` (mục 20) với yêu cầu từ sàn:
+- Body thêm `reasonId`, `comment` (≤ 500), `attachmentIds` (tệp đã tải lên theo mục 14.3).
+- `reject` bắt buộc `reasonId` thay cho `reason`. Lý do có `requiresImage` mà thiếu ảnh: 422 `errors.attachmentIds`.
+- Không thêm action `confirm-delivery`: quét nhận hàng trả (`POST /returns/receive`) khớp yêu cầu từ sàn thì BE báo sàn đã nhận (`confirmDelivery`). FE#75 bỏ nút riêng.
+
+`ReturnRequest` thêm:
+- `platform: { reverseStatus, ofcStatus, disputeInProgress: boolean, returnTo: 'warehouse' | 'merchant' | null } | null`, `null` với yêu cầu tạo tay. Giá trị gốc của sàn, chỉ để hiện (R11).
+- `rejectReason: { id, label } | null`, `attachments: Attachment[]` (mục 14.3).
+
+Yêu cầu huỷ của khách (đơn ngược loại huỷ) **không** vào bảng yêu cầu trả: đơn mang cờ `cancel_requested`, xử lý ở mục 19.3.
+
+## 21. Tiền theo sổ dòng (D4; commerio-backend#116, #117, #118; FE#76, #78, #79) — NHÁP, Bình chốt
+
+Thay mục 12 (hoá đơn, đối soát cũ) khi #116–#118 xong. Bản nháp dựng từ bản mẫu `Test_UI/site/vd/d41-so-tien.js` … `d44-cau-hinh.js` và `25-vong-doi-ly-tuong.md` §10. Bình (BE) và Khoa (FE) sửa trực tiếp mục này, bỏ chữ NHÁP khi chốt. Mọi số tiền theo mục 1.1 R2.
+
+### 21.1 Sổ tiền (D4.1)
+
+`LedgerLine`: `id, code (SO-000001), at, kind, amount, estimated, replaced, shopId, orderId, packageId, configVersion (mã phiên bản cấu hình đã dùng, null), txnId (mã giao dịch sàn, chỉ có khi thực tế), ref (mã chứng từ nguồn: kiện, yêu cầu trả, lần đối soát), note, bankMatched`.
+
+`kind` ∈ `revenue, subsidy, fee_fixed, fee_txn, fee_optional, tax_withheld, return_fee, compensation, refund, penalty, ads, withdrawal, supplier_refund, adjustment, cogs`. `cogs` không phải tiền mặt, không cộng vào thực nhận.
+
+Dòng chỉ thêm, không sửa: số thực tế về thì dòng ước tính mang `replaced = true`, sai thì thêm dòng `adjustment`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/finance/ledger` | `finance.ledger.view` | `filter` (`all, estimated, actual, replaced`), `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }` |
+| GET | `/finance/orders/:orderId/profit` | `finance.ledger.view` | | `{ net, cogs, gross, estimated: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. Thiếu `inventory.cost.view` thì `cogs`, `gross` là `null` (R4) |
+| GET | `/finance/tax-warnings` | `finance.ledger.view` | | `{ items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90% |
+| GET | `/finance/ledger/export` | `finance.ledger.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
+
+Quyền mới (`finance.ledger.view`, `finance.ledger.export`) thêm vào mục 8 khi chốt.
+
+### 21.2 Thanh toán của đơn (D4.2)
+
+`OrderPayment`: `orderId, orderCode, shopId, status, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, feeConfigAuthor { id, name }, version, statusHistory`.
+
+| Thao tác | Từ | Đến | Ai |
+|---|---|---|---|
+| `first_delivered` | `none` | `pending` | hệ thống, kiện đầu tiên giao xong |
+| `settle` / `mismatch` | `pending` | `settled` / `mismatch` | hệ thống, sau lô quyết toán |
+| `late_adjust` | `settled` | `mismatch` | hệ thống, lệch luỹ kế vượt ngưỡng |
+| `cancelled_charged` | `none` | `mismatch` | hệ thống, sàn thu tiền đơn đã huỷ |
+| `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí (409 `second_person_required`); lệch vượt `resolveLimit` cần CEO duyệt trước (409 `ceo_approval_required`) |
+| `new_adjust` | `resolved` | `mismatch` | hệ thống |
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/finance/payments` | `finance.settlement.view` | `status`, `shopId`, phân trang | `Page<OrderPayment> & { counts }` |
+| GET | `/finance/payments/:orderId` | `finance.settlement.view` | | `OrderPayment` kèm `lines: LedgerLine[]` |
+| POST | `/finance/payments/:orderId/resolve` | `finance.settlement.resolve` | `{ version, reason }` | `OrderPayment` |
+| POST | `/finance/payments/:orderId/ceo-approve` | `finance.settlement.approve` | `{ version }` | `OrderPayment` |
+
+`OrderSummary` và `Order` (mục 19) thêm `paymentStatus` của sổ (`none, pending, settled, mismatch, resolved`), không chặn trạng thái đơn. Đơn `mismatch` thêm cờ `payment_mismatch`.
+
+### 21.3 Đối soát (D4.3)
+
+`SettlementRun`: `id, code (DS-000001), shopId, from, to, status (running, done, failed), written, duplicates, note, createdAt`. Mốc chỉ tiến khi cả lô ghi xong; chạy lại bỏ trùng theo `txnId`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/finance/settlement-runs` | `finance.settlement.view` | `shopId`, phân trang | `Page<SettlementRun>` |
+| POST | `/finance/settlement-runs` | `finance.settlement.run` | `{ shopId }` | 202 `SettlementRun` ở `running` (R12). Đang có lần chạy: 409 `settlement_running` |
+| GET | `/finance/bank-matching` | `finance.settlement.view` | `kind` (`withdrawal, supplier_refund, compensation`), `matched` | `Page<LedgerLine>` |
+| POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine` |
+
+`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ.
+
+### 21.4 Phiên bản cấu hình (D4.4)
+
+`FinanceConfig`: `id, code (CH-000001), kind (fee, tax, threshold), shopId (chỉ fee), values, effectiveFrom (ISO), replaces (mã bản bị sửa lỗi, null), replacedBy, status, createdBy, dryRun { at, rows: { shopId, shopName, feePct, taxPct, listingsRepriced, belowFloor }[], profit30: { now, next } } | null, version, statusHistory`.
+
+`values` theo `kind`: `fee` → `{ fixedPct, txnPct, optionalPct, returnFee }`; `tax` → `{ mode: 'household' | 'company' }`; `threshold` → `{ abs, pct, resolveLimit }`.
+
+Máy trạng thái: `draft → pending → scheduled → active → superseded`, nhánh `rejected`, `cancelled`, `pending → draft` (yêu cầu sửa). Gửi duyệt cần đã chạy thử (422 `dry_run_required`); người duyệt khác người soạn (409 `second_person_required`); trùng ngày hiệu lực với bản khác cùng ô mà không phải bản sửa lỗi: 409 `config_overlap`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/finance/configs` | `finance.config.view` | `kind`, `shopId`, `status`, phân trang | `Page<FinanceConfig>` |
+| POST | `/finance/configs` | `finance.config.edit` | `{ kind, shopId?, values, effectiveFrom, replaces? }` | `FinanceConfig` (201, `draft`) |
+| PUT | `/finance/configs/:id` | `finance.config.edit` | `{ version, values, effectiveFrom }` | `FinanceConfig`; chỉ `draft` |
+| POST | `/finance/configs/:id/dry-run` | `finance.config.edit` | `{ version }` | `FinanceConfig` có `dryRun` |
+| POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig`. `approve` ngày đã qua thì áp ngay và ghi điều chỉnh hồi tố |
+| GET | `/channel/listings/pending-prices` | `listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, configCode }>` |
+| POST | `/channel/listings/:id/confirm-price` | `listing.manage` | `{ version }` | `ChannelListing` |
+
+Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; không đi qua SSE.
+
+## 22. Nhập sản phẩm từ file bằng AI (commerio-backend#121; FE#77) — NHÁP, David chốt
+
+David (BE) và Khoa (FE) sửa trực tiếp mục này khi thiết kế màn hình xong, bỏ chữ NHÁP khi chốt.
+
+`ProductImport`: `id, code (NF-000001), fileName, status (uploaded, parsing, review, committed, failed, cancelled), progress { done, total } | null, error: string | null, groups: ImportGroup[], unprocessed: ImportSourceRow[], stats { products, skus, lowConfidence, aiInferred, missingImages }, version, statusHistory`.
+
+- `ImportGroup`: `id, action ('create' | 'update'), existingProductId, name, category { appId, lazadaId } | null, axes: string[], missingAttributes: string[], images: Attachment[], skus: ImportSku[]`.
+- `ImportSku`: `id, action, existingVariantId, sku, axisValues: Record<string, string>, price, cost, stock, barcode, images: Attachment[], fields: Record<string, ImportField>, skipped: boolean`.
+- `ImportField`: `{ value, source: string | null (ví dụ "Sheet1!B12"), raw: string | null (ô gốc), confidence: number (0..1), aiInferred: boolean }`. FE tô ô khi `confidence < 0.7` hoặc `aiInferred`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| POST | `/catalog/imports` | `catalog.product.create` | multipart `file` (CSV, XLSX, TXT ≤ 5 MB) hoặc `{ text }` | 202 `ProductImport` ở `parsing` (R12). Loại tệp khác: 422 `unsupported_file_type` |
+| GET | `/catalog/imports` | `catalog.product.create` | `status`, phân trang | `Page<ProductImportSummary>` |
+| GET | `/catalog/imports/:id` | `catalog.product.create` | | `ProductImport` |
+| PATCH | `/catalog/imports/:id/groups/:groupId` | `catalog.product.create` | `{ version, … }` (sửa trường, ảnh, hành động) | `ProductImport`; chỉ ở `review` |
+| POST | `/catalog/imports/:id/groups/merge` / `split` | `catalog.product.create` | `{ version, groupIds }` / `{ version, groupId, skuIds }` | `ProductImport` |
+| POST | `/catalog/imports/:id/:action` | `catalog.product.create` | `{ version }`; `action` ∈ `retry, cancel, commit` | `ProductImport`. `commit` trả thêm `{ created, updated, stocktakeNumber, purchaseRequestCode }` |
+
+Mã lỗi: `unsupported_file_type`, `import_budget_exceeded` (vượt giới hạn chi phí AI một lần nhập), `import_not_in_review`. Tiến độ đọc file: FE gọi lại `GET` chi tiết mỗi 2 giây khi `parsing`, hoặc nghe `catalog.import_status_changed` (mục 13.2, khi chốt).
