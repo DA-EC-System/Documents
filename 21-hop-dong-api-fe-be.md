@@ -674,22 +674,30 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 
 Chiều ngược: khi tồn thực tụt dưới số giữ hoặc khả dụng tăng, `inventory` phát `inventory.stock_changed` (đã có type, #111 phát ở mọi chỗ đổi số); `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Tạm khoá và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
 
-### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101, chờ Bình xác nhận)
+### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101; Bình xác nhận phần finance nghe 29/10/2026)
 
-Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm type vào `events.ts` khi issue phát làm. Tiền là chuỗi thập phân.
+Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm type vào `events.ts` khi issue phát làm. Tiền là chuỗi thập phân, ngày giờ ISO.
 
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
 | `inventory.stock_changed` | inventory (#111) | đã có | channel đẩy tồn (#104), fulfillment chia hàng (#106) |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
-| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | finance |
-| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, deliveredAt }` | finance sổ tiền (#116) |
+| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
+| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ tiền (#116) |
 | `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
-| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, returnFee }` | finance |
-| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | finance |
+| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ tiền (#116) |
+| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
-| `sales.return_received` | sales (#107) | `{ returnRequestId, orderId, refundAmount, lines: { variantId, quantity }[] }` | finance (#116) |
-| `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId }` | channel tính lại giá (#104) |
+| `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ tiền (#116) |
+| `inventory.return_inspected` | inventory (#112) | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost }[] }` | finance sổ tiền (#116) |
+| `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
+
+**Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
+- `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
+- `package_returned` bỏ `returnFee`: phí khi hoàn ước tính theo cấu hình phí của gian hàng (#118), số thật lấy từ quyết toán.
+- `package_lost` finance không nghe: bồi thường không ước tính, chỉ ghi khi có quyết toán (#117).
+- `sales.return_received` tách hai: `sales.return_refunded` (khi tiền hoàn cho khách: `refund_only` duyệt, hoặc đã nhận hàng trả) ghi hoàn tiền khách; `inventory.return_inspected` (phiếu kiểm hàng về ghi sổ) ghi giảm giá vốn phần bán lại được (`resellable`).
+- Sổ tiền ghi mỗi nguồn một lần: phát lại sự kiện không ghi trùng.
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
