@@ -1,0 +1,250 @@
+# Lazada
+
+Lazada Open Platform: [open.lazada.com](https://open.lazada.com). Gọi được API từ 27/10/2026. Lazada không có sandbox tách riêng: cho **mượn shop thử** có sẵn sản phẩm và đơn, và cấp token thẳng trên console. Danh sách API đã gọi được ở mục 7.
+
+## 1. App của nhóm
+
+App Console (`isvconsole.lazada.com`) → Development → App Management.
+
+| | |
+|---|---|
+| Tên | `Commerio` |
+| App Key | `143465` |
+| Category | **Seller In-house APP** |
+| Trạng thái | Testing |
+| Callback URL | `https://116-118-6-7.sslip.io/` (staging) |
+| Giới hạn | 10.000 lần gọi/ngày; access token 7 ngày, refresh token 30 ngày; tối đa 5 shop uỷ quyền |
+| Chính sách uỷ quyền | *Allow binding users to authorize*: chỉ seller có trong Authorized Seller Whitelist (cuối trang Manage) |
+
+- App Secret: trang Manage → **View**. Chỉ để trong `backend/.env`, không commit, không gửi qua chat.
+- Chọn category **Seller In-house APP**. Các loại LazPay, Loyalty, IM Chat, Logistics không có quyền sản phẩm và đơn. App `Commerio_test` (loại LazPay) tạo nhầm, bỏ không dùng.
+
+## 2. Shop thử và token
+
+### 2.1 Mượn shop thử
+
+Testing Tools → **Loan Test Account** → **Loan New Account** → chọn **Vietnam**.
+
+| | Đang mượn (27/10/2026) |
+|---|---|
+| Seller | `VN33WH4M4S`, `seller_id` 200185074242, shop "Ngô gia phát 111" |
+| Tài khoản seller | `LzdOp_VN_test@163.com` |
+| Tài khoản buyer | `lzd.vn.a141e89d74@alitest.xyz`, buyer ID 200493680318 |
+| Hết hạn | 01/11/2026 11:22 |
+
+- Hết hạn thì mượn lại, lấy token mới. Shop mượn lần sau có thể khác mã.
+- Shop thử **dùng chung** với developer khác: có sẵn hàng trăm sản phẩm và hàng nghìn đơn; thông tin khách bị Lazada che. Đừng sửa hay xoá sản phẩm của người khác.
+- Không có mật khẩu. Nút Login cạnh tài khoản dẫn sang trang đăng ký seller thật, không dùng được.
+
+### 2.2 Lấy token
+
+Testing Tools → **API Explorer**: Region Vietnam, App Key `Commerio`, API Path `/seller/get`, Method GET → **Get Token** → **Submit**. Response `"code": "0"` là token dùng được. Chép token vào `backend/.env`:
+
+```
+LAZADA_APP_KEY=143465
+LAZADA_APP_SECRET=...
+LAZADA_ACCESS_TOKEN=...
+```
+
+Luồng uỷ quyền chuẩn (`https://auth.lazada.com/oauth/authorize?...`) chỉ dùng cho **shop thật**: thêm seller vào whitelist (Seller ID, email, mật khẩu), seller mở link, đăng nhập, bấm Authorize, nhận `code` ở callback, đổi lấy token trong 30 phút bằng `/auth/token/create`. Script có sẵn lệnh `auth-url` và `token <code>` cho luồng này.
+
+## 3. Cách gọi API
+
+Endpoint Việt Nam: `https://api.lazada.vn/rest`. Mỗi request mang tham số chung:
+
+| Tham số | Giá trị |
+|---|---|
+| `app_key` | `143465` |
+| `timestamp` | Mili giây, lệch giờ UTC dưới 7.200 giây |
+| `sign_method` | `sha256` |
+| `access_token` | Token ở 2.2 |
+| `sign` | Chữ ký, cách tính dưới đây |
+
+```
+sign = HEX_UPPER( HMAC_SHA256( app_secret, apiPath + k1 + v1 + k2 + v2 + ... ) )
+```
+
+`k, v` là mọi tham số trừ `sign`, xếp theo tên tăng dần; `apiPath` dạng `/order/get`. Tham số kiểu object (`packReq`, `readyToShipReq`…) truyền dạng chuỗi JSON. Thành công khi `code` là `"0"`.
+
+### 3.1 API Explorer
+
+Testing Tools → API Explorer: nhập API Path → **Get Parameters** → chọn Method → điền tham số → **Submit**. Explorer tự ký. Dùng để xem nhanh một API trả về gì.
+
+### 3.2 Script của nhóm
+
+Repo backend, thư mục `backend`, PowerShell:
+
+```powershell
+npm run smoke:lazada -- check
+npm run smoke:lazada -- call GET /order/get order_id=533667506980318
+npm run smoke:lazada -- call POST /order/package/rts 'readyToShipReq={"packages":[{"package_id":"FP..."}]}'
+```
+
+Chạy trong Git Bash phải đặt `MSYS_NO_PATHCONV=1` trước lệnh `call`, nếu không Git Bash đổi `/order/get` thành đường dẫn Windows và Lazada trả `InvalidApiPath`.
+
+### 3.3 Postman
+
+Environment có `app_key`, `app_secret`, `access_token`. URL dạng `https://api.lazada.vn/rest/order/get?order_id=...`. Dán vào **Scripts → Pre-request** của collection:
+
+```js
+const q = pm.request.url.query;
+['app_key', 'timestamp', 'sign_method', 'access_token', 'sign'].forEach(k => q.remove(k));
+q.add({ key: 'app_key', value: pm.environment.get('app_key') });
+q.add({ key: 'timestamp', value: String(Date.now()) });
+q.add({ key: 'sign_method', value: 'sha256' });
+q.add({ key: 'access_token', value: pm.environment.get('access_token') });
+const apiPath = '/' + pm.request.url.path.filter(p => p && p !== 'rest').join('/');
+const params = {};
+q.each(p => { if (!p.disabled) params[p.key] = pm.variables.replaceIn(p.value); });
+const base = Object.keys(params).sort().reduce((s, k) => s + k + params[k], apiPath);
+const sign = CryptoJS.HmacSHA256(base, pm.environment.get('app_secret')).toString(CryptoJS.enc.Hex).toUpperCase();
+q.add({ key: 'sign', value: sign });
+```
+
+Request POST cũng để tham số ở tab Params; để trong body thì script không ký phần đó.
+
+## 4. Đơn thử
+
+Testing Tools → **Create Test Case** → Domain **ORDER** → Test Case Name → **Item** là `item_id` của một sản phẩm trong shop thử → số lượng. Tối đa 10 đơn/ngày mỗi app. Đơn thử thanh toán COD; sau khi tạo, bảng hiện `orderNo` và buyer.
+
+Không phải `item_id` nào cũng đặt được:
+
+| `item_id` | Kết quả |
+|---|---|
+| `13470282749` Kênh bán lazada hàng thường | **Đặt được** |
+| `13353384825` Áo Polo Nam | "This product is currently sold out", dù API báo còn hàng |
+| `1894252774` | `F_IC_SERVICE_QUERY_002`, không thuộc shop |
+
+Lấy danh sách sản phẩm đang bán: `GET /products/get filter=live`.
+
+Đơn đã tạo: `533667506980318` (27/10/2026 12:04), 1 món `533667507080318`, 110.000đ, COD, `pending`, chưa có kiện.
+
+Theo [tài liệu đơn thử](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=121061), đơn đi được pending → packed → ready to ship → delivered, và nhánh ngược chỉ hoàn tiền hoặc trả hàng rồi hoàn tiền (thao tác ở tài khoản buyer và Seller Center). Bước pack và RTS làm bằng API, xem mục 7.4.
+
+## 5. Đối chiếu với thiết kế `25`
+
+| Điểm | Lazada | `25` |
+|---|---|---|
+| Đơn và kiện | Kiện (`package_id`, dạng `FP...`) chỉ sinh lúc pack, gắn với từng món | Đơn và kiện tách riêng: khớp |
+| Một đơn nhiều kiện | Mỗi món mang `package_id` riêng | MVP nhận cách chia của sàn: khớp |
+| Vận chuyển | Sàn chỉ định (`shipping_allocate_type: TFS`), gán LEX VN hoặc J&T VN | N6, sàn là nguồn sự thật cho giao vận: khớp |
+| Trạng thái đơn | Mảng `statuses` gom trạng thái của các món | Đơn 4 trạng thái kèm cờ, trạng thái hiển thị suy từ kiện: adapter phải ánh xạ |
+| Tiền | Có giao dịch phí theo đơn và payout theo kỳ (mục 7.6) | Sổ tiền ước tính, thay bằng số quyết toán (10.1, 10.3): có nguồn dữ liệu |
+
+## 6. Lỗi hay gặp
+
+| Lỗi | Nghĩa |
+|---|---|
+| `IncompleteSignature` | Sai App Secret hoặc ký thiếu tham số |
+| `InvalidApiPath` | Gõ sai path, hoặc Git Bash đổi path (3.2) |
+| `InsufficientPermission` | App sai category hoặc nhóm API chưa Active |
+| `IllegalAccessToken` | Token hết hạn hoặc của app khác: lấy lại ở API Explorer |
+| `E207 SKU not exist` | `item_id` không thuộc shop |
+| `30012 rts package not found` | Gọi API kiện khi đơn chưa pack hoặc chưa RTS |
+
+## 7. API đã gọi được
+
+Gọi bằng shop thử `VN33WH4M4S`, ngày 27/10/2026, tất cả trả `code: "0"`. Cột "Lệnh" dùng script ở 3.2; trên API Explorer thì điền đúng các tham số đó. Tham số chung (mục 3) không ghi lại.
+
+### 7.1 Shop (C1 Gian hàng)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/seller/get` | GET | | `seller_id`, `short_code`, `name`, `email`, `location`, `status`, `verified`, `cb` (bán xuyên biên giới) |
+| `/seller/metrics/get` | GET | | `main_category_id`, `main_category_name`, `response_rate` |
+| `/rc/warehouse/get` | GET | | Danh sách kho, địa chỉ lấy hàng và trả hàng: `code` (vd `dropshipping`, `customerreturn`), `name`, `detailAddress`, `defaultAddress`, `status` |
+
+```powershell
+npm run smoke:lazada -- call GET /seller/get
+```
+
+### 7.2 Sản phẩm và danh mục (C2 Listing, B1)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/products/get` | GET | `filter` (`all`, `live`, `inactive`…), `limit` (≤ 50), `offset` | `total_products`, `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `skus[]` |
+| `/product/item/get` | GET | `item_id` | Một sản phẩm, cùng cấu trúc như trên. `item_id` sai trả `E207 SKU not exist` |
+| `/category/tree/get` | GET | `language_code=vi_VN` | Cây danh mục: `category_id`, `name`, `leaf`, `children` |
+| `/category/attributes/get` | GET | `primary_category_id`, `language_code` | Thuộc tính của danh mục: `name`, `label`, `input_type`, `is_mandatory`, `is_sale_prop` (thuộc tính phân loại) |
+| `/category/brands/query` | GET | `startRow`, `pageSize` | Thương hiệu: `brand_id`, `name`, `global_identifier` |
+
+Trường của một SKU trong `skus[]`, dùng để ghép SKU và đồng bộ tồn, giá:
+
+| Trường | Nghĩa |
+|---|---|
+| `SkuId`, `SellerSku`, `ShopSku` | Mã SKU trên sàn, mã do shop đặt, mã hiển thị |
+| `Status` | `active`, `inactive` |
+| `price` | Giá bán |
+| `quantity`, `Available` | Tồn và số bán được |
+| `multiWarehouseInventories[]` | Tồn theo kho: `sellableQuantity`, `occupyQuantity`, `withholdQuantity`, `warehouseCode` |
+| `package_weight`, `package_length`, `package_width`, `package_height` | Cân nặng, kích thước gói (sàn tính phí ship) |
+| `saleProp` | Giá trị phân loại, vd `color_family`, `size` |
+
+```powershell
+npm run smoke:lazada -- call GET /products/get filter=live limit=50 offset=0
+npm run smoke:lazada -- call GET /category/attributes/get primary_category_id=11920 language_code=vi_VN
+```
+
+### 7.3 Đơn (D1 Đơn bán)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/orders/get` | GET | `created_after` **bắt buộc** (hoặc `update_after`), dạng `2026-10-01T00:00:00+07:00`; `status`; `limit` (≤ 100); `offset` | `countTotal`, `orders[]`: `order_id`, `statuses[]`, `price`, `payment_method`, `items_count`, `created_at`, `updated_at`, `warehouse_code`, `address_shipping` (bị che) |
+| `/order/get` | GET | `order_id` | Một đơn, cùng trường như trên |
+| `/order/items/get` | GET | `order_id` | Món trong đơn: `order_item_id`, `sku`, `name`, `status`, `item_price`, `shipping_type`, `shipment_provider`, `package_id`, `tracking_code` |
+
+`status` của đơn gặp trong shop thử: `pending`, `confirmed`, `packed`, `ready_to_ship`, `delivered`, `canceled`, `shipped_back_success`.
+
+```powershell
+npm run smoke:lazada -- call GET /orders/get created_after=2026-10-01T00:00:00+07:00 status=pending limit=20
+npm run smoke:lazada -- call GET /order/items/get order_id=533667506980318
+```
+
+### 7.4 Kiện và vận chuyển (D2 Kiện)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/order/shipment/providers/get` | GET | `getShipmentProvidersReq`: `{"orders":[{"order_id":"...","order_item_ids":["..."]}]}` | `shipping_allocate_type` (`TFS`: sàn tự chọn đơn vị vận chuyển), `shipment_providers[]` (rỗng với shop thử), `platform_default` |
+| `/logistic/order/trace` | GET | `order_id` | Hành trình theo kiện: `ofc_package_id`, `tracking_number`, `logistic_detail_info_list[]` (`status_code`, `detail_type`, `description`) |
+
+```powershell
+npm run smoke:lazada -- call GET /logistic/order/trace order_id=520211210580318
+```
+
+**Chưa gọi thử** (đã đọc tài liệu, đổi trạng thái đơn):
+
+| API | Method | Tham số |
+|---|---|---|
+| `/order/fulfill/pack` | POST | `packReq`: `{"pack_order_list":[{"order_id":"...","order_item_list":["..."]}],"delivery_type":"dropship","shipping_allocate_type":"TFS"}`. Trả `package_id`, `tracking_number`, `shipment_provider` cho từng món |
+| `/order/package/rts` | POST | `readyToShipReq`: `{"packages":[{"package_id":"FP..."}]}` |
+| `/order/document/get` | GET | `doc_type=shippingLabel`, `order_item_ids=[...]`. Đơn chưa RTS trả `30012 rts package not found` |
+| `/order/package/sof/delivered` | POST | Chỉ cho hàng shop tự giao |
+
+### 7.5 Trả hàng (D3 Yêu cầu trả)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/reverse/getreverseordersforseller` | GET | `page_size`, `page_no` | `total`, `items[]`: `reverse_order_lines[]` gồm sản phẩm, `is_need_refund`, lý do trả, thời điểm tạo |
+
+Shop thử có 1.031 yêu cầu trả. Chưa thử API xử lý yêu cầu (`/order/reverse/return/update`).
+
+### 7.6 Tài chính (D4 Đối soát)
+
+| API | Method | Tham số | Trả về |
+|---|---|---|---|
+| `/finance/transaction/details/get` | GET | `start_time`, `end_time` (dạng `2026-10-01`), `limit` | Từng khoản phí, thu: `transaction_date`, `amount`, `fee_name`, `fee_type`, `transaction_type`, `paid_status`, `WHT_amount` (thuế khấu trừ), `transaction_number` |
+| `/finance/payout/status/get` | GET | `created_after` (dạng `2026-09-01`) | Kỳ quyết toán: `item_revenue`, `fees_total`, `refunds`, `subtotal1`, `subtotal2`, `payout`, `created_at` |
+
+Hai API này là nguồn số thực cho sổ tiền và đối soát (`25` §10.1, §10.3).
+
+```powershell
+npm run smoke:lazada -- call GET /finance/transaction/details/get start_time=2026-10-01 end_time=2026-10-27 limit=20
+```
+
+## Nguồn
+
+Truy cập 27/10/2026:
+- [Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260)
+- [Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10432&docId=108444)
+- [The Process of Creating Test Order](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=121061)
+- [API Reference](https://open.lazada.com/apps/doc/api)
