@@ -1,109 +1,211 @@
-# Mô hình dữ liệu (ERD bản nháp)
+# Mô hình dữ liệu MVP vòng đời hàng hoá
 
-> Nguồn: `docs/17` (modular monolith, PostgreSQL, 19 module), `docs/03`, `docs/04`, `docs/08`, `docs/12`, `docs/13`, `docs/14` (QT-xx), `report/sections/giai-phap.tex`, `report/sections/cong-nghe.tex`, 53 đặc tả UC trong `report/sections/uc/`. Soạn 13/10/2026 (Thành).
-> Bản nháp. Mục 2 là các chỗ nguồn mâu thuẫn hoặc bỏ ngỏ, đã chọn một hướng để vẽ được; người giữ gói xác nhận hoặc sửa (phân công ở `docs/18` mục 3).
+> Viết lại 28/10/2026 (Thành), thay bản ERD nháp 13/10/2026 (bản cũ: xem lịch sử git của file này).
+> Nguồn: `24-flow-mvp-moi.md`, `25-vong-doi-ly-tuong.md`, `so-do-vong-doi/`, hợp đồng API `21` mục 14–20, báo cáo tiến độ gửi GVHD 28/10/2026, code backend nhánh `refactor/gom-6-module` (PR #97).
+> Trạng thái: **Thành duyệt 28/10/2026**, đã dựng trên nhánh backend `feature/csdl-mvp` (tách từ `refactor/gom-6-module`). Chưa có dữ liệu thật trên DB nào nên migration được xoá hết, sinh lại từ đầu; DB staging cũng xoá làm lại.
 
-## 1. Hình và cách sửa
+## 0. Mục tiêu và tiêu chí xong
 
-Thư mục `report/assets/erd/`. Mỗi hình có một file spec `.json`, sinh ra `.drawio` và `.png` bằng:
+Dựng lại toàn bộ cơ sở dữ liệu để phục vụ đúng MVP (nhóm A–E và D4 theo báo cáo 28/10) và hợp đồng API `21` mục 14–20, theo 6 module lớn.
 
-```
-node report/assets/erd/build_erd.mjs report/assets/erd/<tên>.json
-```
+Xong khi:
+1. `db/migrations/` chỉ còn bộ migration mới, sinh từ `schema.ts`, chạy được trên DB trống (PG17 và PG18).
+2. Mọi bảng ở mục 3 có mặt; mọi CHECK, unique, RLS ở mục 2 và mục 3 có test integration chứng minh DB chặn được trường hợp sai.
+3. `npm run check` xanh: code còn dùng bảng đã bỏ thì xoá cùng test của nó, code dùng bảng đổi hình thì sửa cho chạy.
+4. Các tài liệu ở mục 6 không còn chia theo 19 module.
 
-Sửa ở file `.json`, không sửa tay `.drawio` vì lần chạy sau ghi đè. Cần draw.io Desktop để xuất PNG (máy khác đặt `DRAWIO_CLI`).
+## 1. Quyết định
 
-| Hình | Module | Số bảng |
+| # | Quyết định | Lý do |
 |---|---|---|
-| `tong-quat` | bảng chính của mọi module, không có cột | 33 |
-| `nen-tang` | platform, identity, staff, access, audit, files | 13 |
-| `san-pham-gia` | catalog, pricing | 9 |
-| `kho-mua-hang` | inventory, purchasing | 11 |
-| `ban-hang` | sales, fulfillment | 7 |
-| `thanh-toan` | payment | 5 |
-| `tai-chinh` | finance | 8 |
-| `kenh` | channel, inbox | 10 |
-| `tro-ly-bao-cao` | assistant, report | 4 |
+| D1 | **Mỗi module lớn một schema**: `core`, `product`, `order`, `finance`, `channel`, `insight`. Bỏ 18 schema cũ. Module con vẫn có `schema.ts` riêng, cùng khai báo `pgSchema('<module lớn>')` | Luật ranh giới đã cho repository join trong cùng module lớn; một schema cho một module lớn khớp với luật đó. RLS, quyền, tài liệu gọn hơn |
+| D2 | **Xoá toàn bộ migration cũ**, sinh một bộ mới: `0000` extension (`vector`, `btree_gist`), `0001` bảng (drizzle sinh), `0002` RLS, quyền và ràng buộc viết tay, `0003` seed quyền và vai trò có sẵn (sinh từ `catalog.ts`) | Chưa có dữ liệu thật. Giữ migration cũ chỉ để rồi sửa chồng lên |
+| D3 | **Chặn nghiệp vụ ở DB khi làm được trên một dòng**: CHECK cho số không âm, công thức số lượng, quy tắc người thứ hai, trạng thái kéo theo cột bắt buộc | Service viết sai cũng không lọt. Quy tắc trải nhiều bảng thì để service |
+| D4 | **Số tính được thì không lưu**: tạm khoá, đang về, đang thiếu, khả dụng, độ hoàn thiện, giai đoạn đơn, phần lớn cờ của đơn, lãi, việc cần làm (`GET /tasks`) | `25` §7.1: tính từ nguồn thì không lệch |
+| D5 | **Chống bấm hai lần bằng `version`** (khoá lạc quan, hợp đồng `21` mục 14). Không làm bảng khoá idempotency cho thao tác người dùng. Webhook và dữ liệu sàn chống trùng bằng unique theo mã của sàn | Bấm lần hai mang `version` cũ thì nhận 409, đủ cho N5 |
+| D6 | **Lịch sử trạng thái một bảng chung** `core.state_transitions` | N4, `statusHistory` của mọi thực thể (`21` mục 14.1) |
+| D7 | **Bảng chỉ thêm**: thẻ kho, sổ tiền, lịch sử trạng thái, nhật ký. `commerio_app` không có UPDATE, DELETE trên các bảng này | N2, N3, T1: sai thì thêm dòng điều chỉnh |
+| D8 | Giữ nguyên hình các bảng ngoài vòng đời đã chạy tốt (tài khoản, vai trò, cổng thanh toán, hội thoại, trợ lý): chỉ đổi schema | Không có lý do sửa |
+| D9 | Bỏ module con `pricing` (bảng giá chuẩn và bảng giá kênh). Giá chuẩn là cột của SKU; giá niêm yết theo sàn nằm ở listing và lần tính giá trong `channel`. **Phân hệ** `pricing` (mã bật/tắt, quyền `pricing.pricelist.*`) giữ nguyên vì là danh mục phân hệ của báo cáo | Bộ lọc giá theo sàn (`25` §6.2) thay bảng giá kênh |
+| D10 | Schema `order` là từ khoá SQL: SQL viết tay ghi `"order".orders` | Giữ tên schema trùng tên module lớn; Drizzle tự thêm ngoặc kép |
 
-`notification` không có bảng (`docs/17`): tiến trình `realtime` đẩy sự kiện, không lưu thông báo.
+## 2. Quy ước chung
 
-Quy ước trên hình:
-- Ký hiệu chân chim. Bảng viền nét đứt là bảng của module khác, chỉ ghi khoá.
-- Mọi bảng nghiệp vụ còn có `company_id` (RLS), `created_at`, `updated_at`; bảng có xử lý xung đột 409 có `version`. Các cột này không vẽ.
-- Tên bảng tiếng Anh, `snake_case`, số nhiều. Tiền `numeric(18,2)`.
+- Mọi bảng thuộc công ty có `company_id uuid NOT NULL`, RLS `company_isolation` như cũ (`db/CLAUDE.md`).
+- Bảng có thao tác ghi từ người dùng có `version integer`, `created_at`, `updated_at`. Bảng chỉ thêm có `created_at`.
+- Tiền `numeric(18,2)`, VND. Số lượng `integer`.
+- Trạng thái là enum PostgreSQL, tên và giá trị khớp máy trạng thái ở FE (`FE/src/lib/machines/*`).
+- **Người thứ hai**: bảng có bước duyệt mang `created_by`, `approved_by`, `self_approved boolean DEFAULT false` và `CHECK (approved_by IS NULL OR approved_by <> created_by OR self_approved)`. Service chỉ bật `self_approved` khi người làm là CEO hoặc công ty có một người dùng (`25` §11).
+- Số chứng từ (`number`) unique theo công ty, cấp từ `doc_counters` của module lớn.
 
-## 1b. Hai bản DBML cho dbdiagram.io
+## 3. Bảng theo module
 
-Nằm ở `Documents/erd/`, sinh bằng `node build_dbml.mjs <Documents>/erd` trong `Report/assets/erd/` từ cùng các file `.json`. Cùng thư mục có script SQL tạo nhanh các bảng (`supabase-core.sql`, `supabase-mo-rong.sql`) để xem dữ liệu:
+Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hình; **giữ** là bảng cũ chỉ đổi schema. Chỉ ghi cột đáng nói; cột chung ở mục 2.
 
-| File | Nội dung | Bảng |
+### 3.1 `core` (platform, identity, staff, access, audit, files, notification)
+
+| Bảng | | Ghi chú |
 |---|---|---|
-| `commerio-core.dbml` | 10 phân hệ luôn bật (bảng phân hệ trong báo cáo) | 47 |
-| `commerio-mo-rong.dbml` | 5 phân hệ tuỳ chọn theo công ty (Purchasing, Channel, Inbox, Assistant, Report), cùng đối soát tiền sàn và hoá đơn nhà cung cấp | 20, cộng 10 bảng chính vẽ rút gọn (màu xám) |
+| `companies`, `company_modules` | giữ | |
+| `accounts`, `memberships`, `invitations`, `refresh_tokens` | giữ | |
+| `roles`, `permissions`, `role_permissions`, `member_roles` | giữ | Seed thêm vai trò **Mua hàng** và các quyền mới của `21` mục 15–20 (`inventory.document.approve`, `purchasing.request.manage/approve`, `purchasing.receipt.manage`, `purchasing.return.manage`, `fulfillment.handover.revert`, `fulfillment.delivery.update`, `sales.return.view/process`, `finance.config.manage/approve`, `finance.settlement.resolve/approve`) |
+| `audit_logs` | giữ | Chỉ thêm |
+| `files` | giữ | |
+| `attachments` | **mới** | `file_id`, `entity_type`, `entity_id`, `purpose`. Ảnh phiếu giao, video mở thùng, biên bản (`21` mục 14.3) |
+| `outbox_messages`, `processed_events` | giữ | |
+| `state_transitions` | **mới** | `entity_type`, `entity_id`, `from_state`, `to_state`, `action`, `actor_id` (null khi sàn, hệ thống), `source` (user/marketplace/system), `reason`, `at`. Chỉ thêm. Index `(entity_type, entity_id, at)` |
 
-"Tuỳ chọn" là CEO chọn bật cho công ty, vẫn trong phạm vi đồ án.
+### 3.2 `product` (catalog, inventory, purchasing)
 
-## 2. Quyết định đã chọn khi vẽ (cần xác nhận)
+**catalog**
 
-| # | Chỗ hở | Đã chọn | Lý do | Người xác nhận |
-|---|---|---|---|---|
-| D1 | Có đặt khoá ngoại thật giữa hai schema không (`docs/17` luật 2 chỉ cấm join) | Không. Tham chiếu chéo module là cột `uuid`, vẽ nét đứt; khoá ngoại chỉ trong một module | Giữ module tách được; giống ý "tham chiếu mờ" ở `docs/03` mục 2 | Cả nhóm |
-| D2 | Bảng outbox và chống trùng sự kiện thuộc module nào | `platform.outbox_messages`, `platform.processed_events` dùng chung | `docs/17` không gán; `cong-nghe.tex` nói phần dùng chung ghi outbox | Thành, đã chốt 16/10/2026 |
-| D3 | Tài khoản Quản trị nền tảng lưu ở đâu | Cờ `staff.accounts.is_platform_admin` | Ít bảng nhất; tài khoản tạo bằng seed (Q7) | Thành, đã chốt 16/10/2026 |
-| D4 | Nhật ký cấp nền tảng | Chung bảng `audit.audit_logs`, `company_id` để trống; chính sách RLS riêng cho dòng này | Báo cáo không đòi bảng nhật ký riêng cho nền tảng | Thành, đã chốt 16/10/2026 |
-| D5 | Khoá tài khoản theo công ty hay toàn cục | Theo công ty: `staff.memberships.status` | UC-PI-03, UC-PI-05 khoá "ở công ty" | Thành, đã chốt 16/10/2026 |
-| D6 | Tồn là sổ cái hay biến đếm | Cả hai: `stock_moves` là sổ cái, `stock_levels` là số tổng có `CHECK` không âm, khoá dòng khi giữ hàng | `docs/03` mục 1.3 cho phép bảng tổng; `cong-nghe.tex` cần khoá dòng tồn | Khoa, đã chốt 17/10/2026 |
-| D7 | Bảng vị trí kho | Bỏ. `stock_moves.qty_change` mang dấu; nối về dòng phiếu bằng hai khoá ngoại, đúng một khoá có giá trị | QT-13: mỗi công ty một kho | Khoa, đã chốt 17/10/2026 |
-| D8 | Giữ hàng có hạn không | Không có `expires_at`; giữ khi xác nhận đơn | QT-14, `cong-nghe.tex`; giỏ hàng đã bỏ | Khoa, đã chốt 17/10/2026 |
-| D9 | Trừ tồn lúc nhặt (UC-SF-07) hay lúc xuất kho (UC-SF-08) | Lúc xuất kho: phiếu xuất giảm cả `on_hand` lẫn `reserved`. **UC-SF-07 cần sửa** (mục 4) | Nhặt hàng chưa rời kho | Khoa, đã chốt 17/10/2026 |
-| D10 | Trạng thái đơn nằm ở `sales` hay `fulfillment` | Cột `status`, `is_short_stock` trên `sales.orders`; lịch sử ở `fulfillment.order_status_history`. Chỉ module fulfillment được đổi cột này | Bớt một bảng 1–1; vẫn giữ một cửa chuyển trạng thái | Khoa, đã chốt 17/10/2026 |
-| D11 | Trả trước hay COD đặt ở đâu | `sales.orders.payment_method`; trạng thái tiền ở `payment.order_payments`. Đơn sàn để trống, đơn hộp thư và đơn tạo tay bắt buộc có (CHECK) | Sale chọn lúc tạo đơn; trạng thái tiền theo QT-34 thuộc payment | Khoa, đã chốt 17/10/2026; chờ Khang |
-| D12 | Định danh khách trên từng kênh | `sales.customer_identities`, dùng chung cho đơn sàn và hộp thư. Duy nhất theo (`channel_kind`, `external_user_id`) trong công ty, không theo riêng `external_user_id` | Cả nhập đơn sàn lẫn hộp thư cần | Khoa, đã chốt 17/10/2026; chờ Khang |
-| D13 | Đợt nhận hàng (purchasing) trùng phiếu nhập (inventory) | Bỏ bảng đợt nhận; `stock_receipts.purchase_order_id`, cộng `received_qty` trên dòng đơn mua | Tránh hai bảng cùng một việc | Khoa, đã chốt 17/10/2026 |
-| D14 | Quy tắc SKU theo "loại sản phẩm" hay danh mục | Theo danh mục: `categories.sku_pattern`, `sku_next_seq` (gộp theo D25). Lấy số thứ tự phải khoá dòng danh mục (`select ... for update`) để hai người tạo cùng lúc không trùng SKU | UC-CP-02 | Khoa, đã chốt 17/10/2026 |
-| D15 | "Kênh" trong giá theo kênh | Gian hàng: `pricelists.shop_id` (D29). Bảng giá `channel` bắt buộc có gian hàng, `standard` thì không (CHECK); mỗi công ty đúng một bảng giá `standard` | Giá trên mỗi gian hàng sàn có thể khác nhau | Khoa, đã chốt 17/10/2026 |
-| D16 | Danh mục có cây cha–con không | Không, danh mục phẳng | Không nguồn nào yêu cầu cây | Khoa, đã chốt 17/10/2026 |
-| D17 | Trạng thái hoá đơn | `posted`, `reversed` | Hoá đơn tự sinh khi xuất kho (QT-39); trạng thái tiền ở payment | Khang |
-| D18 | Phiếu thu trỏ về hoá đơn hay đơn | Về đơn (`receipts.order_id`) | Đơn trả trước được trả trước khi có hoá đơn | Khang |
-| D19 | Trạng thái giao dịch cổng | `pending`, `succeeded`, `failed`, `needs_review`; bỏ `authorized`, `refunded` | Hoàn tiền bằng chuyển khoản tay + phiếu chi (Q18, QT-41) | Khang |
-| D20 | Chứng từ đảo | Cột `reversal_of_id` (UQ) trên `sales_invoices`, `receipts`, `payment_vouchers`, trỏ chứng từ gốc cùng bảng | Mỗi chứng từ đảo một lần (UC-PF-08) | Khang |
-| D21 | Một đơn có mấy mã thanh toán | Nhiều theo thời gian, tối đa một mã `active` (UQ một phần) | UC-PF-01 cho tạo lại mã hết hạn | Khang |
-| D22 | Phiếu thu đối soát theo bảng kê hay theo đơn | Theo dòng đã khớp: `receipts.settlement_line_id` UQ | UC-PF-09 bước 6 | Khang |
-| D23 | Tên `ChannelAccount` bị dùng cho hai thứ | Gian hàng sàn là `channel.shops`; tài khoản nhắn tin là `inbox.message_channels` | `docs/08` và `docs/12` dùng cùng tên cho hai khái niệm | Khang |
-| D24 | Webhook thô lưu chung hay riêng | Mỗi module một bảng: `channel.webhook_events`, `payment.webhook_events` | Mỗi bảng có khoá chống trùng riêng | Khang |
-| D25 | Bảng chỉ phục vụ một cột | Gộp vào bảng chính: mật khẩu, Google, cờ đổi mật khẩu vào `staff.accounts`; quy tắc SKU vào `catalog.categories`; địa chỉ vào `sales.customers`; phí sàn vào `settlement_lines.fees` (jsonb); lý do từ chối đơn mua vào `purchase_orders.status_reason` | Rà lại theo báo cáo 13/10/2026 | Cả nhóm, Thành chốt 16/10/2026 |
-| D26 | Bảng báo cáo không yêu cầu | Bỏ `password_reset_tokens` (không có quên mật khẩu), ~~`invitations` (thư mời chỉ là email)~~, `stock_sync_logs`, `po_status_history`. Sửa 21/10/2026 (#7): `invitations` khôi phục dưới dạng `staff.invitations` (D39) | Báo cáo chỉ đòi lịch sử trạng thái cho đơn bán | Cả nhóm, Thành chốt 16/10/2026; sửa 21/10 chờ Thành chốt |
-| D27 | Mã giá trị thuộc tính dùng cho SKU (FE P2, 16/10) | Thêm `catalog.attribute_values.code`, mặc định sinh từ giá trị (bỏ dấu, viết hoa, tối đa 6 ký tự), sửa được | Tránh hai giá trị trùng mã sau khi cắt, vd `Xanh navy` và `Xanh nhạt` |
-| D28 | Phiếu xuất lập tay (FE K4, 16/10) | `inventory.stock_issues.kind` (`manual`, `order`); thêm `note`, `created_by` cho phiếu nhập và phiếu xuất | Xuất hàng hỏng, mất, kiểm kê lệch; phiếu tay bắt buộc ghi lý do |
-| D29 | Bảng giá theo gian hàng (FE G3, 16/10) | `pricing.pricelists.shop_id` unique | Mỗi gian hàng tối đa một bảng giá |
-| D30 | Khoá lạc quan (FE C3, 16/10) | Giữ quy ước sẵn có: bảng sửa được có `version`, không vẽ; API gửi `version`, lệch trả 409 `version_conflict` | Hợp đồng API ở `Documents/21` |
-| D31 | Đơn mua nháp tự sinh khi tồn dưới ngưỡng (QT-20, soát S2 17/10) | `purchase_order_lines.ordered_qty`, `unit_price` và `purchase_orders.supplier_id` được để trống khi đơn còn `draft`. Gửi duyệt thì bắt buộc đủ: kiểm ở tầng ứng dụng, riêng `supplier_id` có CHECK theo `status` | QT-20 để trống số lượng; biến thể chưa nhập lần nào thì không có nhà cung cấp để điền sẵn | Khoa, đã chốt 17/10/2026 |
-| D32 | Chống trùng đơn sàn (soát S2) | UQ `sales.orders` (`shop_id`, `external_order_id`); đơn sàn bắt buộc có hai cột này (CHECK) | Webhook gửi lặp không tạo đơn đôi (`docs/16` #4) | Khoa, đã chốt 17/10/2026 |
-| D33 | Một biến thể hai giá trong một bảng giá (soát S2) | UQ `pricelist_items` (`pricelist_id`, `variant_id`) | Giá bán phải xác định duy nhất | Khoa, đã chốt 17/10/2026 |
-| D34 | Phiếu kho khớp với loại phiếu (soát S2) | CHECK: phiếu nhập `purchase` ⇔ có `purchase_order_id`, `delivery_return` ⇔ có `order_id`, `manual` không có cả hai; phiếu xuất `order` ⇔ có `order_id` | Chặn phiếu nhập hoàn không trỏ về đơn | Khoa, đã chốt 17/10/2026 |
-| D35 | Huỷ phiếu xuất của đơn rồi lập lại (soát S2) | Bỏ UQ `stock_issues.order_id`, thay bằng UQ một phần `where status <> 'cancelled'`. Phiếu nhập hoàn cũng tối đa một phiếu chưa huỷ mỗi đơn (QT-31) | UQ cả phiếu đã huỷ thì đơn không bao giờ xuất lại được | Khoa, đã chốt 17/10/2026 |
-| D36 | Mã giá trị thuộc tính trùng (soát S2, bổ sung D27) | UQ `attribute_values` (`attribute_id`, `value`) và (`attribute_id`, `code`) | D27 thêm `code` để tránh trùng nhưng chưa có ràng buộc | Khoa, đã chốt 17/10/2026 |
-| D37 | Ai lập đơn mua (soát S2) | Thêm `purchase_orders.created_by` | QT-19: chỉ người lập được huỷ đơn chưa duyệt | Khoa, đã chốt 17/10/2026 |
-| D38 | Tồn sau mỗi biến động (soát S2, FE `StockMove.onHandAfter`) | Thêm `stock_moves.on_hand_after`, ghi lúc tạo dòng (bảng chỉ thêm). Người thực hiện lấy từ `posted_by` của phiếu, không thêm cột; giữ hàng UQ (`order_id`, `variant_id`) | Thẻ kho cần tồn sau từng dòng; tính lại bằng window function chậm khi sổ cái dài | Khoa, đã chốt 17/10/2026 |
-| D39 | Mời nhân viên bằng link một lần, chờ Admin duyệt (#7, spec 2026-10-21) | Bảng `staff.invitations`: `id` (cũng là `jti` của token link), `company_id` (RLS `company_isolation`, có `WITH CHECK`; `commerio_app` không có quyền DELETE), `role_ids uuid[]` (≥ 1 phần tử), `created_by`, `expires_at` (tạo + 72 giờ), `status` (`open`, `claimed`, `pending`, `approved`, `rejected`), `email`, `full_name`, `account_id` (tài khoản đã có, hoặc tài khoản tạo lúc duyệt), `password_hash` (chỉ khi email mới), `otp_hash`, `otp_expires_at`, `otp_attempts` (0–5), `otp_send_count` (0–5), `otp_requested_at`, `submitted_at`, `decided_by`, `decided_at`, `version`, `created_at`, `updated_at`. CHECK theo trạng thái: có email, họ tên khi khác `open`; `pending` có đúng một trong `password_hash`, `account_id`; `approved` có `account_id`, người duyệt, giờ duyệt; `approved`, `rejected` đã xoá `password_hash`, `otp_hash`. UQ một phần (`company_id`, `email`) `where status = 'pending'`. Index (`company_id`, `status`, `submitted_at desc`, `id`) cho hàng đợi | Link không gắn email nên phải lưu lời mời để dùng một lần, giữ OTP, giữ yêu cầu chờ duyệt. Tài khoản chỉ tạo khi duyệt: từ chối không để lại tài khoản thừa, mà `commerio_app` không xoá được `staff.accounts` (migration 0017). OTP chỉ lưu bản băm `sha256(mã + ':' + id)` | Khang đề xuất 21/10/2026, chờ Thành chốt |
-| D40 | Xác thực hai lớp TOTP (#7 [D]) | `staff.accounts` thêm `totp_secret_enc bytea`, `totp_enabled_at`, `totp_last_step bigint` (chặn dùng lại một mã), `recovery_code_hashes text[]` (mặc định rỗng); CHECK đã bật thì phải có secret. `staff.invitations` thêm `totp_secret_enc`, `totp_confirmed_at`, `recovery_code_hashes`; duyệt xong chép sang tài khoản rồi xoá khỏi lời mời. Secret mã hoá AES-256-GCM bằng khoá riêng (`TOTP_ENCRYPTION_KEY`), AAD gắn id dòng; mã khôi phục chỉ lưu băm. Ghi cột của `staff.accounts` bằng role chủ bảng, ngoài `withCompany` (migration 0017) | Lộ DB không lộ secret; tài khoản dùng chung nhiều công ty nên 2FA nằm ở tài khoản, không ở membership | Khang đề xuất 21/10/2026, chờ Thành chốt |
+| Bảng | | Ghi chú |
+|---|---|---|
+| `categories`, `attributes`, `attribute_values`, `product_images` | giữ | |
+| `products` | giữ | Không mang trạng thái: nhãn cha suy từ SKU (`21` mục 17.1) |
+| `product_variants` | đổi | Thêm `business_status` (selling, paused, discontinued, archived; mặc định selling), `standard_price`, `target_net_price` (giá muốn thực nhận), `min_margin_pct` (null thì lấy cấu hình), `weight_g`, `length_mm`, `width_mm`, `height_mm`, `source_request_line_id`. `CHECK (business_status = 'archived') = (archived_at IS NOT NULL)` |
+| `variant_attribute_values` | đổi | `CHECK position IN (1, 2)`: tối đa hai trục |
+| `product_channel_specs` | **mới** | `(product_id, platform)` unique; `external_category_id`, `attributes jsonb`. Danh mục và thuộc tính bắt buộc theo sàn (`25` §5.2) |
 
-## 3. Chỗ chưa vẽ được, cần nguồn
+**inventory**
 
-- **Danh mục quyền** (`access.permissions`): mới có hai ví dụ, chưa có danh sách đầy đủ cho CEO, Admin, Sale.
-- **Thông tin đăng ký công ty**: ngoài tên và mã số thuế, chưa có trường nào; chưa có ràng buộc duy nhất.
-- **Bảng báo cáo**: chỉ `daily_channel_summary` theo công thức lãi QT-45; báo cáo vận hành (đơn, kho, giao, mua) chưa có cột.
-- **Thông báo không lưu**: người dùng offline lúc phát sự kiện sẽ không thấy. Nếu cần chuông thông báo có lịch sử thì thêm `notification.notifications`.
-- **Hội thoại không có trạng thái mở/đóng**; ghi chú gắn vào hội thoại, không gắn vào khách như Pancake.
+| Bảng | | Ghi chú |
+|---|---|---|
+| `stock_levels` | đổi | Khoá `(company_id, variant_id)`. Cột `on_hand`, `reserved`, `quarantine`, `avg_cost`, `min_qty` (ngưỡng, gộp `reorder_rules` cũ), `invariant_broken` (cờ Tồn âm). `CHECK quarantine ≥ 0`, `CHECK reserved ≥ 0`, `CHECK ((on_hand ≥ 0 AND reserved ≤ on_hand) OR invariant_broken)`: hai ngoại lệ của `25` §7.1 ghi được, thao tác thường vẫn bị chặn |
+| `stock_moves` | đổi | Thẻ kho. `variant_id`, `bucket` (on_hand / quarantine), `qty_change ≠ 0`, `balance_after`, `unit_cost`, `source_type` (goods_receipt, stock_document, package, supplier_return), `source_id`, `source_line_id`, `done_by`, `done_at`. Chỉ thêm |
+| `stock_documents` | **mới**, thay `stock_receipts`, `stock_issues` | Một bảng cho mọi phiếu kho của `21` mục 15 và phiếu xuất theo kiện. `kind`: stocktake, write_off, to_quarantine, return_inspection, shipment, shipment_reversal. `status`: draft, pending, posted, rejected, cancelled. `area` (on_hand / quarantine), `counted_at`, `is_opening` (kiểm kê đầu kỳ của gian hàng), `source_type`/`source_id` (kiện, yêu cầu trả, phiếu gốc), `claim_flag`, `reject_decision` (restock / supplier_return), cột người thứ hai. `CHECK kind IN ('shipment','shipment_reversal') → source_type = 'package'` |
+| `stock_document_lines` | **mới** | `variant_id`, `quantity`, `book_qty`, `counted_qty` (kiểm kê), `expected_qty`, `scanned_qty`, `resell_qty`, `damaged_qty`, `to_supplier_qty`, `actual_variant_id` (sai mẫu), `unit_cost`, `reason`. `CHECK resell + damaged + to_supplier = scanned` khi là kiểm hàng về; mọi số ≥ 0 |
+| `doc_counters` | giữ | Dùng chung cho cả `product` |
+| ~~`reservations`, `reorder_rules`, `stock_receipts(_lines)`, `stock_issues(_lines)`~~ | bỏ | Giữ hàng chuyển sang dòng kiện; ngưỡng vào `stock_levels` |
 
-## 4. Đặc tả UC lệch với ERD, cần sửa
+**pricing**: bỏ cả module con (`pricelists`, `pricelist_items`), xem D9.
 
-Phát hiện khi đối chiếu, chưa sửa:
+**purchasing**
 
-- UC-SF-03, UC-SF-04, UC-SF-05, UC-SF-07 dùng tên trạng thái khác QT-25 ("Mới tạo", "Chờ lấy hàng", "Chờ giao cho đơn vị vận chuyển", "Chờ đủ hàng").
-- UC-SF-03 để Sale xác nhận đơn sàn, trái QT-23.
-- UC-SF-05 cho chia đơn, trái QT-28.
-- UC-SF-07 trừ tồn lúc nhặt hàng (xem D9). Postcondition phải sửa: nhặt và đóng gói không đổi tồn; `on_hand`, `reserved` chỉ giảm ở UC-SF-08 bước 9.
-- UC-SF-06 giao Admin hoàn tiền, trái QT-08, QT-41.
-- UC-PI-02 bước 6 còn chữ "Gateway" (đã bỏ theo `docs/17`).
-- Mã UC gói PF trong báo cáo đã đánh lại, lệch `docs/14` mục 3.9.
+| Bảng | | Ghi chú |
+|---|---|---|
+| `suppliers` | đổi | Thêm `active`. `archived_at` giữ |
+| `purchase_requests` | **mới**, thay `purchase_orders` | `supplier_id`, `status` (draft, pending_approval, changes_requested, rejected, approved, ordered, partially_received, received, closed_short, cancelled), `source` (manual, reorder, replacement), `source_return_id`, `expected_delivery_date`, `ordered_at/by`, `close_reason`, `status_reason`, cột người thứ hai. `CHECK status IN ('draft','cancelled') OR supplier_id IS NOT NULL` |
+| `purchase_request_lines` | **mới** | `variant_id` (null với dòng sản phẩm mới), `new_product_name`, `new_category_id`, `new_variant_attrs jsonb`, `ordered_qty > 0`, `received_qty`, `defective_qty`, `closed_short_qty`, `unit_price`, `excluded`. `CHECK variant_id IS NOT NULL OR new_product_name IS NOT NULL`; `CHECK ordered − received − defective − closed_short ≥ 0` |
+| `goods_receipts` | **mới** | `request_id`, `delivery_mode` (driver_waiting / driver_left), `box_count`, `status` (counting, matched, short, resolved, cancelled), `short_resolution` (follow_up, close_short, supplier_wrong), `follow_up_receipt_id`, `resolution_note`, `check_deadline`, `created_by`, `posted_by`. `CHECK status = 'resolved' → short_resolution IS NOT NULL` |
+| `goods_receipt_lines` | **mới** | `request_line_id`, `variant_id`, `declared_qty`, `accepted_qty`, `defective_qty`, `returned_on_spot_qty`, `shortage_qty` (GENERATED = báo giao − đạt − lỗi − trả tại chỗ), `reason`. `CHECK accepted + defective + returned_on_spot ≤ declared` |
+| `supplier_returns` | **mới** | `supplier_id`, `status` (draft, pending_approval, sent, refunded, replaced, returned_to_us, cancelled), `source` (receipt_defect, quarantine, customer_return, write_off_rejected, manual), `source_id`, `refund_amount`, `replacement_request_id`, `cancel_decision` (restock / write_off), `sent_by`, `result_by`, cột người thứ hai. `CHECK status = 'refunded' → refund_amount ≥ 1`; `CHECK result_by <> sent_by`; `CHECK status = 'cancelled' → cancel_decision IS NOT NULL` |
+| `supplier_return_lines` | **mới** | `variant_id`, `quantity > 0`, `unit_cost`, `source_line_id` |
+
+### 3.3 `channel` (channel, inbox)
+
+**channel**
+
+| Bảng | | Ghi chú |
+|---|---|---|
+| `shops` | đổi | `platform` (lazada, shopee, tiktok, mock), `status` (connecting, active, needs_reauth, disconnected), `order_cutoff_at` (mốc kéo đơn), `last_order_sync_at`, `settlement_cursor`, `access_expires_at`, token mã hoá, `last_error`. Unique `(company_id, platform, external_shop_id)` |
+| `listings` | **mới**, thay `channel_listings` | Một SKU trên một gian hàng, đồng thời là bảng ghép SKU. `variant_id` (null khi `mode = 'unmanaged'`), `mode` (mapped / unmanaged), `external_product_id`, `external_sku_id` (null khi chưa đẩy), `status` (pushing, push_failed, under_review, rejected, live, hidden, platform_hold, delisted), `reject_reason`, `push_error`, `push_attempts`, `push_started_at`, `hidden_by` (platform / zero_stock), `stock_sync`, `price_sync` (synced / pending / error), `platform_stock`, `listed_price`, `manual_price`, `price_calc_id`, `delisted_by_disconnect`. Unique `(shop_id, variant_id)` khi mapped; unique `(shop_id, external_sku_id)` khi khác null. `CHECK (mode = 'mapped') = (variant_id IS NOT NULL)`. Không có dòng = `not_listed` |
+| `price_calculations` | **mới** | Một lần chạy bộ lọc giá cho một SKU trên một gian hàng: `fee_version_id`, `tax_version_id`, `cost`, `target_net`, `raw_price`, `rounded_price`, `net_received`, `margin_pct`, `below_floor`, `status` (pending_confirm, confirmed, pushed, superseded), `confirmed_by`. `25` §6.2: giá niêm yết lưu kèm phiên bản cấu hình |
+| `raw_orders` | giữ | Dữ liệu gốc của sàn mỗi lần cập nhật |
+| `webhook_events` | giữ | Unique theo mã thông báo của sàn |
+
+**inbox**: `message_channels`, `conversations`, `messages`, `tags`, `conversation_tags`, `conversation_notes` giữ.
+
+### 3.4 `order` (sales, fulfillment)
+
+**sales**
+
+| Bảng | | Ghi chú |
+|---|---|---|
+| `customers`, `customer_identities` | giữ | |
+| `orders` | đổi | `status` (unpaid, processing, completed, cancelled), `outcome` (full, partial, none), `source` (marketplace, inbox, manual), `shop_id`, `external_order_id`, `payment_method`, `is_cod` (chỉ đơn sàn COD; đơn tự bán dùng `payment_method`), `paid_at`, `ship_by`, `return_window_ends_at`, `raw_marketplace_status`, cờ lưu: `needs_attention`, `attention_note`, `cancel_requested`, `cancelling`, `platform_cancelled`, `shop_disconnected`; `cancel_reason`, tiền (`subtotal`, `seller_discount`, `platform_discount`, `shipping_fee`, `total`). Cờ suy ra không lưu: `unmapped_sku`, `due_soon`, `return_requested`, `cod_mismatch`. `CHECK (status = 'completed') = (outcome IS NOT NULL)` |
+| `order_lines` | đổi | `variant_id` null khi chưa ghép, `external_sku`, `external_line_id`, `quantity`, `unit_price`, `seller_discount`, `platform_discount`, `line_total`. Unique `(order_id, external_line_id)` |
+| `return_requests` | **mới** | `order_id`, `shop_id`, `external_return_id` (unique theo gian hàng), `source`, `status` (requested, rejected, refund_only, awaiting_return, received, closed), `close_result` (inspected, no_show, buyer_cancelled), `reason`, `refund_amount`, `refunded`, `resell_cost`, `inspection_id`, `needs_attention` |
+| `return_request_lines` | **mới** | `order_line_id`, `package_id`, `variant_id`, `quantity > 0`, `unit_price`, `unit_cost` |
+| `doc_counters` | giữ | |
+
+**fulfillment**
+
+| Bảng | | Ghi chú |
+|---|---|---|
+| `packages` | **mới**, thay lô nhặt | `code`, `order_id`, `shop_id`, `platform_package_code` (null với kiện tạm), `tracking_code`, `self_delivery`, `status` (backordered, reserved, packed, awaiting_pickup, self_delivering, in_transit, delivered, delivery_failed, returning, returned, lost, cancelled), `needs_open`, `open_purpose`, `needs_attention`, `flag_note`, `ship_by`, `packed_by/at`, `handed_over_at`, `delivered_at`, `delivered_by`, `cod_expected`, `cod_collected`, `cod_confirmed_by`, `lost_reported_by/at`, `lost_claim_code`, `lost_confirmed_by`. Unique `(shop_id, platform_package_code, order_id)`. `CHECK cod_confirmed_by <> delivered_by`; `CHECK lost_confirmed_by <> lost_reported_by`; `CHECK status = 'lost' → lost_confirmed_by IS NOT NULL` |
+| `package_lines` | **mới** | `order_line_id`, `variant_id` (null khi chưa ghép), `quantity > 0`, `reserved_qty` (`CHECK IN (0, quantity)`: giữ nguyên dòng), `packed_qty`, `unit_cost` (chốt lúc bàn giao), `stock_deducted` (trừ tồn đúng một lần) |
+| `unmatched_return_parcels` | **mới** | Kiện hàng trả quét được mà không khớp yêu cầu nào (`21` mục 20): `scanned_code`, `status` (open, attached, dismissed), `return_request_id`, `note`, `received_by` |
+| ~~`pick_batches`, `pick_batch_orders`, `order_status_history`~~ | bỏ | Lịch sử chuyển vào `core.state_transitions` |
+
+### 3.5 `finance` (finance, payment)
+
+**finance**
+
+| Bảng | | Ghi chú |
+|---|---|---|
+| `ledger_entries` | **mới** | Sổ tiền (`25` §10.1, T1, T2). `order_id`, `package_id`, `return_request_id`, `shop_id` (đều null được), `kind` (revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, adjustment), `amount` có dấu, `is_estimate`, `replaces_entry_id`, `config_version_id`, `settlement_line_id`, `occurred_on`, `reason`. Chỉ thêm |
+| `order_settlements` | **mới** | Trạng thái tiền của đơn (Hình 14 báo cáo). Khoá `order_id`. `status` (none, pending, settled, mismatch, resolved), `estimated_total`, `settled_total`, `diff`, `resolved_diff_base`, `resolved_by`, `resolved_reason`, `approved_by`. `CHECK status = 'resolved' → resolved_by IS NOT NULL` |
+| `settlement_batches` | **mới** | Một lần kéo quyết toán: `shop_id`, `source` (api / file), `file_id`, `period_from/to`, `status`, `line_count`. Mốc của gian hàng chỉ tiến khi lô ghi xong |
+| `settlement_statements`, `settlement_lines` | đổi | Thêm `batch_id`. Unique `(company_id, external_transaction_id)` giữ |
+| `config_versions` | **mới** | `kind` (fee, tax_regime, tax_rules, mismatch_threshold, min_margin), `shop_id` (với `fee`), `payload jsonb` (Zod kiểm theo `kind`), `status` (draft, pending_approval, rejected, scheduled, active, expired, cancelled), `effective_from`, `effective_to`, `supersedes_id`, `is_correction`, `retroactive_from`, `dry_run_result jsonb`, cột người thứ hai. `EXCLUDE` không cho hai bản `active` chồng ngày cùng `(company_id, kind, shop_id)` |
+| `sales_invoices(_lines)`, `receipts`, `payment_vouchers`, `unmatched_receipts`, `supplier_invoices`, `doc_counters` | giữ | Chứng từ thu chi theo đề bài |
+
+**payment**: `gateway_configs`, `payment_links`, `payment_transactions`, `order_payments`, `webhook_events` giữ (không trùng `channel.webhook_events` vì khác schema). `order_payments` là trạng thái thanh toán đơn tự bán qua cổng và COD; `order_settlements` là tiền sàn quyết toán. Hai máy trạng thái khác nhau (N1).
+
+### 3.6 `insight` (assistant, report)
+
+`documents`, `document_roles`, `document_chunks` (vector), `daily_channel_summary` giữ. `daily_channel_summary` dựng lại từ `finance.ledger_entries` (việc của code, DB không đổi).
+
+### 3.7 Tổng
+
+| Module | Bảng |
+|---|---|
+| core | 16 |
+| product | 20 |
+| channel | 11 |
+| order | 10 |
+| finance | 18 |
+| insight | 4 |
+| **Tổng** | **79** (cũ 71; mới 22, đổi hình 11, bỏ 14) |
+
+## 4. Tác động lên code backend
+
+| Chỗ | Việc |
+|---|---|
+| 19 file `schema.ts` | Đổi `pgSchema` sang 6 tên mới; khai báo bảng theo mục 3 |
+| `pricing` | Xoá module con, route `/pricing/*` và test |
+| `inventory` | Bỏ `reserve/release/issueForOrder/receiveReturn` theo đơn, phiếu nhập xuất tay, nhập hoàn; giữ đọc tồn, thẻ kho cho chạy |
+| `fulfillment` | Xoá route `/fulfillment/orders`, `/fulfillment/batches*`, lô nhặt (`21` mục 19 đã bỏ) |
+| `sales` | Đơn đổi sang 4 trạng thái; route cũ phụ thuộc enum 9 trạng thái sửa hoặc xoá |
+| `purchasing` | Bảng đổi tên; code cũ còn ít, viết lại theo `21` mục 16 ở issue riêng |
+| `finance`, `payment`, `report` | Sửa chỗ đọc `sales.orders.status` cũ; đối soát TikTok giữ |
+| Test integration | `rls-coverage`, `schema.test`, `journal.test` cập nhật theo bộ bảng mới |
+
+PR dựng DB chỉ làm schema, migration và sửa cho `npm run check` xanh. Nghiệp vụ mới (máy trạng thái, route mục 14–20) làm ở các issue theo thứ tự A → B → C → D → E đã chốt.
+
+## 5. Kế hoạch
+
+Làm trên nhánh `feature/csdl-mvp` tách từ `refactor/gom-6-module` (PR #97 phải merge vào `develop` trước, hoặc rebase sau khi merge).
+
+| # | Việc | Kiểm |
+|---|---|---|
+| T1 | Khai báo bảng `core` và `insight`, đổi schema | Xong |
+| T2 | Bảng `product` | Xong: `test/integration/product/{inventory,purchasing}/constraints.test.ts` |
+| T3 | Bảng `channel` | Xong: `test/integration/channel/channel/constraints.test.ts` |
+| T4 | Bảng `order` | Xong: `test/integration/order/*/constraints.test.ts` |
+| T5 | Bảng `finance` | Xong: `test/integration/finance/finance/ledger-config.test.ts` |
+| T6 | Xoá migration cũ, sinh bộ 4 file | Xong: `rls-coverage`, `schema.test` xanh trên PG17 và PG18 |
+| T7 | Xoá code của bảng đã bỏ, sửa code của bảng đổi | Xong: `npm run check` xanh (lint, typecheck, depcruise, 1116 test). `getOrderCogs` chuyển sang `order` (dòng kiện) |
+| T8 | Sửa tài liệu ở mục 6 | Xong, trừ ERD (`erd/`, Report) chờ sinh lại |
+| T9 | Xoá DB staging, chạy migration mới | Thành đã cho phép xoá (28/10/2026); làm khi PR merge vào `develop` |
+
+## 6. Tài liệu phải sửa theo 6 module
+
+| Tài liệu | Sửa |
+|---|---|
+| `Documents/17-modular-monolith.md` mục 1, 2, 5 | Bảng 19 module thành 6 module lớn gồm module con; mỗi module lớn một schema; luật ranh giới 2 cho join trong module lớn |
+| `Documents/19-mo-hinh-du-lieu.md` | Chính file này |
+| `Documents/18-danh-sach-bieu-do.md` | Package diagram 6 module; ERD theo 6 module; tên kho dữ liệu DFD theo schema mới |
+| `Documents/21` mục 11 | Bảng hàm giữa module ghi theo module lớn; bỏ các hàm của `inventory` theo đơn |
+| `Documents/erd/` | Sinh lại DBML và SQL từ schema mới (sau T6) |
+| Report `report/assets/erd/` | Vẽ lại ERD theo 6 module (sau T6, việc riêng) |
+| backend `CLAUDE.md`, `db/CLAUDE.md`, `src/modules/CLAUDE.md`, `CLAUDE.md` của từng module con | Một schema mỗi module lớn; mô tả lại `db/` theo bộ migration mới |
+| `ĐACN/CLAUDE.md` mục Stack | Bỏ "19 module trên develop", ghi 6 module, mỗi module một schema |
+
+Bản cũ `20`, `22`, `23` là kế hoạch đã qua, giữ nguyên làm lịch sử.
+
+## 7. Câu hỏi mở
+
+1. Cấu trúc nội dung `payload` của `tax_regime`, `tax_rules`: chờ GVHD trả lời bốn câu hỏi thuế ở báo cáo 28/10.
+2. Sổ tiền chưa có hợp đồng API (FE#61). Danh sách `kind` ở 3.5 có thể đổi khi chốt mục đó.

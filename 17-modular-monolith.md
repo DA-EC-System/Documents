@@ -1,52 +1,54 @@
 # Quyết định kiến trúc: Modular Monolith trên Node.js và PostgreSQL
 
-Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microservices Java/Spring Boot đang viết trong Phần 3 báo cáo (`report/sections/cong-nghe.tex`, bản trên `main` repo Report ngày 13/10/2026).
+Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microservices Java/Spring Boot đang viết trong Phần 3 báo cáo (`report/sections/cong-nghe.tex`, bản trên `main` repo Report ngày 13/10/2026). Sửa 28/10/2026: 6 module lớn, mỗi module lớn một schema (mục 1, 2, 5).
 
 ## 1. Quyết định
 
 | Hạng mục | Trước | Sau |
 |---|---|---|
-| Kiến trúc | 10 microservices, mỗi dịch vụ một database | **Modular monolith**: một mã nguồn, 19 module, mỗi module chia bốn lớp |
+| Kiến trúc | 10 microservices, mỗi dịch vụ một database | **Modular monolith**: một mã nguồn, 6 module lớn gồm 18 module con, mỗi module con chia bốn lớp |
 | Ngôn ngữ, framework | Java 25, Spring Boot 4.1 | **Node.js 24 LTS, Express 5, TypeScript** (đúng đề bài) |
 | Kiểm chứng đầu vào | Bean Validation | **Zod 4** (đúng đề bài) |
-| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL 18, một database, mỗi module một schema**. Đề bài ghi MongoDB, xem lý do ở mục 3 |
+| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL 18, một database, mỗi module lớn một schema**. Đề bài ghi MongoDB, xem lý do ở mục 3 |
 | Sự kiện | Kafka + outbox + saga | **Giữ Kafka + outbox**. Bỏ saga |
 | Cổng vào | Spring Cloud Gateway | Bỏ. Ingress đưa vào tiến trình `api`; kiểm JWT, giới hạn tần suất, danh sách khoá là middleware Express |
 | Tiến trình chạy | 10 Deployment | **Một Docker image, ba tiến trình**: `api`, `worker`, `realtime` |
 
 ## 2. Module
 
-Mỗi phân hệ là một module (chốt 13/10/2026, bỏ cách gom 15 phân hệ thành 10 nhóm theo giao dịch, vì mọi module đã chung một giao dịch PostgreSQL). Identity tách thành `identity`, `staff`, `access` (không đặt tên `auth` vì Supabase đã có sẵn schema `auth`; đổi 16/10/2026); thêm `audit` và `files`. Tổng 19 module, mỗi module một schema cùng tên. Tên `platform` giữ nguyên.
+Sửa 28/10/2026: gom 19 module thành **6 module lớn**, mỗi module lớn gồm các module con và **một schema PostgreSQL cùng tên** (`Documents/19` D1). Bỏ module con `pricing` (`Documents/19` D9): giá chuẩn là cột của SKU, giá niêm yết theo sàn nằm ở `channel`. Bản 13/10/2026 (19 module, mỗi module một schema) xem lịch sử git của file này.
 
-| Module | Phân hệ | Dữ liệu |
+Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identity tách thành `identity`, `staff`, `access` (không đặt tên `auth` vì Supabase đã có sẵn schema `auth`; đổi 16/10/2026); thêm `audit` và `files`. Tên `platform` giữ nguyên.
+
+| Module lớn (schema) | Module con | Dữ liệu |
 |---|---|---|
-| `platform` | Platform | Công ty, phân hệ đang bật, trạng thái khoá công ty |
-| `identity` | Identity | Mật khẩu băm, liên kết Google, refresh token |
-| `staff` | Identity | Tài khoản nhân viên, thư mời, công ty nhân viên làm việc, khoá tài khoản |
-| `access` | Identity | Vai trò có sẵn và tuỳ biến, quyền chi tiết, vai trò của nhân viên. Mọi module kiểm quyền qua đây |
-| `audit` | Platform | Nhật ký thao tác |
-| `files` | Dùng chung | Thông tin tệp; nội dung ở SeaweedFS/S3 |
-| `catalog` | Catalog | Danh mục, thuộc tính, sản phẩm, biến thể, quy tắc SKU |
-| `pricing` | Pricing | Bảng giá chuẩn, giá theo kênh |
-| `inventory` | Inventory | Tồn, giữ hàng, phiếu nhập/xuất/nhập hoàn, giá vốn, ngưỡng tồn. Nơi duy nhất đổi số tồn |
-| `purchasing` | Purchasing | Nhà cung cấp, đơn mua, đợt nhận hàng |
-| `sales` | Sales | Đơn hàng, kênh nguồn, hồ sơ khách hàng |
-| `fulfillment` | Fulfillment | State Machine trạng thái giao, lịch sử, lô nhặt/đóng gói |
-| `finance` | Finance | Hoá đơn, phiếu thu, phiếu chi, khoản thu chưa khớp, đối soát |
-| `payment` | Payment | Mã thanh toán, giao dịch, trạng thái thanh toán của đơn, cấu hình cổng |
-| `channel` | Channel | Gian hàng, token, ghép SKU, dữ liệu gốc sàn. Không đổi tồn |
-| `inbox` | Inbox | Hội thoại, tin nhắn, nhãn, ghi chú |
-| `notification` | Notification | Không có |
-| `assistant` | Assistant | Tài liệu nội bộ, vector |
-| `report` | Report | Bảng dựng từ sự kiện |
+| `core` | `platform` | Công ty, phân hệ đang bật, trạng thái khoá công ty, outbox, lịch sử chuyển trạng thái dùng chung |
+| | `identity` | Mật khẩu băm, liên kết Google, refresh token |
+| | `staff` | Tài khoản nhân viên, thư mời, công ty nhân viên làm việc, khoá tài khoản |
+| | `access` | Vai trò có sẵn và tuỳ biến, quyền chi tiết, vai trò của nhân viên. Mọi module kiểm quyền qua đây |
+| | `audit` | Nhật ký thao tác |
+| | `files` | Thông tin tệp, tệp đính kèm chứng từ; nội dung ở SeaweedFS/S3 |
+| | `notification` | Không có bảng |
+| `product` | `catalog` | Danh mục, thuộc tính, sản phẩm, SKU và trạng thái kinh doanh, quy tắc SKU |
+| | `inventory` | Tồn theo SKU, thẻ kho, phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về, xuất theo kiện), giá vốn, ngưỡng tồn. Nơi duy nhất đổi số tồn |
+| | `purchasing` | Nhà cung cấp, đề nghị nhập, phiếu nhận, phiếu trả NCC |
+| `order` | `sales` | Đơn hàng, kênh nguồn, hồ sơ khách hàng, yêu cầu trả |
+| | `fulfillment` | Kiện: giữ hàng, đóng gói, bàn giao, giao, hoàn |
+| `finance` | `finance` | Sổ tiền, trạng thái tiền của đơn, đối soát quyết toán, phiên bản cấu hình phí và thuế, hoá đơn, phiếu thu, phiếu chi |
+| | `payment` | Mã thanh toán, giao dịch, trạng thái thanh toán của đơn tự bán, cấu hình cổng |
+| `channel` | `channel` | Gian hàng, token, listing (kiêm ghép SKU), lần tính giá theo sàn, dữ liệu gốc sàn. Không đổi tồn |
+| | `inbox` | Hội thoại, tin nhắn, nhãn, ghi chú |
+| `insight` | `assistant` | Tài liệu nội bộ, vector |
+| | `report` | Bảng dựng từ sự kiện |
 
 `platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số khả dụng để đẩy lên sàn và chuyển đơn sàn cho `sales`.
 
 Luật ranh giới:
 
-1. Module khác chỉ được import từ `modules/<tên>/index.ts` (API công khai của module). Không import thẳng repository hay domain của module khác. `dependency-cruiser` kiểm luật này trong CI.
-2. Repository của module chỉ truy vấn schema của chính nó. Không join chéo schema. Cần dữ liệu module khác thì gọi hàm trong API công khai của module đó.
-3. Nghiệp vụ cần nhiều module trong **một giao dịch** (xác nhận đơn + giữ tồn, nhận hàng + tăng tồn, webhook + phiếu thu) chạy trong một transaction PostgreSQL. Transaction và ngữ cảnh công ty đi theo yêu cầu qua `AsyncLocalStorage`, nên module được gọi tự dùng chung transaction của bên gọi.
+1. Module lớn khác chỉ được import từ `modules/<lớn>/index.ts` (API công khai của module lớn). Trong cùng module lớn, module con gọi nhau qua `modules/<lớn>/<con>/index.ts`. Không import thẳng repository hay domain của module con khác. `dependency-cruiser` kiểm luật này trong CI.
+2. Repository truy vấn schema của module lớn chứa nó: được join sang bảng của module con khác **trong cùng module lớn**, không join sang schema của module lớn khác. Cần dữ liệu module lớn khác thì gọi hàm trong API công khai của module lớn đó.
+3. Nghiệp vụ cần nhiều module trong **một giao dịch** (bàn giao kiện + trừ tồn, ghi sổ phiếu nhận + tăng tồn, webhook + phiếu thu) chạy trong một transaction PostgreSQL. Transaction và ngữ cảnh công ty đi theo yêu cầu qua `AsyncLocalStorage`, nên module được gọi tự dùng chung transaction của bên gọi.
+4. Module lớn chỉ gọi module lớn **cùng lớp hoặc lớp thấp hơn**, để đồ thị gọi không vòng: lớp 1 `core`; lớp 2 `product`; lớp 3 `order`; lớp 4 `finance`; lớp 5 `channel`, `insight`. Cần hàm của module lớn lớp trên thì nhận qua `ModuleContext` do `src/wiring.ts` dựng. `dependency-cruiser` kiểm bằng hằng `LAYERS`.
 
 ## 3. Vì sao PostgreSQL thay MongoDB
 
@@ -77,6 +79,7 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 
 - **KT-13 đổi nghĩa**: không còn "nhất quán giữa các dịch vụ" mà là "nhất quán giữa giao dịch và xử lý bất đồng bộ" (sự kiện sang `worker`, `realtime` có thể mất, lặp, sai thứ tự). Saga không còn.
 - **Bỏ** Spring Cloud Gateway, Resilience4j giữa dịch vụ, mỗi dịch vụ một database.
+- **Join trong module lớn được phép** (sửa 28/10/2026): module con cùng module lớn chung một schema, nên nghiệp vụ trải nhiều bảng của một module lớn (đề nghị nhập + phiếu nhận + tồn, đơn + kiện) viết bằng một truy vấn. Ranh giới cứng chỉ còn giữa các module lớn.
 - **Giữ**: Redis (bộ đệm, giới hạn gọi sàn, khoá đẩy tồn, danh sách khoá), SeaweedFS/S3, SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Cypress.
 
 ## 6. Thư viện đề xuất (thay phần Spring)
