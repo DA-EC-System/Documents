@@ -141,13 +141,27 @@ Cách kiểm:
 - Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`.
 - Cô lập công ty: dùng id bản ghi của công ty A khi đang ở công ty B thì nhận 404 `not_found`, không phải 403, để không lộ việc bản ghi tồn tại. Đã có test RLS ở `test/integration` và FE `cypress/e2e/p2/cach-ly-cong-ty.cy.ts`; mỗi module mới thêm một ca.
 
-**Lệch phát hiện khi soạn (28/10/2026), chờ chủ module quyết:**
+**Lệch phát hiện khi soạn (28/10/2026), chủ module quyết:**
 
 | # | Lệch | Ở đâu | Ai quyết |
 |---|---|---|---|
 | Q1 | `25` §11 ghi Nhân viên kho "gửi phiếu trả NCC", nhưng bước `submit` của B4 cần `purchasing.return.manage`, mà vai trò Kho không có | `catalog.ts`, FE `machines/purchasing.ts` | `davidnguyen1802` |
-| Q2 | `25` §11 ghi Sale được "ghép SKU", nhưng `channel.listing.manage` chỉ CEO, Admin có | `catalog.ts` | `ThanhNguyenNCT` |
+| Q2 | `25` §11 ghi Sale được "ghép SKU", nhưng `channel.listing.manage` chỉ CEO, Admin có | `catalog.ts` | `ThanhNguyenNCT`, **đã chốt 29/10/2026**, xem dưới |
 | Q3 | Bản nháp `21` §21 dùng sáu quyền chưa có trong danh mục BE (`finance.ledger.view`, `finance.ledger.export`, `finance.config.view`, `finance.config.edit`, `finance.settlement.view`, `finance.settlement.run`). Bản đề xuất chốt 28/10/2026 bỏ cả sáu, dùng quyền đã có (§21.0) | `21` §21, `catalog.ts` | `binhvu284`, chờ Khoa xác nhận §21 |
+
+**Q2 đã chốt (29/10/2026, Thành).** Giữ `channel.listing.manage` cho CEO, Admin, vì quyền này đẩy, gỡ, đổi giá trên sàn. "Ghép SKU: Admin, Sale" ở `25` §11 là ghép **dòng đơn** chưa nhận ra SKU (D1 §8.1), không phải ghép listing: commerio-backend#105 thêm một quyền riêng, cấp cho Admin và Sale, để người xử lý đơn ghép ngay trên đơn và đơn không bị treo. Đổi ánh xạ đã dùng, hoặc ghép sang "không quản tồn", thì CEO duyệt. Ca test theo hướng này:
+- C2: giữ như `ca-theo-so-do.md`; Sale gọi thao tác listing nhận 403 `forbidden`.
+- D1: thêm các ca dưới khi #105 có mã quyền. Lúc đó sinh lại `ma-tran-quyen.md`; mô tả "Ghép SKU" của `channel.listing.manage` trong `catalog.ts` đổi cùng lúc để khỏi hiểu nhầm.
+
+| Mã ca | Ai làm | Thao tác | Kết quả đúng |
+|---|---|---|---|
+| D1-M01 | Sale, Admin | Ghép dòng đơn chưa nhận ra SKU với một SKU Commerio, ánh xạ mới | Thành công; đơn hết bị treo; đơn sau cùng SKU sàn tự nhận ra |
+| D1-M01q | Kho, Mua hàng | Như D1-M01 | 403 `forbidden` |
+| D1-M02 | Sale, Admin | Đổi một ánh xạ đã dùng | Chờ CEO duyệt, chưa áp dụng |
+| D1-M03 | Sale, Admin | Ghép dòng đơn sang "không quản tồn" | Chờ CEO duyệt, chưa áp dụng |
+| D1-M04 | CEO | Duyệt yêu cầu ở D1-M02, D1-M03 | Áp dụng; lịch sử ghi người duyệt |
+
+Mã quyền, mã lỗi và đường dẫn API của các ca này điền khi #105 chốt hợp đồng.
 
 ## 5. Mức độ lỗi và nhãn
 
