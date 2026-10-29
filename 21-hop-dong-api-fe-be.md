@@ -675,23 +675,33 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 
 Chiều ngược: khi tồn thực tụt dưới số giữ hoặc khả dụng tăng, `inventory` phát `inventory.stock_changed` (đã có type, #111 phát ở mọi chỗ đổi số); `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Tạm khoá và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
 
-### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101, chờ Bình xác nhận)
+### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101; Bình xác nhận phần finance nghe 29/10/2026)
 
-Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm type vào `events.ts` khi issue phát làm. Tiền là chuỗi thập phân.
+Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm type vào `events.ts` khi issue phát làm. Tiền là chuỗi thập phân, ngày giờ ISO.
 
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
 | `inventory.stock_changed` | inventory (#111) | đã có | channel đẩy tồn (#104), fulfillment chia hàng (#106) |
 | `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
-| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | finance |
-| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, deliveredAt }` | finance sổ tiền (#116) |
+| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
+| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ tiền (#116) |
 | `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
-| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, returnFee }` | finance |
-| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | finance |
+| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ tiền (#116) |
+| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
-| `sales.return_received` | sales (#107) | `{ returnRequestId, orderId, refundAmount, lines: { variantId, quantity }[] }` | finance (#116) |
-| `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId }` | channel tính lại giá (#104) |
+| `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ tiền (#116) |
+| `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng về có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ tiền (#116) |
+| `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
+
+**Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
+- `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
+- `package_returned` bỏ `returnFee`: phí khi hoàn ước tính theo cấu hình phí của gian hàng (#118), số thật lấy từ quyết toán.
+- `package_lost` finance không nghe: bồi thường không ước tính, chỉ ghi khi có quyết toán (#117).
+- `sales.return_received` tách hai: `sales.return_refunded` (khi tiền hoàn cho khách: `refund_only` duyệt, hoặc đã nhận hàng trả) ghi hoàn tiền khách; `inventory.return_inspected` (phiếu kiểm hàng về ghi sổ) ghi giảm giá vốn phần bán lại được (`resellable`).
+- `return_inspected` chỉ phát cho phiếu kiểm hàng về có nguồn `return_request` (yêu cầu trả, `25` §9). Kiện hoàn (`returned`, chưa giao được; `25` §7.3, §8.3) cũng sinh phiếu kiểm hàng về nhưng **không phát**: kiện hoàn chưa từng có dòng `cogs` (`cogs` chỉ ghi lúc `delivered`, `package_returned` không mang giá vốn), ghi `cogs_reversal` cho nó sẽ giảm một khoản giá vốn chưa ghi và làm lãi đơn cao giả (góp ý 29/10/2026 ở Documents#14, commerio-backend#143).
+- `unitCost: null`: kiện bàn giao **trước mốc kết nối** (`25` §6.1 bước 4) chỉ được lưu, không qua `ship`, nên dòng kiện không có giá vốn; sàn báo giao xong thì `package_delivered` vẫn phát với `unitCost: null` cho các dòng đó. Finance không ghi `cogs` cho dòng `null` và đánh dấu lãi đơn thiếu giá vốn (`costMissing`, §21.1). Không lấy giá vốn bình quân lúc giao xong: bình quân lúc đó khác giá vốn lúc hàng rời kho (commerio-backend#143). Hàng trả từ dòng đó cũng mang `unitCost: null` trong `return_inspected` và không ghi `cogs_reversal` (inventory nhập lại tồn theo giá vốn bình quân, `25` §7.1, việc đó không vào sổ tiền). **Đề xuất ở Documents#14, chờ Bình và Thành chốt.**
+- Sổ tiền ghi mỗi nguồn một lần: phát lại sự kiện không ghi trùng.
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
@@ -1573,30 +1583,47 @@ Sàn giả lập (mục 14) thêm sự kiện:
 
 Yêu cầu huỷ của khách (đơn ngược loại huỷ) **không** vào bảng yêu cầu trả: đơn mang cờ `cancel_requested`, xử lý ở mục 19.3.
 
-## 21. Tiền theo sổ dòng (D4; commerio-backend#116, #117, #118; FE#76, #78, #79) — NHÁP, Bình chốt
+## 21. Tiền theo sổ dòng (D4; commerio-backend#116, #117, #118; FE#76, #78, #79) — ĐỀ XUẤT CHỐT 28/10/2026, chờ Khoa xác nhận
 
-Thay mục 12 (hoá đơn, đối soát cũ) khi #116–#118 xong. Bản nháp dựng từ bản mẫu `Test_UI/site/vd/d41-so-tien.js` … `d44-cau-hinh.js` và `25-vong-doi-ly-tuong.md` §10. Bình (BE) và Khoa (FE) sửa trực tiếp mục này, bỏ chữ NHÁP khi chốt. Mọi số tiền theo mục 1.1 R2.
+Thay mục 12 (hoá đơn, đối soát cũ) khi #116–#118 xong. Bản nháp dựng từ bản mẫu `Test_UI/site/vd/d41-so-tien.js` … `d44-cau-hinh.js` và `25-vong-doi-ly-tuong.md` §10. Bản đề xuất chốt (Bình, 28/10/2026) đổi tên trường, enum theo CSDL đã duyệt (`19` §3.5, bảng `finance.ledger_entries`, `order_settlements`, `settlement_batches`, `config_versions`) và dùng quyền đã có trong `catalog.ts`. Khoa xác nhận thì bỏ dòng "chờ Khoa xác nhận". Mọi số tiền theo mục 1.1 R2.
+
+**Đổi so với bản nháp:** enum `kind` của sổ, `kind` và `status` của cấu hình theo CSDL; bỏ `code` của dòng sổ, lần đối soát, phiên bản cấu hình (bảng không có số chứng từ, FE hiện theo loại, gian hàng, ngày); không thêm quyền mới, quyền xem theo cách mục 16.1; thêm `withdrawal` vào enum sổ (migration ở #117).
+
+### 21.0 Quyền
+
+| Quyền (đã có) | Vai mẫu | Dùng cho |
+|---|---|---|
+| `finance.config.manage` | CEO, Admin | Soạn, sửa, chạy thử, gửi duyệt, huỷ phiên bản cấu hình |
+| `finance.config.approve` | CEO | Duyệt, trả về, từ chối phiên bản cấu hình |
+| `finance.settlement.resolve` | CEO, Admin | Chạy kéo quyết toán, chốt lệch trong ngưỡng, khớp dòng với sao kê ngân hàng |
+| `finance.settlement.approve` | CEO | Duyệt chốt lệch vượt ngưỡng |
+| `report.dashboard.export` | CEO, Admin | Xuất sổ tiền ra tệp |
+
+Xem sổ tiền, lãi theo đơn, trạng thái tiền, lần đối soát, cấu hình, cảnh báo thuế: có ít nhất một quyền `finance.config.*`, `finance.settlement.*` hoặc `finance.invoice.view`. Giá vốn (`cogs`, `cogs_reversal`, lãi gộp) chỉ trả khi có `inventory.cost.view`; thiếu thì là `null` và dòng giá vốn không có trong danh sách (R4).
 
 ### 21.1 Sổ tiền (D4.1)
 
-`LedgerLine`: `id, code (SO-000001), at, kind, amount, estimated, replaced, shopId, orderId, packageId, configVersion (mã phiên bản cấu hình đã dùng, null), txnId (mã giao dịch sàn, chỉ có khi thực tế), ref (mã chứng từ nguồn: kiện, yêu cầu trả, lần đối soát), note, bankMatched`.
+`LedgerLine`: `id, kind, amount, estimated, replacesId, replacedBy, occurredOn, shopId, orderId, orderCode, packageId, returnRequestId, configVersionId, txnId, source: { type, id } | null, reason, createdAt, bankMatch: { bankRef, by, at } | null`.
 
-`kind` ∈ `revenue, subsidy, fee_fixed, fee_txn, fee_optional, tax_withheld, return_fee, compensation, refund, penalty, ads, withdrawal, supplier_refund, adjustment, cogs`. `cogs` không phải tiền mặt, không cộng vào thực nhận.
+- `amount` có dấu: tiền vào dương, ra âm. `occurredOn` là ngày (`YYYY-MM-DD`), không phải thời điểm.
+- `replacesId`: dòng thực tế trỏ về dòng ước tính nó thay; `replacedBy`: id dòng thực tế đã thay dòng ước tính này (null nếu chưa). `txnId`: mã giao dịch sàn của dòng quyết toán, chỉ có ở dòng thực tế.
+- `source.type` ∈ `package, return_request, supplier_return, settlement_batch, manual`.
+- `bankMatch` lưu ở bảng riêng (sổ chỉ thêm, không cập nhật dòng; #117).
 
-Dòng chỉ thêm, không sửa: số thực tế về thì dòng ước tính mang `replaced = true`, sai thì thêm dòng `adjustment`.
+`kind` ∈ `revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, withdrawal, adjustment`. `cogs`, `cogs_reversal` không phải tiền mặt, không cộng vào thực nhận. `withdrawal` là chuyển từ ví sàn về ngân hàng, không vào lãi.
+
+Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực tế trỏ `replacesId` về dòng ước tính; sai thì thêm dòng `adjustment` (bắt buộc `reason`).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/finance/ledger` | `finance.ledger.view` | `filter` (`all, estimated, actual, replaced`), `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }` |
-| GET | `/finance/orders/:orderId/profit` | `finance.ledger.view` | | `{ net, cogs, gross, estimated: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. Thiếu `inventory.cost.view` thì `cogs`, `gross` là `null` (R4) |
-| GET | `/finance/tax-warnings` | `finance.ledger.view` | | `{ items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90% |
-| GET | `/finance/ledger/export` | `finance.ledger.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
+| GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }` |
+| GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước mốc kết nối, §11.2), `cogs` và `gross` thiếu phần đó |
+| GET | `/finance/tax-warnings` | xem | | `{ regime, items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90%. Mốc lấy từ phiên bản `tax_rules` đang áp dụng |
+| GET | `/finance/ledger/export` | `report.dashboard.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
 
-Quyền mới (`finance.ledger.view`, `finance.ledger.export`) thêm vào mục 8 khi chốt.
+### 21.2 Trạng thái tiền của đơn (D4.2)
 
-### 21.2 Thanh toán của đơn (D4.2)
-
-`OrderPayment`: `orderId, orderCode, shopId, status, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, feeConfigAuthor { id, name }, version, statusHistory`.
+`OrderPayment`: `orderId, orderCode, shopId, status, estimatedTotal, settledTotal, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, resolved { by, at, reason } | null, feeConfigAuthor { id, name } | null, version, statusHistory`.
 
 | Thao tác | Từ | Đến | Ai |
 |---|---|---|---|
@@ -1604,13 +1631,15 @@ Quyền mới (`finance.ledger.view`, `finance.ledger.export`) thêm vào mục 
 | `settle` / `mismatch` | `pending` | `settled` / `mismatch` | hệ thống, sau lô quyết toán |
 | `late_adjust` | `settled` | `mismatch` | hệ thống, lệch luỹ kế vượt ngưỡng |
 | `cancelled_charged` | `none` | `mismatch` | hệ thống, sàn thu tiền đơn đã huỷ |
-| `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí (409 `second_person_required`); lệch vượt `resolveLimit` cần CEO duyệt trước (409 `ceo_approval_required`) |
+| `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí đang áp dụng cho gian hàng (409 `second_person_required`). Lệch vượt `resolveLimit`: người không có `finance.settlement.approve` cần CEO duyệt trước (409 `ceo_approval_required`); CEO tự chốt được, không cần bước duyệt |
 | `new_adjust` | `resolved` | `mismatch` | hệ thống |
+
+`ceo-approve` không đổi trạng thái (vẫn `mismatch`), chỉ ghi người duyệt; người duyệt khác người chốt sau đó (CHECK `order_settlements_approver`; người duyệt tự chốt thì bỏ dấu duyệt). Lệch chưa vượt `resolveLimit` thì `ceo-approve` trả 409 `approval_not_needed`; đơn không ở `mismatch` thì 409 `invalid_transition`.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/finance/payments` | `finance.settlement.view` | `status`, `shopId`, phân trang | `Page<OrderPayment> & { counts }` |
-| GET | `/finance/payments/:orderId` | `finance.settlement.view` | | `OrderPayment` kèm `lines: LedgerLine[]` |
+| GET | `/finance/payments` | xem | `status`, `shopId`, phân trang | `Page<OrderPayment> & { counts }` |
+| GET | `/finance/payments/:orderId` | xem | | `OrderPayment` kèm `lines: LedgerLine[]` |
 | POST | `/finance/payments/:orderId/resolve` | `finance.settlement.resolve` | `{ version, reason }` | `OrderPayment` |
 | POST | `/finance/payments/:orderId/ceo-approve` | `finance.settlement.approve` | `{ version }` | `OrderPayment` |
 
@@ -1618,34 +1647,52 @@ Quyền mới (`finance.ledger.view`, `finance.ledger.export`) thêm vào mục 
 
 ### 21.3 Đối soát (D4.3)
 
-`SettlementRun`: `id, code (DS-000001), shopId, from, to, status (running, done, failed), written, duplicates, note, createdAt`. Mốc chỉ tiến khi cả lô ghi xong; chạy lại bỏ trùng theo `txnId`.
+`SettlementRun` (bảng `settlement_batches`): `id, shopId, source (api, file), fileId, from, to, status (running, done, failed), lineCount, duplicates, walletDiff, error, createdBy, createdAt`. `walletDiff` = số dư cuối kỳ sàn báo trừ `platformBalance` của sổ (null khi sàn không trả kỳ quyết toán), khác 0 là lệch ví. Mốc kéo của gian hàng chỉ tiến khi lô `done`; chạy lại bỏ trùng theo `txnId` (unique `external_transaction_id`), `duplicates` đếm số dòng bỏ.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/finance/settlement-runs` | `finance.settlement.view` | `shopId`, phân trang | `Page<SettlementRun>` |
-| POST | `/finance/settlement-runs` | `finance.settlement.run` | `{ shopId }` | 202 `SettlementRun` ở `running` (R12). Đang có lần chạy: 409 `settlement_running` |
-| GET | `/finance/bank-matching` | `finance.settlement.view` | `kind` (`withdrawal, supplier_refund, compensation`), `matched` | `Page<LedgerLine>` |
-| POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine` |
+| GET | `/finance/settlement-runs` | xem | `shopId`, phân trang | `Page<SettlementRun>` |
+| POST | `/finance/settlement-runs` | `finance.settlement.resolve` | `{ shopId, fileId? }`. `fileId` (tệp báo cáo tải từ Seller Center) dùng khi gian hàng đã ngắt; **MVP chưa làm**: 422 `file_import_unsupported` | 202 `SettlementRun` ở `running` (R12). Đang có lần chạy: 409 `settlement_running`; gian hàng không thuộc công ty: 404 |
+| GET | `/finance/bank-matching` | xem | `kind` (`withdrawal, supplier_refund, lost_compensation`), `matched` | `Page<LedgerLine>` |
+| POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine`. Đã khớp: 409 `already_matched`; dòng ước tính hoặc loại khác ba loại trên: 422 `not_bank_matchable` |
 
-`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ.
+`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ (**MVP chưa làm**; FE đọc `walletDiff` của lần chạy gần nhất).
 
 ### 21.4 Phiên bản cấu hình (D4.4)
 
-`FinanceConfig`: `id, code (CH-000001), kind (fee, tax, threshold), shopId (chỉ fee), values, effectiveFrom (ISO), replaces (mã bản bị sửa lỗi, null), replacedBy, status, createdBy, dryRun { at, rows: { shopId, shopName, feePct, taxPct, listingsRepriced, belowFloor }[], profit30: { now, next } } | null, version, statusHistory`.
+`FinanceConfig`: `id, kind, shopId (chỉ fee), payload, effectiveFrom, effectiveTo, supersedesId, isCorrection, retroactiveFrom, status, statusReason, createdBy, approvedBy, selfApproved, dryRun { at, rows: { shopId, shopName, feePct, taxPct, listingsRepriced, belowFloor }[], profit30: { now, next } } | null, version, statusHistory`. Ngày là `YYYY-MM-DD`.
 
-`values` theo `kind`: `fee` → `{ fixedPct, txnPct, optionalPct, returnFee }`; `tax` → `{ mode: 'household' | 'company' }`; `threshold` → `{ abs, pct, resolveLimit }`.
+`kind` ∈ `fee, tax_regime, tax_rules, mismatch_threshold, min_margin`. `payload` theo `kind` (Zod kiểm):
+- `fee` → `{ fixedPct, transactionPct, servicePct, optionalPct, returnFee }`
+- `tax_regime` → `{ regime: 'company' | 'household' | 'individual' }`
+- `tax_rules` → `{ vatPct, pitPct, milestones: number[] }`; chờ GVHD trả lời câu hỏi thuế (`19` §7)
+- `mismatch_threshold` → `{ abs, pct, resolveLimit }`
+- `min_margin` → `{ pct }`
 
-Máy trạng thái: `draft → pending → scheduled → active → superseded`, nhánh `rejected`, `cancelled`, `pending → draft` (yêu cầu sửa). Gửi duyệt cần đã chạy thử (422 `dry_run_required`); người duyệt khác người soạn (409 `second_person_required`); trùng ngày hiệu lực với bản khác cùng ô mà không phải bản sửa lỗi: 409 `config_overlap`.
+Máy trạng thái (khớp enum `config_status`):
+
+| Thao tác | Từ | Đến | Quyền | Ghi chú |
+|---|---|---|---|---|
+| `submit` | `draft` | `pending_approval` | `finance.config.manage` | Chưa chạy thử: 422 `dry_run_required` |
+| `request_changes` | `pending_approval` | `draft` | `finance.config.approve` | Khác người soạn, bắt buộc lý do |
+| `approve` | `pending_approval` | `scheduled` | `finance.config.approve` | Khác người soạn (409 `second_person_required`; CEO tự duyệt được, ghi `selfApproved`). Ngày hiệu lực đã qua thì sang thẳng `active` và ghi điều chỉnh hồi tố |
+| `reject` | `pending_approval` | `rejected` | `finance.config.approve` | Bắt buộc lý do |
+| `cancel` | `draft`, `pending_approval`, `scheduled` | `cancelled` | `finance.config.manage` | Chỉ trước ngày hiệu lực (409 `config_already_effective`) |
+| `activate` | `scheduled` | `active` | hệ thống | Việc nền, đúng ngày hiệu lực; phát `finance.fee_config_activated` |
+| `expire` | `active` | `expired` | hệ thống | Khi bản sau cùng ô có hiệu lực; `effectiveTo` = ngày trước đó |
+
+Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hàng) mà không phải bản sửa lỗi: 409 `config_overlap`. Chạy thử không ghi sổ; `listingsRepriced`, `belowFloor` là `null` tới khi C2 (#104) có giá theo sàn. BE #118 làm theo bản đề xuất này (`createdBy`, `approvedBy` dạng `{ id, name }`, thêm `createdAt`).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/finance/configs` | `finance.config.view` | `kind`, `shopId`, `status`, phân trang | `Page<FinanceConfig>` |
-| POST | `/finance/configs` | `finance.config.edit` | `{ kind, shopId?, values, effectiveFrom, replaces? }` | `FinanceConfig` (201, `draft`) |
-| PUT | `/finance/configs/:id` | `finance.config.edit` | `{ version, values, effectiveFrom }` | `FinanceConfig`; chỉ `draft` |
-| POST | `/finance/configs/:id/dry-run` | `finance.config.edit` | `{ version }` | `FinanceConfig` có `dryRun` |
-| POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig`. `approve` ngày đã qua thì áp ngay và ghi điều chỉnh hồi tố |
-| GET | `/channel/listings/pending-prices` | `listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, configCode }>` |
-| POST | `/channel/listings/:id/confirm-price` | `listing.manage` | `{ version }` | `ChannelListing` |
+| GET | `/finance/configs` | xem | `kind`, `shopId`, `status`, phân trang | `Page<FinanceConfig>` |
+| GET | `/finance/configs/:id` | xem | | `FinanceConfig` |
+| POST | `/finance/configs` | `finance.config.manage` | `{ kind, shopId?, payload, effectiveFrom, supersedesId?, isCorrection?, retroactiveFrom? }` | `FinanceConfig` (201, `draft`) |
+| PUT | `/finance/configs/:id` | `finance.config.manage` | `{ version, payload, effectiveFrom }` | `FinanceConfig`; chỉ `draft` |
+| POST | `/finance/configs/:id/dry-run` | `finance.config.manage` | `{ version }` | `FinanceConfig` có `dryRun`; không ghi sổ |
+| POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig` |
+| GET | `/channel/listings/pending-prices` | `channel.listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, configVersionId }>` |
+| POST | `/channel/listings/:id/confirm-price` | `channel.listing.manage` | `{ version }` | `ChannelListing` |
 
 Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; không đi qua SSE.
 
