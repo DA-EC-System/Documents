@@ -52,7 +52,7 @@ Ngoài sơ đồ:
 
 Theo mức: S1 0, S2 0, S3 1, S4 0, chưa gắn mức 1.
 
-Lệch đang chờ chủ module quyết: Q1–Q3 ở `26` §4 (quyền); BE có mũi tên `short → resolved` của phiếu nhận mà bảng FE chưa có (ghi trong review PR #147).
+Lệch đang chờ chủ module quyết: Q1, Q3 ở `26` §4 (quyền; Q2 Thành chốt 29/10, thêm ca D1-M01..M04 chờ #105); BE có mũi tên `short → resolved` của phiếu nhận mà bảng FE chưa có (ghi trong review PR #147).
 
 Ghi chú của lượt 29/10: ca D44-08 ban đầu đợi `config_overlap` ở bước duyệt, server chặn sớm hơn ở bước gửi duyệt. `21` §21.4 không ghi bước nào, nên test chấp nhận cả hai; không phải lỗi.
 
