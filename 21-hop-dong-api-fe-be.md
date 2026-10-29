@@ -683,20 +683,22 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `inventory.stock_changed` | inventory (#111) | đã có | channel đẩy tồn (#104), fulfillment chia hàng (#106) |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
 | `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
-| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ tiền (#116) |
+| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ tiền (#116) |
 | `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
 | `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ tiền (#116) |
 | `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
 | `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ tiền (#116) |
-| `inventory.return_inspected` | inventory (#112) | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost }[] }` | finance sổ tiền (#116) |
+| `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng về có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ tiền (#116) |
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
-- `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
+- `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
 - `package_returned` bỏ `returnFee`: phí khi hoàn ước tính theo cấu hình phí của gian hàng (#118), số thật lấy từ quyết toán.
 - `package_lost` finance không nghe: bồi thường không ước tính, chỉ ghi khi có quyết toán (#117).
 - `sales.return_received` tách hai: `sales.return_refunded` (khi tiền hoàn cho khách: `refund_only` duyệt, hoặc đã nhận hàng trả) ghi hoàn tiền khách; `inventory.return_inspected` (phiếu kiểm hàng về ghi sổ) ghi giảm giá vốn phần bán lại được (`resellable`).
+- `return_inspected` chỉ phát cho phiếu kiểm hàng về có nguồn `return_request` (yêu cầu trả, `25` §9). Kiện hoàn (`returned`, chưa giao được; `25` §7.3, §8.3) cũng sinh phiếu kiểm hàng về nhưng **không phát**: kiện hoàn chưa từng có dòng `cogs` (`cogs` chỉ ghi lúc `delivered`, `package_returned` không mang giá vốn), ghi `cogs_reversal` cho nó sẽ giảm một khoản giá vốn chưa ghi và làm lãi đơn cao giả (góp ý 29/10/2026 ở Documents#14, commerio-backend#143).
+- `unitCost: null`: kiện bàn giao **trước mốc kết nối** (`25` §6.1 bước 4) chỉ được lưu, không qua `ship`, nên dòng kiện không có giá vốn; sàn báo giao xong thì `package_delivered` vẫn phát với `unitCost: null` cho các dòng đó. Finance không ghi `cogs` cho dòng `null` và đánh dấu lãi đơn thiếu giá vốn (`costMissing`, §21.1). Không lấy giá vốn bình quân lúc giao xong: bình quân lúc đó khác giá vốn lúc hàng rời kho (commerio-backend#143). Hàng trả từ dòng đó cũng mang `unitCost: null` trong `return_inspected` và không ghi `cogs_reversal` (inventory nhập lại tồn theo giá vốn bình quân, `25` §7.1, việc đó không vào sổ tiền). **Đề xuất ở Documents#14, chờ Bình và Thành chốt.**
 - Sổ tiền ghi mỗi nguồn một lần: phát lại sự kiện không ghi trùng.
 
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
@@ -1564,7 +1566,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }` |
-| GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao |
+| GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước mốc kết nối, §11.2), `cogs` và `gross` thiếu phần đó |
 | GET | `/finance/tax-warnings` | xem | | `{ regime, items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90%. Mốc lấy từ phiên bản `tax_rules` đang áp dụng |
 | GET | `/finance/ledger/export` | `report.dashboard.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
 
