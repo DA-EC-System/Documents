@@ -199,9 +199,9 @@ PR `develop` → `main` chỉ merge khi đủ:
 
 | Môi trường | Dùng cho | Ghi chú |
 |---|---|---|
-| Máy dev, máy QA | Unit, integration, soát API | Integration dựng PostgreSQL bằng Testcontainers (cần Docker) |
+| Máy dev, máy QA | Unit, integration, soát API, bộ hộp đen (`npm run test:blackbox`) | Integration dựng PostgreSQL bằng Testcontainers (cần Docker) |
 | CI | Mọi PR | Ubuntu; PostgreSQL 18 trong container |
-| Staging | Test luồng, nghiệm thu | Bản chính gọi backend thật; `/mock/` chạy MSW nên không chứng minh backend đã có. `NODE_ENV=production` nên không có route dev: dữ liệu demo cần đường nạp riêng (#120) |
+| Staging | Test luồng, nghiệm thu | Bản chính gọi backend thật; `/mock/` chạy MSW nên không chứng minh backend đã có. `NODE_ENV=production` nên không có route dev. `npm run db:seed` (chạy ở mỗi lần deploy) tạo hai công ty QA cho bộ test hộp đen; job `blackbox` chạy bộ đó sau deploy (#120) |
 | Shop thử Lazada | Luồng 3–6 | Tình huống khó tạo (giao thất bại, thất lạc, lệch tiền) dùng sàn giả lập #115 |
 
 - Dữ liệu demo dùng chung cho test, E2E và buổi trình bày: "Công ty Thời trang ABC bán áo thun trên Lazada".
@@ -210,4 +210,4 @@ PR `develop` → `main` chỉ merge khi đủ:
 ## 9. Ghi kết quả
 
 - Mỗi issue test luồng: một bình luận kết quả theo bước (đạt hoặc lỗi, kèm mã ca, ảnh, số issue lỗi).
-- Cuối MVP: `kiem-thu/ket-qua-mvp.md` tổng hợp ca đã chạy, tỉ lệ đạt, lỗi theo mức độ và module (#120).
+- `kiem-thu/ket-qua-mvp.md` ghi từng lượt chạy bộ hộp đen và độ phủ theo sơ đồ; bản cuối MVP tổng hợp ca đã chạy, tỉ lệ đạt, lỗi theo mức độ và module (#120).
