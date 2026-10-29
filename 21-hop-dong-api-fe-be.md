@@ -1284,6 +1284,35 @@ Thay trạng thái gian hàng ở mục 7 (`connected/expiring/deauthorized/disc
 
 ### 18.1 Gian hàng
 
+#### Danh sách gian hàng và sàn kết nối được (29/10/2026, FE#99 / commerio-backend#163)
+
+**Trạng thái:** đường dẫn và response danh sách gian hàng dưới đây được đối chiếu với router/OpenAPI BE hiện có. Endpoint danh sách sàn là phần mới của #163, **chưa triển khai** tại lúc đối chiếu. Cách FE lọc/phân trang bên dưới là **đề xuất chờ Thành (BE) và Khoa (FE) duyệt**, chưa thay thế quyết định đã duyệt khác.
+
+Mọi đường dẫn trong bảng tính từ `/api/v1`, theo quy ước chung. Module `channel` được mount tại `/api/v1/channel`; không dùng `/api/v1/shops/platforms`.
+
+| Method | Đường dẫn | Quyền | Response | Tình trạng |
+|---|---|---|---|---|
+| GET | `/channel/shops` | `channel.shop.view` | `{ items: Shop[] }`; toàn bộ gian hàng thuộc công ty trong token, gồm `connecting`, `active`, `needs_reauth`, `disconnected`; cũ trước | BE hiện có, schema `ShopList`. Không có `total`, `page`, `pageSize`; BE hiện không xử lý `search`, `platform`, `status` |
+| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean }` | Mới, phụ thuộc commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị |
+
+Quy tắc endpoint mới theo phạm vi #163:
+
+- Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình kết nối. Các mục trả về có `connectable: true`; FE vẫn kiểm cờ này trước khi cho kết nối.
+- Không có adapter đủ cấu hình thì trả **200 `{ items: [] }`**. Không trả khóa, token, secret hoặc URL nội bộ.
+- `mock` chỉ xuất hiện ở BE khi bật chế độ thử theo #163; không tự bật vì FE đang chạy development. MSW có thể trả đủ bốn sàn cho trình diễn.
+- Đăng ký route tĩnh `/shops/platforms` **trước** `/shops/:id`, tránh hiểu `platforms` là ID gian hàng. Quyền và phạm vi công ty giống danh sách gian hàng.
+- `GET /channel/shops/:platform/authorize-url` trả 422 `marketplace_unsupported` khi không có adapter hoặc adapter thiếu cấu hình. Danh sách sàn đã tải không thay thế kiểm tra này tại BE.
+
+Đề xuất chỉnh FE/mock để khớp BE hiện có:
+
+1. HTTP client đọc `/channel/shops` dưới dạng `{ items }`, không gửi bộ lọc/phân trang lên endpoint này. FE tìm theo tên/mã gian hàng (không phân biệt hoa thường), lọc `platform`, `status`, rồi phân trang trên kết quả. `total` nếu cần cho bảng là giá trị tính tại FE, không phải trường response BE.
+2. Ô lọc **Sàn** lấy mã sàn duy nhất từ toàn bộ `items` **trước** lọc/phân trang, kể cả gian hàng đã ngắt; không lấy từ danh sách adapter kết nối được. Đổi trang/từ khóa không làm mất lựa chọn sàn.
+3. Khu **Kết nối gian hàng** lấy từ `/channel/shops/platforms`, dùng `name` do API trả, chỉ thêm gợi ý FE khi có. Không suy danh sách kết nối từ enum hoặc gian hàng cũ. Rỗng hiện: “Chưa có sàn nào được bật. Liên hệ quản trị nền tảng để kết nối sàn mới.”
+4. Hai query có cache theo công ty và trạng thái tải/lỗi riêng. Danh sách sàn lỗi thì hiện nút thử lại, không chặn bảng gian hàng và không dùng bốn sàn viết cứng làm fallback. Không có quyền kết nối thì ẩn khu kết nối.
+5. MSW `/channel/shops` trả đúng `{ items }` như BE; `/channel/shops/platforms` trả `{ items }` và đặt trước handler `/:id`. Rà cả nơi dùng `useShops`: trang gian hàng, chọn gian hàng cho bảng giá, hàng chờ kiện và trang mô phỏng sàn.
+
+Kiểm thử cần có trước khi đóng FE#99: response thật không có `total` vẫn lọc/phân trang đúng; danh sách có nhiều trang không làm thiếu sàn trong bộ lọc; chỉ hiện sàn API trả và cho kết nối; danh sách rỗng/lỗi/thử lại; đổi công ty không lẫn cache; MSW mặc định đủ bốn sàn nhưng BE chưa cấu hình trả rỗng. Thay đổi trên chưa bao gồm sửa các API listing/đồng bộ ngoài phạm vi hai issue.
+
 | Thao tác | Từ | Đến | Ai | Việc kèm theo |
 |---|---|---|---|---|
 | (OAuth lần đầu) | — | `connecting` | `shop.connect` | Callback trả `created: true`; FE mở wizard thiết lập. Ghép, đẩy gọi được (token đã có) nhưng chưa kéo đơn |
