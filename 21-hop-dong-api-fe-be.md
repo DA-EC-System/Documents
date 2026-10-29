@@ -1308,13 +1308,14 @@ Mọi đường dẫn trong bảng tính từ `/api/v1`, theo quy ước chung. 
 | Method | Đường dẫn | Quyền | Response | Tình trạng |
 |---|---|---|---|---|
 | GET | `/channel/shops` | `channel.shop.view` | `{ items: Shop[] }`; toàn bộ gian hàng thuộc công ty trong token, gồm `connecting`, `active`, `needs_reauth`, `disconnected`; cũ trước | BE hiện có, schema `ShopList`. Không có `total`, `page`, `pageSize`; BE hiện không xử lý `search`, `platform`, `status` |
-| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean }` | Mới, phụ thuộc commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị |
+| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: true, methods: ('oauth' \| 'token')[] }` | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị |
 
 Quy tắc endpoint mới theo phạm vi #163:
 
-- Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình kết nối. Các mục trả về có `connectable: true`; FE vẫn kiểm cờ này trước khi cho kết nối.
+- Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`; FE vẫn kiểm cờ này trước khi cho kết nối.
+- `methods` là các cách nối dùng được trên môi trường này, mỗi adapter tự khai theo chuẩn sàn của nó (`connectMethods()` của `MarketplaceAdapter`): `oauth` (`authorize-url` rồi `callback`), `token` (dán token lấy trên console của sàn, `POST /channel/shops/:platform/token`). Lazada: có key, secret thì có `token`; có thêm `LAZADA_REDIRECT_URL` thì có cả `oauth`. FE hiện nút theo `methods`, không viết cứng theo sàn.
 - Không có adapter đủ cấu hình thì trả **200 `{ items: [] }`**. Không trả khóa, token, secret hoặc URL nội bộ.
-- `mock` chỉ xuất hiện ở BE khi bật chế độ thử theo #163; không tự bật vì FE đang chạy development. MSW có thể trả đủ bốn sàn cho trình diễn.
+- Không có sàn `mock` ở BE (chưa có adapter); sàn giả lập WireMock (commerio-backend#115) chạy qua chính adapter Lazada bằng `LAZADA_API_URL`. MSW có thể trả đủ bốn sàn cho trình diễn.
 - Đăng ký route tĩnh `/shops/platforms` **trước** `/shops/:id`, tránh hiểu `platforms` là ID gian hàng. Quyền và phạm vi công ty giống danh sách gian hàng.
 - `GET /channel/shops/:platform/authorize-url` trả 422 `marketplace_unsupported` khi không có adapter hoặc adapter thiếu cấu hình. Danh sách sàn đã tải không thay thế kiểm tra này tại BE.
 
