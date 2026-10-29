@@ -681,6 +681,7 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
 | `inventory.stock_changed` | inventory (#111) | đã có | channel đẩy tồn (#104), fulfillment chia hàng (#106) |
+| `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
 | `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | finance |
 | `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, deliveredAt }` | finance sổ tiền (#116) |
@@ -1187,11 +1188,11 @@ Xem danh sách và chi tiết: có ít nhất một quyền trên. Người th�
 | POST, PUT | `/purchasing/suppliers`, `/purchasing/suppliers/:id` | `request.manage` | `SupplierInput` (+ `version` khi sửa) | `Supplier` |
 | GET | `/purchasing/requests` | xem | `page, pageSize, search, status, supplierId` | `{ items: PurchaseRequestSummary[], total, page, pageSize }` |
 | GET | `/purchasing/requests/:id` | xem | — | `PurchaseRequest` (dòng có `received, defective, outstanding, closedShort, excluded`) |
-| POST | `/purchasing/requests` | `request.manage` | `PurchaseRequestInput` (`sourceReturnId` khi lập đề nghị bù hàng) | `PurchaseRequest` nháp |
+| POST | `/purchasing/requests` | `request.manage` | `PurchaseRequestInput` (`sourceReturnId` khi lập đề nghị bù hàng; chưa hỗ trợ tới B4, khác `null` trả 422 `errors.sourceReturnId`) | `PurchaseRequest` nháp |
 | PUT | `/purchasing/requests/:id` | `request.manage` | `PurchaseRequestInput` + `version` (nháp hoặc bị trả về) | `PurchaseRequest` |
 | POST | `/purchasing/requests/add-line` | `request.manage` | `{ requestId \| null, supplierId \| null, variantId, quantity }` | `PurchaseRequest` (cộng dồn khi trùng biến thể; `requestId = null` thì lập nháp mới) |
 | POST | `/purchasing/requests/:id/lines/:lineId/exclude` | `request.approve` | `{ excluded, version }` (chỉ khi chờ duyệt) | `PurchaseRequest` |
-| POST | `/purchasing/requests/:id/:action` | theo máy trạng thái | `{ version, reason? }` | `PurchaseRequest` |
+| POST | `/purchasing/requests/:id/:action` | theo máy trạng thái | `{ version, reason?, expectedDeliveryDate? }` (`expectedDeliveryDate` `yyyy-mm-dd`, chỉ dùng khi `order`) | `PurchaseRequest` |
 | GET | `/purchasing/goods-receipts` | xem | `page, pageSize, search, status, requestId` | `{ items: GoodsReceiptSummary[], … }` |
 | GET | `/purchasing/goods-receipts/:id` | xem | — | `GoodsReceipt` |
 | POST | `/purchasing/goods-receipts` | `receipt.manage` | `{ requestId, deliveryMode, note }` (đề nghị `ordered` hoặc `partially_received`) | `GoodsReceipt` đang kiểm |
@@ -1206,6 +1207,8 @@ Xem danh sách và chi tiết: có ít nhất một quyền trên. Người th�
 ### 16.3 Máy trạng thái
 
 Đề nghị nhập: `draft → pending_approval` (submit) `→ approved` (approve, chốt giá, tạo SKU cho dòng sản phẩm mới) `→ ordered` (order, cộng "đang về") `→ partially_received / received` (hệ thống, theo phiếu nhận ghi sổ). Rút lại về nháp; trả về (`changes_requested`, bắt buộc lý do) rồi gửi lại; từ chối (lý do). Đóng thiếu từ `ordered`/`partially_received` (lý do; không còn phiếu đang kiểm, ngược lại `receipt_counting`): phần còn chờ bị bỏ, "đang về" giảm. Huỷ: nháp, bị trả về, chờ duyệt thì không cần lý do; đã duyệt, đã đặt cần `request.approve` và lý do; có phiếu nhận thì `has_receipts`.
+
+Bổ sung khi làm #108 (29/10/2026): gửi duyệt và gửi lại cần NCC đang giao dịch (422 `supplier_inactive`) và mọi dòng không bị loại có giá nhập > 0 (nháp được để 0; vi phạm trả 422 `validation_failed`, `errors["lines.i.unitCost"]`). Duyệt, trả về, từ chối: CEO hoặc khách thuê một người được tự làm với đề nghị mình lập (`self_approved`). Dòng sản phẩm mới (`{ name, categoryId }`) khi duyệt sinh một sản phẩm với một biến thể không thuộc tính, SKU theo quy tắc danh mục; tên đã có sản phẩm dùng thì 422 `errors["lines.i.newProduct.name"]` và đề nghị giữ nguyên trạng thái. `PUT` thay toàn bộ dòng. Dòng bị loại có còn chờ bằng 0.
 
 Phiếu nhận: `counting → matched` (post, chỉ khi không thiếu; ngược lại `has_shortage`), `counting → short` (post_short, khi thiếu > 0), `counting → cancelled` (lý do). Dòng: `thiếu = báo giao − đạt − lỗi giữ − trả tại chỗ`; `đạt + lỗi giữ + trả tại chỗ ≤ báo giao`, `đạt + lỗi giữ ≤ còn chờ` (`over_outstanding`); có thiếu, lỗi hoặc trả tại chỗ thì bắt buộc `reason`. Ghi sổ: đạt vào tồn thực theo giá đề nghị, lỗi giữ vào chờ xử lý và sinh phiếu trả NCC nháp (ghi ở `followUps`), "đang về" giảm theo đạt + lỗi. `short → resolved` khi ghi kết quả: `follow_up` (số phiếu nhận khác, cùng đề nghị, chưa huỷ; sai thì `errors.followUpNumber`), `close_short` (cần `request.approve`, lý do; đóng thiếu cả đề nghị), `supplier_wrong` (lý do). Ghi lần hai: 409 `resolution_recorded`.
 
@@ -1225,7 +1228,8 @@ Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_req
 | `refund_required` | 422 | Ghi hoàn tiền thiếu số tiền |
 | `cancel_decision_required` | 422 | Huỷ phiếu trả không chọn cách xử lý hàng |
 | `follow_up_invalid` | 422 | Số phiếu giao bù không hợp lệ |
-| `supplier_inactive` | 422 | Chọn NCC đã ngừng giao dịch |
+| `supplier_inactive` | 422 | Gửi duyệt hoặc gửi lại khi NCC đã ngừng giao dịch (lúc lập, sửa thì là `validation_failed` với `errors.supplierId`) |
+| `not_draft` | 409 | Sửa đề nghị không ở nháp hoặc bị trả về; sửa phiếu nhận không còn đang kiểm |
 
 ### 16.5 Nhắc việc
 
