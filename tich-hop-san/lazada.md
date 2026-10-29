@@ -13,9 +13,10 @@ App Console (`isvconsole.lazada.com`) → Development → App Management.
 | Category | **Seller In-house APP** |
 | Trạng thái | Testing |
 | Callback URL | `https://116-118-6-7.sslip.io/` (staging) |
-| Giới hạn | 10.000 lần gọi/ngày; access token 7 ngày, refresh token 30 ngày; tối đa 5 shop uỷ quyền |
+| Giới hạn | 10.000 lần gọi/ngày; access token 7 ngày, refresh token 30 ngày; tối đa 5 shop uỷ quyền (App Console, app đang Testing; tài liệu "Seller authorization" ghi chính sách ABA tối đa 60 shop) |
 | Chính sách uỷ quyền | *Allow binding users to authorize*: chỉ seller có trong Authorized Seller Whitelist (cuối trang Manage) |
 
+- Chính sách ABA (app tự phát triển) bắt chủ app điền email và mật khẩu Seller Center khi thêm shop vào whitelist trên App Console của Lazada; Commerio không bao giờ nhận mật khẩu. Bán cho doanh nghiệp khác thì đổi sang tài khoản developer Enterprise Commercial, chính sách ALA: seller tự đăng nhập trên trang Lazada và uỷ quyền, không cần whitelist (tra 28/10/2026).
 - App Secret: trang Manage → **View**. Chỉ để trong `backend/.env`, không commit, không gửi qua chat.
 - Chọn category **Seller In-house APP**. Các loại LazPay, Loyalty, IM Chat, Logistics không có quyền sản phẩm và đơn. App `Commerio_test` (loại LazPay) tạo nhầm, bỏ không dùng.
 
@@ -34,7 +35,7 @@ Testing Tools → **Loan Test Account** → **Loan New Account** → chọn **Vi
 
 - Hết hạn thì mượn lại, lấy token mới. Shop mượn lần sau có thể khác mã.
 - Shop thử **dùng chung** với developer khác: có sẵn hàng trăm sản phẩm và hàng nghìn đơn; thông tin khách bị Lazada che. Đừng sửa hay xoá sản phẩm của người khác.
-- Không có mật khẩu. Nút Login cạnh tài khoản dẫn sang trang đăng ký seller thật, không dùng được.
+- Không có mật khẩu. Nút **Login** cạnh tài khoản mở thẳng Seller Center của shop thử (đã vào được 28/10/2026). Đơn thử đổi trạng thái trong Seller Center: pending → packed ("print only" ở To Pack) → ready to ship → delivered; bước delivered chỉ đặt tay được với sản phẩm giao bằng "Shipped by Seller" (tài liệu chính thức "The Process of Creating Test Order", docId 121061, mục 2.2.2, 2.4). Mỗi app tạo tối đa 10 đơn thử/ngày; hết lượt thì trả tài khoản và mượn lại. Shop dùng chung: chỉ thao tác đơn thử của mình.
 
 ### 2.2 Lấy token
 
