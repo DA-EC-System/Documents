@@ -358,7 +358,8 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Ngắt gian hàng:**
 - Listing trong app chuyển `delisted`.
 - App hỏi người dùng có muốn đặt tồn trên sàn về 0 trước khi ngắt không.
-- Đơn mở và kiện của nó vẫn giữ nguyên trạng thái; đơn được gắn cờ "Gian hàng đã ngắt". Vì không còn cập nhật từ sàn, Admin được **chuyển tay** đơn theo bảng 8.2 và kiện theo bảng 8.3, kèm lý do; chuyển tay kiện sang `delivered`, `returning` hoặc `lost` cần người thứ hai (kho hoặc CEO) xác nhận.
+- Còn đơn chưa `completed` hoặc `cancelled` thì **không cho ngắt** (409 `shop_has_open_orders`, commerio-backend#178; chốt 30/10/2026). Ngắt xong app không còn nhận cập nhật từ sàn, nên phải đợi đơn xong rồi mới ngắt.
+- Mất uỷ quyền (token hết hạn, seller gỡ app) không phải ngắt: gian hàng sang `needs_reauth`, đơn vẫn chờ, kết nối lại thì kéo bù.
 
 ### 6.2 Bộ lọc giá theo sàn
 
@@ -653,7 +654,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 - Một dòng đơn có thể chia ra nhiều kiện.
 - **Bất biến:** với mỗi dòng đơn, tổng số lượng trên các kiện **đang hiệu lực** = số lượng còn hiệu lực của dòng (sau khi trừ phần huỷ dòng). Kiện đang hiệu lực là kiện chưa huỷ, trừ các phần đang chờ bỏ khi mở kiện (8.3) và trừ kiện mới đang chờ thay kiện cũ (8.1).
 
-**MVP:** app lập **một kiện chứa cả đơn** và không có nút tách kiện. Đơn nhiều kiện chỉ xuất hiện khi sàn đã chia (shop tách trên app của sàn, hoặc sàn tự tách); app nhận đúng theo sàn. Cấu trúc đã sẵn nên sau này thêm tách kiện chỉ cần thêm giao diện.
+**MVP:** app lập **một kiện chứa cả đơn**. Kho **tách được** kiện chưa đóng gói thành nhiều kiện để gửi phần có hàng trước (commerio-backend#177; chốt 30/10/2026). Sàn đã chia (shop tách trên app của sàn, hoặc sàn tự tách) thì app nhận đúng theo sàn.
 
 ### 8.1 Kéo đơn, ghép SKU và lập kiện
 
@@ -746,7 +747,6 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 - **Đang yêu cầu huỷ**.
 - **Sắp trễ hạn**.
 - **Có yêu cầu trả**.
-- **Gian hàng đã ngắt**.
 - **Sàn đã huỷ**.
 - **Đang huỷ** (đã có lệnh huỷ, còn kiện chờ mở).
 - **Lệch COD** (số thực thu khác số phải thu).
@@ -1200,7 +1200,6 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Đảo bàn giao `in_transit → awaiting_pickup`: CEO duyệt.
 - Ghép SKU sang "không quản tồn" hoặc đổi ánh xạ đã dùng: CEO duyệt.
 - Người chốt kết quả phiếu trả NCC khác người gửi.
-- Chuyển tay kiện của gian hàng đã ngắt sang `delivered`, `returning`, `lost`: có người thứ hai xác nhận.
 - Người chốt lệch quyết toán khác người soạn cấu hình phí của gian hàng đó.
 
 **Ngoại lệ tự duyệt:** được tự duyệt khi người lập là CEO, hoặc công ty chỉ có một người dùng. Mỗi lần tự duyệt được gắn nhãn trong nhật ký và hiện trên báo cáo CEO.
@@ -1337,7 +1336,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E84 | Gian hàng `needs_reauth` vài ngày, đơn kéo về đã giao xong | Từng kiện: thử giữ hàng, đủ thì nhảy cóc qua bàn giao, không đủ thì bàn giao bắt buộc (8.1) |
 | E85 | Đã đánh dấu tay `lost`, sau đó sàn báo đã giao | Áp theo sàn, bật cờ (8.3) |
 | E86 | Tự giao: báo thất bại rồi tự đánh dấu mất | Chuyển tay phải do người khác (8.3, 11) |
-| E87 | Gian hàng đã ngắt còn kiện đang giao | Admin chuyển tay kiện, có người thứ hai xác nhận (6.1) |
+| E87 | Ngắt gian hàng khi còn kiện đang giao | Không cho ngắt tới khi mọi đơn xong (6.1) |
 | E88 | Kiện nhận thủ công, sau đó sàn mới mở yêu cầu trả | Gắn kiện vào yêu cầu, không cộng lại (9) |
 
 ### Đơn nhiều kiện
@@ -1428,7 +1427,6 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 ## 13. Ngoài phạm vi MVP
 
 - Nhiều kho và chuyển kho.
-- Nút tách kiện trong app. Cấu trúc đơn–kiện đã có sẵn (8); MVP chỉ nhận cách chia của sàn.
 - Combo trừ tồn theo thành phần. MVP ghép combo vào "không quản tồn".
 - Lô và hạn dùng.
 - Tồn đệm, chia tồn riêng theo sàn.
