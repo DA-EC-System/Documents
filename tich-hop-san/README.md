@@ -1,0 +1,29 @@
+# Tích hợp sàn
+
+Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
+
+## Mục tiêu
+
+Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/channel/channel/service/marketplaces/index.ts`). Code ngoài adapter, cả FE, không rẽ nhánh theo mã sàn: điểm khác nhau giữa các sàn đi qua kiểu dữ liệu chung, `capabilities` và `MarketplaceError`.
+
+## Checklist thêm sàn
+
+1. **Tài liệu sàn**: thêm `tich-hop-san/<sàn>.md` theo khuôn `lazada.md` (app, uỷ quyền, ký request, API đã gọi được, push, giới hạn).
+2. **Adapter** (`marketplaces/<sàn>.ts`) cài `MarketplaceAdapter`:
+   - `name`, `connectMethods()` (OAuth hay dán token, `21` §18.1).
+   - `capabilities`: sàn có duyệt listing trước khi bán không, ẩn listing bằng tắt hay bằng tồn 0 (`21` §18.4). FE chỉ đọc trường này.
+   - Uỷ quyền: `authorizeUrl`, `exchangeCode(params)` đọc đủ tham số sàn trả trên URL callback, trả **danh sách** gian hàng (một lần uỷ quyền có thể gắn nhiều shop). `TokenSet` điền `authExpiresAt` nếu sàn có hạn uỷ quyền.
+   - Ngưỡng làm mới token và refresh token có dùng lại được không (`21` §18.4).
+   - Kéo đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm kéo đơn còn mở cho thiết lập lần đầu (`21` §18.2).
+   - Chuẩn hoá trạng thái đơn, kiện, listing về mã chung (`25` §4, §8).
+   - Quyết toán: mỗi khoản điền `kind` (loại sổ) từ tên phí của sàn; khoản không nhận ra để null, finance ghi `adjustment` (`25` §10.3).
+   - Push (`PushCapable`): xác minh chữ ký, chuẩn hoá tin, khoá chống trùng; tin huỷ uỷ quyền và sắp hết uỷ quyền đổi về loại tin chung.
+   - Lỗi sàn đổi về `MarketplaceError` (`unavailable`, `unauthorized`, `rejected`, `unsupported`).
+3. **Registry**: một dòng ở `index.ts`.
+4. **DB**: thêm giá trị vào enum `channel.marketplace` và `order.channel_kind` (`19`), cần migration.
+5. **Env**: app key, secret, URL callback trong `backend/.env.example` (không commit secret thật).
+6. **Mock**: sàn giả lập hoặc WireMock cho test; MSW ở FE khai `capabilities` của sàn.
+7. **Test hợp đồng adapter**: chạy bộ ca dùng chung (chuẩn hoá trạng thái, lật trang khi danh sách đổi, lỗi `MarketplaceError`) với adapter mới.
+8. **FE**: không cần sửa. Nhãn sàn lấy `name` từ `/channel/shops/platforms`; sàn chưa có nhãn hiện mã sàn.
+
+Các việc còn thiếu để checklist trên đúng hoàn toàn: commerio-backend#168–#172, FE#102, FE#103.

@@ -8,7 +8,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 - Một công ty, một kho.
 - Đơn và kiện tách riêng; một đơn có thể nhiều kiện. App chỉ tự lập một kiện mỗi đơn, nhận nhiều kiện khi sàn đã chia (8).
 - Tiền tính bằng VND.
-- Bán trên TikTok Shop và Shopee; thiết kế để thêm sàn khác được.
+- Bán trên Lazada (sàn thật đầu tiên, gọi được API từ 27/10/2026), sau đó TikTok Shop và Shopee; thiết kế để thêm sàn khác được (checklist: `tich-hop-san/README.md`).
 - Dòng tiền và đối soát (mục 10) thuộc MVP trọn vẹn, kể cả khớp quyết toán, xuất chứng từ kế toán, dự báo dòng tiền (chốt 26/10/2026). Danh sách chức năng và tiến độ: `so-do-vong-doi/chuc-nang-vong-doi.html`.
 - Những phần chừa chỗ cho sau MVP: xem mục 13.
 
@@ -659,7 +659,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 
 **Kéo đơn:**
 - Nguồn: webhook, kèm **kéo định kỳ** mỗi 5 phút để bù webhook bị mất.
-- Kéo theo khoảng "cập nhật sau mốc cuối", chồng lấn vài phút.
+- Kéo theo khoảng "cập nhật sau mốc cuối", chồng lấn vài phút. Lật trang theo con trỏ của sàn hoặc theo mốc cập nhật của đơn cuối trang, **không theo offset**: danh sách đổi trong lúc lật thì offset làm sót đơn (commerio-backend#168).
 - Khoá duy nhất của đơn: (gian hàng, mã đơn sàn). Kéo lại thì chỉ cập nhật đơn đã có.
 - Kéo kèm **danh sách kiện của sàn**: mã kiện, các món trong kiện, mã vận đơn, trạng thái.
 - **Kéo cả đơn chưa thanh toán**, và cả đơn đang trong thời gian khách còn được huỷ (TikTok "on hold"). Lý do: sàn đã trừ tồn ngay khi khách đặt.
@@ -1005,7 +1005,7 @@ Tiền đi theo một chiều:
 |---|---|---|
 | Shopee | Phí cố định theo ngành; phí xử lý giao dịch 6% (từ 01/05/2026); phí hạ tầng 3.000đ/đơn | Voucher Xtra 5,5%, tối đa 50.000đ/sản phẩm; Freeship Xtra; affiliate; ads |
 | TikTok Shop | Hoa hồng theo ngành 1–17% (mặc định 12,5%, Mall 14,5%); phí giao dịch 6% (từ 09/05/2026); phí xử lý 3.000đ/đơn | Freeship Extra 4,5–5,5%; affiliate; ads |
-| Lazada (sau MVP) | Phí cố định ≈ 3,3–4,4% (LazMall 5–12%, miễn 90 ngày đầu); phí xử lý đơn ≈ 4,9% | Affiliate; ads |
+| Lazada | Phí cố định ≈ 3,3–4,4% (LazMall 5–12%, miễn 90 ngày đầu); phí xử lý đơn ≈ 4,9% | Affiliate; ads |
 
 - Mức phí đã gồm VAT; sàn xuất hoá đơn phí cho người bán.
 - Phí cố định thường tính trên giá sau voucher shop, không gồm phí ship.
