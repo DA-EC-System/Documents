@@ -1437,3 +1437,4 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Vòng giao bù gắn trực tiếp vào phiếu trả NCC. MVP lập đề nghị nhập mới.
 - Đơn bán tại chỗ hoặc qua mạng xã hội: dùng lại máy trạng thái đơn, bỏ bước kéo đơn.
 - Hoá đơn điện tử.
+- Quảng cáo: ghi chi phí quảng cáo, lãi đóng góp, quảng cáo trong dự báo dòng tiền (chốt 30/10/2026). Các chỗ nhắc quảng cáo ở mục 10, 11 và E126 chỉ áp dụng sau MVP.
