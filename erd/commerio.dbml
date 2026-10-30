@@ -2,7 +2,7 @@ Project commerio {
   database_type: 'PostgreSQL'
   Note: '''
   Commerio: mô hình dữ liệu MVP vòng đời hàng hoá, 6 module lớn, mỗi module lớn một schema.
-  Sinh từ drizzle snapshot 0003_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
+  Sinh từ drizzle snapshot 0010_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
   Ref thường là khoá ngoại thật; Ref có chú thích // logic là tham chiếu giữa module con trong cùng module lớn, không đặt khoá ngoại.
   Tham chiếu sang module lớn khác (variant_id, order_id, shop_id, người làm...) không vẽ.
   '''
@@ -185,6 +185,7 @@ enum "finance"."ledger_kind" {
   supplier_refund
   cod_collected
   adjustment
+  withdrawal
 }
 
 enum "finance"."match_status" {
@@ -473,6 +474,24 @@ enum "product"."supplier_return_status" {
   cancelled
 }
 
+Table "channel"."category_maps" [headercolor: #2E7D5B] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  platform "channel"."marketplace" [not null]
+  category_id uuid [not null]
+  external_category_id text [not null]
+  attributes jsonb [not null, default: `'{}'::jsonb`]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  version integer [not null, default: `1`]
+
+  indexes {
+    (company_id, platform, category_id) [unique]
+  }
+
+  Note: 'Module con: channel'
+}
+
 Table "channel"."listings" [headercolor: #2E7D5B] {
   id uuid [pk, default: `gen_random_uuid()`]
   company_id uuid [not null]
@@ -491,6 +510,10 @@ Table "channel"."listings" [headercolor: #2E7D5B] {
   stock_sync "channel"."sync_state" [not null, default: `'pending'`]
   price_sync "channel"."sync_state" [not null, default: `'pending'`]
   platform_stock integer
+  stock_sync_error jsonb
+  price_sync_error jsonb
+  last_pushed_at timestamptz
+  external_image_urls "text[]"
   listed_price "numeric(18,2)"
   manual_price "numeric(18,2)"
   price_calc_id uuid
@@ -557,6 +580,7 @@ Table "channel"."shops" [headercolor: #2E7D5B] {
   access_token_enc bytea
   refresh_token_enc bytea
   access_expires_at timestamptz
+  refresh_expires_at timestamptz
   status "channel"."shop_status" [not null, default: `'connecting'`]
   order_cutoff_at timestamptz
   last_order_sync_at timestamptz
@@ -928,6 +952,17 @@ Table "core"."memberships" [headercolor: #7B5EA7] {
   Note: 'Module con: staff'
 }
 
+Table "finance"."bank_matches" [headercolor: #B04A4A] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  company_id uuid [not null]
+  entry_id uuid [unique, not null]
+  bank_ref text [not null]
+  matched_by uuid [not null]
+  matched_at timestamptz [not null, default: `now()`]
+
+  Note: 'Module con: finance. CHECK: bank_matches_ref'
+}
+
 Table "finance"."config_versions" [headercolor: #B04A4A] {
   id uuid [pk, default: `gen_random_uuid()`]
   company_id uuid [not null]
@@ -982,6 +1017,7 @@ Table "finance"."ledger_entries" [headercolor: #B04A4A] {
   replaces_entry_id uuid
   config_version_id uuid
   settlement_line_id uuid
+  external_transaction_id text
   reason text
   created_by uuid
   created_at timestamptz [not null, default: `now()`]
@@ -1108,6 +1144,8 @@ Table "finance"."settlement_batches" [headercolor: #B04A4A] {
   period_to timestamptz [not null]
   status "finance"."settlement_batch_status" [not null, default: `'running'`]
   line_count integer [not null, default: `0`]
+  duplicates integer [not null, default: `0`]
+  wallet_diff "numeric(18,2)"
   error text
   created_by uuid
   created_at timestamptz [not null, default: `now()`]
@@ -1544,6 +1582,7 @@ Table "order"."orders" [headercolor: #2F5D8A] {
   shipping_fee "numeric(18,2)" [not null, default: `'0'`]
   total "numeric(18,2)" [not null]
   cancel_reason text
+  invoice_number text
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
   version integer [not null, default: `1`]
@@ -1910,6 +1949,10 @@ Table "product"."purchase_request_lines" [headercolor: #3A6EA5] {
   updated_at timestamptz [not null, default: `now()`]
   version integer [not null, default: `1`]
 
+  indexes {
+    (request_id, variant_id) [unique]
+  }
+
   Note: 'Module con: purchasing. CHECK: purchase_request_lines_item, purchase_request_lines_ordered, purchase_request_lines_counts, purchase_request_lines_outstanding, purchase_request_lines_unit_price'
 }
 
@@ -1997,6 +2040,7 @@ Table "product"."suppliers" [headercolor: #3A6EA5] {
   phone text
   email text
   address text
+  note text
   active boolean [not null, default: `true`]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
@@ -2061,6 +2105,7 @@ TableGroup order_ {
 }
 
 TableGroup finance {
+  "finance"."bank_matches"
   "finance"."config_versions"
   "finance"."doc_counters"
   "finance"."ledger_entries"
@@ -2082,6 +2127,7 @@ TableGroup finance {
 }
 
 TableGroup channel {
+  "channel"."category_maps"
   "channel"."listings"
   "channel"."price_calculations"
   "channel"."raw_orders"
@@ -2118,6 +2164,7 @@ Ref: "core"."invitations".created_by > "core"."accounts".id
 Ref: "core"."invitations".account_id > "core"."accounts".id
 Ref: "core"."invitations".decided_by > "core"."accounts".id
 Ref: "core"."memberships".account_id > "core"."accounts".id
+Ref: "finance"."bank_matches".entry_id > "finance"."ledger_entries".id
 Ref: "finance"."config_versions".supersedes_id > "finance"."config_versions".id
 Ref: "finance"."ledger_entries".replaces_entry_id > "finance"."ledger_entries".id
 Ref: "finance"."ledger_entries".settlement_line_id > "finance"."settlement_lines".id

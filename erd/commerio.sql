@@ -1,4 +1,4 @@
--- Commerio: tạo nhanh 79 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0003_snapshot.json bằng report/assets/erd/build_sql.mjs.
+-- Commerio: tạo nhanh 81 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0010_snapshot.json bằng report/assets/erd/build_sql.mjs.
 -- Không có RLS, quyền, seed. Không chạy lên database của backend hay staging.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -31,7 +31,7 @@ CREATE TYPE finance.config_kind AS ENUM ('fee', 'tax_regime', 'tax_rules', 'mism
 CREATE TYPE finance.config_status AS ENUM ('draft', 'pending_approval', 'rejected', 'scheduled', 'active', 'expired', 'cancelled');
 CREATE TYPE finance.discrepancy_reason AS ENUM ('order_not_found', 'revenue_mismatch', 'formula_mismatch');
 CREATE TYPE finance.invoice_status AS ENUM ('posted', 'reversed');
-CREATE TYPE finance.ledger_kind AS ENUM ('revenue', 'platform_subsidy', 'shipping_income', 'shipping_cost', 'fee_fixed', 'fee_transaction', 'fee_service', 'fee_optional', 'withholding_tax', 'customer_refund', 'return_fee', 'lost_compensation', 'penalty', 'cogs', 'cogs_reversal', 'ads', 'opex', 'supplier_payment', 'supplier_refund', 'cod_collected', 'adjustment');
+CREATE TYPE finance.ledger_kind AS ENUM ('revenue', 'platform_subsidy', 'shipping_income', 'shipping_cost', 'fee_fixed', 'fee_transaction', 'fee_service', 'fee_optional', 'withholding_tax', 'customer_refund', 'return_fee', 'lost_compensation', 'penalty', 'cogs', 'cogs_reversal', 'ads', 'opex', 'supplier_payment', 'supplier_refund', 'cod_collected', 'adjustment', 'withdrawal');
 CREATE TYPE finance.match_status AS ENUM ('matched', 'discrepancy', 'refund_tagged');
 CREATE TYPE finance.receipt_source AS ENUM ('gateway', 'cod', 'settlement', 'unmatched_assignment');
 CREATE TYPE finance.settlement_line_kind AS ENUM ('order', 'adjustment', 'reserve');
@@ -74,6 +74,18 @@ CREATE TYPE product.short_resolution AS ENUM ('follow_up', 'close_short', 'suppl
 CREATE TYPE product.supplier_return_source AS ENUM ('receipt_defect', 'quarantine', 'customer_return', 'write_off_rejected', 'manual');
 CREATE TYPE product.supplier_return_status AS ENUM ('draft', 'pending_approval', 'sent', 'refunded', 'replaced', 'returned_to_us', 'cancelled');
 
+CREATE TABLE channel.category_maps (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id uuid NOT NULL,
+  platform "channel"."marketplace" NOT NULL,
+  category_id uuid NOT NULL,
+  external_category_id text NOT NULL,
+  attributes jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamp with time zone NOT NULL DEFAULT now(),
+  updated_at timestamp with time zone NOT NULL DEFAULT now(),
+  version integer NOT NULL DEFAULT 1,
+  CONSTRAINT category_maps_company_id_platform_category_id_unique UNIQUE (company_id, platform, category_id)
+);
 CREATE TABLE channel.listings (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL,
@@ -92,6 +104,10 @@ CREATE TABLE channel.listings (
   stock_sync "channel"."sync_state" NOT NULL DEFAULT 'pending',
   price_sync "channel"."sync_state" NOT NULL DEFAULT 'pending',
   platform_stock integer,
+  stock_sync_error jsonb,
+  price_sync_error jsonb,
+  last_pushed_at timestamp with time zone,
+  external_image_urls text[],
   listed_price numeric(18, 2),
   manual_price numeric(18, 2),
   price_calc_id uuid,
@@ -156,6 +172,7 @@ CREATE TABLE channel.shops (
   access_token_enc bytea,
   refresh_token_enc bytea,
   access_expires_at timestamp with time zone,
+  refresh_expires_at timestamp with time zone,
   status "channel"."shop_status" NOT NULL DEFAULT 'connecting',
   order_cutoff_at timestamp with time zone,
   last_order_sync_at timestamp with time zone,
@@ -168,6 +185,7 @@ CREATE TABLE channel.shops (
   CONSTRAINT shops_company_id_platform_external_shop_id_unique UNIQUE (company_id, platform, external_shop_id),
   CONSTRAINT shops_active_cutoff CHECK ("channel"."shops"."status" <> 'active' or "channel"."shops"."order_cutoff_at" is not null)
 );
+CREATE UNIQUE INDEX shops_platform_external_live_uq ON channel.shops (platform, external_shop_id) WHERE "channel"."shops"."status" <> 'disconnected';
 CREATE TABLE channel.webhook_events (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   company_id uuid NOT NULL,
@@ -434,6 +452,16 @@ CREATE TABLE core.memberships (
   version integer NOT NULL DEFAULT 1,
   CONSTRAINT memberships_company_id_account_id_unique UNIQUE (company_id, account_id)
 );
+CREATE TABLE finance.bank_matches (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  company_id uuid NOT NULL,
+  entry_id uuid NOT NULL,
+  bank_ref text NOT NULL,
+  matched_by uuid NOT NULL,
+  matched_at timestamp with time zone NOT NULL DEFAULT now(),
+  CONSTRAINT bank_matches_entry_uq UNIQUE (entry_id),
+  CONSTRAINT bank_matches_ref CHECK (length(trim("finance"."bank_matches"."bank_ref")) > 0)
+);
 CREATE TABLE finance.config_versions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL,
@@ -485,6 +513,7 @@ CREATE TABLE finance.ledger_entries (
   replaces_entry_id uuid,
   config_version_id uuid,
   settlement_line_id uuid,
+  external_transaction_id text,
   reason text,
   created_by uuid,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -493,6 +522,7 @@ CREATE TABLE finance.ledger_entries (
   CONSTRAINT ledger_entries_adjustment_reason CHECK ("finance"."ledger_entries"."kind" <> 'adjustment' or "finance"."ledger_entries"."reason" is not null)
 );
 CREATE UNIQUE INDEX ledger_entries_replaces_uq ON finance.ledger_entries (replaces_entry_id) WHERE "finance"."ledger_entries"."replaces_entry_id" is not null;
+CREATE UNIQUE INDEX ledger_entries_external_txn_uq ON finance.ledger_entries (company_id, external_transaction_id) WHERE "finance"."ledger_entries"."external_transaction_id" is not null;
 CREATE TABLE finance.order_settlements (
   order_id uuid PRIMARY KEY,
   company_id uuid NOT NULL,
@@ -604,6 +634,8 @@ CREATE TABLE finance.settlement_batches (
   period_to timestamp with time zone NOT NULL,
   status "finance"."settlement_batch_status" NOT NULL DEFAULT 'running',
   line_count integer NOT NULL DEFAULT 0,
+  duplicates integer NOT NULL DEFAULT 0,
+  wallet_diff numeric(18, 2),
   error text,
   created_by uuid,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
@@ -963,6 +995,7 @@ CREATE TABLE "order".orders (
   shipping_fee numeric(18, 2) NOT NULL DEFAULT '0',
   total numeric(18, 2) NOT NULL,
   cancel_reason text,
+  invoice_number text,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   version integer NOT NULL DEFAULT 1,
@@ -1281,6 +1314,7 @@ CREATE TABLE product.purchase_request_lines (
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   version integer NOT NULL DEFAULT 1,
+  CONSTRAINT purchase_request_lines_request_variant_uq UNIQUE (request_id, variant_id),
   CONSTRAINT purchase_request_lines_item CHECK ("product"."purchase_request_lines"."variant_id" is not null or "product"."purchase_request_lines"."new_product_name" is not null),
   CONSTRAINT purchase_request_lines_ordered CHECK ("product"."purchase_request_lines"."ordered_qty" > 0),
   CONSTRAINT purchase_request_lines_counts CHECK ("product"."purchase_request_lines"."received_qty" >= 0 and "product"."purchase_request_lines"."defective_qty" >= 0 and "product"."purchase_request_lines"."closed_short_qty" >= 0),
@@ -1366,11 +1400,13 @@ CREATE TABLE product.suppliers (
   phone text,
   email text,
   address text,
+  note text,
   active boolean NOT NULL DEFAULT true,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   version integer NOT NULL DEFAULT 1
 );
+CREATE UNIQUE INDEX suppliers_company_lower_name_uq ON product.suppliers (company_id, lower("name"));
 
 ALTER TABLE channel.listings ADD CONSTRAINT listings_shop_id_shops_id_fk FOREIGN KEY (shop_id) REFERENCES channel.shops (id);
 ALTER TABLE channel.price_calculations ADD CONSTRAINT price_calculations_shop_id_shops_id_fk FOREIGN KEY (shop_id) REFERENCES channel.shops (id);
@@ -1388,6 +1424,7 @@ ALTER TABLE core.invitations ADD CONSTRAINT invitations_created_by_accounts_id_f
 ALTER TABLE core.invitations ADD CONSTRAINT invitations_account_id_accounts_id_fk FOREIGN KEY (account_id) REFERENCES core.accounts (id);
 ALTER TABLE core.invitations ADD CONSTRAINT invitations_decided_by_accounts_id_fk FOREIGN KEY (decided_by) REFERENCES core.accounts (id);
 ALTER TABLE core.memberships ADD CONSTRAINT memberships_account_id_accounts_id_fk FOREIGN KEY (account_id) REFERENCES core.accounts (id);
+ALTER TABLE finance.bank_matches ADD CONSTRAINT bank_matches_entry_id_ledger_entries_id_fk FOREIGN KEY (entry_id) REFERENCES finance.ledger_entries (id);
 ALTER TABLE finance.config_versions ADD CONSTRAINT config_versions_supersedes_id_config_versions_id_fk FOREIGN KEY (supersedes_id) REFERENCES finance.config_versions (id);
 ALTER TABLE finance.ledger_entries ADD CONSTRAINT ledger_entries_replaces_entry_id_ledger_entries_id_fk FOREIGN KEY (replaces_entry_id) REFERENCES finance.ledger_entries (id);
 ALTER TABLE finance.ledger_entries ADD CONSTRAINT ledger_entries_settlement_line_id_settlement_lines_id_fk FOREIGN KEY (settlement_line_id) REFERENCES finance.settlement_lines (id);

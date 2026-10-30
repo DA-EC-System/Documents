@@ -4,8 +4,8 @@ Sinh từ mô hình dữ liệu ở repo Report (`assets/erd/model.json`), mô h
 
 | File | Dùng để |
 |---|---|
-| `commerio.dbml` | Dán vào dbdiagram.io: 79 bảng của 6 schema (`core`, `product`, `order`, `finance`, `channel`, `insight`), enum, khoá ngoại thật và tham chiếu logic giữa module con trong cùng module lớn (chú thích `// logic`) |
-| `commerio.sql` | Tạo nhanh 79 bảng trên một database Postgres/Supabase sạch để xem dữ liệu: enum, khoá chính, duy nhất, khoá ngoại, CHECK như migration của backend; không có RLS, quyền, seed |
+| `commerio.dbml` | Dán vào dbdiagram.io: 81 bảng của 6 schema (`core`, `product`, `order`, `finance`, `channel`, `insight`), enum, khoá ngoại thật và tham chiếu logic giữa module con trong cùng module lớn (chú thích `// logic`) |
+| `commerio.sql` | Tạo nhanh 81 bảng trên một database Postgres/Supabase sạch để xem dữ liệu: enum, khoá chính, duy nhất, khoá ngoại, CHECK như migration của backend; không có RLS, quyền, seed |
 
 Database thật của backend tạo bằng migration drizzle trong `commerio-backend`. Không chạy script SQL này lên database của backend hay database staging.
 
