@@ -1,6 +1,7 @@
 # Mô hình dữ liệu MVP vòng đời hàng hoá
 
 > Viết lại 28/10/2026 (Thành), thay bản ERD nháp 13/10/2026 (bản cũ: xem lịch sử git của file này).
+> Cập nhật 31/10/2026: khớp snapshot drizzle `0010` của backend `main` (`cff7e6d`), 81 bảng.
 > Nguồn: `24-flow-mvp-moi.md`, `25-vong-doi-ly-tuong.md`, `so-do-vong-doi/`, hợp đồng API `21` mục 14–20, báo cáo tiến độ gửi GVHD 28/10/2026, code backend nhánh `refactor/gom-6-module` (PR #97).
 > Trạng thái: **Thành duyệt 28/10/2026**, đã dựng trên nhánh backend `feature/csdl-mvp` (tách từ `refactor/gom-6-module`). Chưa có dữ liệu thật trên DB nào nên migration được xoá hết, sinh lại từ đầu; DB staging cũng xoá làm lại.
 
@@ -84,7 +85,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 
 | Bảng | | Ghi chú |
 |---|---|---|
-| `suppliers` | đổi | Thêm `active`. `archived_at` giữ |
+| `suppliers` | đổi | Thêm `active`, `note` (#108, migration `0007`). Thiết kế giữ `archived_at` nhưng code chưa có cột này |
 | `purchase_requests` | **mới**, thay `purchase_orders` | `supplier_id`, `status` (draft, pending_approval, changes_requested, rejected, approved, ordered, partially_received, received, closed_short, cancelled), `source` (manual, reorder, replacement), `source_return_id`, `expected_delivery_date`, `ordered_at/by`, `close_reason`, `status_reason`, cột người thứ hai. `CHECK status IN ('draft','cancelled') OR supplier_id IS NOT NULL` |
 | `purchase_request_lines` | **mới** | `variant_id` (null với dòng sản phẩm mới), `new_product_name`, `new_category_id`, `new_variant_attrs jsonb`, `ordered_qty > 0`, `received_qty`, `defective_qty`, `closed_short_qty`, `unit_price`, `excluded`. `CHECK variant_id IS NOT NULL OR new_product_name IS NOT NULL`; `CHECK ordered − received − defective − closed_short ≥ 0` |
 | `goods_receipts` | **mới** | `request_id`, `delivery_mode` (driver_waiting / driver_left), `box_count`, `status` (counting, matched, short, resolved, cancelled), `short_resolution` (follow_up, close_short, supplier_wrong), `follow_up_receipt_id`, `resolution_note`, `check_deadline`, `created_by`, `posted_by`. `CHECK status = 'resolved' → short_resolution IS NOT NULL` |
@@ -98,7 +99,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 
 | Bảng | | Ghi chú |
 |---|---|---|
-| `shops` | đổi | `platform` (lazada, shopee, tiktok, mock; thêm sàn phải thêm giá trị enum, `tich-hop-san/README.md`), `status` (connecting, active, needs_reauth, disconnected), `order_cutoff_at` (mốc kéo đơn), `last_order_sync_at`, `settlement_cursor`, `access_expires_at`, `refresh_expires_at`, `auth_expires_at` (hạn uỷ quyền của sàn, null khi sàn không có; commerio-backend#171), token mã hoá, `last_error`. Unique `(company_id, platform, external_shop_id)` |
+| `shops` | đổi | `platform` (lazada, shopee, tiktok, mock; thêm sàn phải thêm giá trị enum, `tich-hop-san/README.md`), `status` (connecting, active, needs_reauth, disconnected), `order_cutoff_at` (mốc kéo đơn), `last_order_sync_at`, `settlement_cursor`, `access_expires_at`, `refresh_expires_at`, `auth_expires_at` (hạn uỷ quyền của sàn, null khi sàn không có; commerio-backend#171, chưa có trong code), token mã hoá, `last_error`. Unique `(company_id, platform, external_shop_id)` |
 | `listings` | **mới**, thay `channel_listings` | Một SKU trên một gian hàng, đồng thời là bảng ghép SKU. `variant_id` (null khi `mode = 'unmanaged'`), `mode` (mapped / unmanaged), `external_product_id`, `external_sku_id` (null khi chưa đẩy), `status` (pushing, push_failed, under_review, rejected, live, hidden, platform_hold, delisted), `reject_reason`, `push_error`, `push_attempts`, `push_started_at`, `hidden_by` (platform / zero_stock), `stock_sync`, `price_sync` (synced / pending / error), `platform_stock`, `listed_price`, `manual_price`, `price_calc_id`, `delisted_by_disconnect`, `stock_sync_error`, `price_sync_error` (`{ code, message, at }` jsonb, lỗi của riêng SKU), `last_pushed_at`, `external_image_urls` (ảnh đã đưa lên sàn) (#104). Unique `(shop_id, variant_id)` khi mapped; unique `(shop_id, external_sku_id)` khi khác null. `CHECK (mode = 'mapped') = (variant_id IS NOT NULL)`. Không có dòng = `not_listed` |
 | `category_maps` | **mới** (#104) | Ghép danh mục Commerio → danh mục lá của sàn: `(company_id, platform, category_id)` unique, `external_category_id`, `attributes jsonb` (thuộc tính bắt buộc của danh mục sàn), `version`. RLS `company_isolation` |
 | `price_calculations` | **mới** | Một lần chạy bộ lọc giá cho một SKU trên một gian hàng: `fee_version_id`, `tax_version_id`, `cost`, `target_net`, `raw_price`, `rounded_price`, `net_received`, `margin_pct`, `below_floor`, `status` (pending_confirm, confirmed, pushed, superseded), `confirmed_by`. `25` §6.2: giá niêm yết lưu kèm phiên bản cấu hình |
@@ -114,7 +115,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 | Bảng | | Ghi chú |
 |---|---|---|
 | `customers`, `customer_identities` | giữ | |
-| `orders` | đổi | `status` (unpaid, processing, completed, cancelled), `outcome` (full, partial, none), `source` (marketplace, inbox, manual), `shop_id`, `external_order_id`, `payment_method`, `is_cod` (chỉ đơn sàn COD; đơn tự bán dùng `payment_method`), `paid_at`, `ship_by`, `return_window_ends_at`, `raw_marketplace_status`, cờ lưu: `needs_attention`, `attention_note`, `cancel_requested`, `cancelling`, `platform_cancelled`, `shop_disconnected`; `cancel_reason`, tiền (`subtotal`, `seller_discount`, `platform_discount`, `shipping_fee`, `total`). Cờ suy ra không lưu: `unmapped_sku`, `due_soon`, `return_requested`, `cod_mismatch`. `CHECK (status = 'completed') = (outcome IS NOT NULL)` |
+| `orders` | đổi | `status` (unpaid, processing, completed, cancelled), `outcome` (full, partial, none), `source` (marketplace, inbox, manual), `shop_id`, `external_order_id`, `payment_method`, `is_cod` (chỉ đơn sàn COD; đơn tự bán dùng `payment_method`), `paid_at`, `ship_by`, `return_window_ends_at`, `raw_marketplace_status`, cờ lưu: `needs_attention`, `attention_note`, `cancel_requested`, `cancelling`, `platform_cancelled`, `shop_disconnected`; `cancel_reason`, `invoice_number` (số hoá đơn, migration `0010`), tiền (`subtotal`, `seller_discount`, `platform_discount`, `shipping_fee`, `total`). Cờ suy ra không lưu: `unmapped_sku`, `due_soon`, `return_requested`, `cod_mismatch`. `CHECK (status = 'completed') = (outcome IS NOT NULL)` |
 | `order_lines` | đổi | `variant_id` null khi chưa ghép, `external_sku`, `external_line_id`, `quantity`, `unit_price`, `seller_discount`, `platform_discount`, `line_total`. Unique `(order_id, external_line_id)` |
 | `return_requests` | **mới** | `order_id`, `shop_id`, `external_return_id` (unique theo gian hàng), `source`, `status` (requested, rejected, refund_only, awaiting_return, received, closed), `close_result` (inspected, no_show, buyer_cancelled), `reason`, `refund_amount`, `refunded`, `resell_cost`, `inspection_id`, `needs_attention` |
 | `return_request_lines` | **mới** | `order_line_id`, `package_id`, `variant_id`, `quantity > 0`, `unit_price`, `unit_cost` |
@@ -135,9 +136,10 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 
 | Bảng | | Ghi chú |
 |---|---|---|
-| `ledger_entries` | **mới** | Sổ tiền (`25` §10.1, T1, T2). `order_id`, `package_id`, `return_request_id`, `shop_id` (đều null được), `kind` (revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, adjustment), `amount` có dấu, `is_estimate`, `replaces_entry_id`, `config_version_id`, `settlement_line_id`, `occurred_on`, `reason`. Chỉ thêm |
+| `ledger_entries` | **mới** | Sổ tiền (`25` §10.1, T1, T2). `order_id`, `package_id`, `return_request_id`, `shop_id` (đều null được), `kind` (revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, adjustment), `amount` có dấu, `is_estimate`, `replaces_entry_id`, `config_version_id`, `settlement_line_id`, `external_transaction_id` (mã giao dịch của sàn; unique `(company_id, external_transaction_id)` khi khác null, để một giao dịch chỉ ghi một lần; #117), `occurred_on`, `reason`. Chỉ thêm |
 | `order_settlements` | **mới** | Trạng thái tiền của đơn (Hình 14 báo cáo). Khoá `order_id`. `status` (none, pending, settled, mismatch, resolved), `estimated_total`, `settled_total`, `diff`, `resolved_diff_base`, `resolved_by`, `resolved_reason`, `approved_by`. `CHECK status = 'resolved' → resolved_by IS NOT NULL` |
-| `settlement_batches` | **mới** | Một lần kéo quyết toán: `shop_id`, `source` (api / file), `file_id`, `period_from/to`, `status`, `line_count`. Mốc của gian hàng chỉ tiến khi lô ghi xong |
+| `settlement_batches` | **mới** | Một lần kéo quyết toán: `shop_id`, `source` (api / file), `file_id`, `period_from/to`, `status`, `line_count`, `duplicates` (số dòng trùng đã bỏ qua), `wallet_diff` (lệch giữa số dư ví sàn và tổng dòng; #117). Mốc của gian hàng chỉ tiến khi lô ghi xong |
+| `bank_matches` | **mới** (#117) | Khớp một lần rút tiền với một dòng sao kê ngân hàng (`25` §10, epic TI): `entry_id` → `ledger_entries.id` (unique: mỗi dòng rút tiền khớp một lần), `bank_ref` (`CHECK` không rỗng), `matched_by`, `matched_at`. Tách bảng vì `ledger_entries` chỉ thêm, không UPDATE. RLS `company_isolation` (migration `0009`) |
 | `settlement_statements`, `settlement_lines` | đổi | Thêm `batch_id`. Unique `(company_id, external_transaction_id)` giữ |
 | `config_versions` | **mới** | `kind` (fee, tax_regime, tax_rules, mismatch_threshold, min_margin), `shop_id` (với `fee`), `payload jsonb` (Zod kiểm theo `kind`), `status` (draft, pending_approval, rejected, scheduled, active, expired, cancelled), `effective_from`, `effective_to`, `supersedes_id`, `is_correction`, `retroactive_from`, `dry_run_result jsonb`, cột người thứ hai. `EXCLUDE` không cho hai bản `active` chồng ngày cùng `(company_id, kind, shop_id)` |
 | `sales_invoices(_lines)`, `receipts`, `payment_vouchers`, `unmatched_receipts`, `supplier_invoices`, `doc_counters` | giữ | Chứng từ thu chi theo đề bài |
@@ -154,11 +156,11 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 |---|---|
 | core | 16 |
 | product | 20 |
-| channel | 11 |
+| channel | 12 |
 | order | 10 |
-| finance | 18 |
+| finance | 19 |
 | insight | 4 |
-| **Tổng** | **79** (cũ 71; mới 22, đổi hình 11, bỏ 14) |
+| **Tổng** | **81** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104) và `finance.bank_matches` (#117)) |
 
 ## 4. Tác động lên code backend
 
