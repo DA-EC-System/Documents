@@ -1103,17 +1103,51 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 | `second_person_required` | 409 | Bước cần người thứ hai, người làm trùng người lập (`createdBy`) |
 | `reason_required` | 422 | Bước bắt buộc lý do, `reason` trống |
 
-### 14.2 Việc cần làm
+### 14.2 Việc cần làm (commerio-backend#179; cập nhật 30/10/2026)
 
 | Method | Đường dẫn | Quyền | Vào | Ra | BE / FE |
 |---|---|---|---|---|---|
-| GET | `/tasks` | Mọi thành viên; mỗi loại việc lọc theo quyền riêng | — | `{ items: TaskItem[] }`, xếp `overdue` → `due_soon` → `normal`, rồi theo hạn | chưa có issue BE / FE#55 thẻ trên trang chủ công ty |
+| GET | `/tasks` | Mọi thành viên; mỗi loại việc lọc theo quyền riêng | — | `{ items: TaskItem[] }`, xếp `overdue` → `due_soon` → `info`, rồi theo `dueAt` tăng dần (`null` xếp cuối) | commerio-backend#179 / FE#55 thẻ trên trang chủ công ty |
 
-`TaskItem = { id, kind, group, title, detail, dueAt, severity: 'overdue' | 'due_soon' | 'normal', ref: { type, id } }`. `due_soon` khi còn ≤ 25% thời hạn. Hạn nhắc: đơn chờ xác nhận 24h, phiếu nhận đang kiểm 24h, giao thiếu chưa ghi kết quả 7 ngày, phiếu trả NCC đã gửi 14 ngày; gian hàng cần kết nối lại là `overdue` ngay.
+`TaskItem = { id, kind, group, title, detail, dueAt: string | null, severity: 'overdue' | 'due_soon' | 'info', ref: { type, id } }` (`FE/src/types/tasks.ts`).
 
-### 14.3 Tệp đính kèm
+- `id` là `<kind>:<ref.id>`, giữ nguyên giữa các lần gọi.
+- `dueAt` = mốc + thời hạn; `null` khi việc không có hạn. `severity`: `overdue` khi đã qua `dueAt`, `due_soon` khi còn ≤ 25% thời hạn, còn lại `info`.
+- Quyền là quyền có hiệu lực: quyền của phân hệ đang tắt không tính (như mục 13.2).
+- Không lưu việc, không gửi thông báo riêng: mỗi lần gọi tính lại từ dữ liệu. FE làm mới nhóm `tasks` khi nhận sự kiện SSE (mục 13.2).
+- BE: mỗi module khai nguồn nhắc của mình, `core` gom lại (core không đọc bảng module khác). Thêm loại việc là thêm dòng vào bảng dưới và thêm nguồn ở module đó, không sửa route.
 
-`POST /files/uploads` (mục 9) thêm `purpose: 'attachment'`: mọi thành viên, nhận JPG, PNG, WebP, PDF, tối đa 10 MB. `purpose: 'product_image'` giữ như cũ.
+| `kind` | `group` | Quyền | Có việc khi | Mốc | Thời hạn | `ref.type` | BE |
+|---|---|---|---|---|---|---|---|
+| `purchase_request.approve` | Mua hàng | `purchasing.request.approve` | Đề nghị nhập `pending_approval` | Lần gửi duyệt gần nhất | 24 giờ | `purchase_request` | #179 |
+| `goods_receipt.counting` | Mua hàng | `purchasing.receipt.manage` | Phiếu nhận `counting`, mọi cách giao | Lúc lập phiếu | 24 giờ | `goods_receipt` | #179 |
+| `goods_receipt.short` | Mua hàng | `purchasing.request.manage` | Phiếu nhận `short`, chưa ghi kết quả | Lúc ghi sổ | 7 ngày | `goods_receipt` | #179 |
+| `supplier_return.sent` | Mua hàng | `purchasing.return.manage` | Phiếu trả NCC `sent` | Lúc gửi | 14 ngày | `supplier_return` | #179 |
+| `stock_document.approve` | Kho | `inventory.document.approve` | Phiếu kho chờ duyệt, trừ phiếu kiểm hàng về | Lần gửi duyệt gần nhất | 24 giờ | `stock_document` | #112 |
+| `stock_document.inspection` | Kho | `inventory.receipt.create` | Phiếu kiểm hàng về chưa xong; hoặc xuất huỷ bị từ chối, chờ chọn cách xử lý hàng | Lúc lập phiếu | 24 giờ | `stock_document` | #112 |
+| `package.ship_by` | Giao vận | `fulfillment.order.process` | Kiện chưa bàn giao, có hạn chuẩn bị hàng của sàn (25 §8.5) | Lúc lập kiện | Tới `shipBy` | `package` | #106 (mock FE chưa có) |
+| `package.lost_reported` | Giao vận | `fulfillment.order.process` | Kiện báo thất lạc, chưa có người thứ hai xác nhận | Lúc báo | 24 giờ | `package` | #106 |
+| `package.needs_open` | Giao vận | `fulfillment.order.process` | Kiện cần mở hoặc cần xử lý | Lần đổi trạng thái gần nhất | 24 giờ | `package` | #106 |
+| `return.requested` | Bán hàng | `sales.return.process` | Yêu cầu trả `requested` | Lúc tạo | 2 ngày | `return_request` | #107 |
+| `return.unmatched` | Giao vận | `fulfillment.order.process` | Kiện hàng trả không khớp đang mở | Lúc nhận | 24 giờ | `return_parcel` | #107 |
+| `shop.reauth` | Gian hàng | `channel.shop.connect` | Gian hàng `needs_reauth` hoặc quyền sàn sắp hết hạn | — | `needs_reauth`: `overdue` ngay; sắp hết hạn: `due_soon`, `dueAt` là lúc hết quyền | `shop` | chưa có issue |
+
+Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); issue đó chốt lại khi làm, đổi thì sửa bảng này trước. Bỏ "đơn chờ xác nhận 24h" (`order.pending` ở mock FE, đơn COD tự lập): đơn bán tại chỗ ngoài MVP (25 §13); hạn của đơn sàn tính theo kiện ở `package.ship_by`.
+
+### 14.3 Tệp đính kèm (commerio-backend#114; cập nhật 30/10/2026)
+
+`POST /files/uploads` (mục 5.2) thêm `purpose: 'attachment'`. Kiểu và cỡ kiểm theo `purpose`; sai trả `file_type_not_allowed`, `file_too_large` (mục 5.3).
+
+| `purpose` | Ai xin vé | Kiểu | Tối đa |
+|---|---|---|---|
+| `product_image` | Như mục 5.2 | JPG, PNG, WebP | 5 MB |
+| `attachment` | Mọi thành viên | JPG, PNG, WebP, PDF | 10 MB |
+
+- MVP không nhận video (25 §13).
+- Vé `{ fileId, uploadUrl, headers }` có hạn 15 phút. `headers` gồm `Content-Type` và `Content-Length` đã ký theo `contentType`, `sizeBytes` lúc xin vé: FE gửi đúng các header này, PUT khác đi thì kho từ chối.
+- Gắn vào chứng từ: chứng từ nhận `attachmentIds: string[]` trong body thao tác của nó (vd `PUT /purchasing/goods-receipts/:id`), **thay toàn bộ** danh sách, tối đa 10 tệp. Tệp phải cùng công ty, xin vé với `purpose: 'attachment'` và đã PUT xong; sai thì 422 `validation_failed`, lỗi ghi ở ô tệp của chứng từ đó (`errors.attachments` ở phiếu nhận, `errors.attachmentIds` ở yêu cầu trả, như mock FE). Gỡ tệp khỏi chứng từ không xoá tệp.
+- Chi tiết chứng từ trả `attachments: Attachment[]`, `Attachment = { fileId, name, url, contentType }`. `url` là link ký sẵn để xem hoặc tải, hết hạn sau 15 phút: FE không lưu, cần thì tải lại chi tiết. Ảnh mở thẳng; PDF tải về dạng tệp (`Content-Disposition: attachment`).
+- Chứng từ dùng: phiếu nhận (mục 16, nối ở #114), từ chối yêu cầu trả (mục 20, #107).
 
 ### 14.4 Sàn giả lập (chỉ ở mock, BE không làm)
 
@@ -1244,7 +1278,7 @@ Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_req
 
 ### 16.5 Nhắc việc
 
-`GET /tasks` (mục 14) thêm: phiếu nhận "người giao đã đi" đang kiểm quá 24 giờ, phiếu giao thiếu chưa ghi kết quả quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả, đề nghị chờ duyệt (cho người có `request.approve`).
+`GET /tasks` (mục 14.2) có bốn loại của nhập hàng, quyền, mốc và thời hạn ở bảng mục 14.2 (commerio-backend#179): đề nghị chờ duyệt (`purchase_request.approve`), phiếu nhận đang kiểm quá 24 giờ (`goods_receipt.counting`), phiếu giao thiếu chưa ghi kết quả quá 7 ngày (`goods_receipt.short`), phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả (`supplier_return.sent`). Nhắc mọi phiếu đang kiểm, không riêng "người giao đã đi" (cập nhật 30/10/2026, theo 25 §4.1).
 
 ## 17. Trạng thái sản phẩm (FE#57, sơ đồ B1; đề xuất 27/10/2026)
 
