@@ -153,7 +153,7 @@
   <section id="gian-hang">
     <div class="head"><h2>8. Gian hàng</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="gian-hang.html">Mở sơ đồ</a></div>
     <p>"Trước khi lên sàn phải có gian hàng, tức kết nối tới một shop trên sàn. Gian hàng bắt đầu ở <code>connecting</code> trong lúc qua bước đăng nhập OAuth. Xong thì sang <code>active</code>. Lần kết nối đầu tiên, hệ thống ghép listing có sẵn, kiểm kê đầu kỳ và đặt mốc kéo đơn.</p>
-    <p>Token hết hạn thì gian hàng sang <code>needs_reauth</code>. Những việc cần đẩy lên sàn nằm trong hàng chờ, kết nối lại thì chạy tiếp. Ngắt thì sang <code>disconnected</code>: hệ thống hỏi có đặt tồn trên sàn về 0 không, mọi listing chuyển sang đã gỡ, đơn đang mở mang cờ 'Gian hàng đã ngắt'.</p>
+    <p>Token hết hạn thì gian hàng sang <code>needs_reauth</code>. Những việc cần đẩy lên sàn nằm trong hàng chờ, kết nối lại thì chạy tiếp. Ngắt thì sang <code>disconnected</code>, chỉ được ngắt khi không còn đơn chưa xong: hệ thống hỏi có đặt tồn trên sàn về 0 không, mọi listing chuyển sang đã gỡ.</p>
     <p>Kết nối lại cùng shop thì dùng lại bản ghi cũ: kéo đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá. Đơn còn chờ quyết toán của gian hàng đã ngắt thì nhập file báo cáo quyết toán thay cho API.</p>
     <p>Gian hàng cũng giữ cấu hình phí, có phiên bản và CEO duyệt, và là nơi ghi các khoản không thuộc đơn nào như phạt hay quảng cáo trừ vào số dư."</p>
   </section>

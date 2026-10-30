@@ -241,8 +241,8 @@
       <li>Ngắt kết nối:
         <ul>
           <li>Hỏi có đặt tồn trên sàn về 0 không.</li>
-          <li>Gỡ mọi listing và gắn cờ cho đơn đang mở.</li>
-          <li>Admin chuyển tay các đơn đó; khi chuyển sang đã giao, hoàn hoặc mất thì cần người thứ hai xác nhận.</li>
+          <li>Gỡ mọi listing.</li>
+          <li>Còn đơn chưa xong thì không cho ngắt; đợi đơn hoàn tất hoặc huỷ.</li>
         </ul>
       </li>
       <li>Kết nối lại cùng shop: dùng lại bản ghi cũ, kéo đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá.</li>
@@ -292,7 +292,7 @@
     <div class="head"><h3><span class="id">D2</span>Kiện</h3><span class="st none">Chưa có · 5%</span><a class="open" href="kien-full.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> Chưa có thực thể Kiện. Hiện có lô nhặt hàng (<code>pick_batches</code>, router rỗng; FE chạy trên mock) và phiếu xuất theo đơn (<code>stock_issues</code> loại <code>order</code>), tức trừ tồn theo đơn chứ không theo kiện.</p>
     <ul>
-      <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Đã giữ hàng; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện.</li>
+      <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Đã giữ hàng; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện. Kho tách được kiện chưa đóng gói để gửi phần có hàng trước.</li>
       <li>Quét đóng gói đủ món, báo sàn, in và dán vận đơn.</li>
       <li>Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): trừ tồn đúng một lần. Đảo bàn giao cần CEO duyệt.</li>
       <li>Cập nhật vận chuyển từ sàn: đã giao, thất bại, giao lại, hoàn, quét nhận hoàn, mất, tìm thấy.
