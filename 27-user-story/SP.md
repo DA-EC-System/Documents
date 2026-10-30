@@ -64,7 +64,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** thấy SKU nào còn thiếu thông tin và điền cho đủ, **để** sản phẩm sẵn sàng đẩy lên sàn.
 
-- Route: `/c/:companyId/catalog/products/:productId`. API: `GET|PUT /catalog/products/:productId`.
+- Route: `/c/:companyId/catalog/products/:productId`. API: `GET|PUT /catalog/products/:id`.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.1 lớp 1, §5.2, E15, E16.
 
@@ -100,7 +100,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** thêm màu mới hoặc bỏ một size khỏi sản phẩm đang bán, **để** danh mục hàng khớp với thực tế.
 
-- Route: `/c/:companyId/catalog/products/:productId` (`AddVariantDialog`). API: `POST /catalog/products/:productId/variants`, `DELETE /catalog/products/:productId/variants/:variantId`.
+- Route: `/c/:companyId/catalog/products/:productId` (`AddVariantDialog`). API: `POST /catalog/products/:id/variants`, `DELETE /catalog/products/:id/variants/:variantId`.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.4 "Sửa cấu trúc".
 
@@ -136,7 +136,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** lưu trữ mẫu đã bỏ hẳn, **để** danh sách gọn mà lịch sử chứng từ vẫn còn.
 
-- Route: `/c/:companyId/catalog/products/:productId`. API: `DELETE /catalog/products/:productId` (lưu trữ); khôi phục **chưa có**.
+- Route: `/c/:companyId/catalog/products/:productId`. API: `DELETE /catalog/products/:id` (lưu trữ); khôi phục **chưa có**.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.1 "Điều kiện lưu trữ", N8. Ca kiểm thử: B1-07, B1-07g, B1-08.
 

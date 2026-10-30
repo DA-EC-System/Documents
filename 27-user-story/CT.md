@@ -47,7 +47,7 @@
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
-| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`24` §6.1 bước 2) |
+| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`RegisterPage`; `24` §6.1 bước 2 là đăng nhập) |
 | 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì |
 | 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang |
 
