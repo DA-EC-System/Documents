@@ -1,6 +1,6 @@
 # Tích hợp sàn
 
-Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md), [`ebay.md`](ebay.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
+Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
 
 ## Mục tiêu
 
@@ -35,7 +35,6 @@ Cập nhật 28/10/2026.
 | Sàn | Trạng thái | File |
 |---|---|---|
 | **Lazada** | Gọi được API bằng shop thử region VN: shop, sản phẩm, danh mục, đơn, vận chuyển, trả hàng, tài chính | [`lazada.md`](lazada.md) |
-| **eBay** | Gọi được API Sandbox: tài khoản, chính sách bán, danh mục, kho, sản phẩm, đăng bán, đơn, tài chính | [`ebay.md`](ebay.md) |
 
 ## Quy ước file sàn
 
