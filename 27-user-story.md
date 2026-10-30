@@ -513,7 +513,7 @@ US-GH-09 tiêu chí 3, 4 đã gồm tính lại khi đầu vào đổi và cản
 
 Là **Admin**, tôi muốn kết nối gian hàng trên sàn với công ty bằng cách uỷ quyền trên trang của sàn, để Commerio đọc được sản phẩm, đơn và đẩy được tồn, giá mà không cần giữ mật khẩu shop.
 
-- **Màn hình:** `/channel/shops` (danh sách, khu Kết nối gian hàng), `/channel/shops/oauth-callback/:platform` (sàn trả về)
+- **Màn hình:** `/channel/shops` (danh sách, khu Kết nối gian hàng), `/channel/:platform/callback` (sàn trả về; tự chuyển tiếp sang `/c/:companyId/channel/shops/oauth-callback/:platform`)
 - **Quyền:** `channel.shop.connect`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.1, 18.4
 
@@ -2252,8 +2252,6 @@ Story ghi màn **chưa có** trên FE:
 | US-TI-11 | Soạn, chạy thử phiên bản cấu hình ([FE#79](https://github.com/DA-EC-System/FE/issues/79)) |
 | US-TI-16 | Tiền sẽ về theo ngày |
 
-Đã sửa trong lượt rà: US-GH-01 và [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4 ghi trang sàn trả về là `/channel/:platform/callback`; route thật của FE là `/channel/shops/oauth-callback/:platform`.
-
 ### 8.2 Quyền
 
 - Mọi story có dòng **Quyền**. Mọi mã quyền trong story đều có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md).
@@ -2276,9 +2274,9 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | Việc hệ thống chạy theo lịch: kéo đơn, đồng bộ tồn và giá, nhắc hạn, cảnh báo ngưỡng | GH-03 #6; GH-08 #1–5; GH-09 #3, #4; DH-01 #1–7; DH-08 #4; DH-16 #2; NH-04 #3; NH-06 #3; NH-09 #6; NH-13 #4; TK-04 #1–6; TK-08 #4; TH-08 #15 | Ca tích hợp với sàn giả lập, gọi thẳng việc nền trong test BE |
 | Gọi sàn qua adapter: uỷ quyền, token, lý do huỷ, vận đơn, tách kiện, từ chối giá | GH-01 #2–6; GH-02 #1–3; GH-03 #1, #2, #4; GH-06 #4, #8; GH-09 #5; GH-13 #2; DH-07 #2–4; DH-08 #2, #3; DH-13 #1, #4; DH-19 #1, #2 | Ca tích hợp với sàn giả lập ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2); Lazada thật kiểm tay |
 | Bật, gỡ cờ trên đơn, kiện, yêu cầu; trạng thái giữ nguyên | SP-06 #2; SP-07 #4; DH-04 #1; DH-05 #1–3; DH-10 #3, #4; DH-12 #1; DH-13 #3; DH-14 #1–4, #6; DH-15 #1, #4; DH-16 #3; TK-08 #3; TK-10 #1; TK-11 #2–4; TH-01 #1–7; TH-03 #10; TH-04 #4; TH-06 #3; TH-07 #1 | Ca API kiểm cờ và trạng thái không đổi |
-| Nhật ký gắn nhãn tự duyệt | CT-10 #2; NH-03 #9; TK-09 #6 | Ca API, như `D44-03s` |
+| Nhật ký gắn nhãn tự duyệt | CT-10 #2; NH-03 #9; TK-09 #6 | Ca API, mã chữ theo máy; chờ [commerio-backend#183](https://github.com/DA-EC-System/commerio-backend/issues/183) chốt mã |
 | Ghi sổ tiền khi trả hàng (D4.1, không có máy trạng thái) | TH-09 #1–6 | Như TI ở mục 8.5, mã `D41-nn` |
-| Story lệch sơ đồ (xem mục 8.7) | GH-12 #4; DH-10 #1, #2; NH-09 #1, #3 | Chốt lại story hoặc sơ đồ rồi mới gắn ca |
+| Máy trạng thái thiếu mũi tên (xem mục 8.7) | GH-12 #4; DH-10 #1, #2; NH-09 #1, #3 | Sửa máy theo [FE#110](https://github.com/DA-EC-System/FE/issues/110), chạy lại `kiem-thu/sinh-ca-kiem-thu.ts` rồi gắn ca |
 
 ### 8.5 Tiêu chí TI chưa có ca
 
@@ -2308,19 +2306,20 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 
 Ca bị chặn chưa được trỏ: 118 mã. Phần lớn là ca `X` (56, gọi thao tác không có mũi tên từ trạng thái đó, cùng một kết quả 409 `invalid_transition`) và ca của các mũi tên ngoài MVP ở trên (D1, D2). Story chỉ cần trỏ ca bị chặn đại diện; danh sách đầy đủ chạy theo [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md).
 
-### 8.7 Story lệch sơ đồ
+### 8.7 Máy trạng thái thiếu mũi tên
 
-| Story | Story ghi | Sơ đồ ghi |
+Ba chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md); máy trạng thái của FE (và máy cùng tên ở backend) thiếu mũi tên nên bộ sinh chưa có ca. Sửa máy theo [FE#110](https://github.com/DA-EC-System/FE/issues/110).
+
+| Story | Theo `25` | Máy hiện tại |
 |---|---|---|
-| US-GH-12 dòng 4 | Gian hàng Đã ngắt khi chưa thiết lập xong, kết nối lại thì về Đang kết nối | C1 chỉ có `disconnected` → `active` ([C1-05](kiem-thu/ca-theo-so-do.md#c1)) |
-| US-NH-09 dòng 1, 3 | Mua hàng ghi kết quả, phiếu Giao thiếu sang Đã xử lý | A2 chỉ có bước của hệ thống `auto_resolve` ([A2-04](kiem-thu/ca-theo-so-do.md#a2)) |
-| US-DH-10 dòng 1, 2 | Sàn báo Đã giao, Giao thất bại, Đang hoàn; kiện nhảy cóc theo sàn | D2 chỉ có các mũi tên này cho người bấm với đơn tạo tay (ghi chú US-DH-10) |
+| US-GH-12 dòng 4 | `disconnected` hoặc `needs_reauth` → `connecting` → `active` (mục 6.1, Định danh) | `shopMachine` cho thẳng sang `active` ([C1-05](kiem-thu/ca-theo-so-do.md#c1)) |
+| US-NH-09 dòng 1, 3 | Mua hàng hoặc CEO chuyển `short` → `resolved`, chọn kết quả kèm ghi chú | `goodsReceiptMachine` chỉ có bước hệ thống `auto_resolve` ([A2-04](kiem-thu/ca-theo-so-do.md#a2)) |
+| US-DH-10 dòng 1, 2 | Sàn báo đã giao, giao thất bại, đang hoàn; kiện nhảy cóc theo sàn (mục 8.3, 8.4) | `packageMachine` chỉ có các mũi tên này cho người bấm với đơn tạo tay |
 
 ### 8.8 Để sau
 
 Các điểm dưới đây chưa đủ căn cứ để sửa trong lượt rà này. Nhóm xem lại khi làm tới phần tương ứng.
 
 - 5 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.view`, `channel.shop.update`, `identity.role.view`, `report.dashboard.view`, `finance.reversal.create`.
-- Ba điểm lệch ở mục 8.7.
 - Gắn [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2), [C1-02](kiem-thu/ca-theo-so-do.md#c1) vào story ở mục 8.6, và thêm tiêu chí huỷ phiên bản cấu hình cho TI.
 - Đưa các luật ở mục 8.4 (dòng "Tạo, sửa dữ liệu…") vào `guard` của máy để bộ sinh tự tạo ca, ví dụ `shop_has_open_orders` khi ngắt gian hàng (US-GH-13 dòng 4, US-DH-18 dòng 1).
