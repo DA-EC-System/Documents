@@ -659,7 +659,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 ### 8.1 Kéo đơn, ghép SKU và lập kiện
 
 **Kéo đơn:**
-- Nguồn: webhook, kèm **kéo định kỳ** mỗi 5 phút để bù webhook bị mất.
+- Nguồn: **kéo định kỳ** mỗi 5 phút. Không dùng push: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026).
 - Kéo theo khoảng "cập nhật sau mốc cuối", chồng lấn vài phút. Lật trang theo con trỏ của sàn hoặc theo mốc cập nhật của đơn cuối trang, **không theo offset**: danh sách đổi trong lúc lật thì offset làm sót đơn (commerio-backend#168).
 - Khoá duy nhất của đơn: (gian hàng, mã đơn sàn). Kéo lại thì chỉ cập nhật đơn đã có.
 - Kéo kèm **danh sách kiện của sàn**: mã kiện, các món trong kiện, mã vận đơn, trạng thái.
@@ -888,7 +888,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
    - Trả **sau** khi khách nhận: luồng yêu cầu trả (9).
    - Bảng ánh xạ phải phân biệt hai luồng này, vì có sàn gọi chung là "return".
 7. **Danh sách kiện của sàn đổi:** xử lý theo "sàn chia lại kiện" (8.1).
-8. **Bảng ánh xạ trạng thái** là cấu hình theo từng sàn, tách riêng cho đơn và cho kiện; đối chiếu `Documents/12` khi làm.
+8. **Bảng ánh xạ trạng thái** là cấu hình theo từng sàn, tách riêng cho đơn và cho kiện; đối chiếu tài liệu từng sàn ở `tich-hop-san/` khi làm.
    - Trạng thái kiện lấy từ **trạng thái vận chuyển theo kiện** của sàn (Shopee: `logistics_status` theo mã kiện; TikTok: trạng thái package), không suy từ trạng thái đơn.
    - Trạng thái đơn của sàn chỉ dùng cho phần của khách: thanh toán, huỷ, hoàn tất.
 

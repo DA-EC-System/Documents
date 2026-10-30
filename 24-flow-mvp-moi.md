@@ -173,7 +173,6 @@ Code hiện có 4 vai trò có sẵn trong công ty: **CEO, Admin, Sale, Nhân v
    - bật hoặc tắt phân hệ (`/admin/modules`);
    - mời nhân viên, gán vai trò (`/admin/staff`, `/admin/roles`);
    - kết nối gian hàng sàn (`/channel/shops`, OAuth);
-   - cổng thanh toán;
    - danh mục và thuộc tính sản phẩm (`/catalog/setup`).
 5. CEO là vai trò duy nhất có `purchasing.order.approve` (duyệt nhập) và `platform.module.manage` (bật/tắt phân hệ). Không ai đổi vai trò hoặc khoá được CEO.
 
@@ -200,7 +199,7 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 | Chỗ | Hiện trạng |
 |---|---|
 | Mời nhân viên | FE gọi `POST /identity/staff` (mời kèm mật khẩu tạm), nhưng **BE chưa có route này**. BE mới có xem danh sách, đổi vai trò, khoá, mở khoá |
-| Spec mời mới | `BE/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` đang **chờ duyệt**: link mời 72 giờ, OTP email, Admin duyệt mới tạo tài khoản, 2FA (cắt được) |
+| Spec mời mới | `BE/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` đang **chờ duyệt**: link mời 72 giờ, OTP email, Admin duyệt mới tạo tài khoản; 2FA ngoài MVP |
 | Quản trị nền tảng | FE gọi `/platform/companies`, `/platform/modules`, nhưng **router `platform` ở BE còn rỗng**. Chưa có cách tạo tài khoản quản trị nền tảng ngoài sửa DB |
 | Thiết lập lần đầu | Chưa có checklist sau đăng ký. CEO tự mò từng trang |
 | Tên gọi | "Admin" vừa là vai trò trong công ty, vừa dễ nhầm với quản trị nền tảng. Nên đổi một bên, ví dụ "Quản lý" và "Quản trị hệ thống" |
