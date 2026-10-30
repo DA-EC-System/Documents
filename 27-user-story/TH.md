@@ -99,8 +99,8 @@ Hiện trạng chung:
 | 4 | Yêu cầu `requested` | Hoàn tiền, khách giữ hàng | `refund_only`, kết thúc; không đổi tồn; ghi hoàn tiền khách (US-TH-09) (D3-03, E69) |
 | 5 | Kho, Mua hàng | Gọi chấp nhận, từ chối, hoàn tiền | 403 `forbidden` (D3-01q…D3-03q) |
 | 6 | Hai người xử lý cùng lúc | Người sau gửi | 409 `version_conflict` kèm bản mới nhất |
-| 7 | Yêu cầu `requested` | Gọi `receive`, `no_show`, `close` | 409 `invalid_transition` (D3-X01) |
-| 8 | Yêu cầu `awaiting_return` | Gọi chấp nhận, từ chối, hoàn tiền | 409 `invalid_transition` (D3-X02) |
+| 7 | Yêu cầu `requested` | Gọi `receive`, `no_show`, `close`, `platform_reopen`, `platform_refund` | 409 `invalid_transition` (D3-X01) |
+| 8 | Yêu cầu `awaiting_return` | Gọi chấp nhận, từ chối, hoàn tiền, `platform_*`, `close` | 409 `invalid_transition` (D3-X02) |
 | 9 | Yêu cầu `refund_only` hoặc `closed` | Gọi mọi thao tác | 409 `invalid_transition` (D3-X04, D3-X06) |
 | 10 | Yêu cầu `rejected` hoặc `refund_only` | Xét hoàn tất đơn | Không tính là yêu cầu đang mở |
 
@@ -119,7 +119,7 @@ Hiện trạng chung:
 | 3 | Yêu cầu tạo tay `rejected` | Gọi hai thao tác trên | 409 `not_marketplace` (D3-04g, D3-05g) |
 | 4 | Đơn đã `completed` | Sàn mở lại | Đơn giữ `completed`, chỉ bật cờ |
 | 5 | Kho, Mua hàng | Gọi | 403 `forbidden` (D3-04q, D3-05q) |
-| 6 | Yêu cầu `rejected` | Gọi chấp nhận, từ chối, hoàn tiền, `no-show` | 409 `invalid_transition` (D3-X03) |
+| 6 | Yêu cầu `rejected` | Gọi chấp nhận, từ chối, hoàn tiền, `receive`, `no-show`, `close`, `buyer_cancel` | 409 `invalid_transition` (D3-X03) |
 
 ### US-TH-05 Đóng yêu cầu khi khách không gửi hoặc rút
 
