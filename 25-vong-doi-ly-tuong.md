@@ -1180,7 +1180,8 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | Lập phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý | Nhân viên kho |
 | Hoàn thiện sản phẩm, soạn cấu hình phí | Admin |
 | Đẩy lên sàn, duyệt giá mới, tạm ngừng, ngừng nhập, lưu trữ | Admin |
-| Ghép SKU, xử lý cờ Cần xử lý, huỷ đơn phía shop, trả lời yêu cầu huỷ | Admin, Sale |
+| Ghép SKU | Admin |
+| Xử lý cờ Cần xử lý, huỷ đơn phía shop, trả lời yêu cầu huỷ | Admin, Sale |
 | Tự giao, báo kết quả tự giao | Sale hoặc Nhân viên kho |
 | Xác nhận đã nhận tiền COD tự giao | Người khác người giao: kho hoặc CEO |
 | Kết nối, ngắt gian hàng | CEO, Admin |
