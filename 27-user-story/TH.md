@@ -7,14 +7,15 @@
 Phạm vi: khách trả **sau khi đã nhận hàng**. Sàn quyết định phần lớn; app ghi nhận, xử lý phần hàng về kho và phần tiền.
 
 Giáp ranh với epic khác:
-- Khách huỷ đơn trước khi giao (cờ `cancel_requested`, `21` §19.3), kiện giao thất bại rồi hoàn về (`returning → returned`): **DH**.
+- Khách huỷ đơn trước khi giao (cờ `cancel_requested`, `21` §19.3), kiện giao thất bại rồi hoàn về (`returning → returned`, sự kiện `fulfillment.package_returned`): **DH**.
 - Phiếu trả NCC, phiếu xuất huỷ sinh ra từ phiếu kiểm hàng về: **NH**, **TK**.
 - Khớp quyết toán thật của sàn: **TI**.
 
 Hiện trạng chung:
-- FE có đủ màn: danh sách, chi tiết, quét nhận, kiện không khớp, phiếu kiểm hàng về (đang chạy trên mock).
-- BE mới có bảng `sales.return_requests` và cờ `return_requested` trên đơn; **chưa có route `/returns`**, chưa có route phiếu kho.
-- Phân hệ tiền đã có hàm ghi sổ cho `sales.return_refunded`, `inventory.return_inspected`, `fulfillment.package_returned`, nhưng **chưa module nào phát các sự kiện này**.
+- FE có đủ màn: danh sách, chi tiết, quét nhận, kiện không khớp, phiếu kiểm hàng về. Tất cả chạy trên mock; mock phiếu kiểm hàng về chưa theo bảng biến động `25` §7.3 (lúc nhận chưa cộng chờ xử lý, lúc ghi sổ mới cộng phần hỏng và trả NCC vào chờ xử lý).
+- BE mới có bảng `sales.return_requests`, `sales.return_request_lines`, loại phiếu `return_inspection` trong `inventory.stock_document_kind`, và cờ `return_requested` trên đơn. **Chưa có route `/returns`, chưa có route phiếu kho.**
+- Cờ `return_requested` của BE đang coi yêu cầu `refund_only` là còn mở (`order-views.ts`, chỉ loại `rejected`, `closed`); theo `21` §20 yêu cầu mở chỉ gồm `requested`, `awaiting_return`, `received`.
+- Phân hệ tiền đã có hàm ghi sổ cho `sales.return_refunded`, `inventory.return_inspected`, nhưng **chưa module nào phát các sự kiện này**.
 
 ## Vai trò
 
@@ -29,18 +30,22 @@ Hiện trạng chung:
 
 | Mã | Story | Vai trò | Route FE | Hiện trạng |
 |---|---|---|---|---|
-| US-TH-01 | Nhận yêu cầu trả từ sàn | Hệ thống, Sale | `/c/:companyId/sales/returns` | BE chưa có |
-| US-TH-02 | Lập yêu cầu trả cho đơn tạo tay | Sale | `/c/:companyId/sales/orders/:orderId` | FE có; BE chưa có |
-| US-TH-03 | Chấp nhận, từ chối, hoàn tiền không trả hàng | Sale | `/c/:companyId/sales/returns/:returnId` | FE có; BE chưa có |
-| US-TH-04 | Ghi nhận sàn phân xử cho khách | Sale | `/c/:companyId/sales/returns/:returnId` | FE có; BE chưa có |
-| US-TH-05 | Đóng yêu cầu khi khách không gửi hoặc rút | Sale, Hệ thống | `/c/:companyId/sales/returns/:returnId` | FE có; BE chưa có |
-| US-TH-06 | Quét nhận hàng trả | Kho | `/c/:companyId/sales/returns` | FE có; BE chưa có |
-| US-TH-07 | Xử lý kiện trả không khớp yêu cầu | Kho | `/c/:companyId/sales/returns?tab=unmatched` | FE có; BE chưa có |
-| US-TH-08 | Kiểm hàng về và chia hướng xử lý | Kho, CEO | `/c/:companyId/inventory/documents/:docId` | FE có; BE chưa có route phiếu kho |
-| US-TH-09 | Tiền của đơn khi có trả hàng | CEO, Admin | `/c/:companyId/sales/orders/:orderId` | Hàm ghi sổ có; chưa có nguồn phát sự kiện |
+| US-TH-01 | Nhận yêu cầu trả từ sàn | Hệ thống, Sale | `/c/:companyId/sales/returns` | FE có (mock); BE chưa có |
+| US-TH-02 | Lập yêu cầu trả cho đơn tạo tay | Sale | `/c/:companyId/sales/orders/:orderId` | FE có (mock); BE chưa có |
+| US-TH-03 | Chấp nhận, từ chối, hoàn tiền không trả hàng | Sale | `/c/:companyId/sales/returns/:returnId` | FE có (mock); BE chưa có |
+| US-TH-04 | Ghi nhận sàn phân xử cho khách | Sale | `/c/:companyId/sales/returns/:returnId` | FE có (mock); BE chưa có |
+| US-TH-05 | Đóng yêu cầu khi khách không gửi hoặc rút | Sale, Hệ thống | `/c/:companyId/sales/returns/:returnId` | FE có (mock); BE chưa có |
+| US-TH-06 | Quét nhận hàng trả | Kho | `/c/:companyId/sales/returns` | FE có (mock); BE chưa có |
+| US-TH-07 | Xử lý kiện trả không khớp yêu cầu | Kho | `/c/:companyId/sales/returns?tab=unmatched` | FE có (mock); BE chưa có |
+| US-TH-08 | Kiểm hàng về và chia hướng xử lý | Kho, CEO | `/c/:companyId/inventory/documents/:docId` | FE có (mock); BE chưa có route phiếu kho |
+| US-TH-09 | Tiền của đơn khi có trả hàng | CEO | `/c/:companyId/sales/orders/:orderId` | Hàm ghi sổ có; chưa có nguồn phát sự kiện |
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
-- Gửi quyết định lên API sàn thật: lý do từ chối theo danh mục của sàn, ảnh bắt buộc, lịch sử trạng thái sàn (`21` §20.1, còn là đề xuất 28/10/2026).
+- Làm việc với API sàn thật (`21` §20.1, còn là đề xuất 28/10/2026): từ chối yêu cầu sàn theo danh mục lý do và ảnh bắt buộc (`PlatformRejectDialog`), lịch sử trạng thái sàn, báo sàn đã nhận hàng khi quét khớp (`confirmDelivery`).
+- Khách gửi trả thành nhiều kiện: `25` §9 cho kiện sau quét thêm vào phiếu nháp, nhưng `21` §20 trả 409 `return_not_awaiting` khi yêu cầu đã `received`.
+- Lập phiếu kiểm hàng về thủ công cho kiện lạ đã bỏ qua (`25` §9): FE chỉ cho lập tay kiểm kê, xuất huỷ, chuyển chờ xử lý; hợp đồng chưa có API.
+- Dòng phiếu kiểm hàng về chưa ghép SKU: phần bán lại chỉ ghi sổ được sau khi ghép (`25` §7.3).
+- Phí khi hoàn, trả (phí không được hoàn, ship chiều về) lúc yêu cầu trả đóng (`25` §10.1); `21` §20 để phí trả hàng ở sổ tiền (§21).
 - Khiếu nại ĐVVC hoặc sàn khi hàng về thiếu, sai: story chỉ bật cờ, chưa có luồng khiếu nại.
 
 ---
@@ -56,11 +61,11 @@ Hiện trạng chung:
 | # | Cho | Khi | Thì |
 |---|---|---|---|
 | 1 | Đơn sàn có kiện `delivered` | Sàn báo yêu cầu trả 1 trong 2 áo | Yêu cầu `requested` gắn dòng áo, số lượng 1, kiện chứa nó; đơn bật cờ "Có yêu cầu trả"; sinh việc hạn 2 ngày |
-| 2 | Kiện còn `in_transit` | Sàn báo yêu cầu trả | Vẫn nhận; kiện nhảy sang `delivered`, bật cờ Cần xử lý |
+| 2 | Kiện còn `in_transit`, `self_delivering` hoặc `delivery_failed` | Sàn báo yêu cầu trả | Vẫn nhận; kiện nhảy sang `delivered`, bật cờ Cần xử lý |
 | 3 | Kiện đang `returning` hoặc `lost` | Sàn báo yêu cầu trả | Kiện giữ nguyên; yêu cầu và đơn bật cờ Cần xử lý |
 | 4 | Kiện đã `returned` | Sàn báo yêu cầu trả | Kiện giữ nguyên; yêu cầu bật cờ Cần xử lý; **không** sinh phiếu kiểm hàng về lần nữa |
 | 5 | Đơn `processing` có yêu cầu đang mở | Mọi kiện đã dừng | Đơn chưa `completed` |
-| 6 | Đơn đã `completed` | Yêu cầu tới muộn (E65) | Gắn vào đơn, đơn giữ `completed`, chỉ bật cờ |
+| 6 | Đơn đã `completed` | Yêu cầu tới muộn (E65) | Gắn vào đơn, chỉ cho phần trong kiện đã giao; đơn giữ `completed`, chỉ bật cờ |
 | 7 | Mua hàng | Mở `/sales/returns` | Không thấy menu; API 403 |
 
 ### US-TH-02 Lập yêu cầu trả cho đơn tạo tay
@@ -84,7 +89,7 @@ Hiện trạng chung:
 
 - Route: `/c/:companyId/sales/returns/:returnId` (`ReturnDetailPage`). API: `POST /returns/:id/accept`, `/reject`, `/refund-only` (kèm `version`).
 - Quyền: `sales.return.process`.
-- Căn cứ: `25` §9, E69. Ca kiểm thử: D3-01…D3-03, D3-01q…D3-03q, D3-02r, D3-X01.
+- Căn cứ: `25` §9, E69. Ca kiểm thử: D3-01…D3-03, D3-01q…D3-03q, D3-02r, D3-X01, D3-X02, D3-X04, D3-X06.
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
@@ -95,13 +100,15 @@ Hiện trạng chung:
 | 5 | Kho, Mua hàng | Gọi chấp nhận, từ chối, hoàn tiền | 403 `forbidden` (D3-01q…D3-03q) |
 | 6 | Hai người xử lý cùng lúc | Người sau gửi | 409 `version_conflict` kèm bản mới nhất |
 | 7 | Yêu cầu `requested` | Gọi `receive`, `no_show`, `close` | 409 `invalid_transition` (D3-X01) |
-| 8 | Yêu cầu `rejected` | Xét hoàn tất đơn | Không tính là yêu cầu đang mở |
+| 8 | Yêu cầu `awaiting_return` | Gọi chấp nhận, từ chối, hoàn tiền | 409 `invalid_transition` (D3-X02) |
+| 9 | Yêu cầu `refund_only` hoặc `closed` | Gọi mọi thao tác | 409 `invalid_transition` (D3-X04, D3-X06) |
+| 10 | Yêu cầu `rejected` hoặc `refund_only` | Xét hoàn tất đơn | Không tính là yêu cầu đang mở |
 
 ### US-TH-04 Ghi nhận sàn phân xử cho khách
 
 **Là** Sale, **tôi muốn** ghi lại khi sàn xử cho khách sau khi shop đã từ chối, **để** trạng thái trong app khớp với sàn.
 
-- Route: `/c/:companyId/sales/returns/:returnId` (`PlatformRejectDialog`). API: `POST /returns/:id/platform-reopen`, `/platform-refund`.
+- Route: `/c/:companyId/sales/returns/:returnId` (`ReturnDetailPage`, nút sàn xử trả hàng và sàn xử hoàn tiền). API: `POST /returns/:id/platform-reopen`, `/platform-refund`.
 - Quyền: `sales.return.process`.
 - Căn cứ: `25` §9, E66. Ca kiểm thử: D3-04, D3-05, D3-04q, D3-05q, D3-04g, D3-05g, D3-X03.
 
@@ -112,6 +119,7 @@ Hiện trạng chung:
 | 3 | Yêu cầu tạo tay `rejected` | Gọi hai thao tác trên | 409 `not_marketplace` (D3-04g, D3-05g) |
 | 4 | Đơn đã `completed` | Sàn mở lại | Đơn giữ `completed`, chỉ bật cờ |
 | 5 | Kho, Mua hàng | Gọi | 403 `forbidden` (D3-04q, D3-05q) |
+| 6 | Yêu cầu `rejected` | Gọi chấp nhận, từ chối, hoàn tiền, `no-show` | 409 `invalid_transition` (D3-X03) |
 
 ### US-TH-05 Đóng yêu cầu khi khách không gửi hoặc rút
 
@@ -125,7 +133,7 @@ Hiện trạng chung:
 |---|---|---|---|
 | 1 | Yêu cầu `awaiting_return` | Ghi "khách không gửi hàng", có lý do | `closed`, `closeResult = no_show`; không đổi tồn, không hoàn tiền (D3-07) |
 | 2 | Không ghi lý do | Gửi | 422 `reason_required` (D3-07r) |
-| 3 | Yêu cầu `requested` hoặc `awaiting_return` | Sàn báo khách rút | `closed`, `closeResult = buyer_cancelled` (D3-09, D3-10) |
+| 3 | Yêu cầu `requested` hoặc `awaiting_return` | Sàn báo khách rút hoặc sàn tự đóng | `closed`, `closeResult = buyer_cancelled` (D3-09, D3-10) |
 | 4 | Người dùng | Gọi `buyer_cancel` | 409 `invalid_transition` (D3-09x, D3-10x) |
 | 5 | Kho, Mua hàng | Gọi `no-show` | 403 `forbidden` (D3-07q) |
 
@@ -135,16 +143,14 @@ Hiện trạng chung:
 
 - Route: `/c/:companyId/sales/returns` (`ReceiveReturnDialog`). API: `POST /returns/receive` (`{ code }`: mã yêu cầu, mã vận đơn chiều về hoặc mã đơn).
 - Quyền: `fulfillment.order.process`.
-- Căn cứ: `25` §7.3, §9 "Khách gửi trả thành nhiều kiện". Ca kiểm thử: D3-06, D3-06q, D3-X02.
+- Căn cứ: `25` §7.3, §9. Ca kiểm thử: D3-06, D3-06q.
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
 | 1 | Yêu cầu `awaiting_return` | Quét mã vận đơn chiều về | `received`; sinh phiếu kiểm hàng về nháp; chờ xử lý tăng theo số quét (D3-06) |
-| 2 | Yêu cầu từ sàn | Quét khớp | BE báo sàn đã nhận hàng |
-| 3 | Yêu cầu chưa ở `awaiting_return` | Quét khớp | 409 `return_not_awaiting` |
-| 4 | Mã không khớp yêu cầu nào | Quét | Kiện vào chờ xử lý, thành kiện không khớp (US-TH-07) |
-| 5 | Khách gửi thành hai kiện, phiếu kiểm còn nháp | Quét kiện thứ hai | Quét thêm vào phiếu đang nháp |
-| 6 | Admin, Sale, Mua hàng | Gọi nhận | 403 `forbidden` (D3-06q) |
+| 2 | Yêu cầu chưa ở `awaiting_return` | Quét khớp | 409 `return_not_awaiting` |
+| 3 | Mã không khớp yêu cầu nào | Quét | Kiện vào chờ xử lý, thành kiện không khớp (US-TH-07) |
+| 4 | Admin, Sale, Mua hàng | Gọi nhận | 403 `forbidden` (D3-06q) |
 
 ### US-TH-07 Xử lý kiện trả không khớp yêu cầu
 
@@ -157,9 +163,11 @@ Hiện trạng chung:
 | # | Cho | Khi | Thì |
 |---|---|---|---|
 | 1 | Kiện quét không khớp | Lưu | Vào chờ xử lý, cờ Cần xử lý, sinh việc hạn 24 giờ |
-| 2 | Sàn mở yêu cầu cho kiện này sau đó | Gắn kiện vào yêu cầu | Yêu cầu sang `received` **không quét lại, không cộng chờ xử lý lần nữa** |
-| 3 | Kiện đã gắn hoặc đã bỏ qua | Gắn lại | 409 `parcel_resolved` |
-| 4 | Kiện không thuộc đơn nào | Bỏ qua, có lý do | Kiện `dismissed`; lập phiếu kiểm hàng về thủ công để xử lý hàng |
+| 2 | Yêu cầu sàn mở sau cho kiện này đã ở `awaiting_return` | Gắn kiện vào yêu cầu | Yêu cầu sang `received` **không quét lại, không cộng chờ xử lý lần nữa** |
+| 3 | Yêu cầu chưa ở `awaiting_return` | Gắn | 409 `return_not_awaiting` |
+| 4 | Kiện đã gắn hoặc đã bỏ qua | Gắn lại | 409 `parcel_resolved` |
+| 5 | Kiện không thuộc yêu cầu nào | Bỏ qua, có lý do | Kiện `dismissed` |
+| 6 | Bỏ qua không ghi lý do | Gửi | 422 |
 
 ### US-TH-08 Kiểm hàng về và chia hướng xử lý
 
@@ -167,36 +175,39 @@ Hiện trạng chung:
 
 - Route: `/c/:companyId/inventory/documents/:docId` (`StockDocPage`, loại `return_inspection`). API: **BE chưa có route phiếu kho**.
 - Quyền: `inventory.receipt.create`.
-- Căn cứ: `25` §7.3 "Phiếu kiểm hàng về", E62, E68. Ca kiểm thử: B3b-01…B3b-04, B3b-01q…B3b-04q, B3b-01g, B3b-02g, B3b-03p, B3b-04p, B3b-04r, B3b-X01…X03; D3-08, D3-08x.
+- Căn cứ: `25` §7.3 "Phiếu kiểm hàng về", E62, E68. Ca kiểm thử: B3b-01…B3b-04, B3b-01q…B3b-04q, B3b-01g, B3b-02g, B3b-03p, B3b-04p, B3b-04r, B3b-X01…X03; D3-08, D3-08x, D3-X05.
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
-| 1 | Phiếu nháp, dòng quét 2 | Chia bán lại 1, hỏng 1, không thiếu | Ghi sổ được: bán lại → tồn thực +1, chờ xử lý −1; hỏng → sinh phiếu xuất huỷ (B3b-01) |
-| 2 | Hàng lỗi sản xuất | Chia trả NCC | Sinh phiếu trả NCC (E68) |
+| 1 | Phiếu nháp, dòng quét 2 | Chia bán lại 1, hỏng 1, không thiếu, ghi sổ | Bán lại → tồn thực +1, chờ xử lý −1; hỏng → sinh phiếu xuất huỷ (B3b-01) |
+| 2 | Hàng lỗi sản xuất | Chia trả NCC rồi ghi sổ | Sinh phiếu trả NCC nháp (E68) |
 | 3 | Dự kiến 2, quét 1 | Ghi sổ | 409 `shortage_needs_review`; phải gửi duyệt (B3b-01g) |
 | 4 | Có phần thiếu | Gửi duyệt | `pending`; bật cờ khiếu nại (B3b-02, E62) |
-| 5 | Phiếu `pending` | Chính người lập duyệt | 409 `second_person_required` (B3b-03p) |
-| 6 | Phiếu `pending` | Người thứ hai (CEO hoặc Kho khác) duyệt | Ghi sổ (B3b-03) |
-| 7 | Phiếu `pending` | Yêu cầu kiểm lại không lý do | 422 `reason_required` (B3b-04r) |
-| 8 | Quét được SKU khác SKU dự kiến | Ghi | Ghi vào dòng SKU thực nhận; dòng dự kiến tính là thiếu; không rõ SKU thì vào hỏng |
-| 9 | Phiếu của yêu cầu trả ghi sổ | | Yêu cầu `received → closed`, `closeResult = inspected` (D3-08) |
-| 10 | Người dùng | Gọi `close` trên yêu cầu | 409 `invalid_transition` (D3-08x) |
-| 11 | Admin, Sale, Mua hàng | Ghi sổ, gửi duyệt | 403 `forbidden` |
-| 12 | Hàng ở chờ xử lý quá 7 ngày chưa có phiếu xử lý | | Nhắc Kho |
+| 5 | Không có phần thiếu | Gửi duyệt | 409 `no_shortage` (B3b-02g) |
+| 6 | Phiếu `pending` | Chính người lập duyệt hoặc yêu cầu kiểm lại | 409 `second_person_required` (B3b-03p, B3b-04p) |
+| 7 | Phiếu `pending` | Người thứ hai (CEO hoặc Kho khác) duyệt | Ghi sổ (B3b-03) |
+| 8 | Phiếu `pending` | Người thứ hai yêu cầu kiểm lại, có lý do | Về `draft` (B3b-04) |
+| 9 | Phiếu `pending` | Yêu cầu kiểm lại không lý do | 422 `reason_required` (B3b-04r) |
+| 10 | Quét được SKU khác SKU dự kiến | Ghi | Ghi vào dòng SKU thực nhận; dòng dự kiến tính là thiếu; không rõ SKU thì vào hỏng |
+| 11 | Phiếu của yêu cầu trả ghi sổ | | Yêu cầu `received → closed`, `closeResult = inspected` (D3-08) |
+| 12 | Yêu cầu `received` | Người dùng gọi `close` hoặc thao tác khác | 409 `invalid_transition` (D3-08x, D3-X05) |
+| 13 | Admin, Sale, Mua hàng | Ghi sổ, gửi duyệt, duyệt, yêu cầu kiểm lại | 403 `forbidden` (B3b-01q…B3b-04q) |
+| 14 | Thao tác sai trạng thái (`approve`/`reject` khi nháp, `post`/`submit` khi chờ duyệt, mọi thao tác khi đã ghi sổ) | Gọi | 409 `invalid_transition` (B3b-X01…X03) |
+| 15 | Hàng ở chờ xử lý quá 7 ngày chưa có phiếu xử lý | | Nhắc Kho |
 
 ### US-TH-09 Tiền của đơn khi có trả hàng
 
 **Là** CEO, **tôi muốn** lãi của đơn tự tính lại khi có hoàn tiền hay hàng trả, **để** thấy đúng đơn đó lời hay lỗ.
 
 - Route: `/c/:companyId/sales/orders/:orderId` (thẻ tiền của đơn), báo cáo lãi (TI).
-- Quyền: xem tiền theo quyền tài chính (TI); giá vốn chỉ CEO (`inventory.cost.view`).
-- Căn cứ: `25` §10.1 "Đơn huỷ, hoàn, trả", §10.2; `21` §20 dòng "Tiền".
-- Hiện trạng: `finance/service/ledger.ts` có `recordReturnRefunded`, `recordReturnInspected`, `recordPackageReturned`; chưa module nào phát sự kiện tương ứng.
+- Quyền: xem tiền khi có ít nhất một quyền `finance.config.*`, `finance.settlement.*` hoặc `finance.invoice.view` (`21` §21.0); giá vốn chỉ CEO (`inventory.cost.view`).
+- Căn cứ: `25` §10.1 "Đơn huỷ, hoàn, trả", §10.2; `21` §20 dòng "Tiền" (thời điểm ghi hoàn tiền theo `21`).
+- Hiện trạng: `finance/service/ledger.ts` có `recordReturnRefunded`, `recordReturnInspected`; chưa module nào phát sự kiện tương ứng. FE `OrderProfitCard` kiểm quyền `finance.ledger.view`, quyền này chưa có trong danh mục (`26` Q3).
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
 | 1 | Yêu cầu trả 1 áo giá 200.000 | Sang `refund_only`, hoặc đóng sau kiểm hàng về | Ghi dòng "hoàn tiền khách" −200.000, nhãn Ước tính |
-| 2 | Kiểm hàng về: bán lại 1 | Ghi sổ | Giá vốn của đơn giảm phần bán lại được (`min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu`) |
+| 2 | Kiểm hàng về: bán lại 1 | Ghi sổ | Giá vốn của đơn giảm `min(bán lại, số trả) × giá vốn trên dòng kiện đã giao` (dòng đơn ở nhiều kiện thì bình quân gia quyền) |
 | 3 | Kiểm hàng về: hỏng 1 | Ghi sổ | Giá vốn của phần hỏng vẫn tính vào đơn |
 | 4 | Yêu cầu đóng do khách không gửi hoặc rút | | Không ghi hoàn tiền |
 | 5 | Dòng tiền đã ghi | Có sai | Không sửa dòng cũ; ghi dòng điều chỉnh (T1) |
