@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | US-CT-01 | Đăng ký công ty | CEO | `/register` | Có |
 | US-CT-02 | Đăng nhập và chọn công ty | Mọi người | `/login`, `/select-company` | Có |
-| US-CT-03 | Biết việc cần làm khi vào công ty | Mọi người | `/c/:companyId` | Một phần: có Việc cần làm, chưa có checklist thiết lập lần đầu |
+| US-CT-03 | Biết việc cần làm khi vào công ty | Mọi người | `/c/:companyId` | Có |
 | US-CT-04 | Bật, tắt phân hệ | CEO | `/c/:companyId/admin/modules` | Có |
 | US-CT-05 | Tạo link mời nhân viên | CEO, Admin | `/c/:companyId/admin/staff` | **Lệch**: BE có `POST /invitations`; FE còn gọi `POST /identity/staff` (mời kèm mật khẩu tạm), BE không có route này |
 | US-CT-06 | Tham gia công ty qua link mời | Người được mời | `/tham-gia#<token>` | BE có `/join/*`; **FE chưa có trang** |
@@ -29,7 +29,10 @@
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | `/c/:companyId/admin/roles` | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | `/c/:companyId/admin/audit-logs` | Có |
 | US-CT-11 | Quản trị nền tảng xem và khoá công ty | Quản trị nền tảng | `/platform/*` | Có |
-| US-CT-12 | Xác thực hai lớp | Mọi người | | **Chờ chốt** MVP hay sau (spec #7 ghi "cắt được"); BE mới có token mục đích `mfa`, chưa có TOTP |
+
+Để sau, nhóm xét lại khi implement (chưa viết story):
+- Checklist thiết lập lần đầu ở trang chủ công ty (`24` §6.5).
+- Xác thực hai lớp: spec #7 ghi "cắt được"; BE mới có token mục đích `mfa`, chưa có TOTP.
 
 ---
 
@@ -64,17 +67,14 @@
 
 ### US-CT-03 Biết việc cần làm khi vào công ty
 
-**Là** CEO vừa đăng ký, **tôi muốn** thấy danh sách việc thiết lập theo thứ tự (phân hệ, nhân viên, danh mục, gian hàng) và việc đang tới hạn, **để** không phải tự mò từng trang.
+**Là** nhân viên, **tôi muốn** thấy các chứng từ đang tới hạn mà mình xử lý được, **để** không bỏ sót việc.
 
 - Route: `/c/:companyId` (`CompanyHomePage`, `TaskList`).
-- Căn cứ: `24` §6.5 dòng "Thiết lập lần đầu".
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
-| 1 | Công ty mới, chưa làm gì | CEO vào trang chủ | Thấy checklist: bật phân hệ → mời nhân viên → danh mục sản phẩm → kết nối gian hàng; mỗi mục có link tới trang tương ứng |
-| 2 | Đã kết nối một gian hàng | Vào trang chủ | Mục kết nối gian hàng đánh dấu xong |
-| 3 | Có chứng từ tới hạn mà người xem có quyền | Vào trang chủ | Hiện trong Việc cần làm, nhãn Quá hạn / Sắp tới hạn / Còn hạn, bấm mở chứng từ |
-| 4 | Người xem không có quyền với chứng từ | Vào trang chủ | Không thấy việc đó |
+| 1 | Có chứng từ tới hạn mà người xem có quyền | Vào trang chủ | Hiện trong Việc cần làm, nhãn Quá hạn / Sắp tới hạn / Còn hạn, bấm mở chứng từ |
+| 2 | Người xem không có quyền với chứng từ | Vào trang chủ | Không thấy việc đó |
 
 ### US-CT-04 Bật, tắt phân hệ
 
@@ -192,15 +192,3 @@
 | 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại |
 | 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn |
 | 3 | Người dùng công ty | Mở `/platform` | Không vào được |
-
-### US-CT-12 Xác thực hai lớp (chờ chốt)
-
-**Là** CEO, **tôi muốn** bật mã xác thực hai lớp cho tài khoản, **để** lộ mật khẩu cũng không vào được công ty.
-
-- BE mới có token mục đích `mfa` (`shared/auth/purpose-token.ts`), chưa có TOTP, mã khôi phục, màn FE. Spec `BE/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` ghi phần này cắt được.
-- Cần nhóm chốt: giữ trong MVP hay đưa xuống "Ngoài phạm vi" ở `27` và Report.
-
-| # | Cho | Khi | Thì |
-|---|---|---|---|
-| 1 | Tài khoản đã bật 2FA | Đăng nhập đúng mật khẩu, không có mã | Không đăng nhập được |
-| 2 | Mất thiết bị | Dùng mã khôi phục | Đăng nhập được, mã đó hết hiệu lực |

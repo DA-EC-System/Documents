@@ -22,9 +22,11 @@ Giáp ranh với epic khác:
 | US-SP-06 | Tạm ngừng, ngừng nhập, bán lại | CEO, Admin | `/c/:companyId/catalog/products/:id` | FE có; **BE chưa có route chuyển** (chỉ có lưu trữ) |
 | US-SP-07 | Lưu trữ, khôi phục sản phẩm | CEO, Admin | `/c/:companyId/catalog/products/:id` | BE có lưu trữ; khôi phục chưa có route |
 | US-SP-08 | Tìm và lọc sản phẩm theo nhãn | Mọi vai trò có `catalog.product.view` | `/c/:companyId/catalog` | Có |
-| US-SP-09 | Bảng giá | CEO, Admin; Sale xem | `/c/:companyId/pricing` | FE có; **BE chưa có** |
-| US-SP-10 | Xem trước giá niêm yết theo gian hàng | Admin | màn xem trước khi đẩy (GH) | **Chưa có** |
-| US-SP-11 | Cảnh báo listing rơi dưới đáy khi giá vốn đổi | Admin | `/c/:companyId/catalog` | **Chưa có** |
+| US-SP-09 | Xem trước giá niêm yết theo gian hàng | Admin | màn xem trước khi đẩy (GH) | **Chưa có** |
+| US-SP-10 | Cảnh báo listing rơi dưới đáy khi giá vốn đổi | Admin | `/c/:companyId/catalog` | **Chưa có** |
+
+Để sau, nhóm xét lại khi implement (chưa viết story):
+- Bảng giá riêng cho đơn tạo tay: FE có `/pricing`, BE chưa có; giá trên sàn đã đi theo bộ lọc giá (US-SP-09).
 
 ---
 
@@ -159,21 +161,7 @@ Giáp ranh với epic khác:
 | 4 | Mọi SKU `archived` | Xem danh sách mặc định | Cha không hiện |
 | 5 | Sale | Mở sản phẩm | Không thấy giá vốn (chỉ CEO có `inventory.cost.view`) |
 
-### US-SP-09 Bảng giá
-
-**Là** Admin, **tôi muốn** lập bảng giá và sửa giá hàng loạt, **để** Sale báo giá đơn tạo tay đúng một mức.
-
-- Route: `/c/:companyId/pricing`, `/c/:companyId/pricing/:pricelistId` (`PricelistListPage`, `PricelistDetailPage`, `BulkPriceDialog`). API: **BE chưa có**.
-- Quyền: `pricing.pricelist.manage`; Sale có `pricing.pricelist.view`.
-- Cần nhóm chốt: bảng giá dùng cho đơn tạo tay, còn giá niêm yết trên sàn đi theo bộ lọc giá (US-SP-10). Nếu MVP không cần bảng giá riêng thì đưa story này xuống "Ngoài phạm vi".
-
-| # | Cho | Khi | Thì |
-|---|---|---|---|
-| 1 | Bảng giá "Sỉ" | Tăng 5% cho cả danh mục | Xem trước giá mới, xác nhận mới lưu |
-| 2 | Sale | Mở bảng giá | Xem được, không sửa được |
-| 3 | Sale tạo đơn tay cho khách sỉ | Chọn bảng giá "Sỉ" | Giá dòng đơn lấy theo bảng |
-
-### US-SP-10 Xem trước giá niêm yết theo gian hàng
+### US-SP-09 Xem trước giá niêm yết theo gian hàng
 
 **Là** Admin, **tôi muốn** nhập một giá muốn thực nhận và xem giá niêm yết từng gian hàng, **để** không bán lỗ vì phí sàn.
 
@@ -191,7 +179,7 @@ Giáp ranh với epic khác:
 | 5 | Admin | Muốn hạ phí để lọt giá thấp | Không sửa được cấu hình phí trực tiếp; phải qua phiên bản CEO duyệt (TI) |
 | 6 | Giá niêm yết đã lưu | Xem chi tiết | Kèm phiên bản cấu hình phí đã dùng |
 
-### US-SP-11 Cảnh báo listing rơi dưới đáy khi giá vốn đổi
+### US-SP-10 Cảnh báo listing rơi dưới đáy khi giá vốn đổi
 
 **Là** Admin, **tôi muốn** được báo khi giá vốn tăng làm listing đang bán thấp hơn đáy, **để** duyệt giá mới trước khi bán lỗ.
 
