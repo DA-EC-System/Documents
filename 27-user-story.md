@@ -10,7 +10,7 @@ User story là tầng thiết kế đầu tiên của Commerio. Use case, sơ đ
 - Story bám luồng trên giao diện, không bám bảng CSDL hay route API. Muốn biết API nào phục vụ story thì tra [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 14–20 theo route FE.
 - Story về sàn viết theo năng lực chung của adapter (`capabilities`: OAuth, đẩy tồn, duyệt listing, kéo đơn theo con trỏ…), không viết theo tên sàn. Sàn cụ thể chỉ xuất hiện ở tiêu chí chấp nhận, ghi rõ là Lazada thật hay sàn giả lập.
 - Tiêu chí chấp nhận dùng mã ca có sẵn ở [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md) khi trùng khớp. Ca chưa có thì ghi `(chưa có ca)`; lượt rà [#32](https://github.com/DA-EC-System/Documents/issues/32) sẽ thêm ca hoặc ghi lý do.
-- Cột **Ca** trong bảng tiêu chí là mã ca kiểm thử ở [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md), file sinh tự động từ bảng chuyển trạng thái của FE. Mỗi mã ứng với một mũi tên trên sơ đồ: `C1-01` là gian hàng `connecting` được CEO hoặc Admin hoàn tất thiết lập thì sang `active`. Hậu tố là ca bị chặn: `q` thiếu quyền (403), `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` sai điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó. Bấm mã để mở đúng sơ đồ trong file ca.
+- Cột **Ca** trong bảng tiêu chí là mã ca kiểm thử ở [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md), file sinh tự động từ bảng chuyển trạng thái của FE. Mỗi mã ứng với một mũi tên trên sơ đồ: `[C1-01](kiem-thu/ca-theo-so-do.md#c1)` là gian hàng `connecting` được CEO hoặc Admin hoàn tất thiết lập thì sang `active`. Hậu tố là ca bị chặn: `q` thiếu quyền (403), `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` sai điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó. Bấm mã để mở đúng sơ đồ trong file ca.
 - Tham chiếu tài liệu ghi bằng link tới file, kèm số mục. Issue, PR ở repo khác ghi link GitHub đầy đủ.
 
 ## 2. Mẫu story
@@ -754,13 +754,352 @@ Là **Admin**, tôi muốn ngắt một gian hàng và chọn có đưa tồn tr
 | 1 | Gian hàng Hoạt động | Admin ngắt, chọn đưa tồn về 0 | Đẩy tồn 0 trước; listing còn trên sàn sang Đã gỡ; gian hàng sang Đã ngắt; xoá token, bỏ hàng chờ | [C1-06](kiem-thu/ca-theo-so-do.md#c1) |
 | 2 | Gian hàng không gọi được sàn | Ngắt kèm đưa tồn về 0 | 422 `zero_stock_unavailable`, chưa ngắt | (chưa có ca) |
 | 3 | Gian hàng Đang kết nối hoặc Cần kết nối lại | Admin ngắt, không đưa tồn về 0 | Sang Đã ngắt | [C1-05](kiem-thu/ca-theo-so-do.md#c1), [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
-| 4 | Gian hàng còn đơn mở | Ngắt | Đơn giữ nguyên trạng thái, gắn cờ "Gian hàng đã ngắt" để chuyển tay (epic DH) | (chưa có ca) |
+| 4 | Gian hàng còn đơn chưa hoàn tất hoặc chưa huỷ | Admin ngắt | 409 `shop_has_open_orders`, báo số đơn và link tới danh sách đơn đó; gian hàng không đổi ([commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178)) | (chưa có ca) |
 | 5 | Gian hàng Đã ngắt | Ngắt lần nữa | 409 `invalid_transition` | [C1-X04](kiem-thu/ca-theo-so-do.md#c1) |
 | 6 | Đăng nhập Sale, Kho hoặc Mua hàng | Ngắt | 403 | [C1-05q](kiem-thu/ca-theo-so-do.md#c1)…[C1-07q](kiem-thu/ca-theo-so-do.md#c1) |
 
 ### 6.4 DH. Đơn và kiện
 
-> Thành, [#28](https://github.com/DA-EC-System/Documents/issues/28). Chưa viết.
+> Thành, [#28](https://github.com/DA-EC-System/Documents/issues/28). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19, sơ đồ D1 (đơn), D2 (kiện).
+>
+> Đơn và kiện là hai thứ khác nhau. **Đơn** là cái khách mua, chỉ có 4 trạng thái: Chờ thanh toán, Đang xử lý, Hoàn tất, Đã huỷ. **Kiện** là cái kho gửi đi, mang một mã vận đơn: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Tiến độ giao của đơn suy ra từ kiện. App lập một kiện cho cả đơn; đơn nhiều kiện có khi sàn đã chia hoặc kho tách kiện (US-DH-19).
+>
+> Với đơn sàn, **sàn là nguồn sự thật cho giao vận**: trạng thái giao do sàn báo về, người dùng không tự bấm "Đã giao". Đơn tạo tay ngoài sàn không thuộc MVP (US-DH-17).
+
+#### US-DH-01. Nhận đơn từ sàn
+
+Là **Hệ thống**, tôi muốn nhận mọi đơn mới và mọi thay đổi của đơn từ sàn, không sót, không trùng, để kho và Sale làm việc trên đúng danh sách đơn thật.
+
+- **Màn hình:** `/sales/orders` (đơn hiện ra), `/fulfillment/packages` (kiện hiện ra)
+- **Quyền:** bước của hệ thống
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.1 (Kéo đơn, Lập kiện); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (sàn giả lập `order.created`); [commerio-backend#168](https://github.com/DA-EC-System/commerio-backend/issues/168) (lật trang theo con trỏ)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Lazada, gian hàng Hoạt động | Khách đặt đơn | Đơn về qua webhook, ở Chờ thanh toán; lập một kiện (hoặc theo danh sách kiện của sàn); kiện thử giữ hàng ngay | (chưa có ca) |
+| 2 | Webhook bị mất | Lượt kéo bù 5 phút chạy | Đơn vẫn về, kéo theo mốc cập nhật cuối có chồng lấn vài phút, lật trang theo con trỏ của sàn | (chưa có ca) |
+| 3 | Đơn đã có trong app | Webhook tới lần hai, hoặc kéo lại | Chỉ cập nhật đơn cũ, không tạo đơn thứ hai | (chưa có ca) |
+| 4 | Bản cập nhật cũ tới sau bản mới | Áp cập nhật | Bỏ qua bản cũ | (chưa có ca) |
+| 5 | Giả lập: đơn có dòng mà SKU sàn chưa ghép | Đơn về | Dòng mang cờ Chưa ghép SKU, kiện chưa giữ hàng, nhắc ngay (US-DH-05) | (chưa có ca) |
+| 6 | Đơn về lần đầu đã ở trạng thái muộn (đã huỷ, đã giao) | Đơn về | Xử lý tồn theo mốc kéo đơn của gian hàng: kiện bàn giao trước mốc chỉ lưu, sau mốc thì trừ tồn | (chưa có ca) |
+| 7 | Sàn gửi trạng thái không ánh xạ được | Áp cập nhật | Giữ trạng thái cũ, bật cờ Cần xử lý kèm dữ liệu gốc | (chưa có ca) |
+
+**Ghi chú:** mũi tên "(mới) → Chờ thanh toán" chưa có trên sơ đồ D1 nên chưa có ca.
+
+#### US-DH-02. Đơn chuyển sang Đang xử lý khi khách đã trả
+
+Là **Hệ thống**, tôi muốn chuyển đơn sang Đang xử lý khi sàn báo khách đã trả tiền (hoặc COD đã được sàn xác nhận) và hết thời gian khách được huỷ, để kho chỉ đóng gói đơn chắc chắn đi.
+
+- **Màn hình:** `/sales/orders/:id` (trạng thái đơn); `/fulfillment/packages` (tab Cần đóng gói)
+- **Quyền:** bước của hệ thống
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Đơn Chờ thanh toán, kiện Đã giữ hàng | Sàn báo đã trả | Đơn sang Đang xử lý; kiện vào tab Cần đóng gói | [D1-02](kiem-thu/ca-theo-so-do.md#d1) |
+| 2 | Đơn Chờ thanh toán | Kho bấm đóng gói | Bị chặn, báo đơn chưa ở Đang xử lý | [D2-03g](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Người dùng gọi thẳng `pay` | | 409 `invalid_transition` | [D1-02x](kiem-thu/ca-theo-so-do.md#d1) |
+
+#### US-DH-03. Theo dõi đơn
+
+Là **Sale**, tôi muốn xem mọi đơn của các gian hàng ở một chỗ, biết đơn đang ở giai đoạn nào và đơn nào cần tôi làm gì, để không phải mở từng Seller Center.
+
+- **Màn hình:** `/sales/orders` (lọc theo trạng thái, giai đoạn, cờ, gian hàng), `/sales/orders/:id`
+- **Quyền:** `sales.order.view`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2 (Trạng thái hiển thị, Cờ trên đơn); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 (`stage`, `flags`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Đơn Đang xử lý, hai kiện: một Đang giao, một Đã đóng gói | Sale mở danh sách | Giai đoạn hiện theo kiện đi chậm nhất (Đã đóng gói), kèm "0/2 kiện đã giao" | (chưa có ca) |
+| 2 | Đơn có kiện Giao thất bại | Mở danh sách | Giai đoạn hiện Giao thất bại, ưu tiên hơn kiện khác | (chưa có ca) |
+| 3 | Đơn mang cờ (Chưa ghép SKU, Đang yêu cầu huỷ, Sắp trễ hạn, Cần xử lý…) | Sale lọc theo cờ | Chỉ hiện đơn có cờ đó | (chưa có ca) |
+| 4 | Đơn sàn | Mở chi tiết | Hiện trạng thái gốc của sàn để đối chiếu, các kiện, lịch sử chuyển trạng thái | (chưa có ca) |
+| 5 | Đăng nhập Kho hoặc Mua hàng | Mở `/sales/orders` | Không thấy menu; gọi API nhận 403 | (chưa có ca) |
+
+#### US-DH-04. Xử lý đơn thiếu hàng
+
+Là **Sale**, tôi muốn biết ngay kiện nào chưa giữ đủ hàng và quyết định chờ hàng về hay huỷ, để không trễ hạn chuẩn bị hàng của sàn.
+
+- **Màn hình:** `/fulfillment/packages?tab=backordered`, `/sales/orders/:id`
+- **Quyền:** `sales.order.view`; huỷ theo US-DH-13
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 7.4 (Giữ hàng), mục 8.3, mục 8.5
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Khả dụng không đủ cho kiện mới | Kiện được lập | Kiện ở Thiếu hàng, nhắc Sale ngay và khi sắp quá hạn chuẩn bị | (chưa có ca) |
+| 2 | Kiện Thiếu hàng | Nhập thêm hàng làm khả dụng tăng | Hệ thống chia cho kiện thiếu (hạn sớm trước), giữ đủ thì kiện sang Đã giữ hàng | [D2-01](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Kiện Đã giữ hàng chưa đóng gói, tồn thực giảm (kiểm kê, xuất huỷ) | Hệ thống lấy lại phần giữ | Kiện về Thiếu hàng, báo Sale | [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
+| 4 | Sale quyết định không chờ | Huỷ đơn phía shop | Đi theo US-DH-13 | [D1-08](kiem-thu/ca-theo-so-do.md#d1), [D1-09](kiem-thu/ca-theo-so-do.md#d1) |
+| 5 | Người dùng gọi thẳng `hold`, `reclaim` | | 409 `invalid_transition` | [D2-01x](kiem-thu/ca-theo-so-do.md#d2), [D2-02x](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-05. Ghép SKU cho dòng đơn chưa ghép
+
+Là **Admin**, tôi muốn ghép SKU ngay từ dòng đơn bị cờ Chưa ghép SKU, để kiện giữ được hàng và đi tiếp.
+
+- **Màn hình:** `/sales/orders/:id` (dòng có cờ, nút ghép); `/channel/shops/:id`
+- **Quyền:** `channel.listing.manage` (CEO, Admin, như US-GH-04)
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.1 (Ghép SKU)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Dòng đơn có cờ Chưa ghép SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | (chưa có ca) |
+| 2 | Dòng là quà tặng của sàn | Admin ghép sang "không quản tồn" | Chờ CEO duyệt; duyệt xong dòng không trừ tồn, hiện trên báo cáo | (chưa có ca) |
+| 3 | Kiện đã đóng gói | Đổi ghép | Phải mở kiện trước (US-DH-15) | (chưa có ca) |
+
+#### US-DH-06. Đóng gói kiện
+
+Là **Nhân viên kho**, tôi muốn có danh sách nhặt gộp theo sản phẩm rồi quét từng món vào kiện, để không đóng nhầm hoặc thiếu món.
+
+- **Màn hình:** `/fulfillment/packages` (tab Cần đóng gói, danh sách nhặt), `/fulfillment/packages/:id/pack` (quét)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3 (Đóng gói và bàn giao); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2, 19.3
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Nhiều kiện Cần đóng gói | Kho in danh sách nhặt | Gộp theo biến thể, kèm số kiện cần | (chưa có ca) |
+| 2 | Kiện Đã giữ hàng, đơn Đang xử lý | Kho quét đủ từng món, chọn đơn vị vận chuyển (đơn sàn) | Kiện sang Đã đóng gói | [D2-03](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Số quét lệch một dòng | Bấm xong | 422 `scan_mismatch`, báo đúng dòng | (chưa có ca) |
+| 4 | Đơn sàn cần chọn đơn vị vận chuyển mà bỏ trống | Bấm xong | 422 `errors.carrierCode` | (chưa có ca) |
+| 5 | Lazada: món đã huỷ hoặc đang xin huỷ trên sàn | Đóng gói | 409 `item_not_packable` | (chưa có ca) |
+| 6 | Đăng nhập Admin, Sale hoặc Mua hàng | Đóng gói | 403 | [D2-03q](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-07. Báo sàn sẵn sàng giao và in vận đơn
+
+Là **Nhân viên kho**, tôi muốn báo sàn kiện đã sẵn sàng và in vận đơn dán lên kiện, để đơn vị vận chuyển của sàn tới lấy.
+
+- **Màn hình:** `/fulfillment/packages/:id` (In vận đơn); `/fulfillment/packages` (in nhiều kiện)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (`ready`), mục 19.3 (`documents`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Lazada, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Gọi sàn theo đúng thứ tự, nhận mã vận đơn; kiện sang Chờ ĐVVC lấy | [D2-04](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Chọn 1–50 kiện đã có mã kiện sàn | In vận đơn | Nhận một tệp PDF in được | (chưa có ca) |
+| 3 | Kiện chưa có mã kiện sàn | In | 409 `document_not_ready`, liệt kê mã kiện | (chưa có ca) |
+| 4 | Sàn lỗi khi lấy vận đơn | Sẵn sàng giao | Kiện ở lại Đã đóng gói, cờ Lỗi lấy vận đơn, thử lại được | (chưa có ca) |
+| 5 | Kiện tự giao | Sẵn sàng giao | 409 `self_delivery` | [D2-04g](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-08. Bàn giao kiện cho đơn vị vận chuyển
+
+Là **Nhân viên kho**, tôi muốn quét các kiện lúc giao cho shipper, để tồn trừ đúng lúc hàng rời kho.
+
+- **Màn hình:** `/fulfillment/packages` (Bàn giao kiện, chọn hoặc quét nhiều kiện)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3 (Bàn giao kiện); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (`hand-over`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | 1–50 kiện Chờ ĐVVC lấy | Kho bàn giao | Mỗi kiện sang Đang giao; tồn thực và đang giữ giảm đúng các món trong kiện, đúng một lần; lưu giá vốn lúc bàn giao | [D2-05](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Một kiện trong lô lỗi | Bàn giao | Kiện lỗi báo riêng, các kiện khác vẫn bàn giao | (chưa có ca) |
+| 3 | Sàn báo đã lấy trước khi kho quét | Kho quét sau | Không trừ tồn lần hai | (chưa có ca) |
+| 4 | Kho quét mà 24 giờ sau sàn vẫn chưa xác nhận lấy | | Kiện bật cờ "Chưa thấy sàn xác nhận lấy" | (chưa có ca) |
+| 5 | Đăng nhập Admin, Sale hoặc Mua hàng | Bàn giao | 403 | [D2-05q](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-09. Đảo bàn giao khi quét nhầm
+
+Là **CEO**, tôi muốn đảo một lần bàn giao do kho quét nhầm khi hàng thật vẫn ở kho, để tồn quay về đúng.
+
+- **Màn hình:** `/fulfillment/packages/:id`
+- **Quyền:** `fulfillment.handover.revert` (chỉ CEO), bắt buộc lý do
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Kiện Đang giao do kho quét, sàn chưa xác nhận lấy, hàng còn ở kho | CEO đảo kèm lý do | Kiện về Chờ ĐVVC lấy, tồn thực và đang giữ cộng lại | [D2-06](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Không ghi lý do | Đảo | 422 `reason_required` | [D2-06r](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Đăng nhập Admin, Sale, Kho hoặc Mua hàng | Đảo | 403 | [D2-06q](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-10. Cập nhật trạng thái giao từ sàn
+
+Là **Hệ thống**, tôi muốn áp trạng thái vận chuyển của từng kiện mà sàn báo về, để đơn trong app luôn khớp Seller Center.
+
+- **Màn hình:** `/sales/orders/:id`, `/fulfillment/packages/:id` (lịch sử trạng thái)
+- **Quyền:** bước của hệ thống
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.4 (Quy tắc với cập nhật từ sàn); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (sàn giả lập `package.shipping_update`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Kiện Đang giao | Sàn báo đã giao, giao thất bại, hoặc đang hoàn | Kiện sang trạng thái tương ứng | (chưa có ca) |
+| 2 | Shop thao tác trên app của sàn, kiện nhảy từ Đã giữ hàng tới Đang giao | Sàn báo | Áp nhảy cóc, bù trừ tồn đúng một lần | (chưa có ca) |
+| 3 | Kiện Thiếu hàng mà sàn báo đã giao cho ĐVVC | Sàn báo | Bàn giao bắt buộc: trừ tồn theo sàn, bật cờ Cần xử lý, bắt lập phiếu kiểm kê | (chưa có ca) |
+| 4 | Sàn báo một chuyển không có trong bảng | Sàn báo | Giữ trạng thái cũ, bật cờ Cần xử lý | (chưa có ca) |
+| 5 | Đơn sàn | Người dùng bấm "Đã giao" | 409 `not_allowed_for_source` | [D2-14g](kiem-thu/ca-theo-so-do.md#d2) |
+
+**Ghi chú:** các mũi tên do sàn báo (Đang giao → Đã giao…) trên sơ đồ D2 hiện chỉ có ca cho người bấm tay với đơn tạo tay; cần thêm ca cho đường sàn.
+
+#### US-DH-11. Nhận kiện hoàn về kho
+
+Là **Nhân viên kho**, tôi muốn quét kiện bị hoàn trước khi khách nhận, để hàng về kho được kiểm và cộng lại tồn.
+
+- **Màn hình:** `/fulfillment/packages?tab=returning`, `/fulfillment/packages/:id` (ô Mã kiện hoặc mã vận đơn)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3 (Giao và kết thúc), mục 8.4 quy tắc 6
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Kiện Đang hoàn | Kho quét mã kiện hoặc mã vận đơn | Kiện sang Đã hoàn về kho, hàng vào chờ xử lý, sinh phiếu kiểm hàng về (epic TK) | [D2-24](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Quét mã của kiện khác | | 422 `package_mismatch` | (chưa có ca) |
+| 3 | Đăng nhập Admin, Sale hoặc Mua hàng | Quét nhận | 403 | [D2-24q](kiem-thu/ca-theo-so-do.md#d2) |
+
+**Ghi chú:** hàng khách trả **sau khi đã nhận** đi theo yêu cầu trả (epic TH), không qua story này.
+
+#### US-DH-12. Báo và xác nhận kiện thất lạc
+
+Là **Nhân viên kho**, tôi muốn báo một kiện thất lạc kèm mã khiếu nại và để người khác xác nhận, để không ai một mình xoá được hàng.
+
+- **Màn hình:** `/fulfillment/packages/:id` (Báo thất lạc, Xác nhận thất lạc)
+- **Quyền:** `fulfillment.order.process`; người xác nhận khác người báo; kiện tự giao thì còn phải khác người đi giao
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3, 11; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (`report-lost`, `confirm-lost`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Kiện Đang giao quá 14 ngày | Kho A báo thất lạc, nhập mã khiếu nại | Kiện giữ trạng thái, bật cờ đã báo | (chưa có ca) |
+| 2 | Kiện đã báo | Kho B hoặc CEO xác nhận | Kiện sang Thất lạc; tồn không đổi (đã trừ lúc bàn giao) | [D2-25](kiem-thu/ca-theo-so-do.md#d2)…[D2-29](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Kiện đã báo | Kho A tự xác nhận | 409 `second_person_required` | [D2-25p](kiem-thu/ca-theo-so-do.md#d2)…[D2-29p](kiem-thu/ca-theo-so-do.md#d2) |
+| 4 | Kiện Thất lạc | Kho tìm thấy, quét nhận | Kiện sang Đã hoàn về kho, sinh phiếu kiểm hàng về | [D2-30](kiem-thu/ca-theo-so-do.md#d2) |
+| 5 | Đăng nhập Admin, Sale hoặc Mua hàng | Báo hoặc xác nhận | 403 | [D2-25q](kiem-thu/ca-theo-so-do.md#d2)…[D2-29q](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-13. Huỷ đơn sàn từ phía shop
+
+Là **Sale**, tôi muốn huỷ đơn sàn ngay trong app với lý do sàn cho phép, để không phải vào Seller Center khi hết hàng hoặc khách đổi ý.
+
+- **Màn hình:** `/sales/orders/:id` (Huỷ đơn, hộp thoại chọn lý do của sàn)
+- **Quyền:** `sales.order.cancel`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.3 (`cancel-reasons`, `platform-cancel`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Lazada, đơn chưa có kiện bàn giao | Sale mở Huỷ đơn | Hiện danh sách lý do lấy từ sàn | (chưa có ca) |
+| 2 | Kiện chưa đóng gói | Sale chọn lý do, xác nhận | Kiện huỷ, trả hàng giữ; đơn sang Đã huỷ khi sàn xác nhận | [D1-08](kiem-thu/ca-theo-so-do.md#d1), [D1-09](kiem-thu/ca-theo-so-do.md#d1) |
+| 3 | Có kiện đã đóng gói | Xác nhận huỷ | Đơn mang cờ Đang huỷ, kho nhận việc mở kiện (US-DH-15); mở hết thì đơn sang Đã huỷ | (chưa có ca) |
+| 4 | Sàn không cho huỷ ở trạng thái này | Mở Huỷ đơn | 409 `marketplace_rejected`, hiện nguyên câu của sàn | (chưa có ca) |
+| 5 | Đã có kiện bàn giao | Huỷ | 409 `already_handed_over` | [D1-08g](kiem-thu/ca-theo-so-do.md#d1), [D1-09g](kiem-thu/ca-theo-so-do.md#d1) |
+| 6 | Đăng nhập Kho hoặc Mua hàng | Huỷ | 403 | [D1-08q](kiem-thu/ca-theo-so-do.md#d1), [D1-09q](kiem-thu/ca-theo-so-do.md#d1) |
+
+#### US-DH-14. Xử lý huỷ do sàn hoặc khách
+
+Là **Sale**, tôi muốn trả lời yêu cầu huỷ của khách trong hạn của sàn, và đơn tự cập nhật khi sàn huỷ, để không đóng gói đơn đã huỷ.
+
+- **Màn hình:** `/sales/orders?flag=cancel_requested`, `/sales/orders/:id` (Chấp nhận, Từ chối yêu cầu huỷ)
+- **Quyền:** `sales.order.cancel` để trả lời; sàn huỷ là bước của hệ thống
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2 (Sàn huỷ đơn khi đã có kiện bàn giao), mục 8.3 (Yêu cầu huỷ từ khách); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.3 (`cancel-request`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Khách xin huỷ trên sàn | Đơn về | Cờ Đang yêu cầu huỷ, nhắc ngay kèm hạn của sàn; trạng thái giữ nguyên | (chưa có ca) |
+| 2 | Đơn có cờ | Sale chấp nhận | Đi như huỷ (US-DH-13) | (chưa có ca) |
+| 3 | Đơn có cờ | Sale từ chối | Gỡ cờ, đơn chạy tiếp | (chưa có ca) |
+| 4 | Đơn không có cờ | Gọi trả lời | 409 `invalid_transition` | (chưa có ca) |
+| 5 | Sàn huỷ, chưa kiện nào bàn giao | Sàn báo | Đơn sang Đã huỷ, kiện huỷ, trả hàng giữ (kiện đã đóng thì qua mở kiện) | [D1-06](kiem-thu/ca-theo-so-do.md#d1), [D1-07](kiem-thu/ca-theo-so-do.md#d1) |
+| 6 | Sàn huỷ khi đã có kiện bàn giao | Sàn báo | Đơn không huỷ, bật cờ Sàn đã huỷ; kiện đã bàn giao chạy tiếp theo sàn, hàng cộng lại khi hoàn về kho | (chưa có ca) |
+
+#### US-DH-15. Mở kiện đã đóng
+
+Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã đóng khi đơn bị huỷ hay sàn chia lại kiện, và xác nhận khi đã đưa hàng về kệ, để tồn chỉ trả lại khi hàng thật đã về kệ.
+
+- **Màn hình:** `/fulfillment/packages?tab=needs_open`, `/fulfillment/packages/:id` (Mở kiện)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.3 (Mở kiện); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (`open`), mục 19.3 (repack phía sàn)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Kiện Đã đóng gói hoặc Chờ ĐVVC lấy cần huỷ | Hệ thống nhận lệnh huỷ | Kiện bật cờ Chờ mở kiện, vẫn giữ hàng; kho nhận việc | (chưa có ca) |
+| 2 | Kiện còn món, mã kiện sàn vẫn còn | Kho xác nhận đã mở | Kiện về Đã giữ hàng; phần bị bỏ trả ra khả dụng; Lazada đóng gói lại phía sàn | [D2-07](kiem-thu/ca-theo-so-do.md#d2), [D2-08](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Đơn huỷ hoặc kiện hết món | Kho xác nhận đã mở | Kiện sang Đã huỷ, trả hàng giữ | [D2-09](kiem-thu/ca-theo-so-do.md#d2), [D2-10](kiem-thu/ca-theo-so-do.md#d2) |
+| 4 | Kho không tìm thấy kiện, sàn không báo đã lấy | Kho báo, người thứ hai xác nhận | Ghi bàn giao rồi chuyển Thất lạc | (chưa có ca) |
+| 5 | Đăng nhập Admin, Sale hoặc Mua hàng | Mở kiện | 403 | [D2-07q](kiem-thu/ca-theo-so-do.md#d2)…[D2-10q](kiem-thu/ca-theo-so-do.md#d2) |
+
+#### US-DH-16. Đơn tự hoàn tất
+
+Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn tất khi mọi kiện đã dừng và hết hạn trả hàng, để báo cáo doanh thu chỉ tính đơn đã chốt.
+
+- **Màn hình:** `/sales/orders/:id` (Hoàn tất, kết quả đơn, lý do chưa hoàn tất)
+- **Quyền:** bước của hệ thống
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2 (dòng `processing → completed`, Kết quả đơn); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 (`completionBlocker`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Mọi kiện đã dừng, có kiện Đã giao, đã qua hạn trả, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất, ghi kết quả Giao đủ, Giao một phần hoặc Không giao được | [D1-03](kiem-thu/ca-theo-so-do.md#d1) |
+| 2 | Còn trong hạn trả hoặc còn yêu cầu trả mở | Việc chạy | Đơn chưa hoàn tất, chi tiết đơn hiện lý do đang chờ | (chưa có ca) |
+| 3 | Đơn Hoàn tất, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn tất, bật cờ Cần xử lý | (chưa có ca) |
+| 4 | Người dùng gọi thẳng `complete` | | 409 `invalid_transition` | [D1-03x](kiem-thu/ca-theo-so-do.md#d1) |
+
+#### US-DH-17. (bỏ, ngoài MVP) Đơn tạo tay, tự giao, thu COD
+
+Chốt 30/10/2026: đơn bán ngoài sàn (tại chỗ, qua mạng xã hội) không thuộc MVP, theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13. Code đã có màn tạo đơn tay `/sales/orders/new` và các nút giao tay; không viết story, không kiểm thử trong MVP.
+
+#### US-DH-18. Đơn không treo khi gian hàng mất kết nối
+
+Là **Admin**, tôi muốn đơn của gian hàng không bao giờ bị bỏ dở vì mất kết nối với sàn, để đơn nào cũng đi tới Hoàn tất hoặc Đã huỷ và tồn luôn khớp.
+
+- **Màn hình:** `/channel/shops` (Ngắt kết nối, Kết nối lại); `/sales/orders?shopId=…`
+- **Quyền:** `channel.shop.disconnect`, `channel.shop.connect`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Ngắt gian hàng, Kết nối lại)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Gian hàng còn 5 đơn Đang xử lý | Admin ngắt | Bị chặn, báo "Còn 5 đơn chưa xong", link tới 5 đơn đó (US-GH-13) | (chưa có ca) |
+| 2 | Mọi đơn của gian hàng đã Hoàn tất hoặc Đã huỷ | Admin ngắt | Ngắt được | [C1-06](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Token hết hạn hoặc seller gỡ app khi còn đơn đang giao | Hệ thống phát hiện | Gian hàng sang Cần kết nối lại, đơn giữ nguyên, nhắc Admin kết nối lại (US-GH-12) | [C1-02](kiem-thu/ca-theo-so-do.md#c1) |
+| 4 | Gian hàng Cần kết nối lại 3 ngày, trong lúc đó 2 kiện đã giao | Admin kết nối lại | Kéo bù đơn từ mốc kéo thành công cuối, 2 kiện cập nhật sang Đã giao, đơn chạy tiếp tới Hoàn tất | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
+| 5 | Gian hàng Cần kết nối lại, còn đơn mở | Admin ngắt | Bị chặn như dòng 1: phải kết nối lại để các đơn chạy xong | (chưa có ca) |
+
+**Ghi chú:** chốt 30/10/2026, thay cách cũ "Admin chuyển tay đơn của gian hàng đã ngắt". BE làm ở [commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178). Cờ đơn `shop_disconnected` ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 không còn dùng.
+
+#### US-DH-19. Tách kiện để gửi phần có hàng trước
+
+Là **Nhân viên kho**, tôi muốn tách một kiện chưa đóng gói thành nhiều kiện, để gửi ngay phần đã có hàng và gửi phần thiếu khi hàng về.
+
+- **Màn hình:** `/sales/orders/:id` hoặc `/fulfillment/packages/:id` (hộp thoại Tách kiện)
+- **Quyền:** `fulfillment.order.process`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8 (đơn và kiện); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2 (`split`)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | (chưa có ca) |
+| 2 | Lazada | Tách kiện đơn sàn | Gọi sàn tách trước; sàn từ chối thì không tách trong app, hiện câu của sàn | (chưa có ca) |
+| 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải mở kiện trước | (chưa có ca) |
+| 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | (chưa có ca) |
+| 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | (chưa có ca) |
+| 6 | Đăng nhập Admin, Sale hoặc Mua hàng | Tách | 403 | (chưa có ca) |
+
+**Ghi chú:** chốt 30/10/2026: tách kiện thuộc MVP (trước đó ghi ngoài MVP). BE làm ở [commerio-backend#177](https://github.com/DA-EC-System/commerio-backend/issues/177), việc đầu tiên là tra tài liệu Lazada xem seller có tự tách được không. FE đã có hộp thoại `SplitPackageDialog` trên mock. Tách kiện chưa là mũi tên trên sơ đồ D2 nên chưa có ca.
 
 ### 6.5 NH. Nhập hàng
 
@@ -1002,9 +1341,10 @@ Không viết story cho các phần dưới đây. Report để chúng ở mục
 - Hộp thư chung và tạo đơn từ hội thoại.
 - Thanh toán qua mã QR hoặc link: VNPay, MoMo, ZaloPay, VietQR. Code cổng thanh toán còn trong repo nhưng không thuộc luồng MVP.
 - Trợ lý AI cho người bán. Riêng nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121)) vẫn thuộc MVP, viết trong epic SP.
-- Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, tách kiện trong app, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù, đơn bán tại chỗ, hoá đơn điện tử.
+- Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù, hoá đơn điện tử.
+- Đơn bán ngoài sàn (tại chỗ, qua mạng xã hội): tạo đơn tay, tự giao, thu COD (chốt 30/10/2026).
 
-Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyết định 26/10/2026, nên có epic TH và TI.
+Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyết định 26/10/2026, nên có epic TH và TI. Tách kiện trong app trước ghi ngoài MVP, nay **thuộc MVP** (chốt 30/10/2026, US-DH-19).
 
 ## 8. Kết quả rà
 
