@@ -1125,13 +1125,13 @@ Thay mục UC-IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con số, phi�
 
 ### 15.1 Bảy con số
 
-`tồn thực = khả dụng + đang giữ + tạm khoá`; `khả dụng = max(0, tồn thực − đang giữ − tạm khoá)` là số đẩy lên sàn. `chờ xử lý` nằm ngoài tồn thực. Nhãn suy ra, không lưu: `state` (`in_stock`/`low`/`out` theo khả dụng và ngưỡng), `belowMin` (khả dụng + đang về − đang thiếu ≤ ngưỡng), `negative` (tồn thực < 0), `drift` (số trên sàn khác khả dụng sau lần đẩy gần nhất).
+`tồn thực = khả dụng + đang giữ + tạm khoá`; `khả dụng = max(0, tồn thực − đang giữ − tạm khoá)` là số đẩy lên sàn. `chờ xử lý` nằm ngoài tồn thực. Nhãn suy ra, không lưu: `state` (`out` khi khả dụng ≤ 0, `low` khi khả dụng < ngưỡng như K7, còn lại `in_stock`), `belowMin` (khả dụng + đang về − đang thiếu ≤ ngưỡng), `negative` (cờ Tồn âm `invariant_broken`: tồn thực < 0 hoặc đang giữ > tồn thực sau bàn giao bắt buộc, kiểm kê CEO duyệt; `25` §7.1), `drift` (số trên sàn khác khả dụng sau lần đẩy gần nhất).
 
 ### 15.2 Hợp đồng API
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/inventory/stock` | `inventory.stock.view` | `page, pageSize, search, categoryId, belowMin, quarantine` | `{ items: StockLevel[], total, page, pageSize, summary }` |
+| GET | `/inventory/stock` | `inventory.stock.view` | `page, pageSize, search, categoryId, belowMin, quarantine` | `{ items: StockLevel[], total, page, pageSize, summary }`; `summary = { variantCount, belowMinCount, quarantineCount, negativeCount, totalValue | null }` tính trên mọi biến thể đang hiện (không theo lọc, không theo trang): `quarantineCount` đếm dòng có chờ xử lý > 0, `negativeCount` đếm dòng `negative` (commerio-backend#162) |
 | GET | `/inventory/stock/:variantId` | `inventory.stock.view` | — | `{ level: StockLevel, moves: StockMove[] }` (thẻ kho, mới nhất trước) |
 | PUT | `/inventory/stock/:variantId/reorder-rule` | `inventory.reorder.manage` | `{ minQty \| null, version }` | `StockLevel` |
 | GET | `/inventory/documents` | `inventory.stock.view` | `page, pageSize, type, status, search` | `{ items: StockDocSummary[], total, page, pageSize }` |
