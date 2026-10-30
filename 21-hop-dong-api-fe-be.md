@@ -1332,12 +1332,12 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 |---|---|---|---|---|
 | (OAuth lần đầu) | — | `connecting` | `shop.connect` | Callback trả `created: true`; FE mở wizard thiết lập. Ghép, đẩy gọi được (token đã có) nhưng chưa kéo đơn |
 | `finish_setup` | `connecting` | `active` | `shop.connect` | Xem 18.2 |
-| `lose_auth` | `active` | `needs_reauth` | hệ thống | Refresh token thất bại hoặc webhook gỡ ứng dụng. Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
+| `lose_auth` | `connecting`, `active` | `needs_reauth` | hệ thống | Refresh token thất bại, hết hạn uỷ quyền hoặc webhook gỡ ứng dụng. Từ `connecting`: seller gỡ app khi đang thiết lập (commerio-backend#171). Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
 | `reconnect` | `needs_reauth`, `disconnected` | `active` | `shop.connect` | Dùng lại bản ghi cũ; chạy hàng chờ, đưa lên lại listing gỡ do ngắt, kéo đơn từ `lastOrderSyncAt`. Callback trả `reconnect: { pulledFrom, relisted, jobsRun }` |
 | `disconnect` | `connecting`, `active`, `needs_reauth` | `disconnected` | `shop.disconnect` | Listing còn trên sàn chuyển `delisted` (đánh dấu gỡ do ngắt); `zeroStock: true` thì đẩy tồn 0 trước. Hàng chờ bỏ. Xoá token |
 | `resume_setup` (chỉ BE) | `disconnected` | `connecting` | `shop.connect` | Nối lại gian hàng ngắt khi chưa thiết lập (chưa có `orderCutoffAt`): về `connecting` để chạy thiết lập, callback trả `created: false`, `reconnect: null` (commerio-backend#103) |
 
-"Sắp hết hạn" không còn là trạng thái: là nhãn phụ khi `active` và `accessExpiresAt` còn dưới 7 ngày (`tokenExpiringSoon`). Việc cần làm `shop.reauth` lấy gian hàng `needs_reauth` (quá hạn) hoặc sắp hết hạn (sắp đến hạn).
+"Sắp hết hạn" không còn là trạng thái: là nhãn phụ khi `active` và `tokenExpiringSoon` (BE tính, cách tính ở 18.4). Việc cần làm `shop.reauth` lấy gian hàng `needs_reauth` (quá hạn) hoặc sắp hết hạn (sắp đến hạn).
 
 `Shop` thêm `orderCutoffAt` (mốc kéo đơn, null khi chưa thiết lập) và `pendingJobs`. `listingCount` chỉ đếm listing còn trên sàn.
 
@@ -1346,9 +1346,15 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio. Gian hàng không ở `connecting`: 409 `invalid_transition` |
-| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake', orderCutoffAt }` | `{ shop, matched, stocktakeNumber }` |
+| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake' }` | `{ shop, matched, stocktakeNumber }` |
 
-Kiểm: `orderCutoffAt` bắt buộc, không ở tương lai; `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy khả dụng ngay. `stocktake`: SKU có số trên sàn khác khả dụng giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì đẩy tồn.
+Kiểm: `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy khả dụng ngay. `stocktake`: SKU có số trên sàn khác khả dụng giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì đẩy tồn.
+
+**Mốc kéo đơn `orderCutoffAt`** (commerio-backend#169, theo `25` §6.1; đề xuất 30/10/2026, chờ duyệt). BE đặt, FE không gửi; FE cũ còn gửi thì BE bỏ qua.
+- `push`: mốc là lúc gọi route này.
+- `stocktake`: mốc là thời điểm đếm của phiếu kiểm kê đầu kỳ (`stocktakeNumber`). Tới khi phiếu ghi sổ, gian hàng ở chế độ chờ đầu kỳ (`25` §6.1 bước 3); ghi sổ xong BE đặt lại `orderCutoffAt` theo thời điểm đếm.
+- Thiết lập xong, BE kéo một lượt **đơn còn mở** (chưa bàn giao) bất kể ngày đặt, lọc theo trạng thái đơn của sàn chứ không theo mốc cập nhật. Kiện chưa bàn giao: giữ hàng. Kiện bàn giao trước mốc: chỉ lưu. Kiện bàn giao sau mốc: trừ tồn.
+- Các lượt kéo sau bỏ đơn đặt trước mốc, trừ đơn đã có trong DB (đơn mở kéo ở lượt đầu vẫn nhận cập nhật).
 
 ### 18.3 Listing
 
@@ -1376,17 +1382,17 @@ Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage
 
 ### 18.4 Kết nối sàn thật và đồng bộ theo SKU (commerio-backend#103, #104, #133; FE#73; đề xuất 28/10/2026)
 
-Đường dẫn dùng `:platform` (`lazada`, sau này `shopee`, `tiktok`) theo adapter sàn ở #103. Sàn chưa có adapter cho năng lực đó: 422 `marketplace_unsupported` (mục 1.1 R9).
+Đường dẫn dùng `:platform` (`lazada`, sau này `shopee`, `tiktok`) theo adapter sàn ở #103. BE kiểm `:platform` theo danh sách adapter đã đăng ký, không theo danh sách viết cứng (commerio-backend#170). Sàn chưa có adapter, hoặc adapter chưa có năng lực đó: 422 `marketplace_unsupported` (mục 1.1 R9).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/channel/shops` | `shop.view` | | `{ items: Shop[] }` (R6), cũ trước. Thay `Page<Shop>` của mock cũ |
 | GET | `/channel/shops/:id` | `shop.view` | | `Shop` kèm `statusHistory` (R7). Công ty khác: 404 |
 | GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | | `{ url }`. `state` là token ký, hết hạn sau 10 phút, gắn công ty, người bấm và sàn (không lưu DB, không cần Redis). Nối lại cũng dùng route này: gian hàng nhận ra theo mã seller sàn trả về, không cần `shopId`. FE chuyển trang sang `url` |
-| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ code, state }` | 201 khi tạo mới, 200 khi nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null }` như 18.1. FE mở wizard khi `shop.status = connecting` |
+| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ state, params: Record<string, string> }` | 201 khi có gian hàng tạo mới, 200 khi chỉ nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null, shops: { shop, created, reconnect }[] }` như 18.1. `params` là mọi query trên URL callback trừ `state` (Lazada: `code`; Shopee: `code` kèm `shop_id` hoặc `main_account_id`), adapter tự đọc (commerio-backend#170). Một lần uỷ quyền có thể gắn nhiều gian hàng (tài khoản chính Shopee): `shops` đủ cả, `shop`/`created`/`reconnect` là của phần tử đầu. FE mở wizard khi chỉ một gian hàng và `shop.status = connecting`; nhiều gian hàng thì về danh sách |
 | POST | `/channel/shops/:platform/token` | `shop.connect` | `{ accessToken, refreshToken? }` | Như `callback`. Nối bằng token lấy trên console của sàn: shop thử Lazada không có mật khẩu nên không đi OAuth được (`tich-hop-san/lazada.md` §2). Có `refreshToken` thì BE làm mới một lần để biết hạn; không có thì `accessExpiresAt`, `refreshExpiresAt` là null, hết hạn thì dán token mới (commerio-backend#103) |
 
-Trang FE `/channel/:platform/callback` đọc `code`, `state`, `error` trên URL. Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE. Seller ngoài whitelist của app (app in-house đang thử) bị Lazada chặn ngay trên trang uỷ quyền, không có `code`: BE không nhận được lỗi này nên không có mã `seller_not_whitelisted` (tài liệu Lazada "Seller authorization" FAQ Q2; `/auth/token/create` chỉ có lỗi `MissingParameter`, `IncompleteSignature`, `InvalidCode`).
+Trang FE `/channel/:platform/callback` đọc `state`, `error` trên URL và gửi mọi query còn lại vào `params`, không tự chọn tham số theo sàn (FE#103). Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE. Seller ngoài whitelist của app (app in-house đang thử) bị Lazada chặn ngay trên trang uỷ quyền, không có `code`: BE không nhận được lỗi này nên không có mã `seller_not_whitelisted` (tài liệu Lazada "Seller authorization" FAQ Q2; `/auth/token/create` chỉ có lỗi `MissingParameter`, `IncompleteSignature`, `InvalidCode`).
 
 Mã lỗi mới:
 
@@ -1396,7 +1402,9 @@ Mã lỗi mới:
 | 409 | `shop_connected_elsewhere` | Seller đang gắn (chưa ngắt) với công ty khác | Gian hàng này đã kết nối ở công ty khác |
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm đẩy tồn | Chưa hỗ trợ đẩy tồn 0 khi ngắt |
 
-`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi còn dưới 24 giờ (#102), nên nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo `refreshExpiresAt` còn dưới 3 ngày**, thay cho "access token dưới 7 ngày" ở 18.1. Hết refresh token thì chỉ người dùng kết nối lại được.
+`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được), `authExpiresAt` (ISO, null được: hạn uỷ quyền seller chọn trên sàn, Shopee 7–365 ngày; Lazada không có). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi tới **ngưỡng adapter khai** (#102, commerio-backend#171; Lazada: còn dưới 24 giờ; Shopee: access chỉ sống 4 giờ). Làm mới chạy trong khoá theo gian hàng, vì refresh token của một số sàn chỉ dùng được một lần. Nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt`, còn dưới 3 ngày**; FE dùng trường BE trả, không tự tính. Tới hạn đó thì chỉ người dùng kết nối lại được.
+
+`ShopPlatform` (18.1) và `Shop` thêm `capabilities: { listingReview: boolean, hideBy: 'deactivate' | 'zero_stock' }` do adapter khai: `listingReview` là sàn duyệt listing trước khi bán, `hideBy` là cách ẩn listing. FE rẽ nhánh theo năng lực, không theo mã sàn (commerio-backend#170, FE#102).
 
 `ChannelListing` thêm:
 - `qcAlert: { reason: string, at: string } | null`: sàn báo lỗi QC (`GetQCAlertProducts`).
