@@ -1129,7 +1129,7 @@ Trường hợp đặc biệt:
 
 - Chuyển: `draft → pending`; `pending → scheduled`, `active` (ngày hiệu lực đã tới), `draft` (yêu cầu sửa) hoặc `rejected`; `scheduled → active` hoặc `cancelled`; `active → superseded`.
 - Phiên bản đã duyệt không sửa được; muốn đổi thì tạo phiên bản mới.
-- Người duyệt khác người soạn. CEO tự soạn thì cần người thứ hai xác nhận trước khi duyệt.
+- Người duyệt khác người soạn. CEO tự soạn thì tự duyệt được, như ngoại lệ tự duyệt ở mục 11 (chốt 30/10/2026).
 - Hai phiên bản thường không được cùng ngày hiệu lực. Ngoại lệ: phiên bản sửa lỗi, ghi rõ thay cho bản nào.
 - Ngày hiệu lực ở quá khứ (hồi tố): khi sang `active` ghi dòng điều chỉnh cho giao dịch trong khoảng hồi tố.
 
@@ -1421,7 +1421,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E149 | Hai phiên bản thường cùng ngày hiệu lực | Không cho duyệt bản thứ hai; huỷ bản kia hoặc đổi ngày (10.4) |
 | E150 | Duyệt sau khi đã qua ngày hiệu lực | `pending` → `active`; giao dịch từ ngày hiệu lực tới hôm nay ghi dòng điều chỉnh (10.4) |
 | E151 | Luật đổi tiếp khi phiên bản đang `scheduled` | Huỷ bản đó, soạn bản mới (10.4) |
-| E152 | CEO tự soạn phiên bản | Cần người thứ hai xác nhận trước khi duyệt (10.4, 11) |
+| E152 | CEO tự soạn phiên bản | CEO tự duyệt được; nhật ký gắn nhãn tự duyệt (10.4, 11) |
 | E153 | Chạy thử cho thấy nhiều listing rơi dưới đáy | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới đáy (6.2, 6.5) |
 
 ## 13. Ngoài phạm vi MVP

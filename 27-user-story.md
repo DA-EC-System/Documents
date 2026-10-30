@@ -1349,9 +1349,9 @@ Là **Admin**, tôi muốn xem mọi khoản tiền theo đơn và gian hàng, b
 | 5 | Đăng nhập Admin | Mở sổ | Không thấy dòng giá vốn | (chưa có ca) |
 | 6 | Đăng nhập Sale, Kho hoặc Mua hàng | Mở `/finance/ledger` | Không thấy menu; gọi API nhận 403 | (chưa có ca) |
 
-#### US-TI-04. Xem lãi theo đơn và theo kỳ
+#### US-TI-04. Xem lãi theo đơn
 
-Là **CEO**, tôi muốn xem lãi gộp của từng đơn và lãi theo SKU, gian hàng, sàn trong kỳ, để biết bán ở đâu, bán gì mới có lãi.
+Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để biết đơn nào thật sự có lãi sau phí sàn.
 
 - **Màn hình:** `/finance/ledger?tab=profit` (tab Lãi theo đơn), `/sales/orders/:id` (thẻ Lãi theo đơn)
 - **Quyền:** như US-TI-03; giá vốn và lãi gộp cần `inventory.cost.view`
@@ -1366,10 +1366,10 @@ Là **CEO**, tôi muốn xem lãi gộp của từng đơn và lãi theo SKU, gi
 | 3 | Công ty là doanh nghiệp, GTGT 10%, giá bán 110.000đ | Tính lãi | Doanh thu thuần 100.000đ | (chưa có ca) |
 | 4 | Đơn có hoa hồng affiliate | Mở lãi theo đơn | Hoa hồng là một dòng phí riêng, không trừ thẳng vào doanh thu | (chưa có ca) |
 | 5 | Lãi gộp thực của đơn thấp hơn đáy giá | Quyết toán về | Đơn mang cờ Dưới đáy thực tế | (chưa có ca) |
-| 6 | Chọn kỳ tháng 11 | Xem lãi theo kỳ | Lãi gộp theo SKU, sản phẩm cha, gian hàng, sàn; lãi đóng góp = lãi gộp − quảng cáo chia theo doanh thu; lãi ròng chỉ ở cấp công ty | (chưa có ca) |
+| 6 | Trong kỳ, sàn trừ phí quảng cáo vào số dư của gian hàng (có trong quyết toán, US-TI-06) | Mở lãi theo đơn | Lãi đóng góp = lãi gộp − phần quảng cáo chia cho đơn theo doanh thu | (chưa có ca) |
 | 7 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
-**Ghi chú:** lãi theo kỳ (dòng 6) chưa có màn và chưa có API trong [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.1.
+**Ghi chú:** quảng cáo chỉ lấy từ khoản sàn trừ trong quyết toán; app không có chỗ ghi tay (US-TI-10 đã bỏ).
 
 #### US-TI-05. Theo dõi trạng thái thanh toán của đơn
 
@@ -1477,25 +1477,9 @@ Là **Admin**, tôi muốn khớp từng lần rút tiền từ ví sàn, tiền
 | 4 | Lần rút không thấy trên sao kê | Xem danh sách chưa khớp | Dòng vẫn nằm ở chưa khớp; Admin tìm lại sao kê hoặc hỏi sàn | (chưa có ca) |
 | 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Khớp | 403 | (chưa có ca) |
 
-#### US-TI-10. Ghi khoản không gắn đơn
+#### US-TI-10. (bỏ, ngoài MVP) Ghi khoản không gắn đơn
 
-Là **Admin**, tôi muốn ghi tiền quảng cáo, chi vận hành và tiền đã trả NCC, để lãi đóng góp, lãi ròng và dự báo dòng tiền đủ các khoản chi.
-
-- **Màn hình:** `/finance/ledger` (thao tác ghi khoản chưa có)
-- **Quyền:** theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11: Admin hoặc CEO
-- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.1 (Khoản không gắn đơn), 10.2 (Báo cáo theo kỳ), 4.2
-
-**Tiêu chí chấp nhận**
-
-| # | Cho | Khi | Thì | Ca |
-|---|---|---|---|---|
-| 1 | Gian hàng Lazada | Admin ghi quảng cáo 2.000.000đ tháng 11 | Dòng quảng cáo của gian hàng; lãi đóng góp tháng 11 trừ khoản này, chia cho đơn theo doanh thu | (chưa có ca) |
-| 2 | | Admin ghi chi vận hành (lương, kho, bao bì) | Dòng của công ty; chỉ vào lãi ròng theo kỳ | (chưa có ca) |
-| 3 | Phiếu nhận ghi sổ: đạt 55, lỗi giữ lại 3, giá dòng đề nghị 100.000đ | Admin ghi đã trả NCC cho phiếu đó | App gợi ý 5.800.000đ (đạt + lỗi giữ lại); tiền sẽ ra giảm đúng số đã trả | (chưa có ca) |
-| 4 | Ghi nhầm số | Sửa | Không sửa được; ghi dòng `adjustment` kèm lý do | (chưa có ca) |
-| 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Ghi khoản | 403 | (chưa có ca) |
-
-**Ghi chú:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.1 có `source.type = manual` và các loại `ads`, `opex`, `supplier_payment` nhưng chưa có route ghi tay, cũng chưa có quyền riêng. Cần bổ sung ở [commerio-backend#116](https://github.com/DA-EC-System/commerio-backend/issues/116).
+Bỏ ngày 30/10/2026: ghi tay quảng cáo, chi vận hành, tiền trả NCC không có trong danh sách chức năng MVP ([so-do-vong-doi/chuc-nang-vong-doi.html](so-do-vong-doi/chuc-nang-vong-doi.html) nhóm D4). Giữ mã, không dùng lại.
 
 #### US-TI-11. Soạn và chạy thử phiên bản cấu hình phí, thuế, ngưỡng
 
@@ -1525,7 +1509,7 @@ Là **Admin**, tôi muốn soạn phiên bản mới cho cấu hình phí của 
 Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản cấu hình kèm kết quả chạy thử, để không ai hạ phí trên giấy để lọt giá thấp.
 
 - **Màn hình:** như US-TI-11
-- **Quyền:** `finance.config.approve` (CEO); người duyệt khác người soạn
+- **Quyền:** `finance.config.approve` (CEO); người duyệt khác người soạn, trừ ngoại lệ tự duyệt ở mục 3
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 (Vòng đời một phiên bản cấu hình tiền), 6.2, mục 12 (E18, E150, E152, E153)
 
 **Tiêu chí chấp nhận**
@@ -1537,10 +1521,11 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản c�
 | 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | (chưa có ca) |
 | 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | (chưa có ca) |
 | 5 | Kết quả chạy thử có listing rơi dưới đáy | CEO duyệt | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới đáy | (chưa có ca) |
-| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Cần người thứ hai xác nhận trước khi duyệt | (chưa có ca) |
-| 7 | Đăng nhập Admin, Sale, Kho hoặc Mua hàng | Duyệt | 403 | (chưa có ca) |
+| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | (chưa có ca) |
+| 7 | Phiên bản do Admin soạn | Chính Admin đó duyệt | Không thấy nút; gọi API nhận 403 (Admin không có quyền duyệt) | (chưa có ca) |
+| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Duyệt | 403 | (chưa có ca) |
 
-**Ghi chú:** dòng 6 theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và E152. [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4 lại cho CEO tự duyệt (ghi `selfApproved`), khớp ngoại lệ chung ở mục 11 của file 25. Cần chốt: cấu hình tiền có là ngoại lệ của luật tự duyệt không, và nếu có thì người thứ hai là ai, cần quyền gì.
+**Ghi chú:** chốt 30/10/2026: CEO tự soạn thì tự duyệt được như mọi chứng từ khác (mục 3), khớp [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4 (`selfApproved`). [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và E152 đã sửa theo.
 
 #### US-TI-13. Phiên bản cấu hình tự có hiệu lực
 
@@ -1614,7 +1599,7 @@ Là **CEO**, tôi muốn thấy tiền sẽ về theo ngày và tiền sẽ ra, 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đơn Chờ sàn quyết toán giao 05/11; hạn trả hàng 7 ngày, chu kỳ quyết toán 7 ngày | Mở dự báo | Thực nhận ước tính của đơn rơi vào ngày 19/11 | (chưa có ca) |
-| 2 | Đề nghị nhập đã duyệt chưa trả NCC 10.000.000đ | Mở dự báo | Tiền sẽ ra gồm 10.000.000đ, cộng quảng cáo đã cam kết và chi cố định hằng tháng | (chưa có ca) |
+| 2 | Đề nghị nhập đã duyệt, tổng 10.000.000đ | Mở dự báo | Tiền sẽ ra gồm 10.000.000đ | (chưa có ca) |
 | 3 | Gợi ý nhập lại đang có | Mở gợi ý | Hiện số tiền dự kiến còn lại sau khi nhập; chỉ tham khảo, không chặn | (chưa có ca) |
 
 **Ghi chú:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.1 mới có tổng tiền sẽ ra (`committedPurchase`), chưa có API tiền sẽ về theo ngày.
