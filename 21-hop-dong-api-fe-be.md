@@ -1130,7 +1130,7 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 | `package.needs_open` | Giao vận | `fulfillment.order.process` | Kiện cần mở hoặc cần xử lý | Lần đổi trạng thái gần nhất | 24 giờ | `package` | #106 |
 | `return.requested` | Bán hàng | `sales.return.process` | Yêu cầu trả `requested` | Lúc tạo | 2 ngày | `return_request` | #107 |
 | `return.unmatched` | Giao vận | `fulfillment.order.process` | Kiện hàng trả không khớp đang mở | Lúc nhận | 24 giờ | `return_parcel` | #107 |
-| `shop.reauth` | Gian hàng | `channel.shop.connect` | Gian hàng `needs_reauth` hoặc quyền sàn sắp hết hạn | — | `needs_reauth`: `overdue` ngay; sắp hết hạn: `due_soon`, `dueAt` là lúc hết quyền | `shop` | chưa có issue |
+| `shop.reauth` | Gian hàng | `channel.shop.connect` | Gian hàng `needs_reauth`; hoặc `active` có `tokenExpiringSoon` (18.4: hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt` còn dưới 3 ngày) | `needs_reauth`: lúc chuyển sang `needs_reauth`; sắp hết: hạn gần hơn đó | `needs_reauth`: `overdue` ngay; sắp hết: `due_soon` theo đúng ngưỡng 3 ngày của `tokenExpiringSoon`, không dùng luật ≤ 25% | `shop` | #181 |
 
 Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); issue đó chốt lại khi làm, đổi thì sửa bảng này trước. Bỏ "đơn chờ xác nhận 24h" (`order.pending` ở mock FE, đơn COD tự lập): đơn bán tại chỗ ngoài MVP (25 §13); hạn của đơn sàn tính theo kiện ở `package.ship_by`.
 
