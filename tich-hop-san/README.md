@@ -1,6 +1,6 @@
 # Tích hợp sàn
 
-Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
+Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md), [`ebay.md`](ebay.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
 
 ## Mục tiêu
 
@@ -27,3 +27,19 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
 8. **FE**: không cần sửa. Nhãn sàn lấy `name` từ `/channel/shops/platforms`; sàn chưa có nhãn hiện mã sàn.
 
 Các việc còn thiếu để checklist trên đúng hoàn toàn: commerio-backend#168–#172, FE#102, FE#103.
+
+## Trạng thái từng sàn
+
+Cập nhật 28/10/2026.
+
+| Sàn | Trạng thái | File |
+|---|---|---|
+| **Lazada** | Gọi được API bằng shop thử region VN: shop, sản phẩm, danh mục, đơn, vận chuyển, trả hàng, tài chính | [`lazada.md`](lazada.md) |
+| **eBay** | Gọi được API Sandbox: tài khoản, chính sách bán, danh mục, kho, sản phẩm, đăng bán, đơn, tài chính | [`ebay.md`](ebay.md) |
+
+## Quy ước file sàn
+
+- Mỗi sàn một file `<sàn>.md`. Thêm sàn mới thì thêm file và một dòng vào bảng trên.
+- Thứ tự mục trong file sàn: app của nhóm → shop thử và token → cách gọi API → đơn thử → đối chiếu với `25` → lỗi hay gặp → API đã gọi được → nguồn.
+- Mục "API đã gọi được" chỉ ghi API đã gọi thật và nhận kết quả thành công, kèm ngày gọi. API mới đọc tài liệu thì ghi riêng là "chưa gọi thử".
+- Không ghi App Secret, token, mật khẩu. Những thứ đó nằm trong `backend/.env`.
