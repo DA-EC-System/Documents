@@ -15,17 +15,18 @@ Giáp ranh với epic khác:
 | Mã | Story | Vai trò | Route FE | Hiện trạng |
 |---|---|---|---|---|
 | US-SP-01 | Thiết lập danh mục, quy tắc SKU, thuộc tính | CEO, Admin | `/c/:companyId/catalog/setup` | Có |
-| US-SP-02 | Tạo sản phẩm có biến thể | CEO, Admin | `/c/:companyId/catalog/products/new` | Có |
-| US-SP-03 | Hoàn thiện thông tin sản phẩm | Admin | `/c/:companyId/catalog/products/:id` | Có nhãn Chờ hoàn thiện; cần kiểm đủ trường bắt buộc `25` §5.2 |
+| US-SP-02 | Tạo sản phẩm có biến thể | CEO, Admin | `/c/:companyId/catalog/products/new` | Có; giới hạn 2 trục mới chặn ở DB (`position in (0, 1)`), service chưa trả lỗi rõ |
+| US-SP-03 | Hoàn thiện thông tin sản phẩm | Admin | `/c/:companyId/catalog/products/:productId` | Có nhãn Chờ hoàn thiện; cần kiểm đủ trường bắt buộc `25` §5.2 |
 | US-SP-04 | Điền hàng loạt có gợi ý | Admin | `/c/:companyId/catalog` | **Chưa có** (bảng tính, Excel, giá trị gợi ý) |
-| US-SP-05 | Thêm, bỏ biến thể | CEO, Admin | `/c/:companyId/catalog/products/:id` | Có thêm và lưu trữ biến thể; luật đổi trục chưa kiểm |
-| US-SP-06 | Tạm ngừng, ngừng nhập, bán lại | CEO, Admin | `/c/:companyId/catalog/products/:id` | FE có; **BE chưa có route chuyển** (chỉ có lưu trữ) |
-| US-SP-07 | Lưu trữ, khôi phục sản phẩm | CEO, Admin | `/c/:companyId/catalog/products/:id` | BE có lưu trữ; khôi phục chưa có route |
+| US-SP-05 | Thêm, bỏ biến thể | CEO, Admin | `/c/:companyId/catalog/products/:productId` | Có thêm và lưu trữ biến thể; luật đổi trục chưa kiểm |
+| US-SP-06 | Tạm ngừng, ngừng nhập, bán lại | CEO, Admin | `/c/:companyId/catalog/products/:productId` | FE có; **BE chưa có route chuyển** (chỉ có lưu trữ) |
+| US-SP-07 | Lưu trữ, khôi phục sản phẩm | CEO, Admin | `/c/:companyId/catalog/products/:productId` | BE lưu trữ không điều kiện; chưa kiểm điều kiện lưu trữ, chưa có `archive_blocked`, chưa có khôi phục |
 | US-SP-08 | Tìm và lọc sản phẩm theo nhãn | Mọi vai trò có `catalog.product.view` | `/c/:companyId/catalog` | Có |
 | US-SP-09 | Xem trước giá niêm yết theo gian hàng | Admin | màn xem trước khi đẩy (GH) | **Chưa có** |
 | US-SP-10 | Cảnh báo listing rơi dưới đáy khi giá vốn đổi | Admin | `/c/:companyId/catalog` | **Chưa có** |
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
+- Xoá hẳn SKU "Chờ hoàn thiện" chưa có chứng từ (`25` §5.1): BE chưa có route xoá hẳn, `DELETE` hiện là lưu trữ.
 - Bảng giá riêng cho đơn tạo tay: FE có `/pricing`, BE chưa có; giá trên sàn đã đi theo bộ lọc giá (US-SP-09).
 
 ---
@@ -63,7 +64,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** thấy SKU nào còn thiếu thông tin và điền cho đủ, **để** sản phẩm sẵn sàng đẩy lên sàn.
 
-- Route: `/c/:companyId/catalog/products/:id`. API: `GET|PUT /catalog/products/:id`.
+- Route: `/c/:companyId/catalog/products/:productId`. API: `GET|PUT /catalog/products/:productId`.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.1 lớp 1, §5.2, E15, E16.
 
@@ -99,7 +100,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** thêm màu mới hoặc bỏ một size khỏi sản phẩm đang bán, **để** danh mục hàng khớp với thực tế.
 
-- Route: `/c/:companyId/catalog/products/:id` (`AddVariantDialog`). API: `POST /catalog/products/:id/variants`, `DELETE /catalog/products/:id/variants/:variantId`.
+- Route: `/c/:companyId/catalog/products/:productId` (`AddVariantDialog`). API: `POST /catalog/products/:productId/variants`, `DELETE /catalog/products/:productId/variants/:variantId`.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.4 "Sửa cấu trúc".
 
@@ -114,7 +115,7 @@ Giáp ranh với epic khác:
 
 **Là** Admin, **tôi muốn** tạm ngừng bán hoặc thôi nhập một SKU, **để** dừng bán trên mọi sàn mà không phải vào từng sàn.
 
-- Route: `/c/:companyId/catalog/products/:id` (`businessStatus.tsx`). API: **chưa có** route chuyển trạng thái ở BE.
+- Route: `/c/:companyId/catalog/products/:productId` (`businessStatus.tsx`). API: **chưa có** route chuyển trạng thái ở BE.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.1 lớp 2, E25. Ca kiểm thử: B1-01…B1-06, B1-01q…B1-06q, B1-X01…X04.
 
@@ -124,15 +125,18 @@ Giáp ranh với epic khác:
 | 2 | SKU `paused` | Listing vừa được sàn duyệt lên `live` | Tự ẩn ngay (E25) |
 | 3 | SKU `paused` | Bỏ tạm ngừng | `selling`; listing `hidden` → `live` (B1-03) |
 | 4 | SKU `selling` | Ngừng nhập | `discontinued`; vẫn bán hết tồn, không lập được đề nghị nhập mới (B1-04) |
-| 5 | SKU `discontinued` | Nhập lại | `selling` (B1-06) |
-| 6 | Sale | Gọi tạm ngừng | 403 (B1-01q) |
-| 7 | Sản phẩm cha 6 SKU | Tạm ngừng ở cha | Thao tác hàng loạt; nhãn cha "Tạm ngừng 6/6" |
+| 5 | SKU `discontinued` | Tạm ngừng | `paused` (B1-02) |
+| 6 | SKU `paused` | Ngừng nhập | `discontinued` (B1-05) |
+| 7 | SKU `discontinued` | Nhập lại | `selling` (B1-06) |
+| 8 | Sale, Kho, Mua hàng | Gọi bất kỳ thao tác chuyển | 403 `forbidden` (B1-01q…B1-06q) |
+| 9 | Thao tác không hợp lệ với trạng thái hiện tại (ví dụ `unpause` khi đang `selling`) | Gọi | 409 `invalid_transition`, trạng thái không đổi (B1-X01…X04) |
+| 10 | Sản phẩm cha 6 SKU | Tạm ngừng ở cha | Thao tác hàng loạt; nhãn cha "Tạm ngừng 6/6" |
 
 ### US-SP-07 Lưu trữ, khôi phục sản phẩm
 
 **Là** Admin, **tôi muốn** lưu trữ mẫu đã bỏ hẳn, **để** danh sách gọn mà lịch sử chứng từ vẫn còn.
 
-- Route: `/c/:companyId/catalog/products/:id`. API: `DELETE /catalog/products/:id` (lưu trữ); khôi phục **chưa có**.
+- Route: `/c/:companyId/catalog/products/:productId`. API: `DELETE /catalog/products/:productId` (lưu trữ); khôi phục **chưa có**.
 - Quyền: `catalog.product.manage`.
 - Căn cứ: `25` §5.1 "Điều kiện lưu trữ", N8. Ca kiểm thử: B1-07, B1-07g, B1-08.
 
@@ -142,8 +146,6 @@ Giáp ranh với epic khác:
 | 2 | Còn tồn hoặc đơn mở | Lưu trữ | 409 `archive_blocked`, liệt kê lý do chặn (B1-07g) |
 | 3 | SKU `archived` | Khôi phục | `discontinued` (B1-08) |
 | 4 | SKU `archived` | Hàng hoàn về | Tự khôi phục `discontinued`, bật cờ Cần xử lý |
-| 5 | SKU `Chờ hoàn thiện` chưa có ở chứng từ nào | Xoá | Xoá hẳn được |
-| 6 | SKU đã có chứng từ | Xoá | Chỉ lưu trữ được |
 
 ### US-SP-08 Tìm và lọc sản phẩm theo nhãn
 

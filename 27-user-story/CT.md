@@ -3,6 +3,7 @@
 > Đối tượng vòng đời: **E** (nền tảng chung). Issue: DA-EC-System/Documents#30. Khung chung và mẫu story: `27` (Documents#26).
 > Căn cứ: `24` §6 (onboarding), `25` §11 (vai trò, tách nhiệm), `kiem-thu/ma-tran-quyen.md`, `BE/src/modules/core/staff/CLAUDE.md`.
 > Hiện trạng đối chiếu code ngày 30/10/2026.
+> Ca kiểm thử: CT chưa có ca trong `kiem-thu/ca-theo-so-do.md` (chỉ lời mời có máy trạng thái `open → claimed → pending → approved | rejected`); tiêu chí dưới đây là nguồn để viết ca sau.
 
 ## Vai trò
 
@@ -46,7 +47,7 @@
 
 | # | Cho | Khi | Thì |
 |---|---|---|---|
-| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; vào `/select-company` |
+| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`24` §6.1 bước 2) |
 | 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì |
 | 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang |
 
@@ -80,7 +81,7 @@
 
 **Là** CEO, **tôi muốn** bật hoặc tắt từng phân hệ, **để** nhân viên chỉ thấy phần công ty đang dùng.
 
-- Route: `/c/:companyId/admin/modules`. API: `PUT /modules/:code`.
+- Route: `/c/:companyId/admin/modules`. API: `PUT /platform/modules/:code`.
 - Quyền: `platform.module.manage` (chỉ CEO).
 
 | # | Cho | Khi | Thì |
@@ -170,7 +171,7 @@
 
 **Là** CEO, **tôi muốn** xem ai làm gì, lúc nào, **để** truy được sai sót và các lần tự duyệt.
 
-- Route: `/c/:companyId/admin/audit-logs`. API: `GET /audit-logs`.
+- Route: `/c/:companyId/admin/audit-logs`. API: `GET /audit/logs` (khác `/platform/audit-logs` là nhật ký nền tảng của US-CT-11).
 - Quyền: `platform.audit.view`.
 - Căn cứ: `25` §11 (ngoại lệ tự duyệt gắn nhãn).
 
