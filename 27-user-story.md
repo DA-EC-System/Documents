@@ -1366,7 +1366,7 @@ Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để bi
 | 3 | Công ty là doanh nghiệp, GTGT 10%, giá bán 110.000đ | Tính lãi | Doanh thu thuần 100.000đ | (chưa có ca) |
 | 4 | Đơn có hoa hồng affiliate | Mở lãi theo đơn | Hoa hồng là một dòng phí riêng, không trừ thẳng vào doanh thu | (chưa có ca) |
 | 5 | Lãi gộp thực của đơn thấp hơn đáy giá | Quyết toán về | Đơn mang cờ Dưới đáy thực tế | (chưa có ca) |
-| 7 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
+| 6 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
 **Ghi chú:** không tính quảng cáo vào lãi (quảng cáo ngoài MVP, mục 7).
 
