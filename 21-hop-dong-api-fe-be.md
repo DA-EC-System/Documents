@@ -1411,6 +1411,14 @@ Mã lỗi mới:
 - `qcAlert: { reason: string, at: string } | null`: sàn báo lỗi QC (`GetQCAlertProducts`).
 - `stockSyncError`, `priceSyncError: { code: string, message: string, at: string } | null`: lỗi lần đẩy gần nhất **của riêng SKU đó**. Đẩy theo lô, SKU lỗi không đánh lỗi cả lô. `message` là câu của sàn, FE hiện nguyên văn.
 
+Kéo đơn (commerio-backend#105; 29/10/2026):
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| POST | `/channel/shops/:id/orders/pull` | `shop.sync` | | `{ pulled, created, updated }`: số đơn có cập nhật mới đã lấy chi tiết, số đơn mới, số đơn đổi trạng thái, cờ hoặc kiện. Gian hàng chưa kết nối: 409 `shop_not_connected`; sàn lỗi tạm: 503 `marketplace_unavailable` (các đơn trước lỗi đã lưu) |
+
+BE tự kéo mỗi 5 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
+
 Webhook `POST /channel/webhooks/:platform` (#133) FE không gọi: không đăng nhập, trả 200 rỗng; sai chữ ký 401; `:platform` không nhận push thì 404. Tin xử lý xong thì BE phát sự kiện ở mục 13.2.
 
 ### 18.5 Listing trên sàn thật (commerio-backend#104; FE#73; 28/10/2026)
