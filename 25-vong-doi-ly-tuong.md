@@ -165,7 +165,7 @@ Ràng buộc: `số nhận + số lỗi giữ lại ≤ còn chờ` của dòng.
 
 **Theo dõi NCC:** báo cáo theo NCC đếm số phiếu nhận từng ở `short`, số phiếu có hàng lỗi hoặc trả lại và tỉ lệ hàng lỗi, dùng để đánh giá NCC.
 
-Phiếu nhận là chứng từ: lưu người nhận, thời điểm hàng tới, thời điểm ghi sổ, các số trên từng dòng, ảnh phiếu giao, biên bản giao nhận có chữ ký người giao, ảnh hoặc video mở thùng (bắt buộc khi có lỗi hoặc thiếu mà người giao đã đi). Dùng để đối chiếu với NCC và làm chứng từ chi phí (10.4).
+Phiếu nhận là chứng từ: lưu người nhận, thời điểm hàng tới, thời điểm ghi sổ, các số trên từng dòng, ảnh phiếu giao, biên bản giao nhận có chữ ký người giao, ảnh hoặc video mở thùng (bắt buộc khi có lỗi hoặc thiếu mà người giao đã đi). Dùng để đối chiếu với NCC và làm chứng từ chi phí (10.4). MVP lưu ảnh và PDF, chưa lưu video (21 §14.3; mục 13).
 
 ### 4.2 Khi ghi sổ
 
@@ -1436,4 +1436,5 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Đảo phiếu nhận có đảo giá vốn. MVP dùng phiếu kiểm kê.
 - Vòng giao bù gắn trực tiếp vào phiếu trả NCC. MVP lập đề nghị nhập mới.
 - Đơn bán tại chỗ hoặc qua mạng xã hội: dùng lại máy trạng thái đơn, bỏ bước kéo đơn.
+- Video làm chứng từ (mở thùng, giao nhận). MVP nhận ảnh JPG, PNG, WebP và PDF, tối đa 10 MB (21 §14.3).
 - Hoá đơn điện tử.
