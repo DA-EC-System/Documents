@@ -71,7 +71,7 @@ Bản đầy đủ của story này ở mục 6.5. Dòng 4 thuộc bước duy�
 | Nhân viên kho | Người ở kho | Nhận hàng, đóng gói, bàn giao kiện, nhận hàng hoàn, lập phiếu kho |
 | Mua hàng | Nhân viên mua hàng | Lập đề nghị nhập, làm việc với NCC, phiếu trả NCC |
 | Quản trị nền tảng | Người vận hành Commerio (cờ `is_platform_admin`), không thuộc công ty nào | Xem, khoá công ty, xem nhật ký; không thấy dữ liệu kinh doanh |
-| Hệ thống | Tiến trình nền, webhook sàn | Kéo đơn, đồng bộ tồn và giá, cập nhật trạng thái giao, nhắc hạn |
+| Hệ thống | Tiến trình nền | Kéo đơn, đồng bộ tồn và giá, cập nhật trạng thái giao, nhắc hạn |
 
 Khách mua hàng đặt trên sàn, không đăng nhập Commerio, nên không có story.
 
@@ -737,7 +737,7 @@ Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết h
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Gian hàng Hoạt động, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
-| 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Hệ thống nhận tin | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-02](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Lần làm mới token hoặc lần gọi sàn kế tiếp bị từ chối | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-02](kiem-thu/ca-theo-so-do.md#c1) |
 | 3 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, kéo đơn từ mốc kéo thành công cuối, đưa lên lại listing gỡ do ngắt | [C1-03](kiem-thu/ca-theo-so-do.md#c1), [C1-04](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Gian hàng Đã ngắt khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | (chưa có ca) |
 | 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Kết nối lại | 403 | [C1-03q](kiem-thu/ca-theo-so-do.md#c1), [C1-04q](kiem-thu/ca-theo-so-do.md#c1) |
@@ -782,9 +782,9 @@ Là **Hệ thống**, tôi muốn nhận mọi đơn mới và mọi thay đổi
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada, gian hàng Hoạt động | Khách đặt đơn | Đơn về qua webhook, ở Chờ thanh toán; lập một kiện (hoặc theo danh sách kiện của sàn); kiện thử giữ hàng ngay | (chưa có ca) |
-| 2 | Webhook bị mất | Lượt kéo bù 5 phút chạy | Đơn vẫn về, kéo theo mốc cập nhật cuối có chồng lấn vài phút, lật trang theo con trỏ của sàn | (chưa có ca) |
-| 3 | Đơn đã có trong app | Webhook tới lần hai, hoặc kéo lại | Chỉ cập nhật đơn cũ, không tạo đơn thứ hai | (chưa có ca) |
+| 1 | Lazada, gian hàng Hoạt động | Khách đặt đơn | Đơn về ở lượt kéo kế tiếp (5 phút một lượt), ở Chờ thanh toán; lập một kiện (hoặc theo danh sách kiện của sàn); kiện thử giữ hàng ngay | (chưa có ca) |
+| 2 | Đơn cập nhật đúng lúc chuyển lượt kéo, hoặc lượt trước lỗi giữa chừng | Lượt kéo sau chạy | Đơn vẫn về, kéo theo mốc cập nhật cuối có chồng lấn vài phút, lật trang theo con trỏ của sàn | (chưa có ca) |
+| 3 | Đơn đã có trong app | Lượt kéo sau gặp lại đơn đó | Chỉ cập nhật đơn cũ, không tạo đơn thứ hai | (chưa có ca) |
 | 4 | Bản cập nhật cũ tới sau bản mới | Áp cập nhật | Bỏ qua bản cũ | (chưa có ca) |
 | 5 | Giả lập: đơn có dòng mà SKU sàn chưa ghép | Đơn về | Dòng mang cờ Chưa ghép SKU, kiện chưa giữ hàng, nhắc ngay (US-DH-05) | (chưa có ca) |
 | 6 | Đơn về lần đầu đã ở trạng thái muộn (đã huỷ, đã giao) | Đơn về | Xử lý tồn theo mốc kéo đơn của gian hàng: kiện bàn giao trước mốc chỉ lưu, sau mốc thì trừ tồn | (chưa có ca) |
