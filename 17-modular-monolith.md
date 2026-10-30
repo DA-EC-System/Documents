@@ -1,5 +1,7 @@
 # Quyết định kiến trúc: Modular Monolith trên Node.js và PostgreSQL
 
+> **30/10/2026:** module con `payment` (cổng thanh toán), `inbox` (hội thoại), `assistant` (trợ lý AI) còn trong code nhưng ngoài MVP ([27-user-story.md](27-user-story.md) mục 7); không làm thêm. Bỏ dòng TOTP (xác thực hai lớp ngoài MVP).
+
 Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microservices Java/Spring Boot đang viết trong Phần 3 báo cáo (`report/sections/cong-nghe.tex`, bản trên `main` repo Report ngày 13/10/2026). Sửa 28/10/2026: 6 module lớn, mỗi module lớn một schema (mục 1, 2, 5).
 
 ## 1. Quyết định
@@ -35,10 +37,10 @@ Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identi
 | `order` | `sales` | Đơn hàng, kênh nguồn, hồ sơ khách hàng, yêu cầu trả |
 | | `fulfillment` | Kiện: giữ hàng, đóng gói, bàn giao, giao, hoàn |
 | `finance` | `finance` | Sổ tiền, trạng thái tiền của đơn, đối soát quyết toán, phiên bản cấu hình phí và thuế, hoá đơn, phiếu thu, phiếu chi |
-| | `payment` | Mã thanh toán, giao dịch, trạng thái thanh toán của đơn tự bán, cấu hình cổng |
+| | `payment` | (ngoài MVP) Mã thanh toán, giao dịch, trạng thái thanh toán của đơn tự bán, cấu hình cổng |
 | `channel` | `channel` | Gian hàng, token, listing (kiêm ghép SKU), lần tính giá theo sàn, dữ liệu gốc sàn. Không đổi tồn |
-| | `inbox` | Hội thoại, tin nhắn, nhãn, ghi chú |
-| `insight` | `assistant` | Tài liệu nội bộ, vector |
+| | `inbox` | (ngoài MVP) Hội thoại, tin nhắn, nhãn, ghi chú |
+| `insight` | `assistant` | (ngoài MVP) Tài liệu nội bộ, vector |
 | | `report` | Bảng dựng từ sự kiện |
 
 `platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số khả dụng để đẩy lên sàn và chuyển đơn sàn cho `sales`.
@@ -92,7 +94,6 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 | Lỗi tập trung | `@RestControllerAdvice` | middleware lỗi Express, Problem Details (RFC 9457) |
 | JWT, OAuth2 Google | Spring Security | `jose` (kiểm ID token Google bằng JWKS của Google). Bỏ thư viện OpenID client vì không làm luồng chuyển hướng OAuth2 (`Documents/21` A6). Sửa 21/10/2026 (#7) |
 | Email | JavaMailSender | `nodemailer` (SMTP: Gmail ở staging, Mailpit ở máy dev). Thêm 21/10/2026 (#7) |
-| Mã xác thực hai lớp | — | TOTP RFC 6238 tự viết bằng `node:crypto`, không thêm thư viện. Thêm 21/10/2026 (#7) |
 | Gọi API ngoài: timeout, retry, circuit breaker | Resilience4j | `cockatiel` |
 | AI | Spring AI | AI SDK (`ai`, `@ai-sdk/openai`) |
 | Unit test | JUnit 6, Mockito | Vitest |

@@ -888,7 +888,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
    - Trả **sau** khi khách nhận: luồng yêu cầu trả (9).
    - Bảng ánh xạ phải phân biệt hai luồng này, vì có sàn gọi chung là "return".
 7. **Danh sách kiện của sàn đổi:** xử lý theo "sàn chia lại kiện" (8.1).
-8. **Bảng ánh xạ trạng thái** là cấu hình theo từng sàn, tách riêng cho đơn và cho kiện; đối chiếu `Documents/12` khi làm.
+8. **Bảng ánh xạ trạng thái** là cấu hình theo từng sàn, tách riêng cho đơn và cho kiện; đối chiếu tài liệu từng sàn ở `tich-hop-san/` khi làm.
    - Trạng thái kiện lấy từ **trạng thái vận chuyển theo kiện** của sàn (Shopee: `logistics_status` theo mã kiện; TikTok: trạng thái package), không suy từ trạng thái đơn.
    - Trạng thái đơn của sàn chỉ dùng cho phần của khách: thanh toán, huỷ, hoàn tất.
 
