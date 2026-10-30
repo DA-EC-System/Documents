@@ -1366,10 +1366,9 @@ Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để bi
 | 3 | Công ty là doanh nghiệp, GTGT 10%, giá bán 110.000đ | Tính lãi | Doanh thu thuần 100.000đ | (chưa có ca) |
 | 4 | Đơn có hoa hồng affiliate | Mở lãi theo đơn | Hoa hồng là một dòng phí riêng, không trừ thẳng vào doanh thu | (chưa có ca) |
 | 5 | Lãi gộp thực của đơn thấp hơn đáy giá | Quyết toán về | Đơn mang cờ Dưới đáy thực tế | (chưa có ca) |
-| 6 | Trong kỳ, sàn trừ phí quảng cáo vào số dư của gian hàng (có trong quyết toán, US-TI-06) | Mở lãi theo đơn | Lãi đóng góp = lãi gộp − phần quảng cáo chia cho đơn theo doanh thu | (chưa có ca) |
 | 7 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
-**Ghi chú:** quảng cáo chỉ lấy từ khoản sàn trừ trong quyết toán; app không có chỗ ghi tay (US-TI-10 đã bỏ).
+**Ghi chú:** không tính quảng cáo vào lãi (quảng cáo ngoài MVP, mục 7).
 
 #### US-TI-05. Theo dõi trạng thái thanh toán của đơn
 
@@ -1410,7 +1409,7 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 | 4 | Gian hàng đang có lần chạy | Kéo tiếp | 409 `settlement_running` | (chưa có ca) |
 | 5 | Lần chạy lỗi giữa chừng | | Lần chạy Thất bại kèm lỗi; mốc kéo không tiến; chạy lại an toàn | (chưa có ca) |
 | 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | (chưa có ca) |
-| 7 | Sàn phạt hoặc trừ quảng cáo vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | (chưa có ca) |
+| 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | (chưa có ca) |
 | 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | (chưa có ca) |
 | 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | (chưa có ca) |
 | 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | (chưa có ca) |
@@ -1479,7 +1478,7 @@ Là **Admin**, tôi muốn khớp từng lần rút tiền từ ví sàn, tiền
 
 #### US-TI-10. (bỏ, ngoài MVP) Ghi khoản không gắn đơn
 
-Bỏ ngày 30/10/2026: ghi tay quảng cáo, chi vận hành, tiền trả NCC không có trong danh sách chức năng MVP ([so-do-vong-doi/chuc-nang-vong-doi.html](so-do-vong-doi/chuc-nang-vong-doi.html) nhóm D4). Giữ mã, không dùng lại.
+Bỏ ngày 30/10/2026: ghi tay chi vận hành, tiền trả NCC không có trong danh sách chức năng MVP ([so-do-vong-doi/chuc-nang-vong-doi.html](so-do-vong-doi/chuc-nang-vong-doi.html) nhóm D4). Giữ mã, không dùng lại.
 
 #### US-TI-11. Soạn và chạy thử phiên bản cấu hình phí, thuế, ngưỡng
 
@@ -1613,6 +1612,7 @@ Không viết story cho các phần dưới đây. Report để chúng ở mục
 - Trợ lý AI cho người bán. Riêng nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121)) vẫn thuộc MVP, viết trong epic SP.
 - Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù, hoá đơn điện tử.
 - Đơn bán ngoài sàn (tại chỗ, qua mạng xã hội): tạo đơn tay, tự giao, thu COD (chốt 30/10/2026).
+- Quảng cáo: ghi chi phí quảng cáo, chia vào lãi đóng góp, tính vào dự báo dòng tiền (chốt 30/10/2026).
 
 Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyết định 26/10/2026, nên có epic TH và TI. Tách kiện trong app trước ghi ngoài MVP, nay **thuộc MVP** (chốt 30/10/2026, US-DH-19).
 

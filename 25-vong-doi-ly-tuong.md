@@ -1438,3 +1438,4 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Đơn bán tại chỗ hoặc qua mạng xã hội: dùng lại máy trạng thái đơn, bỏ bước kéo đơn.
 - Video làm chứng từ (mở thùng, giao nhận). MVP nhận ảnh JPG, PNG, WebP và PDF, tối đa 10 MB (21 §14.3).
 - Hoá đơn điện tử.
+- Quảng cáo: ghi chi phí quảng cáo, lãi đóng góp, quảng cáo trong dự báo dòng tiền (chốt 30/10/2026). Các chỗ nhắc quảng cáo ở mục 10, 11 và E126 chỉ áp dụng sau MVP.
