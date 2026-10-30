@@ -1,6 +1,6 @@
 # Design pattern theo bài toán
 
-> **Đã bỏ 30/10/2026 (ngoài MVP, xem lịch sử git):** bài toán tin nhắn đa kênh (dòng 6 cũ), tạo đơn từ hội thoại (một nguồn của dòng 7 cũ), bốn cổng thanh toán (dòng 9 cũ). Các dòng còn lại đánh số lại.
+> **Đã bỏ 30/10/2026 (ngoài MVP, xem lịch sử git):** bài toán tin nhắn đa kênh (dòng 6 cũ), tạo đơn từ hội thoại (một nguồn của dòng 7 cũ), bốn cổng thanh toán (dòng 9 cũ), Builder cho hai nguồn đơn (đơn tạo tay ngoài MVP). Các dòng còn lại đánh số lại.
 
 > Nguồn: catalog GoF của Refactoring.Guru (https://refactoring.guru/design-patterns/catalog, truy cập 13/10/2026); bài toán lấy từ [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md), [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md), [tich-hop-san/README.md](tich-hop-san/README.md). Soạn 13/10/2026, sửa theo phạm vi MVP 30/10/2026.
 > Mỗi dòng đi theo thứ tự: bài toán → hỏng gì nếu làm thẳng → pattern → áp dụng thế nào. Chỉ giữ pattern trả lời được bằng một hậu quả cụ thể.
@@ -14,11 +14,10 @@
 | 3 | Gọi API sàn bị giới hạn tần suất, token hết hạn, mạng lỗi ([tich-hop-san/README.md](tich-hop-san/README.md)) | Logic thử lại, làm mới token, giới hạn tần suất bị chép vào mọi hàm của mọi adapter | **Decorator** | `Retry(RateLimit(TokenRefresh(adapter)))`, mỗi lớp bọc lo một việc, dùng chung cho mọi sàn. Ngưỡng làm mới do adapter khai; làm mới trong khoá theo gian hàng vì refresh token của một số sàn chỉ dùng một lần (Shopee) | Class, kèm sequence ngắn request đi qua từng lớp bọc |
 | 4 | Đơn sàn về qua webhook: có thể trùng, lỡ, sai thứ tự ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4) | Sàn nào thiếu bước chống trùng thì **đơn nhân đôi, giữ hàng hai lần** | **Template Method** | Lớp cha giữ khung: xác minh chữ ký → chống trùng → lấy chi tiết → chuyển thành `Order` → giữ hàng. Sàn chỉ viết các bước riêng | Class (lớp cha trừu tượng, lớp con từng sàn), kèm sequence các bước |
 | 5 | Một SKU đổi tồn nhiều lần trong vài giây, đúng lúc sàn đang lỗi | Gửi dồn thì bị sàn chặn vì vượt giới hạn; gọi lỗi là mất luôn | **Command** | Mỗi lần đồng bộ là một lệnh trong hàng đợi, thử lại được; các lệnh cùng SKU gộp còn lệnh mới nhất | Class, hoặc sequence cảnh gộp lệnh |
-| 6 | Đơn đến từ hai nguồn: sàn và Sale tạo tay | Hai hàm tạo đơn, mỗi hàm kiểm một kiểu; đơn từ một nguồn thiếu gian hàng nguồn hoặc thiếu bước giữ hàng | **Builder** | `fromMarketplace()`, `manual()`, cùng kết thúc bằng một hàm `build()` kiểm đủ điều kiện | Class |
-| 7 | Đơn và kiện qua nhiều trạng thái; luật khác nhau theo nguồn đơn (sơ đồ D1, D2; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19) | `if (status && source)` rải khắp service; đơn nhảy sai trạng thái | **State** | Mỗi trạng thái tự quyết định thao tác hợp lệ; mọi lần chuyển trạng thái đều ghi lịch sử ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 14.1) | **State** (trạng thái đơn, kiện), kèm class mỗi trạng thái một lớp |
-| 8 | Phiếu nhận, phiếu xuất, phiếu kiểm hàng về, kiểm kê có chung quy trình ghi sổ ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 15) | Một loại phiếu quên bước kiểm ngưỡng thì không phát cảnh báo tồn | **Template Method** | Khung: kiểm tra → tạo dòng biến động tồn → cập nhật tồn → kiểm ngưỡng; từng loại phiếu chỉ khác con số nào cộng, con số nào trừ | Class |
-| 9 | Mỗi request phải qua xác thực, phân quyền theo vai trò tuỳ biến ([kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)), kiểm dữ liệu | Controller nào cũng tự kiểm, sót một chỗ là lỗ hổng phân quyền | **Chain of Responsibility** | Middleware Express: `authenticate → authorize → validate(zod) → controller` | Sequence: request → authenticate → authorize → validate → controller |
-| 10 | Danh mục và sản phẩm được đọc nhiều hơn ghi rất nhiều | Mọi lượt xem đều truy vấn PostgreSQL | **Proxy** | `CachedProductRepository` bọc repository gốc, kiểm Redis trước; xoá cache khi Catalog đổi | Sequence hai nhánh: có và không có trong cache |
+| 6 | Đơn và kiện qua nhiều trạng thái; đơn sàn nhận trạng thái giao từ sàn, kho thao tác trên kiện (sơ đồ D1, D2; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19) | `if (status === ...)` rải khắp service; đơn nhảy sai trạng thái | **State** | Mỗi trạng thái tự quyết định thao tác hợp lệ; mọi lần chuyển trạng thái đều ghi lịch sử ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 14.1) | **State** (trạng thái đơn, kiện), kèm class mỗi trạng thái một lớp |
+| 7 | Phiếu nhận, phiếu xuất, phiếu kiểm hàng về, kiểm kê có chung quy trình ghi sổ ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 15) | Một loại phiếu quên bước kiểm ngưỡng thì không phát cảnh báo tồn | **Template Method** | Khung: kiểm tra → tạo dòng biến động tồn → cập nhật tồn → kiểm ngưỡng; từng loại phiếu chỉ khác con số nào cộng, con số nào trừ | Class |
+| 8 | Mỗi request phải qua xác thực, phân quyền theo vai trò tuỳ biến ([kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)), kiểm dữ liệu | Controller nào cũng tự kiểm, sót một chỗ là lỗ hổng phân quyền | **Chain of Responsibility** | Middleware Express: `authenticate → authorize → validate(zod) → controller` | Sequence: request → authenticate → authorize → validate → controller |
+| 9 | Danh mục và sản phẩm được đọc nhiều hơn ghi rất nhiều | Mọi lượt xem đều truy vấn PostgreSQL | **Proxy** | `CachedProductRepository` bọc repository gốc, kiểm Redis trước; xoá cache khi Catalog đổi | Sequence hai nhánh: có và không có trong cache |
 
 ## 2. Pattern không dùng
 
@@ -40,7 +39,7 @@ Mỗi bài toán viết bốn ý, kèm diagram ghi ở cột "Diagram":
 
 Phần ghi ở cột "Nếu làm thẳng thì hỏng gì" là chỗ hội đồng hay hỏi nhất.
 
-Không vẽ đủ 10 dòng. Chọn 5 dòng tiêu biểu để vẽ: #1, #2, #4, #7, #9; các dòng còn lại chỉ nằm trong bảng. Class diagram chỉ vẽ các lớp tham gia pattern, không vẽ cả phân hệ. State diagram ở #7 dùng lại sơ đồ D1, D2 ở `so-do-vong-doi/`. Vẽ bằng skill drawio-academic, giống biểu đồ Use Case.
+Không vẽ đủ 9 dòng. Chọn 5 dòng tiêu biểu để vẽ: #1, #2, #4, #6, #8; các dòng còn lại chỉ nằm trong bảng. Class diagram chỉ vẽ các lớp tham gia pattern, không vẽ cả phân hệ. State diagram ở #6 dùng lại sơ đồ D1, D2 ở `so-do-vong-doi/`. Vẽ bằng skill drawio-academic, giống biểu đồ Use Case.
 
 ## 4. Người phụ trách
 

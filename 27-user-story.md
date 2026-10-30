@@ -668,8 +668,8 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 
 Là **Admin**, tôi muốn nhập giá muốn thực nhận rồi để hệ thống tính giá niêm yết theo phí của từng gian hàng, để mỗi sàn bán ra đều đạt biên lãi tối thiểu.
 
-- **Màn hình:** `/pricing`, `/pricing/:pricelistId` (bảng giá); `/channel/shops/:id` (cột Giá gian hàng, Giá trên sàn)
-- **Quyền:** `pricing.pricelist.manage`; duyệt giá mới trước khi đẩy; cấu hình phí và biên tối thiểu do CEO duyệt (epic TI, D4.4)
+- **Màn hình:** `/channel/shops/:id` (cột Giá gian hàng, Giá trên sàn)
+- **Quyền:** `channel.listing.manage`; duyệt giá mới trước khi đẩy; cấu hình phí và biên tối thiểu do CEO duyệt (epic TI, D4.4)
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.2, 6.5 (Giá)
 
 **Tiêu chí chấp nhận**
@@ -684,7 +684,7 @@ Là **Admin**, tôi muốn nhập giá muốn thực nhận rồi để hệ th�
 | 6 | Công ty là hộ kinh doanh | Xem giá niêm yết | Tổng phí % cộng 1,5% thuế sàn khấu trừ | (chưa có ca) |
 | 7 | Tổng phí % > 50% | Xem giá niêm yết | Cảnh báo có thể nhập nhầm | (chưa có ca) |
 
-**Ghi chú:** BE hiện đẩy giá chuẩn (`priceSource: 'standard'`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5). Bộ lọc giá theo gian hàng chưa có code. Admin không có `inventory.cost.view`, nên màn chỉ hiện "dưới đáy" hay "qua đáy", không hiện giá vốn và con số đáy.
+**Ghi chú:** BE hiện đẩy giá chuẩn (`priceSource: 'standard'`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5). Bộ lọc giá theo gian hàng chưa có code. Bảng giá `/pricing` của FE không dùng trong MVP ([19-mo-hinh-du-lieu.md](19-mo-hinh-du-lieu.md) D9; đơn tạo tay ngoài MVP). Admin không có `inventory.cost.view`, nên màn chỉ hiện "dưới đáy" hay "qua đáy", không hiện giá vốn và con số đáy.
 
 #### US-GH-10. Ẩn, hiện listing theo trạng thái sản phẩm
 
@@ -1131,7 +1131,7 @@ Hiện trạng chung:
 | Mã | Story | Vai trò | Hiện trạng |
 |---|---|---|---|
 | US-TH-01 | Nhận yêu cầu trả từ sàn | Hệ thống, Sale | FE có (mock); BE chưa có |
-| US-TH-02 | Lập yêu cầu trả cho đơn tạo tay | Sale | FE có (mock); BE chưa có |
+| US-TH-02 | Lập yêu cầu trả cho đơn tạo tay | Sale | (bỏ, ngoài MVP) |
 | US-TH-03 | Chấp nhận, từ chối, hoàn tiền không trả hàng | Sale | FE có (mock); BE chưa có |
 | US-TH-04 | Ghi nhận sàn phân xử cho khách | Sale | FE có (mock); BE chưa có |
 | US-TH-05 | Đóng yêu cầu khi khách không gửi hoặc rút | Sale, Hệ thống | FE có (mock); BE chưa có |
@@ -1168,22 +1168,9 @@ Là **Sale**, tôi muốn yêu cầu trả của khách trên sàn tự về app
 | 6 | Đơn đã `completed` | Yêu cầu tới muộn (E65) | Gắn vào đơn, chỉ cho phần trong kiện đã giao; đơn giữ `completed`, chỉ bật cờ | (chưa có ca) |
 | 7 | Mua hàng | Mở `/sales/returns` | Không thấy menu; API 403 | (chưa có ca) |
 
-#### US-TH-02. Lập yêu cầu trả cho đơn tạo tay
+#### US-TH-02. Lập yêu cầu trả cho đơn tạo tay (bỏ, ngoài MVP)
 
-Là **Sale**, tôi muốn lập yêu cầu trả cho đơn bán ngoài sàn, để hàng khách gửi lại cũng đi qua kiểm hàng về như đơn sàn.
-
-- **Màn hình:** `/sales/orders/:orderId` (`OrderReturnsCard`)
-- **Quyền:** `sales.return.process`
-- **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20
-
-**Tiêu chí chấp nhận**
-
-| # | Cho | Khi | Thì | Ca |
-|---|---|---|---|---|
-| 1 | Đơn tạo tay đã giao 3 cái | Lập yêu cầu trả 2 cái, có lý do | Yêu cầu `requested` | (chưa có ca) |
-| 2 | Đã có yêu cầu khác trả 2 cái | Xem số trả được | Còn 1; yêu cầu bị từ chối hoặc khách rút không tính | (chưa có ca) |
-| 3 | Nhập vượt số đã giao | Lưu | 422 `return_exceeds_delivered` ở dòng đó | (chưa có ca) |
-| 4 | Đơn từ sàn | Lập tay | 422 `marketplace_return` | (chưa có ca) |
+Đơn tạo tay không thuộc MVP (US-DH-17), nên yêu cầu trả chỉ đến từ sàn (US-TH-01).
 
 #### US-TH-03. Chấp nhận, từ chối, hoàn tiền không trả hàng
 
@@ -1222,7 +1209,6 @@ Là **Sale**, tôi muốn ghi lại khi sàn xử cho khách sau khi shop đã t
 |---|---|---|---|---|
 | 1 | Yêu cầu sàn `rejected` | Sàn xử khách trả hàng | `awaiting_return` | [D3-04](kiem-thu/ca-theo-so-do.md#d3) |
 | 2 | Yêu cầu sàn `rejected` | Sàn xử hoàn tiền | `refund_only` | [D3-05](kiem-thu/ca-theo-so-do.md#d3) |
-| 3 | Yêu cầu tạo tay `rejected` | Gọi hai thao tác trên | 409 `not_marketplace` | [D3-04g](kiem-thu/ca-theo-so-do.md#d3), [D3-05g](kiem-thu/ca-theo-so-do.md#d3) |
 | 4 | Đơn đã `completed` | Sàn mở lại | Đơn giữ `completed`, chỉ bật cờ | (chưa có ca) |
 | 5 | Kho, Mua hàng | Gọi | 403 `forbidden` | [D3-04q](kiem-thu/ca-theo-so-do.md#d3), [D3-05q](kiem-thu/ca-theo-so-do.md#d3) |
 | 6 | Yêu cầu `rejected` | Gọi chấp nhận, từ chối, hoàn tiền, `receive`, `no-show`, `close`, `buyer_cancel` | 409 `invalid_transition` | [D3-X03](kiem-thu/ca-theo-so-do.md#d3) |
