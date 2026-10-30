@@ -197,14 +197,13 @@ Làm trên nhánh `feature/csdl-mvp` tách từ `refactor/gom-6-module` (PR #97 
 |---|---|
 | `Documents/17-modular-monolith.md` mục 1, 2, 5 | Bảng 19 module thành 6 module lớn gồm module con; mỗi module lớn một schema; luật ranh giới 2 cho join trong module lớn |
 | `Documents/19-mo-hinh-du-lieu.md` | Chính file này |
-| `Documents/18-danh-sach-bieu-do.md` | Package diagram 6 module; ERD theo 6 module; tên kho dữ liệu DFD theo schema mới |
 | `Documents/21` mục 11 | Bảng hàm giữa module ghi theo module lớn; bỏ các hàm của `inventory` theo đơn |
 | `Documents/erd/` | Sinh lại DBML và SQL từ schema mới (sau T6) |
 | Report `report/assets/erd/` | Vẽ lại ERD theo 6 module (sau T6, việc riêng) |
 | backend `CLAUDE.md`, `db/CLAUDE.md`, `src/modules/CLAUDE.md`, `CLAUDE.md` của từng module con | Một schema mỗi module lớn; mô tả lại `db/` theo bộ migration mới |
 | `ĐACN/CLAUDE.md` mục Stack | Bỏ "19 module trên develop", ghi 6 module, mỗi module một schema |
 
-Bản cũ `20`, `22`, `23` là kế hoạch đã qua, giữ nguyên làm lịch sử.
+Bản cũ `18`, `20`, `22`, `23` đã xoá 30/10/2026; xem lịch sử git.
 
 ## 7. Câu hỏi mở
 

@@ -1,5 +1,7 @@
 # Hợp đồng API giữa FE và BE
 
+> **Đã bỏ 30/10/2026 (ngoài MVP, xem lịch sử git):** xác thực hai lớp (mục 2.1 cũ và các bước `2fa` của luồng tham gia), mục 12 cũ (cổng thanh toán VNPay, MoMo, ZaloPay, VietQR, webhook cổng, chứng từ thu chi, đối soát cũ; tiền nay theo mục 21), sự kiện `payment.succeeded` ở mục 13, quyền `payment.*`, `inbox.*`, `assistant.*` ở mục 8, mã UC trong tiêu đề mục (theo `Documents/14` đã xoá).
+
 > Nguồn: Khoa soạn 15/10/2026 (`can-chot-voi-be.md`), Thành chốt 16/10/2026. Phạm vi: các phần FE đã làm từ FE PR #24 đến #32. Từ nay đây là đặc tả API cho BE; mock của FE (`src/mocks/handlers.ts`) phải khớp với file này. Đổi hợp đồng thì sửa file này trước.
 
 ## 0. Kết luận chốt 16/10/2026
@@ -18,8 +20,7 @@ Mọi đường dẫn trong file tính từ **`/api/v1`**. Đồng ý toàn bộ
 - [ ] Ẩn tab Nhập hoàn khi `VITE_USE_MOCKS=false` tới P4 (V34)
 - [ ] Ghi quyết định dùng Vite + React 18 + MUI (khác CLAUDE.md) và lý do vào `docs/` (V44)
 - [ ] FE#3: bỏ dialog mời theo email; thêm nút "Tạo link mời" (chọn vai trò, hiện link để copy) và hàng đợi duyệt hai nút Có/Không (I10, I12, mục 3.1). Thêm 21/10/2026 (#7), chờ Thành chốt
-- [ ] Trang mới `/tham-gia`: đọc token sau `#`, nhập email và họ tên, nhập OTP, đặt mật khẩu hoặc đăng nhập tài khoản đã có, thiết lập 2FA, báo chờ duyệt (I11, mục 3.1). Thêm 21/10/2026 (#7), chờ Thành chốt
-- [ ] FE#2: bước nhập mã 2FA khi `/login` hoặc `/google` trả `mfaRequired`; màn thiết lập 2FA khi gặp 403 `two_factor_setup_required` (A9, mục 2.1). Thêm 21/10/2026 (#7), chờ Thành chốt
+- [ ] Trang mới `/tham-gia`: đọc token sau `#`, nhập email và họ tên, nhập OTP, đặt mật khẩu hoặc đăng nhập tài khoản đã có, báo chờ duyệt (I11, mục 3.1). Thêm 21/10/2026 (#7), chờ Thành chốt
 - [x] Body `POST /identity/google` là `{ credential }` (A3): FE đã đúng
 
 **BE sửa:**
@@ -84,7 +85,7 @@ Mục 1 chốt cách gửi lỗi và phân trang. Mục này chốt **hình dạ
 - [ ] FE: kiểu và mock theo mục; mã lỗi mới có câu báo trong `problemMessages.ts`.
 - [ ] `pnpm e2e:be` đạt cho màn liên quan.
 
-## 2. Xác thực — UC-PI-01, 03, 04 (FE PR #24, #26)
+## 2. Xác thực (FE PR #24, #26)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
@@ -96,46 +97,9 @@ Mục 1 chốt cách gửi lỗi và phân trang. Mục này chốt **hình dạ
 | A6 | Google (commerio-backend#7) | FE lấy ID token bằng Google Identity Services rồi gửi `POST /auth/google`, hay BE làm luồng chuyển hướng OAuth2? Nút Google đang tạm khoá khi chạy với BE thật | Chốt cách thứ nhất: FE lấy ID token bằng Google Identity Services, gửi `POST /identity/google`; BE kiểm chữ ký ID token. Không làm luồng chuyển hướng OAuth2 (commerio-backend#7) |
 | A7 | Quên mật khẩu | Không làm (D26 bỏ `password_reset_tokens`) | Đã thống nhất theo D26 |
 | A8 | Bảo vệ đổi mật khẩu | — | Đã làm (#8 PR2, #62): lỗi quá 5 lần trong 15 phút với một tài khoản thì 429 `too_many_requests`; đổi xong thu hồi mọi refresh token của tài khoản, cấp cookie mới cho phiên đang đổi. Từ #62, mọi access token phát trước lần đổi (kể cả token của chính phiên vừa đổi) bị 401 `unauthorized` ở request kế tiếp, kể cả kênh SSE lúc mở hay nối lại. FE không bắt buộc đổi gì: interceptor gặp 401 thì gọi `refresh` bằng cookie mới rồi gọi lại. Nên gọi `refresh` ngay sau khi đổi (không chỉ khi `mustChangePassword`) để khỏi tốn một vòng 401 |
-| A9 | Xác thực hai lớp (commerio-backend#7) | — (nhóm tự thêm, không có trong đề bài) | Đề xuất 21/10/2026 (Khang), chờ Thành chốt: mã TOTP từ app Authenticator, bắt buộc với mọi tài khoản kể cả CEO và quản trị nền tảng; nhập mã sau cả đăng nhập mật khẩu và Google; 10 mã khôi phục; quản trị nền tảng reset. Hợp đồng ở mục 2.1 |
+| ~~A9~~ | ~~Xác thực hai lớp (commerio-backend#7)~~ | — | Bỏ 30/10/2026: ngoài MVP |
 
-### 2.1 Xác thực hai lớp (A9, commerio-backend#7)
-
-> Đề xuất 21/10/2026 (Khang), chờ Thành chốt. Nguồn: `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 5.4, 6.5.
-
-**Luồng**
-
-```
-Đã bật 2FA
-  POST /identity/login | /identity/google   → 200 { mfaRequired: true, mfaToken }   (chưa có accessToken, chưa đặt cookie)
-  POST /identity/login/2fa                  → 200 như /login, kèm cookie refresh
-
-Chưa bật 2FA
-  POST /identity/login | /identity/google   → 200 như /login; access token mang cờ "chưa thiết lập 2FA"
-  API ngoài danh sách V10                   → 403 two_factor_setup_required
-  POST /identity/2fa/setup                  → { secret, otpauthUrl }   FE vẽ QR từ otpauthUrl, hiện secret làm setup key
-  POST /identity/2fa/confirm { code }       → { recoveryCodes }        2FA bật từ đây; FE gọi refresh để lấy token không còn cờ
-```
-
-**API**
-
-| Method, path | Xác thực | Body | Thành công | Lỗi theo thứ tự kiểm |
-|---|---|---|---|---|
-| `POST /identity/login/2fa` | `mfaToken` trong body | `{ mfaToken, code }` hoặc `{ mfaToken, recoveryCode }` (đúng một trong hai) | 200 như `/login`, kèm cookie refresh | 422 → 401 `unauthorized` (`mfaToken` sai hoặc quá 5 phút) → 429 `too_many_requests` (sai 5 lần trong 15 phút, kể cả lần sau nhập đúng) → 401 `two_factor_invalid` (mã sai, mã đã dùng, mã khôi phục đã dùng) |
-| `POST /identity/2fa/setup` | access token, được gọi khi còn cờ (V10) | — | 200 `{ secret, otpauthUrl }`; gọi lại sinh secret mới, không trả secret cũ | 409 `two_factor_already_enabled` |
-| `POST /identity/2fa/confirm` | như trên | `{ code }` | 200 `{ recoveryCodes: string[10] }`, chỉ trả lần này | 422 `errors.code` (mã sai) → 409 `two_factor_already_enabled` → 429 (sai 5 lần trong 15 phút) |
-| `POST /platform/accounts/:accountId/2fa/reset` | quản trị nền tảng | — | 204, gọi lại vẫn 204 | 401, 403 `forbidden` (Admin, CEO công ty), 404 |
-
-**Ngữ nghĩa**
-
-- Mã 6 chữ số, đổi mỗi 30 giây, nhận lệch một bước (±30 giây). Mỗi mã dùng được một lần.
-- `otpauthUrl` dạng `otpauth://totp/Commerio:<email>?secret=<base32>&issuer=Commerio`. BE không sinh ảnh QR.
-- `mfaToken` sống 5 phút, chỉ dùng cho `/login/2fa`; không dùng làm access token được.
-- Mã khôi phục chỉ hiện một lần lúc thiết lập; mỗi mã dùng một lần. Hết mã thì quản trị nền tảng reset; Admin, CEO công ty không reset được vì một tài khoản dùng chung nhiều công ty.
-- Reset xoá 2FA và mã khôi phục, thu hồi mọi refresh token; lần đăng nhập sau phải thiết lập lại. Ghi nhật ký cấp nền tảng.
-- Nhân viên mới thiết lập 2FA ngay trong luồng tham gia qua link (mục 3.1, `/join/2fa/*`); duyệt xong tài khoản có 2FA bật sẵn.
-- Trong các API của mục này và mục 3.1, chỉ `/login/2fa` trả 401 cho mã sai, giống `/login` trả 401 `invalid_credentials`; interceptor xử lý `/login/2fa` như `/login`.
-
-## 3. Nhân viên và vai trò — UC-PI-05, 06, 09 (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
+## 3. Nhân viên và vai trò (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
@@ -149,7 +113,7 @@ Chưa bật 2FA
 | I8 | Thứ tự kiểm khi sửa, xoá | Mock: 404 → `builtin_role` → `version_conflict` → `permission_not_held` → 422 → `role_name_taken` → `permission_not_held` | BE kiểm dữ liệu (`validate`) **trước** mọi bước trên, nên ba ca khác mock: body sai + vai trò có sẵn (BE 422, mock 403); `DELETE` thiếu `?version=` với vai trò có sẵn hoặc không tồn tại (BE 422, mock 403/404); `PUT` body sai + version cũ (BE 422, mock 409). `:id` không phải uuid: 404 `not_found` |
 | I9 | `permission_not_held` và phân hệ tắt | Mock `lacking()` bỏ qua quyền của phân hệ chưa bật | Khác mock: so với **mọi** quyền người gọi đang có, kể cả của phân hệ tắt (không ai sửa, xoá được vai trò mang quyền mình không có, dù phân hệ đang tắt). Gửi quyền của phân hệ tắt: 422 `errors.permissions`; `PUT` giữ nguyên quyền phân hệ tắt mà vai trò đang có (D2). Mock FE nên đổi theo |
 | I10 | Tạo link mời | — (BE đề xuất, #7) | Đề xuất 21/10/2026 (Khang), chờ Thành chốt: Admin chọn vai trò, BE trả link một lần sống 72 giờ, Admin tự copy gửi. Hợp đồng ở mục 3.1 |
-| I11 | Tham gia qua link | — (BE đề xuất, #7) | Đề xuất 21/10/2026, chờ Thành chốt: người được mời nhập email và họ tên, xác minh bằng OTP gửi qua email, đặt mật khẩu (email mới) hoặc nhập mật khẩu tài khoản đã có, thiết lập 2FA, chờ duyệt. Mục 3.1 |
+| I11 | Tham gia qua link | — (BE đề xuất, #7) | Đề xuất 21/10/2026, chờ Thành chốt: người được mời nhập email và họ tên, xác minh bằng OTP gửi qua email, đặt mật khẩu (email mới) hoặc nhập mật khẩu tài khoản đã có, chờ duyệt. Mục 3.1 |
 | I12 | Duyệt yêu cầu tham gia | — (BE đề xuất, #7) | Đề xuất 21/10/2026, chờ Thành chốt: hàng đợi với hai nút Có/Không; chỉ khi duyệt mới tạo tài khoản; không gửi thư báo kết quả. Mục 3.1 |
 
 ### 3.1 Nhân viên, mời và tham gia (I1, I10–I12, commerio-backend#7)
@@ -163,14 +127,13 @@ Admin      POST /identity/invitations { roleIds }                  → link <PUB
 Nhân viên  POST /identity/join/check    { token }                  → tên công ty, hạn link
            POST /identity/join/otp      { token, email, fullName } → 202; thư OTP gửi tới email đó
            POST /identity/join/verify   { token, email, code }     → registrationToken, next
-           POST /identity/join/2fa/setup, /join/2fa/confirm        (chỉ khi next = set_password, mục 2.1)
            POST /identity/join/complete { registrationToken, … }   → chờ duyệt
 Admin      GET  /identity/invitations?status=pending               → hàng đợi
            POST /identity/invitations/:id/approve | /reject { version }
 ```
 
 - `next = set_password`: email chưa có tài khoản, nhập mật khẩu và nhập lại.
-- `next = sign_in`: email đã có tài khoản ở công ty khác, nhập mật khẩu của tài khoản đó (kèm mã 2FA nếu tài khoản đã bật). Không đặt lại mật khẩu, vì như vậy thành quên mật khẩu (A7).
+- `next = sign_in`: email đã có tài khoản ở công ty khác, nhập mật khẩu của tài khoản đó. Không đặt lại mật khẩu, vì như vậy thành quên mật khẩu (A7).
 - Token đặt sau `#` để không lọt vào log proxy và header `Referer`. FE đọc rồi gửi trong body.
 
 **Kiểu dữ liệu**
@@ -223,9 +186,7 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | `POST /identity/join/check` | `{ token }` | 200 `{ companyName, expiresAt }` | 410 `invitation_invalid` → 409 `invitation_used` |
 | `POST /identity/join/otp` | `{ token, email (≤ 254), fullName (2–100) }` | 202 `{}`, như nhau dù email có tài khoản hay không | 422 → 410 `invitation_invalid` → 409 `invitation_used` (link đã gắn email khác, hoặc đã nộp) → 429 `too_many_requests` (chưa qua 60 giây, có `Retry-After`; hết 5 lần gửi; vượt giới hạn theo IP, email) |
 | `POST /identity/join/verify` | `{ token, email, code: 6 chữ số }` | 200 `{ registrationToken, next: 'set_password' \| 'sign_in' }` | 422 → 410 `invitation_invalid` → 409 `invitation_used` → 422 `errors.code` (mã sai, hết hạn, chưa xin mã, đã sai 5 lần) → 409 `already_member` (không kèm `member`) → 422 `errors.email` (email quản trị nền tảng, V15) |
-| `POST /identity/join/2fa/setup` | `{ registrationToken }` | 200 `{ secret, otpauthUrl }` | 410 `registration_expired` → 409 `invitation_used` |
-| `POST /identity/join/2fa/confirm` | `{ registrationToken, code }` | 200 `{ recoveryCodes: string[10] }` | 410 `registration_expired` → 409 `invitation_used` → 422 `errors.code` |
-| `POST /identity/join/complete` | `{ registrationToken, password, confirmPassword?, totpCode? }` | 200 `{ status: 'pending' }` | 422 (mật khẩu sai quy tắc A5; `confirmPassword` khác khi `set_password`) → 410 `registration_expired` → 410 `invitation_invalid` (link hết hạn) → 422 `errors.password` (sai mật khẩu khi `sign_in`) → 422 `errors.totpCode` → 409 `already_member` → 409 `invitation_used` |
+| `POST /identity/join/complete` | `{ registrationToken, password, confirmPassword? }` | 200 `{ status: 'pending' }` | 422 (mật khẩu sai quy tắc A5; `confirmPassword` khác khi `set_password`) → 410 `registration_expired` → 410 `invitation_invalid` (link hết hạn) → 422 `errors.password` (sai mật khẩu khi `sign_in`) → 409 `already_member` → 409 `invitation_used` |
 
 **Mã lỗi mới**
 
@@ -236,7 +197,7 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
 | `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
 
-Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `too_many_requests`, `not_found`, `forbidden`, `validation_failed`. Mã của 2FA ở mục 2.1.
+Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `too_many_requests`, `not_found`, `forbidden`, `validation_failed`.
 
 **Ngữ nghĩa**
 
@@ -250,7 +211,7 @@ Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `emai
 - Không gửi thư báo kết quả duyệt; người được mời biết khi đăng nhập.
 - Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`. Nộp yêu cầu không ghi nhật ký.
 
-## 4. Phân hệ và nhật ký — UC-PI-02, 07 (FE PR #29, commerio-backend#10)
+## 4. Phân hệ và nhật ký (FE PR #29, commerio-backend#10)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
@@ -261,7 +222,7 @@ Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `emai
 | M5 | Dạng bản ghi nhật ký | Theo ERD `audit.audit_logs`: `action` create/update/delete, `entity_type`, `entity_id`, `before`, `after` | Đồng ý |
 | M6 | BE làm (commerio-backend#152, 29/10/2026), khác mock ở đâu | — | (1) `entityType` là tên bảng thật sau khi gom 6 module: `core.company_modules`, `core.roles`, `core.memberships`, `core.invitations`, `product.products`… (mock ghi `platform.company_modules`, nhãn FE còn tên schema cũ). Bật/tắt phân hệ: `entityId` trống, `after: { module, enabled[, aiConsentAt] }`, `entityLabel` là mã phân hệ. (2) `id` nhật ký là chuỗi số; id không phải số hay của công ty khác: 404. (3) Người làm là hệ thống: `actor = { accountId: '', email: '', fullName: 'Hệ thống' }`. (4) `hasData`: purchasing có NCC hoặc đề nghị nhập; channel có gian hàng (kể cả đã ngắt); inbox có kênh tin nhắn hoặc hội thoại; assistant có tài liệu; **report luôn tắt được** (bảng dựng lại). (5) Phân hệ đang tắt: `enabledAt`, `enabledBy`, `aiConsent*` là `null` |
 
-## 5. Sản phẩm, danh mục, thuộc tính — UC-CP-01, 02 (FE PR #30, commerio-backend#12, #14 ảnh)
+## 5. Sản phẩm, danh mục, thuộc tính (FE PR #30, commerio-backend#12, #14 ảnh)
 
 ### 5.1 Quy tắc SKU (QT-11, D14, D25)
 
@@ -332,7 +293,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý |
 | P11 | Quyền mới | `catalog.product.view`, `catalog.product.manage`, `catalog.category.manage`; CEO và Admin có cả ba, Sale chỉ có view | Đồng ý |
 
-## 6. Bảng giá — UC-CP-03 (FE PR #31, commerio-backend#14)
+## 6. Bảng giá (FE PR #31, commerio-backend#14)
 
 ### 6.1 Hợp đồng API
 
@@ -370,7 +331,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | G9 | Số dòng | `GET items` trả toàn bộ, ổn tới vài nghìn biến thể. Nếu công ty lớn hơn, cần phân trang phía BE và FE đổi lưới sang chế độ server | Đồng ý. Xem lại khi một công ty quá 2000 biến thể |
 | G10 | Quyền mới | `pricing.pricelist.view` (CEO, Admin, Sale), `pricing.pricelist.manage` (CEO, Admin). Tạo bảng gian hàng cần thêm phân hệ Kênh bán bật và quyền xem gian hàng | Đồng ý |
 
-## 7. Kho — UC-IN-01, 02, 03 (FE PR #32, commerio-backend#16)
+## 7. Kho (FE PR #32, commerio-backend#16)
 
 > **Thay 28/10/2026.** Phiếu nhập/xuất tay và giữ hàng theo đơn đã bỏ cùng CSDL mới (commerio-backend#129). Tồn và phiếu kho theo mục 15; giữ, xuất, hoàn theo kiện qua cổng tồn mục 11.1.
 
@@ -423,7 +384,7 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 
 ## 8. Danh mục quyền (I4, chốt 16/10/2026)
 
-Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6 theo danh sách UC (`Documents/14`). Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Hai quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
+Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6. Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Hai quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
 
 | Mã | Ý nghĩa | UC | CEO | Admin | Sale | Kho |
 |---|---|---|---|---|---|---|
@@ -451,9 +412,6 @@ Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã
 | `sales.order.cancel` | Huỷ đơn | SF-06 | ✓ | ✓ | ✓ | |
 | `fulfillment.order.process` | Nhặt, đóng gói theo lô, xuất kho | SF-07, 08 | ✓ | | | ✓ |
 | `fulfillment.delivery.update` | Cập nhật trạng thái giao | SF-09 | ✓ | | ✓ | |
-| `payment.link.create` | Tạo, gửi mã QR hoặc link thanh toán | PF-01 | ✓ | ✓ | ✓ | |
-| `payment.transaction.view` | Xem giao dịch thanh toán | PF-03 | ✓ | | | |
-| `payment.gateway.manage` | Cấu hình khoá cổng thanh toán | PF-11 | ✓ | ✓ | | |
 | `finance.invoice.view` | Xem hoá đơn, phiếu thu, phiếu chi, sổ quỹ, kết quả đối soát | PF-04..10 | ✓ | | | |
 | `finance.voucher.create` | Xác nhận COD, lập phiếu chi, hoàn tiền, xử lý khoản thu chưa khớp, ghi hoá đơn nhà cung cấp | PF-04..08 | ✓ | | | |
 | `finance.reversal.create` | Lập chứng từ đảo | PF-09 | ✓ | | | |
@@ -463,10 +421,6 @@ Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã
 | `channel.shop.disconnect` | Ngắt gian hàng | CH-01 | ✓ | ✓ | | |
 | `channel.shop.sync` | Đồng bộ gian hàng | CH-01 | ✓ | ✓ | | |
 | `channel.listing.manage` | Ghép SKU, đẩy sản phẩm và giá lên sàn | CH-02 | ✓ | ✓ | | |
-| `inbox.conversation.view` | Xem hội thoại | IB-01 | ✓ | ✓ | ✓ | |
-| `inbox.conversation.reply` | Trả lời khách, tạo đơn từ hội thoại | IB-03, 04 | ✓ | ✓ | ✓ | |
-| `inbox.conversation.assign` | Phân công hội thoại | IB-02 | ✓ | ✓ | | |
-| `assistant.chat.use` | Hỏi trợ lý AI (chỉ trả số liệu người hỏi có quyền xem) | AI-01 | ✓ | ✓ | ✓ | ✓ |
 | `assistant.document.manage` | Quản lý tài liệu nội bộ | AI-02 | ✓ | ✓ | | |
 | `report.dashboard.view` | Xem báo cáo | RP-01 | ✓ | ✓ | | |
 | `report.dashboard.export` | Xuất báo cáo ra tệp | RP-02 | ✓ | ✓ | | |
@@ -537,7 +491,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V9 | `login` khi mọi công ty hoặc membership đều bị khoá | `login` vẫn 200 kèm `memberships` có trạng thái; chỉ `select-company` chặn; FE hiện mờ | #4, FE#2 |
-| V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout`. Thêm 21/10 (#7, V51), chờ Thành chốt: `/identity/2fa/setup`, `/identity/2fa/confirm`. Cùng danh sách này áp dụng khi tài khoản chưa thiết lập 2FA (403 `two_factor_setup_required` cho API khác, mục 2.1); token mang cả hai cờ gọi được cả danh sách | #4, #7 |
+| V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout`. | #4, #7 |
 | V11 | Đăng nhập Google khi `google_sub` đã lưu khác `sub` mới | Từ chối 401 `google_account_not_found`; ~~tài khoản còn mật khẩu thư mời~~ tài khoản còn cờ phải đổi mật khẩu (V10) thì vẫn phải đổi mật khẩu. Sửa 21/10 (#7): không còn mật khẩu thư mời (I2) | #7 |
 | V12 | Nhật ký đổi mật khẩu mang `company_id` nào | Để trống, như nhật ký cấp nền tảng (D4) | #4 |
 | V13 | Đăng ký: giao dịch, bảng giá chuẩn | Tạo công ty, tài khoản, phân hệ, nhật ký trong một giao dịch, lỗi thì không còn gì. Bảng giá chuẩn: #14 thêm hàm trong `pricing/index.ts`, luồng đăng ký gọi khi pricing đã có; migration tạo cho công ty có sẵn | #4, #14 |
@@ -626,9 +580,9 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D19 | Đối soát sàn | Dòng khớp khi tìm được đơn, doanh thu sàn = `orders.total`, và `doanh thu − phí − vận chuyển ± điều chỉnh = tiền về`. Phiếu thu theo dòng khi bảng kê PAID, dòng âm không sinh phiếu. API tài chính của sàn giả lập do #30 thêm | #30 |
 | D20 | API thanh toán, tài chính cho FE | Viết thành mục 12 trước khi code P4 | Khoa FE#9, FE#12 |
 
-### 10.9 Quyết định khi thiết kế #7: mời bằng link, xác thực hai lớp (đề xuất 21/10/2026)
+### 10.9 Quyết định khi thiết kế #7: mời bằng link (đề xuất 21/10/2026)
 
-Nguồn: spec `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 3 (Q13–Q19). Khang đề xuất, **chờ Thành chốt**. Hợp đồng đầy đủ ở mục 2.1 và 3.1.
+Nguồn: spec `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` mục 3 (Q13–Q19). Khang đề xuất, **chờ Thành chốt**. Hợp đồng đầy đủ ở mục 3.1.
 
 | # | Điểm | Đề xuất | Kéo theo |
 |---|---|---|---|
@@ -637,7 +591,6 @@ Nguồn: spec `commerio-backend/docs/superpowers/specs/2026-10-21-moi-nhan-vien-
 | V48 | Mã lỗi cho OTP | Không thêm mã: sai, hết hạn, hết lượt 422 `errors.code`; vượt giới hạn 429 `too_many_requests`. FE hiện thông điệp trong `errors.code` | #7, FE#3 |
 | V49 | Sai mật khẩu khi tham gia bằng tài khoản đã có | 422 `errors.password` (như `change-password`), không 401, để interceptor của FE không gọi `refresh` | #7, FE#3 |
 | V50 | `registrationToken` hết hạn | 410 `registration_expired`, tách khỏi link hết hạn (`invitation_invalid`); FE đưa về bước nhập OTP | #7, FE#3 |
-| V51 | Tài khoản vừa phải đổi mật khẩu vừa chưa thiết lập 2FA | `me`, `change-password`, `2fa/setup`, `2fa/confirm`, `refresh`, `logout` gọi được với cả hai cờ (V10), làm theo thứ tự nào cũng không bế tắc | #7, FE#2 |
 | V52 | Nhật ký liên kết Google lần đầu | `action: update`, `entityType` tài khoản, `after: { googleLinked: true }`, không có `company_id` (như V12). Enum `action` chỉ có `create`, `update`, `delete` (M5) | #7 |
 
 ## 11. Hợp đồng giữa module (đề xuất 18/10/2026, chốt với Khang)
@@ -706,313 +659,13 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 **Còn phải chốt cùng mục này** (từ bản soát P0–P2 ngày 18/10/2026):
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
 - ~~ERD tài chính~~ đã chốt D14, sửa trong PR chuẩn bị (không còn ở #23 PR1): `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
-- API thanh toán và tài chính cho FE#9, FE#12: đã có ở mục 12 (D20).
+- API tiền cho FE: mục 21 (thay mục 12 cũ).
 
-## 12. Thanh toán và tài chính — UC-PF-01, 03..07, 09..11, UC-RP-01, 02 (FE#9, FE#12, FE#13; commerio-backend#23, #27, #29, #30)
+## 12. (bỏ) Thanh toán và tài chính cũ
 
-> **Sẽ viết lại (28/10/2026).** Sổ tiền theo đơn, trạng thái tiền của đơn, đối soát theo sàn, phiên bản cấu hình phí và thuế viết lại ở commerio-backend#116–#118. Phần dưới là mô hình chứng từ đang chạy.
+Thay bằng mục 21. Bản cũ xem lịch sử git.
 
-> Thành chốt 18/10/2026 theo D20 (mục 10.8): các đề xuất của bản nháp được duyệt hết, trừ bộ lọc `paymentStatus` ở sales (thay bằng R1 dưới đây); điều chỉnh theo PR chuẩn bị CB-3 (A8: hàm trạng thái tiền ở payment, fulfillment gọi; R1; R2). Nguồn: bản soát P0–T2 của #23, #27, #29, #30 (`.claude/issues/backend-*/audit.md`), D14–D19 (mục 10.8), `Documents/14` mục 3.9, `Documents/19` (D11, D17–D22), ERD `Documents/erd/commerio-core.dbml` và `commerio-mo-rong.dbml`, `Documents/04`, `Documents/12` §7 (viết theo kiến trúc cũ, chỉ dùng phần mô tả API sàn), đặc tả UC trong `report/sections/uc/`. FE chưa có mock thanh toán, tài chính, báo cáo (`FE/src/mocks/handlers.ts` trên `origin/develop` `3bbb870`, đọc 18/10/2026). Khoa làm mock theo mục này; đổi hợp đồng thì sửa mục này trước.
->
-> Cột **Trạng thái**: `Đã chốt (Dxx)` là quyết định đã có ở mục 10.8; `Đề xuất` là chờ Khoa (FE) và Khang (phần gọi từ sales, fulfillment) gật.
-
-### 12.0 Mã UC
-
-Mục này dùng mã của `Documents/14`. Báo cáo (`report/sections/uc/`) và tiêu đề issue backend đánh số khác từ PF-02 trở đi (Documents/14 thêm UC-PF-02 "Khách trả tiền"). Mục 8 dùng mã `Documents/14`.
-
-| `Documents/14` | Báo cáo, issue | Tên | Issue BE | FE |
-|---|---|---|---|---|
-| UC-PF-01 | UC-PF-01 | Tạo, gửi mã QR hoặc link thanh toán | #23 | FE#9 |
-| UC-PF-02 | (không có) | Khách trả tiền (ngoài hệ thống) | — | — |
-| UC-PF-03 | UC-PF-02 | Nhận kết quả thanh toán (webhook, tra cứu quá hạn) | #27 | FE#9 (trạng thái), FE#12 (giao dịch) |
-| UC-PF-04 | UC-PF-03 | Xác nhận đã nhận tiền COD | #27 | FE#12 |
-| UC-PF-05 | UC-PF-04 | Lập phiếu chi | #27 | FE#12 |
-| UC-PF-06 | UC-PF-05 | Hoàn tiền cho khách | #27 | FE#12 |
-| UC-PF-07 | UC-PF-06 | Xử lý khoản thu chưa khớp | chưa có issue (soát #27 đề xuất gộp vào #27) | FE#12 |
-| UC-PF-08 | UC-PF-07 | Ghi nhận hoá đơn nhà cung cấp | chưa có issue, đi với #35 ("Sau") | — (ngoài mục này) |
-| UC-PF-09 | UC-PF-08 | Lập chứng từ đảo | chưa có issue (soát #27 đề xuất mở issue P5) | FE#12 |
-| UC-PF-10 | UC-PF-09 | Đối soát tiền sàn | #30 | FE#13 |
-| UC-PF-11 | UC-PF-10 | Cấu hình khoá kết nối cổng thanh toán | #23 | FE#9 |
-| UC-RP-01, 02 | UC-RP-01, 02 | Xem báo cáo, xuất tệp | #29 | FE#13 |
-
-Hoá đơn bán tự sinh khi xuất kho (QT-39) không có UC; #27 làm, FE#12 chỉ xem.
-
-### 12.1 Quy ước riêng của mục này
-
-Mọi quy ước mục 1 giữ nguyên (C1–C6, V1, V5–V8). Bổ sung:
-
-| # | Điểm | Đề xuất | Trạng thái |
-|---|---|---|---|
-| T1 | Kiểu tiền | Như G1, V29: **số nguyên đồng, JSON number**; DB `numeric(18,2)`, BE tính bằng `decimal.js`. Mục 1 chưa có dòng riêng cho kiểu tiền; G1 (bảng giá) và V29 (giá vốn) đã chốt số nguyên, nên mục này theo đó, không dùng chuỗi thập phân. Chứng từ đảo mang số âm (D14). Tổng đơn có phần lẻ đồng thì không tạo được mã thanh toán (409 `payment_not_allowed`) | Đề xuất (theo G1, V29) |
-| T2 | Số chứng từ | Hoá đơn `HD-000001`, phiếu thu `PT-000001`, phiếu chi `PC-000001`; đánh số riêng theo công ty, dùng `inventory.doc_counters` hoặc bảng đếm cùng kiểu (D8, V32). Chứng từ đảo cũng lấy số mới cùng loại | Đề xuất |
-| T3 | Mã thanh toán (`paymentCode`) | `CM` + 10 ký tự base32 không dễ nhầm (bỏ `0 O 1 I L`), sinh ngẫu nhiên, **unique toàn hệ thống** (D14). Dùng làm `vnp_TxnRef`, MoMo `orderId`, hậu tố ZaloPay `app_trans_id` (`yymmdd_<code>`, ngày giờ VN), nội dung chuyển khoản VietQR | Mã unique toàn hệ thống: Đã chốt (D14); định dạng: Đề xuất |
-| T4 | Khoá cổng là bí mật | API **không bao giờ trả lại khoá**. Mỗi ô khoá chỉ trả `{ last4 }` (4 ký tự cuối); `configured` cho biết đã cấu hình chưa. Không ghi giá trị khoá vào nhật ký thao tác, log, Problem Details, `current` của 409 | Đã chốt |
-| T5 | Cổng | `vnpay`, `momo`, `zalopay`, `vietqr`; VietQR nhận kết quả qua SePay. Chỉ sandbox (MoMo, ZaloPay khoá mẫu; VNPay đăng ký `devreg`; SePay Test mode) | Đã chốt (D16) |
-| T6 | Webhook | Đường dẫn dưới `/api/v1/payment/webhooks/*`, **không cần token, không kiểm quyền người dùng**, không bị chặn bởi phân hệ tắt hay công ty bị khoá (V20). Xác thực bằng chữ ký của cổng (SePay: API key). Phản hồi theo định dạng của từng cổng, không dùng Problem Details | Đã chốt (D16) |
-| T7 | Quyền xem số tài chính | Hoá đơn, phiếu thu, phiếu chi, khoản thu chưa khớp, đối soát: `finance.invoice.view`. Thao tác ghi tiền: `finance.voucher.create`. Chứng từ đảo: `finance.reversal.create`. Báo cáo: `report.dashboard.view` **và** `finance.invoice.view`; giá vốn, lãi thêm `inventory.cost.view`, thiếu thì trả `null` (như K3) và tệp CSV bỏ cột | Đã chốt (D18) |
-| T8 | Thông tin đơn trong danh sách tài chính | Mọi dòng có tham chiếu đơn trả `order: { id, code, customerName } \| null`; finance lấy qua `sales.getOrderForPayment` / hàm đọc của sales, không join chéo schema | Đề xuất |
-
-### 12.2 Trạng thái và máy trạng thái
-
-**Trạng thái thanh toán của đơn** — `payment.order_payments.status` (`PaymentStatus`, QT-34). Đơn sàn không có dòng `order_payments` (D11: `payment_method` để trống; sàn thu hộ, tiền về qua đối soát).
-
-| Giá trị | Nghĩa |
-|---|---|
-| `unpaid` | Đơn trả trước, chưa thu |
-| `paid` | Đơn trả trước, đã có phiếu thu |
-| `cod_pending` | Đơn COD, chờ đơn vị vận chuyển chuyển tiền về |
-| `cod_collected` | Đơn COD, đã xác nhận nhận tiền |
-| `not_collected` | Đơn COD giao không thành công, không thu (kết thúc) |
-
-| Từ | Sang | Khi nào | Ai làm |
-|---|---|---|---|
-| (tạo đơn) | `unpaid` / `cod_pending` | Tạo đơn trả trước / COD (đơn hộp thư, đơn tạo tay) | fulfillment #25 gọi `payment.initOrderPayment` khi xác nhận đơn; payment tự tạo dòng nếu Sale tạo mã trước đó (A8). Giữa lúc tạo và xác nhận, `GET /payment/orders/:orderId` trả trạng thái suy từ đơn, không 404 (404 chỉ cho đơn sàn) |
-| `unpaid` | `paid` | Webhook, tra cứu quá hạn hoặc SePay báo đủ tiền đúng mã; hoặc gán khoản thu chưa khớp | #27 (webhook, worker); `POST /finance/unmatched-receipts/:id/assign` |
-| `paid` | `unpaid` | Đảo phiếu thu của đơn | `POST /finance/receipts/:id/reverse` |
-| `cod_pending` | `cod_collected` | Xác nhận COD | `POST /finance/cod-confirmations` |
-| `cod_pending` | `not_collected` | Đơn COD giao không thành công | fulfillment #25 gọi hàm ranh giới (T30) |
-| `cod_collected` | `cod_pending` | Đảo phiếu thu COD | `POST /finance/receipts/:id/reverse` |
-
-**Trạng thái hoàn tiền** — `payment.order_payments.refund_status` (`RefundStatus`):
-
-| Từ | Sang | Khi nào | Ai làm |
-|---|---|---|---|
-| (tạo đơn) | `none` | | |
-| `none` | `pending_refund` | Huỷ đơn đang `paid` | sales/fulfillment #25 gọi hàm ranh giới (T30) |
-| `pending_refund` | `refunded` | Ghi sổ phiếu chi `customer_refund` của đơn | `POST /finance/refunds` hoặc `POST /finance/payment-vouchers/:id/post` |
-| `refunded` | `pending_refund` | Đảo phiếu chi hoàn tiền | `POST /finance/payment-vouchers/:id/reverse` |
-
-**Mã thanh toán** — `payment.payment_links.status` (`LinkStatus`). Mỗi đơn tối đa một mã `active` (D21).
-
-| Từ | Sang | Khi nào |
-|---|---|---|
-| (tạo) | `active` | `POST /payment/orders/:orderId/links` |
-| `active` | `paid` | Giao dịch của mã thành công |
-| `active` | `expired` | Quá `expiresAt` và tra cứu cổng chưa trả; hoặc Sale tạo lại mã (mã cũ đã quá hạn) |
-| `active` | `cancelled` | Huỷ đơn (QT-36). Không gọi cổng: cả ba cổng không có API huỷ đơn chưa trả (#23, 18/10) |
-| `expired` | `paid` | Tiền về muộn cho mã đã hết hạn, đơn vẫn `unpaid`, đủ tiền (T15) |
-
-**Giao dịch cổng** — `payment.payment_transactions.status` (`TxnStatus`, D19): `pending` → `succeeded` \| `failed` \| `needs_review`. Ghi một lần theo kết quả cổng, không quay lại. `source` (`TxnSource`): `webhook`, `query` (tra cứu quá hạn), `sepay`.
-
-**Chứng từ** (hoá đơn, phiếu thu, phiếu chi):
-
-| Loại | Trạng thái | Chuyển |
-|---|---|---|
-| Hoá đơn bán (`InvoiceStatus`) | `posted`, `reversed` | sinh `posted` khi xuất kho; `posted` → `reversed` khi lập hoá đơn đảo |
-| Phiếu thu (`VoucherStatus`) | `posted`, `reversed` (không có nháp) | sinh `posted`; `posted` → `reversed` |
-| Phiếu chi (`VoucherStatus`) | `draft`, `posted`, `reversed` | `draft` → `posted` (ghi sổ); `draft` xoá được; `posted` → `reversed` |
-| Chứng từ đảo | luôn `posted` | không đảo được chứng từ đảo |
-
-**Khoản thu chưa khớp** — `finance.unmatched_receipts` (`UnmatchedStatus`, `UnmatchedReason`):
-
-| Từ | Sang | Khi nào |
-|---|---|---|
-| (tạo) | `open` | Tiền về không có mã (`no_payment_code`), lệch số tiền (`amount_mismatch`), đơn đã huỷ (`order_cancelled`) |
-| `open` | `assigned` | Gán vào đơn (sinh phiếu thu `source=unmatched_assignment`) |
-| `open` | `refunded` | Ghi sổ phiếu chi `unmatched_refund` |
-| `assigned` / `refunded` | `open` | Đảo phiếu thu gán / phiếu chi hoàn lại (UC-PF-09) |
-
-**Dòng đối soát** — `finance.settlement_lines.match_status` (`MatchStatus`): `matched`, `discrepancy`, `refund_tagged`. Gán lúc khớp; `discrepancy` lý do `order_not_found` được khớp lại ở lần chạy sau (T26).
-
-### 12.3 Hợp đồng API — cổng và mã thanh toán (#23; FE#9)
-
-Lỗi chung cho mọi API có token (không nhắc lại ở từng dòng): 401 thiếu hoặc hết token; 403 `forbidden` thiếu quyền; 403 `company_not_selected`; 404 `not_found` bản ghi không có hoặc của công ty khác (C4, V1); 422 `validation_failed` có `errors` theo ô (C1).
-
-| Method | Đường dẫn | Quyền | Vào | Ra | Lỗi riêng | BE / FE |
-|---|---|---|---|---|---|---|
-| GET | `/payment/gateways` | `payment.gateway.manage` hoặc `payment.link.create` | — | Mảng 4 phần tử, thứ tự `vnpay, momo, zalopay, vietqr`. Có `payment.gateway.manage`: `GatewayConfig`. Chỉ có `payment.link.create`: `{ gateway, configured }` | — | #23 PR2 / FE#9 màn Cổng thanh toán; hộp chọn cổng khi tạo mã |
-| PUT | `/payment/gateways/:gateway` | `payment.gateway.manage` | `{ credentials: GatewayCredentialsInput, version }`; gửi **đủ** các ô của cổng (T11) | 200 `GatewayConfig` (đã che) | 409 `version_conflict` kèm `current` (đã che); 422 `errors["credentials.<ô>"]`; 404 khi `:gateway` không thuộc 4 cổng | #23 PR2 / FE#9 màn Cổng thanh toán |
-| POST | `/payment/orders/:orderId/links` | `payment.link.create` | `{ gateway }` | 201 `PaymentLink` mới; **200** `PaymentLink` đang `active` nếu đơn đã có mã còn hạn (kể cả cổng khác, UC-PF-01 ngoại lệ b4) | 409 `payment_not_allowed` (đơn COD, đơn sàn, đã `paid`, đơn huỷ, tổng có phần lẻ, ngoài hạn mức MoMo 1.000–50.000.000 đ gồm hai đầu (#23, 18/10)); 422 `gateway_not_configured` kèm `errors.gateway`; 502 `gateway_unavailable` (cổng lỗi, quá 10 s, từ chối khoá; MoMo khuyên timeout tối thiểu 30 s, vẫn giữ 10 s (#23, 18/10)) | #23 PR3 / FE#9 hộp Thanh toán ở chi tiết đơn |
-| GET | `/payment/orders/:orderId` | `sales.order.view` | — | `OrderPayment` | 404 đơn không có `order_payments` (đơn sàn) | #23 PR3 / FE#9 hộp Thanh toán |
-| GET | `/payment/transactions?page&pageSize&gateway&status&from&to&search` | `payment.transaction.view` | `search` khớp `paymentCode`, `gatewayTxnId`, mã đơn | `{ items: PaymentTransaction[], total, page, pageSize }`, mới nhất trước | — | #27 / FE#12 tab Giao dịch cổng |
-| GET | `/payment/transactions/:id` | `payment.transaction.view` | — | `PaymentTransaction` + `rawPayload` (đã bỏ chữ ký) | — | #27 / FE#12 |
-
-Không có API xoá cấu hình cổng, huỷ mã bằng tay, hay tạo mã cho đơn sàn (UC không có).
-
-### 12.4 Webhook của cổng (#27)
-
-Không token, không quyền người dùng (T6). Mọi webhook làm theo D16: (1) lấy `paymentCode` từ payload (SePay: lấy công ty từ `receiverKey`); (2) tìm `payment_links` theo mã **toàn hệ thống** bằng role chủ bảng; (3) lấy khoá cổng của đúng công ty, kiểm chữ ký — sai thì dừng, **không ghi gì vào DB**, chỉ log `warn`; (4) mở giao dịch dưới `withCompany`: ghi `webhook_events` (chống trùng theo `event_key`), `payment_transactions`, phiếu thu, đổi `order_payments` và `payment_links`, outbox `payment.succeeded` — một giao dịch.
-
-| Method | Đường dẫn | Xác thực | Khoá chống trùng (`event_key`) | Phản hồi cho cổng | Ghi chú |
-|---|---|---|---|---|---|
-| GET | `/payment/webhooks/vnpay?vnp_*` | `vnp_SecureHash` HMAC-SHA512 trên query đã sắp xếp, khoá `hashSecret` của công ty | `vnp_TransactionNo` | HTTP 200 JSON `{ RspCode, Message }`: `00` đã ghi (kể cả lệch tiền đã vào khoản thu chưa khớp, T16), `01` không tìm thấy mã, `02` đã xử lý trước đó, `97` sai chữ ký, `99` lỗi khác | IPN. `vnp_Amount` chia 100 trước khi so. `vnp_ResponseCode ≠ 00` → giao dịch `failed`, đơn không đổi |
-| POST | `/payment/webhooks/momo` | `signature` HMAC-SHA256 trên chuỗi `key=value&…` theo tài liệu MoMo, khoá `secretKey` | `transId` | HTTP 204 không body khi đã ghi hoặc đã xử lý; 400 khi sai chữ ký hoặc không tìm thấy mã | `orderId` = `paymentCode`; `resultCode ≠ 0` → `failed` |
-| POST | `/payment/webhooks/zalopay` | body `{ data, mac, type }`, `mac` = HMAC-SHA256(`data`, `key2`) | `zp_trans_id` trong `data` | HTTP 200 `{ return_code, return_message }`: `1` đã ghi, `2` đã xử lý, `-1` sai `mac`, `0` lỗi khác (ZaloPay gửi lại) | `paymentCode` lấy từ `app_trans_id` (`yymmdd_<code>`) |
-| POST | `/payment/webhooks/sepay/:receiverKey` | `:receiverKey` xác định công ty; header `Authorization: Apikey <sepayApiKey>` so với khoá đã lưu | `id` của SePay | HTTP 200 `{ "success": true }` khi đã ghi, đã xử lý, hoặc bỏ qua tiền ra (`transferType = "out"`); 401 `{ "success": false }` sai key; 404 `receiverKey` không có | `paymentCode` tìm trong `code` hoặc `content` (regex `CM[A-HJ-NP-Z2-9]{10}`). Không có mã → khoản thu chưa khớp `no_payment_code` của công ty đó |
-
-Trang trả về cho trình duyệt của khách (`vnp_ReturnUrl`, MoMo `redirectUrl`, ZaloPay `redirecturl`) là một trang tĩnh của FE (`/thanh-toan/ket-qua`), chỉ báo "đã nhận yêu cầu"; BE không xử lý kết quả ở đường này vì chỉ IPN được tin (`Documents/04` §2). Biến `PUBLIC_WEB_URL` là tuỳ chọn (PR #70): khi đặt, trang khách quay về sau thanh toán là `<PUBLIC_WEB_URL>/thanh-toan/ket-qua` trên domain FE; không đặt thì URL dựng từ origin của `PUBLIC_API_URL`. Máy dev (FE ở :5173) nên đặt biến này.
-
-Cho #27: VNPay khai IPN URL theo merchant, không gửi theo từng request, nên `GatewayConfig` của `vnpay` có lẽ cũng cần `webhookUrl` để Admin dán sang VNPay như SePay (#23, 18/10; chốt khi #27 lập plan).
-
-Tra cứu quá hạn (UC-PF-03, bộ hẹn giờ): vòng lặp mỗi 60 s trong `worker`, giữ advisory lock, tra mã `active` đã quá hạn không quá 24 giờ; kết quả ghi như webhook với `source=query`. Không có API.
-
-### 12.5 Hợp đồng API — tài chính (#27; FE#12)
-
-| Method | Đường dẫn | Quyền | Vào | Ra | Lỗi riêng | BE / FE |
-|---|---|---|---|---|---|---|
-| GET | `/finance/invoices?page&pageSize&status&from&to&search` | `finance.invoice.view` | `search` khớp số hoá đơn, mã đơn, tên khách; `from`/`to` theo `issuedAt` (C6) | Trang `InvoiceSummary` | — | #27 / FE#12 tab Hoá đơn |
-| GET | `/finance/invoices/:id` | `finance.invoice.view` | — | `Invoice` (kèm `lines`) | — | #27 / FE#12 |
-| GET | `/finance/receipts?page&pageSize&source&status&from&to&search&orderId` | `finance.invoice.view` | `source` ∈ `ReceiptSource` | Trang `Receipt` | — | #27 / FE#12 tab Phiếu thu |
-| GET | `/finance/receipts/:id` | `finance.invoice.view` | — | `Receipt` | — | #27 / FE#12 |
-| GET | `/finance/payment-vouchers?page&pageSize&purpose&status&from&to&search` | `finance.invoice.view` | `from`/`to` theo `paidOn` | Trang `PaymentVoucher` | — | #27 / FE#12 tab Phiếu chi |
-| GET | `/finance/payment-vouchers/:id` | `finance.invoice.view` | — | `PaymentVoucher` | — | #27 / FE#12 |
-| POST | `/finance/payment-vouchers` | `finance.voucher.create` | `{ purpose, orderId?, unmatchedReceiptId?, amount, paidOn, note }`; đúng một chứng từ gốc theo `purpose` | 201 `PaymentVoucher` `draft` | 422 `errors.purpose` khi `supplier_payment` (UC-PF-08 chưa làm); `errors.orderId` / `errors.unmatchedReceiptId` khi thiếu, sai loại hoặc không còn cần chi; `errors.amount` khi ≤ 0, không nguyên, hoặc khác số phải hoàn (T19); `errors.paidOn`, `errors.note` | #27 / FE#12 form Lập phiếu chi |
-| PUT | `/finance/payment-vouchers/:id` | `finance.voucher.create` | `{ amount, paidOn, note, version }` (không đổi `purpose`, chứng từ gốc) | 200 `PaymentVoucher` | 409 `not_draft`; 409 `version_conflict` kèm `current`; 422 như POST | #27 / FE#12 |
-| DELETE | `/finance/payment-vouchers/:id?version=` | `finance.voucher.create` | — | 204 | 409 `not_draft`; 409 `version_conflict`; 422 `errors.version` (V8) | #27 / FE#12 |
-| POST | `/finance/payment-vouchers/:id/post` | `finance.voucher.create` | `{ version }` | 200 `PaymentVoucher` `posted`; cập nhật chứng từ gốc (đơn → `refunded`, khoản thu → `refunded`) cùng giao dịch | 409 `not_draft`; 409 `version_conflict`; 409 `already_processed` (đơn đã hoàn, khoản đã xử lý, kèm `detail` số phiếu đã có) | #27 / FE#12 |
-| GET | `/finance/cod-orders?page&pageSize&status&from&to&search` | `finance.invoice.view` | `status` ∈ `cod_pending` (mặc định), `cod_collected`, `not_collected`; `from`/`to` theo ngày giao | Trang `CodOrder` | — | #27 / FE#12 tab COD |
-| POST | `/finance/cod-confirmations` | `finance.voucher.create` | `{ orderIds: string[] }` (1–100, không trùng) | 200 `{ receipts: [{ orderId, receipt: { id, number } }] }` | 409 `payment_state_changed` kèm `orders: [{ orderId, code, status }]` các đơn không còn `cod_pending` — **cả lô không đổi** (T18); 422 `errors.orderIds` | #27 / FE#12 tab COD |
-| GET | `/finance/refunds?page&pageSize&status&search` | `finance.invoice.view` | `status` ∈ `pending_refund` (mặc định), `refunded` | Trang `RefundItem` | — | #27 / FE#12 tab Cần hoàn tiền |
-| POST | `/finance/refunds` | `finance.voucher.create` | `{ orderId, paidOn, note }` | 201 `PaymentVoucher` `customer_refund` đã `posted`, `amount` = số đã thu (BE tự điền); đơn sang `refunded` cùng giao dịch | 409 `already_processed` (đơn vừa được người khác hoàn, kèm số phiếu chi); 409 `payment_state_changed` (đơn không ở `pending_refund`) kèm `current: OrderPayment` | #27 / FE#12 |
-| GET | `/finance/unmatched-receipts?page&pageSize&status&reason&from&to&search` | `finance.invoice.view` | `status` mặc định `open`; `search` khớp nội dung chuyển khoản | Trang `UnmatchedReceipt` | — | #27 hoặc issue PF-07 / FE#12 tab Khoản thu chưa khớp |
-| POST | `/finance/unmatched-receipts/:id/assign` | `finance.voucher.create` | `{ orderId, version }` | 200 `{ unmatchedReceipt, receipt }`; đơn sang `paid` cùng giao dịch | 409 `already_processed` (khoản không còn `open`) kèm `current`; 409 `version_conflict`; 409 `payment_state_changed` (đơn không `unpaid`, hoặc đã huỷ) kèm `current: OrderPayment`; 422 `amount_mismatch` (số tiền khác tổng đơn) kèm `errors.orderId` | như trên |
-| POST | `/finance/unmatched-receipts/:id/refund` | `finance.voucher.create` | `{ paidOn, note, version }` | 201 `PaymentVoucher` `unmatched_refund` đã `posted`, `amount` = số tiền khoản thu; khoản sang `refunded` | 409 `already_processed`; 409 `version_conflict` | như trên |
-| POST | `/finance/invoices/:id/reverse` | `finance.reversal.create` | `{ reason, version }` | 201 `Invoice` đảo (dòng và tổng âm, `reversalOf`); gốc sang `reversed` | 409 `already_reversed`; 409 `version_conflict`; 409 `not_reversible` (chứng từ là chứng từ đảo); 422 `errors.reason` | chưa có issue (UC-PF-09) / FE#12 nút Lập chứng từ đảo |
-| POST | `/finance/receipts/:id/reverse` | `finance.reversal.create` | `{ reason, version }` | 201 `Receipt` đảo (`amount` âm); gốc `reversed`; đơn về `unpaid` / `cod_pending`; phiếu thu từ khoản chưa khớp thì khoản về `open` | như trên | như trên |
-| POST | `/finance/payment-vouchers/:id/reverse` | `finance.reversal.create` | `{ reason, version }` | 201 `PaymentVoucher` đảo (`amount` âm); gốc `reversed`; hoàn tiền thì đơn về `pending_refund`; hoàn khoản chưa khớp thì khoản về `open` | như trên; 409 `not_posted` (phiếu nháp) | như trên |
-
-### 12.6 Hợp đồng API — đối soát tiền sàn (#30; FE#13)
-
-Cần phân hệ Channel bật, thiếu thì 403 `module_disabled` (M4).
-
-| Method | Đường dẫn | Quyền | Vào | Ra | Lỗi riêng | BE / FE |
-|---|---|---|---|---|---|---|
-| GET | `/finance/settlements?page&pageSize&shopId&paymentStatus&from&to` | `finance.invoice.view` | `from`/`to` theo `statementTime` (C6) | Trang `SettlementStatement`, mới nhất trước | 403 `module_disabled` | #30 / FE#13 màn Đối soát, danh sách bảng kê |
-| GET | `/finance/settlements/:id` | `finance.invoice.view` | — | `SettlementStatement` | 403 `module_disabled` | #30 / FE#13 |
-| GET | `/finance/settlement-lines?page&pageSize&statementId&matchStatus&shopId&orderId&from&to` | `finance.invoice.view` | Lọc theo bảng kê, trạng thái khớp, đơn; không có `statementId` thì lọc theo `statementTime` | Trang `SettlementLine` | 403 `module_disabled` | #30 / FE#13 bảng dòng, tab Chênh lệch, nhãn "sàn đã hoàn" ở chi tiết đơn |
-| POST | `/finance/settlements/run` | `finance.voucher.create` | `{ shopId? }`; trống là mọi gian hàng đã kết nối | 202 `{ startedAt }`; worker chạy như bộ hẹn giờ | 409 `run_in_progress`; 403 `module_disabled`; 422 `errors.shopId` (gian hàng đã ngắt) | #30 / FE#13 nút Đối soát ngay (demo) |
-
-Gắn nhãn hoàn tiền là tự động khi khớp (UC-PF-10), không có API gắn tay. Màn đơn đọc nhãn qua `GET /finance/settlement-lines?orderId=` (người có `finance.invoice.view`) hoặc qua trường do sales trả (T27).
-
-### 12.7 Hợp đồng API — báo cáo CEO (#29; FE#13)
-
-Quyền: `report.dashboard.view` **và** `finance.invoice.view` (D18); `cogs`, `profit` cần thêm `inventory.cost.view`, thiếu thì `null`. Phân hệ Report tắt: 403 `module_disabled`. `from`, `to` dạng `yyyy-mm-dd` theo giờ VN (C6). Thiếu cả hai: 30 ngày gần nhất tính đến hôm nay. Chỉ có `to`: 30 ngày tính tới `to`. Chỉ có `from`: tới hôm nay (`from` sau hôm nay → 422 `errors.from`). `to` ở tương lai được nhận, ngày tương lai trả 0. Tối đa 366 ngày (quá → 422 `errors.to`); `from > to` → 422 `errors.from`. Phân hệ Report tắt: 403 `module_disabled`, kiểm trước `forbidden`.
-
-| Method | Đường dẫn | Quyền | Vào | Ra | Lỗi riêng | BE / FE |
-|---|---|---|---|---|---|---|
-| GET | `/report/overview?from&to` | như trên | — | `ReportFigures` của cả công ty + `{ from, to, asOf }` | 403 `module_disabled`; 422 | #29 / FE#13 Tổng quan, thẻ số |
-| GET | `/report/shops?from&to` | như trên | — | `{ from, to, asOf, items: ShopFigures[], total: ReportFigures }`; không phân trang | như trên | #29 / FE#13 bảng lãi theo gian hàng |
-| GET | `/report/daily?from&to&shopId&source` | như trên | `source` ∈ `marketplace`, `inbox`, `manual`; `shopId` chỉ hợp lệ với `marketplace`; `shopId` không kèm `source` được hiểu là `marketplace`; `shopId` kèm `source` khác `marketplace` → 422 `errors.shopId` | `{ from, to, asOf, items: (ReportFigures & { day })[] }`, đủ mọi ngày trong khoảng, ngày không có số trả 0 | như trên; 422 `errors.shopId` | #29 / FE#13 biểu đồ theo ngày |
-| GET | `/report/export?report&from&to&shopId&source` | như trên **và** `report.dashboard.export` | `report` ∈ `overview`, `shops`, `daily`; `format` chỉ có CSV nên không cần tham số | 200 `text/csv; charset=utf-8`, UTF-8 có BOM, `Content-Disposition: attachment; filename="bao-cao-<report>-<from>-<to>.csv"`; cột theo `ReportFigures`, thiếu `inventory.cost.view` thì bỏ cột `cogs`, `profit`; tiêu đề cột CSV bằng tiếng Việt; `shops` có dòng "Tổng" cuối; `feesPending` ghi `có`/`không`; ô chữ bắt đầu bằng `= + - @`, Tab, CR được thêm dấu nháy | như trên; 422 `errors.report` khi thiếu hoặc sai `report` | #29 / FE#13 nút Xuất CSV |
-
-### 12.8 Kiểu dữ liệu
-
-Tiền là số nguyên đồng (T1). Thời điểm là chuỗi ISO 8601 có múi giờ; ngày là `yyyy-mm-dd`. `UserRef = { id, name }`. `OrderRef = { id, code, customerName }`. `DocRef = { id, number }`.
-
-| Kiểu | Trường |
-|---|---|
-| `Gateway` | `'vnpay' \| 'momo' \| 'zalopay' \| 'vietqr'` |
-| `GatewayCredentialsInput` | `vnpay`: `{ tmnCode, hashSecret }` · `momo`: `{ partnerCode, accessKey, secretKey }` · `zalopay`: `{ appId, key1, key2 }` · `vietqr`: `{ bankBin, accountNo, accountName, sepayApiKey }` |
-| `GatewayConfig` | `gateway`, `configured: boolean`, `version` (chưa cấu hình: `0`, như V33), `updatedAt \| null`, `updatedBy: UserRef \| null`, `credentials: { [ô]: { last4 } } \| null` (null khi chưa cấu hình; hoặc khi đã cấu hình mà khoá đã lưu không giải mã được, vd đổi `PAYMENT_CREDENTIALS_KEY` hay bản mã hỏng: lúc đó `configured: true`, `version` thật, `display: null`, `webhookUrl` giữ nguyên; FE hiện "Khoá đã lưu không đọc được, nhập lại khoá" và gửi `PUT` với `version` đó như lưu lại bình thường, #63 B6), `display: { bankBin, bankName, accountName } \| null` (chỉ `vietqr`, không phải khoá), `webhookUrl: string \| null` (chỉ `vietqr`: URL SePay riêng của công ty, dán vào SePay) |
-| `PaymentLink` | `id`, `orderId`, `gateway`, `paymentCode`, `amount`, `payUrl: string \| null` (VNPay, MoMo, ZaloPay), `qrContent: string` (chuỗi để FE vẽ QR, không phải ảnh, không mở như link: VietQR là chuỗi EMVCo; MoMo là `qrCodeUrl` dạng `momo://app?…isScanQR=true…`, không phải URL https; ZaloPay là `qr_code` (chuỗi EMVCo), riêng `app_id 554` không trả `qr_code` nên bằng `order_url`; VNPay bằng `payUrl` (#23, 18/10)), `bankTransfer: { bankBin, bankName, accountNo, accountName, content } \| null` (chỉ `vietqr`; `accountName` là `''` khi khoá VietQR đã lưu không đọc được hoặc máy chủ thiếu `PAYMENT_CREDENTIALS_KEY`, các ô khác giải từ chuỗi QR nên khách vẫn chuyển khoản được, #63 B6), `expiresAt`, `status: LinkStatus`, `createdAt`, `createdBy: UserRef` |
-| `LinkStatus` | `'active' \| 'paid' \| 'expired' \| 'cancelled'` |
-| `PaymentStatus` | `'unpaid' \| 'paid' \| 'cod_pending' \| 'cod_collected' \| 'not_collected'` |
-| `RefundStatus` | `'none' \| 'pending_refund' \| 'refunded'` |
-| `OrderPayment` | `orderId`, `method: 'prepaid' \| 'cod'`, `status: PaymentStatus`, `refundStatus: RefundStatus`, `amount` (tổng đơn), `paidAt \| null`, `activeLink: PaymentLink \| null`, `links: { id, gateway, paymentCode, amount, status, expiresAt, createdAt }[]` (lịch sử, mới nhất trước, tối đa 20) |
-| `PaymentTransaction` | `id`, `gateway`, `gatewayTxnId`, `paymentCode \| null`, `order: OrderRef \| null`, `amount`, `source: 'webhook' \| 'query' \| 'sepay'`, `status: 'pending' \| 'succeeded' \| 'failed' \| 'needs_review'`, `occurredAt`, `receipt: DocRef \| null`, `unmatchedReceiptId \| null` |
-| `InvoiceSummary` | `id`, `number`, `order: OrderRef`, `status: 'posted' \| 'reversed'`, `issuedAt`, `total`, `reversalOf: DocRef \| null`, `reversedBy: DocRef \| null`, `version` |
-| `Invoice` | `InvoiceSummary` + `lines: { variantId, sku, productName, attributesLabel, quantity, unitPrice, lineTotal }[]` + `reversalReason \| null` |
-| `ReceiptSource` | `'gateway' \| 'cod' \| 'settlement' \| 'unmatched_assignment'` |
-| `Receipt` | `id`, `number`, `source`, `order: OrderRef \| null`, `amount`, `status: 'posted' \| 'reversed'`, `postedAt`, `gateway: Gateway \| null`, `paymentTransactionId \| null`, `settlementLineId \| null`, `unmatchedReceiptId \| null`, `reversalOf`, `reversedBy`, `reversalReason \| null`, `version` |
-| `VoucherPurpose` | `'supplier_payment' \| 'customer_refund' \| 'unmatched_refund'` |
-| `PaymentVoucher` | `id`, `number`, `purpose`, `order: OrderRef \| null`, `unmatchedReceipt: { id, amount, transferContent } \| null`, `supplierInvoiceId \| null`, `amount`, `paidOn`, `note`, `status: 'draft' \| 'posted' \| 'reversed'`, `createdBy: UserRef`, `createdAt`, `postedBy: UserRef \| null`, `postedAt \| null`, `reversalOf`, `reversedBy`, `reversalReason \| null`, `version` |
-| `CodOrder` | `order: OrderRef & { customerPhone }`, `amount`, `deliveredAt`, `status: PaymentStatus` (một trong ba giá trị COD), `receipt: DocRef \| null` |
-| `RefundItem` | `order: OrderRef & { customerPhone }`, `paidAmount`, `paidVia: Gateway \| 'unmatched_assignment'`, `paidAt`, `cancelledAt`, `refundStatus`, `voucher: DocRef \| null` |
-| `UnmatchedReceipt` | `id`, `receivedAt`, `amount`, `transferContent`, `gateway: Gateway`, `reason: 'no_payment_code' \| 'amount_mismatch' \| 'order_cancelled'`, `status: 'open' \| 'assigned' \| 'refunded'`, `suggestedOrder: OrderRef \| null` (đơn mà mã thanh toán trỏ tới, nếu có), `assignedOrder: OrderRef \| null`, `receipt: DocRef \| null`, `voucher: DocRef \| null`, `version` |
-| `SettlementStatement` | `id`, `shop: { id, shopName, platform }`, `externalStatementId`, `statementTime`, `settlementAmount`, `paymentStatus: string` (giữ nguyên chữ của sàn: `PAID`, `FAILED`, `PROCESSING`), `lineCount`, `matchedCount`, `discrepancyCount`, `refundTaggedCount`, `receiptTotal` (tổng phiếu thu đã sinh) |
-| `SettlementFees` | `{ commission, transactionFee, infrastructureFee, affiliate, campaign, tax, other }`, mỗi ô là tiền; ánh xạ từ `fee_tax_breakdown` của sàn theo `Documents/12` §7.3 |
-| `SettlementLine` | `id`, `statementId`, `kind: 'order' \| 'adjustment' \| 'reserve'`, `externalTransactionId`, `externalOrderId \| null`, `order: OrderRef \| null`, `revenue`, `fees: SettlementFees`, `feeTotal`, `shippingCost`, `adjustment`, `settlement`, `orderTotal \| null` (tổng đơn trong hệ thống để so), `matchStatus: 'matched' \| 'discrepancy' \| 'refund_tagged'`, `discrepancyReason: 'order_not_found' \| 'revenue_mismatch' \| 'formula_mismatch' \| null`, `receipt: DocRef \| null`, `receiptPending: boolean` (khớp nhưng bảng kê chưa `PAID`) |
-| `ReportFigures` | `revenue`, `cashCollected`, `platformFee`, `paymentFee`, `shippingFee`, `cogs \| null`, `profit \| null`, `feesPending: boolean` (có ngày chưa đối soát nên phí sàn đang là 0). Mỗi thành phần đã làm tròn tới đồng trên từng dòng của bảng dựng sẵn; `profit` = `revenue − cogs − platformFee − paymentFee − shippingFee` trên số nguyên, nên `total` luôn bằng tổng các dòng |
-| `ReportRange` (khung chung của `/report/*`) | `from`, `to` (`yyyy-mm-dd` giờ VN), `asOf: string \| null` (thời điểm tính lại gần nhất của số trong khoảng; `null` khi khoảng chưa có số) |
-| `ShopFigures` | `ReportFigures` + `source: 'marketplace' \| 'inbox' \| 'manual'`, `shop: { id, shopName, platform } \| null` (trống với `inbox`, `manual`; gian hàng không còn trong `channel` thì `shopName`, `platform` là `null`) |
-
-### 12.9 Mã lỗi
-
-| Mã | HTTP | Khi nào |
-|---|---|---|
-| `payment_not_allowed` | 409 | Tạo mã cho đơn COD, đơn sàn, đơn đã `paid`, đơn huỷ, tổng có phần lẻ đồng, hoặc ngoài hạn mức MoMo (1.000–50.000.000 đ, gồm hai đầu; #23, 18/10); `detail` nêu lý do |
-| `gateway_not_configured` | 422 | Tạo mã với cổng công ty chưa cấu hình, hoặc đã cấu hình mà khoá đã lưu không giải mã được (#63 B6); kèm `errors.gateway` |
-| `order_has_no_lines` | 409 | Lập hoá đơn bán (xuất kho đơn, #25) cho đơn không có dòng hàng nào. Thực tế kho đã chặn xuất kho đơn chưa giữ hàng bằng 409 `not_reserved` trước (#63 B16) |
-| `gateway_unavailable` | 502 | Cổng lỗi, quá thời gian, hoặc từ chối khoá khi tạo mã; không ghi gì |
-| `version_conflict` | 409 | Như C3; `current` là bản mới nhất (`GatewayConfig` đã che, `PaymentVoucher`, `UnmatchedReceipt`, chứng từ gốc khi đảo) |
-| `not_draft` | 409 | Sửa, xoá, ghi sổ phiếu chi không còn nháp (dùng chung mã của mục 7) |
-| `already_processed` | 409 | Hoàn tiền đơn đã hoàn; xử lý khoản thu đã gán hoặc đã hoàn; ghi sổ phiếu chi cho chứng từ gốc đã có phiếu (dùng chung mã của K8, `detail` nêu số chứng từ đã có) |
-| `payment_state_changed` | 409 | Xác nhận COD có đơn không còn `cod_pending` (kèm `orders`); hoàn tiền đơn không ở `pending_refund`; gán khoản thu vào đơn không `unpaid` (kèm `current: OrderPayment`) |
-| `amount_mismatch` | 422 | Gán khoản thu chưa khớp vào đơn có tổng khác số tiền; kèm `errors.orderId` |
-| `already_reversed` | 409 | Đảo chứng từ đã bị đảo (kể cả người khác vừa đảo) |
-| `not_reversible` | 409 | Đảo một chứng từ đảo |
-| `not_posted` | 409 | Đảo phiếu chi còn nháp |
-| `run_in_progress` | 409 | Bấm đối soát khi lần chạy trước của công ty chưa xong |
-| `module_disabled` | 403 | API đối soát khi Channel tắt; API báo cáo khi Report tắt (M4) |
-| (lỗi theo ô) | 422 | `errors["credentials.<ô>"]`, `errors.gateway`, `errors.purpose`, `errors.orderId`, `errors.unmatchedReceiptId`, `errors.amount`, `errors.paidOn`, `errors.note`, `errors.reason`, `errors.orderIds`, `errors.shopId`, `errors.from`, `errors.to`, `errors.source`, `errors.report`, `errors.version` |
-
-Webhook không trả các mã trên; phản hồi theo cổng (12.4).
-
-### 12.10 Ngữ nghĩa
-
-| # | Điểm cần chốt | Đề xuất | Trạng thái |
-|---|---|---|---|
-| T9 | Hạn sống của mã | 15 phút cho cả bốn cổng (VNPay `vnp_ExpireDate`, ZaloPay `expire_duration_seconds`, MoMo theo tham số hết hạn của API, VietQR theo `expiresAt` của hệ thống) | Đề xuất (soát #23) |
-| T10 | Tạo mã khi đã có mã | Mã `active` còn hạn: trả 200 mã đó, không gọi cổng. Mã `active` đã quá `expiresAt`: chuyển `expired` rồi tạo mã mới trong cùng giao dịch (UC-PF-01 ngoại lệ b1). Gọi cổng **ngoài** giao dịch DB; hai yêu cầu song song chỉ để lại một mã `active` nhờ unique một phần (D21), yêu cầu thua nhận 200 mã của yêu cầu thắng. Mã của yêu cầu thắng vừa rời `active` (đơn bị huỷ, khách vừa trả) trước khi yêu cầu thua đọc lại: yêu cầu thua làm lại từ đầu một lần, thường ra 409 `payment_not_allowed` với lý do theo trạng thái mới của đơn (#63 B8) | Đề xuất |
-| T11 | Lưu khoá cổng | Gửi đủ mọi ô của cổng mỗi lần lưu (FE không có khoá cũ để điền sẵn, T4). Không gọi thử cổng khi lưu; khoá sai lộ ra ở lần tạo mã đầu (502 `gateway_unavailable`). Mã hoá AES-256-GCM, khoá chủ `PAYMENT_CREDENTIALS_KEY` trong `.env`. Nhật ký thao tác chỉ ghi "đổi khoá cổng X" | Đề xuất (soát #23) |
-| T12 | URL webhook SePay | `receiverKey` 32 ký tự ngẫu nhiên, sinh lần đầu lưu cấu hình `vietqr`, không đổi khi lưu lại khoá; `webhookUrl` = `https://<host>/api/v1/payment/webhooks/sepay/<receiverKey>` | Đã chốt URL riêng mỗi công ty (D16); cách sinh: Đề xuất |
-| T13 | Ai thấy trạng thái thanh toán | `GET /payment/orders/:orderId` cần `sales.order.view`, để Sale theo dõi đơn mình tạo mã. Không trả giao dịch cổng (cần `payment.transaction.view`), không trả phiếu thu (cần `finance.invoice.view`) | Đề xuất |
-| T14 | Cập nhật trạng thái trên màn đơn | Chốt 18/10 (#33 A1): D11 đọc là **hoặc**, sự kiện SSE thanh toán gửi cho người có `sales.order.view` **hoặc** `finance.invoice.view`, nên Sale nhận `payment.succeeded`. Không thêm sự kiện `sales.order_payment_changed`. FE#9 nghe SSE; khi stream đang nối lại thì gọi `GET /payment/orders/:orderId` một lần để lấy trạng thái mới nhất | Đã chốt (#33) |
-| T15 | Tiền về cho mã đã hết hạn | Đơn còn `unpaid`, đủ tiền: nhận như thường, mã `expired` → `paid`. Đơn đã `paid` bằng mã khác hoặc đơn huỷ: khoản thu chưa khớp (`amount_mismatch` / `order_cancelled`) | Đề xuất |
-| T16 | Lệch tiền | Giao dịch `needs_review`, khoản thu chưa khớp `amount_mismatch`, không phiếu thu, đơn vẫn `unpaid`; phản hồi cổng là "đã nhận" (VNPay `00`, MoMo 204, ZaloPay `1`) để cổng không gửi lại | Đề xuất (soát #27) |
-| T17 | Hoá đơn bán | Sinh `posted` trong cùng giao dịch ghi sổ phiếu xuất của đơn (`finance.issueInvoiceForOrder`, mục 11); dòng hoá đơn = dòng đơn; tổng = `orders.total`. Một đơn tối đa một hoá đơn `posted` chưa bị đảo | Đề xuất (mục 11) |
-| T18 | Xác nhận COD theo lô | Tất cả hoặc không gì: một đơn không còn `cod_pending` thì 409 kèm danh sách, không đơn nào đổi. Mỗi đơn một phiếu thu `source=cod`, `amount` = `orders.total` (QT-38 không đối soát với đơn vị vận chuyển) | Đề xuất (soát #27) |
-| T19 | Số tiền phiếu chi theo chứng từ gốc | `customer_refund`: bằng số đã thu của đơn; `unmatched_refund`: bằng số tiền khoản thu. Không hoàn một phần (QT-32 mỗi đơn thanh toán một lần) | Đề xuất |
-| T20 | Hai đường hoàn tiền | `POST /finance/refunds` (một bước, lập và ghi sổ) và `POST /finance/payment-vouchers` + `/post` (nháp rồi ghi sổ) cùng kết quả; bên ghi sổ sau nhận 409 `already_processed` | Đề xuất |
-| T21 | Chứng từ đảo | Dòng mới cùng bảng, `reversalOf` trỏ gốc, số tiền dấu ngược (D14), luôn `posted`, ngày chứng từ là ngày đảo (báo cáo không sửa ngày gốc). Gốc sang `reversed`. Hệ quả theo UC-PF-09 (12.5) trong cùng giao dịch | Đề xuất; số âm: Đã chốt (D14) |
-| T22 | Phạm vi UC-PF-07 (khoản thu chưa khớp) | Gộp vào #27 vì #27 sinh khoản thu chưa khớp và đã có phiếu thu, phiếu chi | Đề xuất (soát #27) |
-| T23 | Định nghĩa khớp đối soát | `matched` khi (a) tìm được đơn theo (`shop_id`, `external_order_id`); (b) `revenue` = `orders.total`; (c) `revenue − Σphí − vận chuyển ± điều chỉnh = settlement` đúng đến đồng. Sai (a) → `order_not_found`, sai (b) → `revenue_mismatch`, sai (c) → `formula_mismatch` | Đã chốt (D19) |
-| T24 | Phiếu thu đối soát | Một phiếu thu `source=settlement` cho mỗi dòng `matched` có `settlement > 0`, sinh khi bảng kê `PAID`; chưa `PAID` thì `receiptPending: true`. Dòng âm không sinh phiếu | Đã chốt (D19) |
-| T25 | Gắn nhãn hoàn tiền | `refund_tagged` khi dòng `order` có khoản hoàn của sàn (`refund_subtotal_before_discount_amount ≠ 0` hoặc `settlement < 0`); chỉ lưu trên dòng, không đổi `refund_status` của đơn (sàn hoàn, không phải công ty) | Đề xuất (soát #30) |
-| T26 | Chạy lại đối soát | Bảng kê, dòng chống trùng theo `external_statement_id`, `external_transaction_id`; chạy lại không thêm gì, trừ: dòng `discrepancy` lý do `order_not_found` được thử khớp lại (đơn sàn có thể kéo về muộn); bảng kê vừa sang `PAID` thì sinh phiếu cho dòng `matched` còn chờ | Đề xuất |
-| T27 | Nhãn đối soát trên màn đơn | `finance` export `getSettlementFlags(orderIds)`; sales trả cờ `marketplaceRefunded` trong chi tiết đơn nếu Khang đồng ý, nếu không thì FE#13 chỉ hiện ở màn đối soát | Đề xuất (soát #30) |
-| T28 | Kênh trong báo cáo | Theo gian hàng (V28): khoá (`company_id`, `day`, `source`, `shop_id`), `shop_id` trống với `inbox`, `manual`. FE gộp lên mức nguồn bằng phép cộng | Đã chốt (D18, code #29) |
-| T29 | Nguồn số báo cáo | Doanh thu = hoá đơn đã ghi sổ (gốc và đảo) theo ngày ghi hoá đơn, hoá đơn đảo trừ vào ngày đảo. Tiền đã thu = phiếu thu có đơn − phiếu chi hoàn tiền khách không nháp, theo ngày chứng từ. Giá vốn, phí sàn (Σ `fees`), phí vận chuyển sàn (`shipping_cost`) của đơn đi theo ngày hoá đơn, nhân hệ số hoá đơn ròng (số hoá đơn gốc − số hoá đơn đảo của đơn trong ngày). Phí cổng = `payment_transactions.fee` của giao dịch thành công theo ngày giao dịch (chưa cổng nào trả phí → 0). Chi phí vận chuyển đơn hộp thư, đơn tạo tay chưa có nguồn → 0. Chứng từ không có đơn (hoàn khoản thu chưa khớp, điều chỉnh của sàn) không vào báo cáo. `feesPending`: đơn sàn có hoá đơn ròng dương mà chưa có dòng đối soát. `asOf` = lần tính lại gần nhất | Đã chốt (D7, D18, CỔNG C #29 18/10) |
-| T30 | Ai ghi `order_payments` | Payment giữ trạng thái tiền (D11). Đề xuất payment export `initOrderPayment(orderId, method)`, `cancelActiveLink(orderId)`, `markRefundPending(orderId)`, `markCodNotCollected(orderId)`; sales/fulfillment (#24, #25) gọi trong giao dịch của họ. Lệch với mục 11 và D15 (xem điểm mở) | Đề xuất |
-
-### 12.11 Điểm đã chốt khi dán (từng là điểm mở của bản nháp)
-
-- T1 kiểu tiền: theo G1, V29 (số nguyên đồng, JSON number) thay vì chuỗi thập phân → đề xuất ghi thêm dòng C7 vào mục 1 để mọi mục dùng chung.
-- Mã điểm `T1…` của mục này trùng `P1–T11` của mục 5 (sản phẩm) và tên mục 9 → đề xuất đổi sang `T1…` (thanh toán) khi dán vào `Documents/21`.
-- Mục 11 và D15 đặt `markRefundPending`, `markCodNotCollected`, `markPaid` ở **sales**, "ai gọi: payment, finance", trong khi trạng thái tiền nằm ở `payment.order_payments` (D11) và việc huỷ đơn, giao thất bại phát sinh ở sales/fulfillment → đề xuất đảo chiều như T30 (payment cung cấp, sales/fulfillment gọi), sales chỉ giữ `getOrderForPayment`; chốt với Khang trước PR chuẩn bị.
-- Mục 11 chưa có `initOrderPayment`, `cancelActiveLink` (soát #23 Thiếu #5, #6) → thêm vào dòng payment của mục 11.
-- ~~D11 (SSE) không gửi sự kiện thanh toán cho Sale (thiếu `finance.invoice.view`) → đề xuất thêm sự kiện `sales.order_payment_changed` chỉ mang `{ orderId, status }` với quyền `sales.order.view`; tới khi chốt, FE#9 dùng gọi lại 5 s (T14).~~ Bỏ (#33, 18/10): D11 đọc là "hoặc", Sale nhận `payment.succeeded` (T14, mục 13).
-- ERD `payment.gateway_configs` thiếu `version`, `webhook_receiver_key` (unique toàn hệ thống), `updated_by` → thêm trong PR chuẩn bị (D14).
-- ERD `finance.payment_vouchers` thiếu `note`, `created_by`, `posted_by`, `posted_at`, `version` → thêm trong PR chuẩn bị.
-- ERD chứng từ (`sales_invoices`, `receipts`, `payment_vouchers`) thiếu `reversal_reason` → thêm cột `text`, bắt buộc khi có `reversal_of_id` (CHECK).
-- ERD `finance.unmatched_receipts` thiếu `version` (khoá lạc quan cho gán/hoàn) → thêm.
-- ERD `payment.payment_transactions` unique (`company_id`, `gateway_txn_id`) → đề xuất (`gateway`, `gateway_txn_id`) toàn hệ thống (soát #23, #27), vì webhook dò trùng trước khi biết công ty.
-- ERD `finance.settlement_lines` thiếu `kind`, `external_transaction_id` (unique), `shipping_cost`, `adjustment`, `discrepancy_reason`, `raw` → thêm theo soát #30 Thiếu #4, sửa spec ERD ở repo Report.
-- ERD `report.daily_channel_summary` khoá theo `order_source`, chưa theo gian hàng, thiếu `fees_pending` → sửa theo T28.
-- Phí cổng thanh toán và chi phí vận chuyển của công ty chưa có cột nguồn (QT-45) → đề xuất để 0 kèm chú thích "chưa thu thập" trên màn báo cáo; thêm cột khi có nguồn.
-- Đảo hoá đơn xong thì lập lại hoá đơn đúng thế nào (hoá đơn chỉ tự sinh khi xuất kho) → đề xuất `POST /finance/orders/:orderId/invoice` (quyền `finance.reversal.create`) chỉ khi đơn đã xuất kho và không còn hoá đơn `posted` chưa bị đảo; hoặc bỏ đảo hoá đơn khỏi phạm vi.
-- UC-PF-09 (chứng từ đảo) chưa có issue backend → mở issue P5; tới khi có, FE#12 ẩn nút Lập chứng từ đảo khi chạy API thật (như V34).
-- UC-PF-07 (khoản thu chưa khớp) chưa có issue → gộp vào #27 (T22), sửa tiêu đề #27.
-- `supplier_payment` (UC-PF-08) trả 422 tới khi có issue cho hoá đơn nhà cung cấp (#35, "Sau") → FE#12 không hiện lựa chọn này.
-- ~~Màn gán khoản thu tìm đơn qua `GET /sales/orders?paymentStatus=unpaid`~~ Chốt R1 (18/10): dùng `GET /payment/orders?status=unpaid&search` (payment lọc theo trạng thái tiền rồi đọc đơn qua `sales.getOrderForPayment`); sales không lọc theo trạng thái tiền, để khỏi vòng import sales ↔ payment.
-- Ngày giao của tab COD (`CodOrder.deliveredAt`) lấy từ cột `payment.order_payments.delivered_at`, fulfillment ghi qua `payment.markDelivered()` khi giao xong (R2).
-- Đơn sàn không có `order_payments` → `GET /payment/orders/:orderId` trả 404; đề xuất FE#9 ẩn hộp Thanh toán với đơn `source = marketplace` thay vì gọi.
-- API tài chính của sàn giả lập do #30 thêm (D19) → hai đường dẫn theo OAS TikTok: `GET /finance/202309/statements`, `GET /finance/202501/statements/{id}/statement_transactions`.
-- Demo, E2E Cypress cần trả tiền không qua cổng thật → đề xuất `POST /payment/dev/simulate/:paymentCode` chỉ bật khi `NODE_ENV ≠ production`, đi đúng đường xử lý webhook (bỏ bước chữ ký).
-- Báo cáo vận hành (đơn, kho, giao, mua) của UC-RP-01 và "kết quả đối soát" trong báo cáo → báo cáo vận hành tách issue "Sau"; kết quả đối soát dùng API 12.6.
-- Mã UC trong báo cáo và issue lệch `Documents/14` (12.0) → chốt một bộ đánh số; soát #23 đề xuất lấy số của báo cáo và sửa `Documents/14`, mục 8.
-- Đặc tả UC-PF-*, UC-RP-* còn ghi "công ty khác → 403" → sửa thành 404 theo V1 (gộp vào V41).
-
-### 12.12 Mã quyền
-
-Không cần mã mới. Mọi API trên dùng mã đã có ở mục 8: `payment.link.create`, `payment.transaction.view`, `payment.gateway.manage`, `finance.invoice.view`, `finance.voucher.create`, `finance.reversal.create`, `report.dashboard.view`, `report.dashboard.export`, `inventory.cost.view`, `sales.order.view`.
-
-Đề xuất sửa mục 8 (không thêm mã):
-- Cột UC của `finance.voucher.create` ghi thêm "xử lý khoản thu chưa khớp (PF-07), chạy đối soát tay (PF-10)".
-- Ghi chú dưới bảng: báo cáo tài chính cần `report.dashboard.view` **và** `finance.invoice.view` (D18), nên Admin có `report.dashboard.view` nhưng không xem được báo cáo tài chính.
-- ~~Nếu đảo hướng ở điểm mở về SSE: không đổi quyền, chỉ thêm sự kiện.~~ Không còn áp dụng (#33, 18/10): không thêm sự kiện, xem mục 13.
-
-## 13. Thông báo thời gian thực (SSE) — UC-NO-01 (commerio-backend#33, FE#15)
+## 13. Thông báo thời gian thực (SSE) (commerio-backend#33, FE#15)
 
 > **28/10/2026.** Sự kiện vòng đời ở mục 11.2 thêm vào luật thông báo khi issue phát chúng làm; `fulfillment.order_status_changed` cũ (vẫn còn trong code) bỏ khi đơn 4 trạng thái làm ở commerio-backend#105.
 
@@ -1037,23 +690,22 @@ Không cần mã mới. Mọi API trên dùng mã đã có ở mục 8: `payment
 ### 13.2 Message
 
 ```
-event: payment.succeeded
+event: sales.order_created
 id: 3f6c…                (eventId, uuid; trùng id thì bỏ qua)
-data: {"eventId":"3f6c…","type":"payment.succeeded","occurredAt":"2026-10-18T09:00:00.000Z","payload":{"orderId":"…","amount":150000}}
+data: {"eventId":"3f6c…","type":"sales.order_created","occurredAt":"2026-10-18T09:00:00.000Z","payload":{"orderId":"…","code":"DH-000001","source":"manual","total":150000}}
 ```
 
 `data` không có `companyId`, `aggregateId`. Tiền là **số nguyên đồng** như REST (G1, V29): sự kiện nội bộ mang chuỗi thập phân, realtime làm tròn nửa lên (`"150000.50"` → `150001`). Thứ tự chỉ giữ trong cùng một đối tượng (cùng đơn, cùng biến thể); hai đơn khác nhau có thể tới đảo thứ tự.
 
-| Thông báo (UC-NO-01) | `event` | Ai nhận (có **một** trong các quyền) | `payload` |
+| Thông báo | `event` | Ai nhận (có **một** trong các quyền) | `payload` |
 |---|---|---|---|
 | Đơn mới | `sales.order_created` | `sales.order.view` | `orderId`, `code`, `source`, `total` |
 | Đơn đổi trạng thái / đơn thiếu hàng | `fulfillment.order_status_changed` | `sales.order.view` | `orderId`, `from`, `to`, `isShortStock` (`true` = đơn thiếu hàng) |
-| Thanh toán thành công | `payment.succeeded` | `sales.order.view` **hoặc** `finance.invoice.view` | `orderId`, `amount` (không có mã giao dịch, cổng: cần `payment.transaction.view`, T13) |
 | Tồn dưới ngưỡng | `inventory.below_threshold` | `inventory.stock.view` | `variantId`, `available`, `minQty` |
 | Hàng nhập về | `inventory.receipt_posted` | `inventory.stock.view` | `receiptId`, `number`, `kind` |
 | Đơn mua chờ duyệt | `purchasing.order_submitted` | `purchasing.order.approve` | `purchaseOrderId`, `code` |
 
-Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhận cả sáu; Admin, Sale nhận đơn và thanh toán (Admin thêm tồn, nhập hàng); Nhân viên kho nhận tồn và nhập hàng. Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
+Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhận cả năm; Admin, Sale nhận đơn (Admin thêm tồn, nhập hàng); Nhân viên kho nhận tồn và nhập hàng. Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
 
 #### Sự kiện của mô hình mới (commerio-backend#134, FE#81; 28/10/2026)
 
@@ -1075,7 +727,6 @@ Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự ki�
 |---|---|---|
 | `unauthorized` | 401 | Thiếu, sai, hết hạn token |
 | `password_change_required` | 403 | Tài khoản phải đổi mật khẩu (V10) |
-| `two_factor_setup_required` | 403 | Tài khoản chưa thiết lập xác thực hai lớp (mục 2.1, V10) |
 | `company_not_selected` | 403 | Token chưa chọn công ty |
 | `not_found` | 404 | Không còn là thành viên công ty trong token (C4) |
 | `company_locked` | 403 | Công ty bị khoá |
@@ -1083,8 +734,7 @@ Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự ki�
 
 ### 13.4 Kéo theo
 
-- T14 (mục 12.10) đã sửa theo A1 "hoặc" (commit `a31c70e`): Sale nhận `payment.succeeded` qua SSE. Đề xuất `sales.order_payment_changed` ở 12.11 đã gạch.
-- Bên phát (#16 tồn, #24/#25 đơn, #27 thanh toán, #35 đơn mua) phát đúng loại ở 13.2; `aggregateId` của `payment.succeeded` đặt là `orderId`.
+- Bên phát (#16 tồn, #24/#25 đơn, #35 đơn mua) phát đúng loại ở 13.2.
 
 ## 14. Vòng đời: nền dùng chung (FE#55, đề xuất 27/10/2026)
 
@@ -1499,14 +1149,14 @@ Lazada (gọi thật 28/10/2026, `tich-hop-san/lazada.md`): đổi giá, tồn p
 
 ## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
 
-Thay enum đơn 9 trạng thái (mục 12), lô nhặt và xuất kho theo đơn bằng hai máy trạng thái: đơn 4 trạng thái, kiện là đơn vị giữ hàng, đóng gói, bàn giao, giao. Bỏ route `/fulfillment/orders`, `/fulfillment/batches*`, `/sales/orders/:id/delivery`. Kiểu dữ liệu ở `FE/src/types/{sales,fulfillment}.ts`, bảng chuyển và luật suy ra ở `FE/src/lib/machines/order.ts`.
+Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng hai máy trạng thái: đơn 4 trạng thái, kiện là đơn vị giữ hàng, đóng gói, bàn giao, giao. Bỏ route `/fulfillment/orders`, `/fulfillment/batches*`, `/sales/orders/:id/delivery`. Kiểu dữ liệu ở `FE/src/types/{sales,fulfillment}.ts`, bảng chuyển và luật suy ra ở `FE/src/lib/machines/order.ts`.
 
 ### 19.1 Đơn
 
 | Thao tác | Từ | Đến | Ai | Điều kiện |
 |---|---|---|---|---|
 | `confirm` | `unpaid` | `processing` | `sales.order.create` | Chỉ đơn COD không phải đơn sàn: sai thì 409 `not_allowed_for_source` / `payment_required`. Thiếu hàng vẫn xác nhận, kiện ở `backordered` |
-| `pay` | `unpaid` | `processing` | hệ thống | Cổng thanh toán báo trả (mục 12), hoặc sàn báo đã trả |
+| `pay` | `unpaid` | `processing` | hệ thống | Sàn báo đã trả |
 | `complete` | `processing` | `completed` | hệ thống | Xem `completionBlocker` dưới đây |
 | `cancel` | `unpaid`, `processing` | `cancelled` | `sales.order.cancel`, bắt buộc `reason` | Không phải đơn sàn (`not_allowed_for_source`); chưa kiện nào rời kho (`already_handed_over`) |
 | `platform_cancel` | `unpaid`, `processing` | `cancelled` | sàn | |
@@ -1517,12 +1167,12 @@ Thay enum đơn 9 trạng thái (mục 12), lô nhặt và xuất kho theo đơn
 
 **Hoàn tất**: mọi kiện dừng (`delivered, returned, lost, cancelled`), qua 7 ngày từ kiện giao cuối, không còn yêu cầu trả mở, đơn COD người bán đã được kế toán xác nhận tiền. Kết quả tính trên kiện chưa huỷ.
 
-**Huỷ**: kiện `reserved`/`backordered` huỷ ngay và nhả hàng; kiện đã đóng gói (`packed`, `awaiting_pickup`) gắn cờ `needs_open`, `openPurpose = cancel`, đơn mang cờ `cancelling` tới khi mở hết rồi mới sang `cancelled`. Mã thanh toán còn hiệu lực bị huỷ; đơn đã trả trước sang Chờ hoàn tiền (mục 12).
+**Huỷ**: kiện `reserved`/`backordered` huỷ ngay và nhả hàng; kiện đã đóng gói (`packed`, `awaiting_pickup`) gắn cờ `needs_open`, `openPurpose = cancel`, đơn mang cờ `cancelling` tới khi mở hết rồi mới sang `cancelled`. Đơn đã trả trước sang Chờ hoàn tiền (mục 21.2).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/sales/orders` | `sales.order.view` | thêm `stage`, `flag`; `status` nhận 4 giá trị mới | `Page<OrderSummary>` |
-| POST | `/sales/orders` | `sales.order.create` | như mục 12 | `Order`; tạo một kiện mặc định, giữ hàng ngay nếu đủ, không thì `backordered` (không còn 409 `insufficient_stock`) |
+| POST | `/sales/orders` | `sales.order.create` | giữ như hiện tại | `Order`; tạo một kiện mặc định, giữ hàng ngay nếu đủ, không thì `backordered` (không còn 409 `insufficient_stock`) |
 | POST | `/sales/orders/:id/confirm` | `sales.order.create` | `{ version }` | `Order` |
 | POST | `/sales/orders/:id/cancel` | `sales.order.cancel` | `{ version, reason }` (≤ 500 ký tự) | `{ order, pendingOpen }` (số kiện chờ mở). Đơn đang huỷ: 409 `invalid_transition` |
 
@@ -1665,7 +1315,7 @@ Yêu cầu huỷ của khách (đơn ngược loại huỷ) **không** vào bả
 
 ## 21. Tiền theo sổ dòng (D4; commerio-backend#116, #117, #118; FE#76, #78, #79) — ĐỀ XUẤT CHỐT 28/10/2026, chờ Khoa xác nhận
 
-Thay mục 12 (hoá đơn, đối soát cũ) khi #116–#118 xong. Bản nháp dựng từ bản mẫu `Test_UI/site/vd/d41-so-tien.js` … `d44-cau-hinh.js` và `25-vong-doi-ly-tuong.md` §10. Bản đề xuất chốt (Bình, 28/10/2026) đổi tên trường, enum theo CSDL đã duyệt (`19` §3.5, bảng `finance.ledger_entries`, `order_settlements`, `settlement_batches`, `config_versions`) và dùng quyền đã có trong `catalog.ts`. Khoa xác nhận thì bỏ dòng "chờ Khoa xác nhận". Mọi số tiền theo mục 1.1 R2.
+Thay mục 12 cũ (hoá đơn, đối soát). Bản nháp dựng từ bản mẫu `Test_UI/site/vd/d41-so-tien.js` … `d44-cau-hinh.js` và `25-vong-doi-ly-tuong.md` §10. Bản đề xuất chốt (Bình, 28/10/2026) đổi tên trường, enum theo CSDL đã duyệt (`19` §3.5, bảng `finance.ledger_entries`, `order_settlements`, `settlement_batches`, `config_versions`) và dùng quyền đã có trong `catalog.ts`. Khoa xác nhận thì bỏ dòng "chờ Khoa xác nhận". Mọi số tiền theo mục 1.1 R2.
 
 **Đổi so với bản nháp:** enum `kind` của sổ, `kind` và `status` của cấu hình theo CSDL; bỏ `code` của dòng sổ, lần đối soát, phiên bản cấu hình (bảng không có số chứng từ, FE hiện theo loại, gian hàng, ngày); không thêm quyền mới, quyền xem theo cách mục 16.1; thêm `withdrawal` vào enum sổ (migration ở #117).
 
