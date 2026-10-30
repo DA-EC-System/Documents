@@ -113,7 +113,7 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 
 ### 6.1 CT. Công ty và người dùng
 
-> Khoa, [#30](https://github.com/DA-EC-System/Documents/issues/30). Căn cứ chung: [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6 (onboarding), [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11 (vai trò, tách nhiệm), [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2–4, `BE/src/modules/core/staff/CLAUDE.md`. CT chưa có sơ đồ trạng thái nên chưa có ca ở [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md) (chỉ lời mời có máy trạng thái `open → claimed → pending → approved | rejected`); tiêu chí dưới đây là nguồn để viết ca. Hiện trạng đối chiếu code ngày 30/10/2026.
+> Khoa, [#30](https://github.com/DA-EC-System/Documents/issues/30). Căn cứ chung: [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6 (onboarding), [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11 (vai trò, tách nhiệm), [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2–4, `BE/src/modules/core/staff/CLAUDE.md`. CT là nền tảng chung (E), không có sơ đồ vòng đời nên không có ca ở [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md). Cột Ca của CT vì vậy ghi test tích hợp của backend đang kiểm tiêu chí đó, đường dẫn tính từ `commerio-backend/test/integration/core/`, kèm mã AC trong tên test hoặc ý chính của test khi tên không có mã. Tiêu chí chỉ kiểm được trên giao diện (chuyển trang, ẩn menu) ghi "(chưa có ca)". Hiện trạng đối chiếu code ngày 31/10/2026.
 
 **Danh sách**
 
@@ -123,9 +123,9 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-02 | Đăng nhập và chọn công ty | Mọi người | Có |
 | US-CT-03 | Biết việc cần làm khi vào công ty | Mọi người | Có |
 | US-CT-04 | Bật, tắt phân hệ | CEO | Có |
-| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | **Lệch**: BE có `POST /invitations`; FE còn gọi `POST /identity/staff` (mời kèm mật khẩu tạm), BE không có route này |
-| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE có `/join/*`; **FE chưa có trang** |
-| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE có; FE chưa có danh sách chờ duyệt |
+| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | **Lệch**: BE có `POST /identity/invitations`; FE còn gọi `POST /identity/staff` (mời kèm mật khẩu tạm), BE không có route này. Sửa ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
+| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE có `/identity/join/*`; **FE chưa có trang**, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
+| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE có; FE chưa có danh sách chờ duyệt, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
 | US-CT-08 | Đổi vai trò, khoá nhân viên | CEO, Admin | Có |
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | Có |
@@ -133,7 +133,8 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
 - Checklist thiết lập lần đầu ở trang chủ công ty ([24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.5).
-- Xác thực hai lớp: ngoài MVP; BE mới có token mục đích `mfa`, chưa có TOTP.
+
+Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
 #### US-CT-01. Đăng ký công ty
 
@@ -147,25 +148,26 @@ Là **chủ shop**, tôi muốn đăng ký một công ty trên Commerio, để 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`RegisterPage`; [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 2 là đăng nhập) | (chưa có ca) |
-| 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì | (chưa có ca) |
-| 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang | (chưa có ca) |
+| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`RegisterPage`; [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 2 là đăng nhập) | `identity/auth.test.ts` AC-1, 2, 3 |
+| 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì | `identity/auth.test.ts` AC-5; `identity/register-race.test.ts` |
+| 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang | `identity/auth.test.ts` AC-21 |
 
 #### US-CT-02. Đăng nhập và chọn công ty
 
 Là **người dùng**, tôi muốn đăng nhập bằng mật khẩu hoặc Google rồi chọn công ty, để làm việc đúng công ty mình thuộc.
 
 - **Màn hình:** `/login`, `/select-company`, rồi `/` (trang chủ công ty)
+- **Quyền:** đăng nhập công khai, có giới hạn tần suất; chọn công ty cần đã đăng nhập và có membership đang hoạt động ở công ty đó
 - **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 2–3, mục 6.3 bước 4
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Tài khoản thuộc hai công ty | Đăng nhập | Hiện danh sách công ty; chọn xong nhận token gắn công ty đó | (chưa có ca) |
+| 1 | Tài khoản thuộc hai công ty | Đăng nhập | Hiện danh sách công ty; chọn xong nhận token gắn công ty đó | `identity/auth.test.ts` AC-9 |
 | 2 | Tài khoản thuộc một công ty | Đăng nhập | Vào thẳng `/` (trang chủ công ty) | (chưa có ca) |
-| 3 | Email Google chưa có tài khoản | Đăng nhập Google | Từ chối; Google không tự tạo tài khoản | (chưa có ca) |
-| 4 | Membership bị khoá | Gọi API bất kỳ | 403 `account_locked`, có hiệu lực ngay (không chờ token hết hạn) | (chưa có ca) |
+| 3 | Email Google chưa có tài khoản | Đăng nhập Google | Từ chối; Google không tự tạo tài khoản | `identity/google-login.test.ts` AC-A3 |
+| 4 | Membership bị khoá | Gọi API bất kỳ | 403 `account_locked`, có hiệu lực ngay (không chờ token hết hạn) | `access/roles.test.ts` AC-5; `identity/auth.test.ts` AC-10 |
 | 5 | Tài khoản quản trị nền tảng | Đăng nhập | Vào `/platform`, không có khu công ty | (chưa có ca) |
 
 #### US-CT-03. Biết việc cần làm khi vào công ty
@@ -173,6 +175,7 @@ Là **người dùng**, tôi muốn đăng nhập bằng mật khẩu hoặc Goo
 Là **nhân viên**, tôi muốn thấy các chứng từ đang tới hạn mà mình xử lý được, để không bỏ sót việc.
 
 - **Màn hình:** `/` (trang chủ công ty) (`CompanyHomePage`, `TaskList`)
+- **Quyền:** mọi thành viên đã chọn công ty; mỗi việc chỉ hiện với người có quyền xem chứng từ đó
 
 **Tiêu chí chấp nhận**
 
@@ -192,11 +195,11 @@ Là **CEO**, tôi muốn bật hoặc tắt từng phân hệ, để nhân viên
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phân hệ đang bật | CEO tắt | Menu và route của phân hệ ẩn với mọi người; API của phân hệ từ chối | (chưa có ca) |
-| 2 | Admin | Mở trang phân hệ | Không thấy nút bật/tắt; gọi API nhận 403 | (chưa có ca) |
-| 3 | Phân hệ đã có dữ liệu | Tắt | 409 `module_has_data`, không tắt | (chưa có ca) |
-| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê phân hệ tuỳ chọn | (chưa có ca) |
-| 5 | Phiên khác vừa đổi | Bấm lại | 409 `module_state_changed` kèm trạng thái mới | (chưa có ca) |
+| 1 | Phân hệ đang bật | CEO tắt | Menu và route của phân hệ ẩn với mọi người; API của phân hệ từ chối | `platform/modules.test.ts` (tắt phân hệ: 403 `module_disabled`) |
+| 2 | Admin | Mở trang phân hệ | Không thấy nút bật/tắt; gọi API nhận 403 | `platform/modules.test.ts` (Admin 403) |
+| 3 | Phân hệ đã có dữ liệu | Tắt | 409 `module_has_data`, không tắt | `platform/modules.test.ts` (`module_has_data`) |
+| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê phân hệ tuỳ chọn | `platform/modules.test.ts` (`module_not_found`) |
+| 5 | Phiên khác vừa đổi | Bấm lại | 409 `module_state_changed` kèm trạng thái mới | `platform/modules.test.ts` (`module_state_changed`) |
 
 #### US-CT-05. Tạo link mời nhân viên
 
@@ -210,30 +213,31 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Admin chọn vai trò Sale | Tạo link | Nhận link `/tham-gia#<token>` hạn 72 giờ; nhật ký ghi `create` lời mời | (chưa có ca) |
-| 2 | Admin chọn vai trò có quyền Admin không có | Tạo link | 403 `permission_not_held` | (chưa có ca) |
-| 3 | Bất kỳ | Chọn vai trò CEO | 403 `protected_account` | (chưa có ca) |
+| 1 | Admin chọn vai trò Sale | Tạo link | Nhận link `/tham-gia#<token>` hạn 72 giờ; nhật ký ghi `create` lời mời | `staff/invitations-admin.test.ts` AC-C1 |
+| 2 | Admin chọn vai trò có quyền Admin không có | Tạo link | 403 `permission_not_held` | `staff/invitations-admin.test.ts` AC-C2 |
+| 3 | Bất kỳ | Chọn vai trò CEO | 403 `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
 
-**Ghi chú:** FE đổi từ `POST /identity/staff` sang `POST /identity/invitations`, hiện link để sao chép.
+**Ghi chú:** FE đổi từ `POST /identity/staff` sang `POST /identity/invitations`, hiện link để sao chép ([FE#109](https://github.com/DA-EC-System/FE/issues/109)).
 
 #### US-CT-06. Tham gia công ty qua link mời
 
 Là **người được mời**, tôi muốn mở link, xác minh email và đặt mật khẩu, để gửi yêu cầu vào công ty.
 
-- **Màn hình:** `/tham-gia#<token>` (công khai, **chưa có trang FE**)
-- **Căn cứ:** `staff/CLAUDE.md` mục Luồng mời
+- **Màn hình:** `/tham-gia#<token>` (**chưa có trang FE**, [FE#109](https://github.com/DA-EC-System/FE/issues/109))
+- **Quyền:** công khai, chỉ cần token của link; giới hạn tần suất theo IP và email; không API nào trả 401
+- **Căn cứ:** `staff/CLAUDE.md` mục Luồng mời, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 3.1
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Link còn hạn | Mở link | Thấy tên công ty, form email và họ tên | (chưa có ca) |
-| 2 | Đã gửi email | Xin mã | Thư chứa mã OTP; giao diện không hiện mã | (chưa có ca) |
-| 3 | Nhập đúng mã, email mới | Đặt mật khẩu và nộp | Yêu cầu sang `pending`, hiện "chờ duyệt"; chưa tạo tài khoản | (chưa có ca) |
-| 4 | Nhập đúng mã, email đã có tài khoản | Nộp | Kiểm mật khẩu hiện có, không đổi mật khẩu | (chưa có ca) |
-| 5 | Email đã là thành viên | Nhập mã | 409 `already_member` | (chưa có ca) |
-| 6 | Nhập sai mã nhiều lần, hoặc xin mã liên tục |  | 429; bộ đếm theo email không bị người khác đốt | (chưa có ca) |
-| 7 | Link hết hạn hoặc sai | Mở link | 410 hoặc 422; không trả 401 | (chưa có ca) |
+| 1 | Link còn hạn | Mở link | Thấy tên công ty, form email và họ tên | `staff/join-flow.test.ts` |
+| 2 | Đã gửi email | Xin mã | Thư chứa mã OTP; giao diện không hiện mã | `staff/join-edge.test.ts` AC-C4, C20 |
+| 3 | Nhập đúng mã, email mới | Đặt mật khẩu và nộp | Yêu cầu sang `pending`, hiện "chờ duyệt"; chưa tạo tài khoản | `staff/join-edge.test.ts` AC-C7, C8 |
+| 4 | Nhập đúng mã, email đã có tài khoản | Nộp | Kiểm mật khẩu hiện có, không đổi mật khẩu | `staff/join-edge.test.ts` AC-C9 |
+| 5 | Email đã là thành viên | Nhập mã | 409 `already_member` | `staff/join-edge.test.ts` AC-C10 |
+| 6 | Nhập sai mã nhiều lần, hoặc xin mã liên tục |  | 429; bộ đếm theo email không bị người khác đốt | `staff/join-edge.test.ts` AC-C5, C6; `staff/join-limits.test.ts` |
+| 7 | Link hết hạn hoặc sai | Mở link | 410 hoặc 422; không trả 401 | `staff/join-edge.test.ts` AC-C3 |
 
 #### US-CT-07. Duyệt yêu cầu tham gia
 
@@ -246,10 +250,10 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Yêu cầu `pending` | Duyệt | Tạo tài khoản (nếu mới), membership, gán vai trò của link; người đó đăng nhập được | (chưa có ca) |
-| 2 | Vai trò của link đã bị xoá | Duyệt | 409 `invitation_outdated` | (chưa có ca) |
-| 3 | Link đã hết hạn | Duyệt | Vẫn duyệt được | (chưa có ca) |
-| 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | (chưa có ca) |
+| 1 | Yêu cầu `pending` | Duyệt | Tạo tài khoản (nếu mới), membership, gán vai trò của link; người đó đăng nhập được | `staff/invitations-admin.test.ts` AC-C13, C14 |
+| 2 | Vai trò của link đã bị xoá | Duyệt | 409 `invitation_outdated` | `staff/invitations-admin.test.ts` AC-C16 |
+| 3 | Link đã hết hạn | Duyệt | Vẫn duyệt được | `staff/invitations-admin.test.ts` (link quá 72 giờ) |
+| 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
 
 #### US-CT-08. Đổi vai trò, khoá nhân viên
@@ -264,9 +268,9 @@ Là **Admin**, tôi muốn đổi vai trò hoặc khoá một nhân viên, để
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Nhân viên Sale | Admin thêm vai trò Kho | Lưu theo `version`; nhật ký ghi vai trò trước và sau | (chưa có ca) |
-| 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `protected_account` | (chưa có ca) |
-| 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | (chưa có ca) |
+| 1 | Nhân viên Sale | Admin thêm vai trò Kho | Lưu theo `version`; nhật ký ghi vai trò trước và sau | `staff/members.test.ts` AC-B2 |
+| 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `protected_account` | `staff/members.test.ts` AC-B4 |
+| 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | `staff/members.test.ts` AC-B6 |
 | 4 | Nhân viên còn phiếu đang làm | Khoá | Phiếu vẫn còn, người có quyền khác làm tiếp | (chưa có ca) |
 
 #### US-CT-09. Tạo vai trò tuỳ biến
@@ -280,9 +284,9 @@ Là **Admin**, tôi muốn tạo vai trò với tập quyền chọn từ danh s
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Admin | Tạo vai trò chỉ gồm quyền mình có | Lưu được | (chưa có ca) |
-| 2 | Admin | Chọn quyền mình không có (ví dụ `inventory.cost.view`) | 403 `permission_not_held` | (chưa có ca) |
-| 3 | Vai trò có sẵn (CEO, Admin, Sale, Kho, Mua hàng) | Sửa, xoá | 403 `builtin_role` | (chưa có ca) |
+| 1 | Admin | Tạo vai trò chỉ gồm quyền mình có | Lưu được | `access/roles.test.ts` AC-10 |
+| 2 | Admin | Chọn quyền mình không có (ví dụ `inventory.cost.view`) | 403 `permission_not_held` | `access/roles.test.ts` AC-13 |
+| 3 | Vai trò có sẵn (CEO, Admin, Sale, Kho, Mua hàng) | Sửa, xoá | 403 `builtin_role` | `access/roles.test.ts` AC-14 |
 
 #### US-CT-10. Xem nhật ký thao tác
 
@@ -296,24 +300,25 @@ Là **CEO**, tôi muốn xem ai làm gì, lúc nào, để truy được sai só
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Có thao tác ghi | Mở nhật ký | Thấy người làm, thời gian (giờ Việt Nam), đối tượng, trước/sau | (chưa có ca) |
+| 1 | Có thao tác ghi | Mở nhật ký | Thấy người làm, thời gian (giờ Việt Nam), đối tượng, trước/sau | `audit/logs.test.ts` |
 | 2 | CEO tự duyệt phiếu mình lập | Xem nhật ký | Dòng đó có nhãn tự duyệt | (chưa có ca) |
-| 3 | Sale | Mở trang | Không thấy menu; API 403 | (chưa có ca) |
+| 3 | Sale | Mở trang | Không thấy menu; API 403 | `audit/logs.test.ts` (Sale 403) |
 
 #### US-CT-11. Quản trị nền tảng xem và khoá công ty
 
 Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công ty vi phạm, để vận hành Commerio mà không đụng dữ liệu kinh doanh.
 
 - **Màn hình:** `/platform/overview`, `/platform/companies`, `/platform/audit-logs`
+- **Quyền:** tài khoản mang cờ quản trị nền tảng (không phải vai trò trong công ty, không có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)); gỡ cờ thì bị chặn ngay ở request kế tiếp
 - **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.4
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại | (chưa có ca) |
-| 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn | (chưa có ca) |
-| 3 | Người dùng công ty | Mở `/platform` | Không vào được | (chưa có ca) |
+| 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại | `platform/admin.test.ts` (khoá công ty) |
+| 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn | `platform/admin.test.ts` (token không có công ty) |
+| 3 | Người dùng công ty | Mở `/platform` | Không vào được | `platform/admin.test.ts` (không có cờ: 403) |
 
 ### 6.2 SP. Sản phẩm và giá
 
@@ -2201,6 +2206,7 @@ Không viết story cho các phần dưới đây. Report để chúng ở mục
 - Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù, hoá đơn điện tử.
 - Đơn bán ngoài sàn (tại chỗ, qua mạng xã hội): tạo đơn tay, tự giao, thu COD (chốt 30/10/2026).
 - Quảng cáo: ghi chi phí quảng cáo, chia vào lãi đóng góp, tính vào dự báo dòng tiền (chốt 30/10/2026).
+- Xác thực hai lớp (TOTP). Backend chỉ có token mục đích `mfa`, chưa có TOTP; FE không có màn nào.
 
 Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyết định 26/10/2026, nên có epic TH và TI. Tách kiện trong app trước ghi ngoài MVP, nay **thuộc MVP** (chốt 30/10/2026, US-DH-19).
 
