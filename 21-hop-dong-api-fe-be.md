@@ -1367,7 +1367,7 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 |---|---|---|---|---|
 | (OAuth lần đầu) | — | `connecting` | `shop.connect` | Callback trả `created: true`; FE mở wizard thiết lập. Ghép, đẩy gọi được (token đã có) nhưng chưa kéo đơn |
 | `finish_setup` | `connecting` | `active` | `shop.connect` | Xem 18.2 |
-| `lose_auth` | `connecting`, `active` | `needs_reauth` | hệ thống | Refresh token thất bại, hết hạn uỷ quyền hoặc webhook gỡ ứng dụng. Từ `connecting`: seller gỡ app khi đang thiết lập (commerio-backend#171). Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
+| `lose_auth` | `connecting`, `active` | `needs_reauth` | hệ thống | Refresh token thất bại, hết hạn uỷ quyền, hoặc sàn trả lỗi mất uỷ quyền khi gọi API (seller gỡ ứng dụng). Từ `connecting`: seller gỡ app khi đang thiết lập (commerio-backend#171). Việc đẩy tồn xếp hàng chờ (`pendingJobs`), listing chuyển `stockSync = pending` |
 | `reconnect` | `needs_reauth`, `disconnected` | `active` | `shop.connect` | Dùng lại bản ghi cũ; chạy hàng chờ, đưa lên lại listing gỡ do ngắt, kéo đơn từ `lastOrderSyncAt`. Callback trả `reconnect: { pulledFrom, relisted, jobsRun }` |
 | `disconnect` | `connecting`, `active`, `needs_reauth` | `disconnected` | `shop.disconnect` | Listing còn trên sàn chuyển `delisted` (đánh dấu gỡ do ngắt); `zeroStock: true` thì đẩy tồn 0 trước. Hàng chờ bỏ. Xoá token |
 | `resume_setup` (chỉ BE) | `disconnected` | `connecting` | `shop.connect` | Nối lại gian hàng ngắt khi chưa thiết lập (chưa có `orderCutoffAt`): về `connecting` để chạy thiết lập, callback trả `created: false`, `reconnect: null` (commerio-backend#103) |
@@ -1415,7 +1415,7 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
 
-### 18.4 Kết nối sàn thật và đồng bộ theo SKU (commerio-backend#103, #104, #133; FE#73; đề xuất 28/10/2026)
+### 18.4 Kết nối sàn thật và đồng bộ theo SKU (commerio-backend#103, #104; FE#73; đề xuất 28/10/2026)
 
 Đường dẫn dùng `:platform` (`lazada`, sau này `shopee`, `tiktok`) theo adapter sàn ở #103. BE kiểm `:platform` theo danh sách adapter đã đăng ký, không theo danh sách viết cứng (commerio-backend#170). Sàn chưa có adapter, hoặc adapter chưa có năng lực đó: 422 `marketplace_unsupported` (mục 1.1 R9).
 
@@ -1453,7 +1453,7 @@ Kéo đơn (commerio-backend#105; 29/10/2026):
 
 BE tự kéo mỗi 5 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
 
-Webhook `POST /channel/webhooks/:platform` (#133) FE không gọi: không đăng nhập, trả 200 rỗng; sai chữ ký 401; `:platform` không nhận push thì 404. Tin xử lý xong thì BE phát sự kiện ở mục 13.2.
+Không có webhook nhận đơn từ sàn: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026). Đơn và trạng thái về bằng kéo định kỳ (`POST /channel/shops/:id/orders/pull` và vòng 5 phút, commerio-backend#105); mất uỷ quyền phát hiện khi gọi sàn bị từ chối.
 
 ### 18.5 Listing trên sàn thật (commerio-backend#104; FE#73; 28/10/2026)
 

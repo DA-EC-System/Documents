@@ -17,7 +17,7 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
    - Kéo đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm kéo đơn còn mở cho thiết lập lần đầu (`21` §18.2).
    - Chuẩn hoá trạng thái đơn, kiện, listing về mã chung (`25` §4, §8).
    - Quyết toán: mỗi khoản điền `kind` (loại sổ) từ tên phí của sàn; khoản không nhận ra để null, finance ghi `adjustment` (`25` §10.3).
-   - Push (`PushCapable`): xác minh chữ ký, chuẩn hoá tin, khoá chống trùng; tin huỷ uỷ quyền và sắp hết uỷ quyền đổi về loại tin chung.
+   - Push (`PushCapable`), chỉ khi app nhận được push của sàn đó (Lazada thì không, `lazada.md` mục 8): xác minh chữ ký, chuẩn hoá tin, khoá chống trùng; tin huỷ uỷ quyền và sắp hết uỷ quyền đổi về loại tin chung.
    - Lỗi sàn đổi về `MarketplaceError` (`unavailable`, `unauthorized`, `rejected`, `unsupported`).
 3. **Registry**: một dòng ở `index.ts`.
 4. **DB**: thêm giá trị vào enum `channel.marketplace` và `order.channel_kind` (`19`), cần migration.

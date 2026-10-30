@@ -659,7 +659,7 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 ### 8.1 Kéo đơn, ghép SKU và lập kiện
 
 **Kéo đơn:**
-- Nguồn: webhook, kèm **kéo định kỳ** mỗi 5 phút để bù webhook bị mất.
+- Nguồn: **kéo định kỳ** mỗi 5 phút. Không dùng push: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026).
 - Kéo theo khoảng "cập nhật sau mốc cuối", chồng lấn vài phút. Lật trang theo con trỏ của sàn hoặc theo mốc cập nhật của đơn cuối trang, **không theo offset**: danh sách đổi trong lúc lật thì offset làm sót đơn (commerio-backend#168).
 - Khoá duy nhất của đơn: (gian hàng, mã đơn sàn). Kéo lại thì chỉ cập nhật đơn đã có.
 - Kéo kèm **danh sách kiện của sàn**: mã kiện, các món trong kiện, mã vận đơn, trạng thái.
