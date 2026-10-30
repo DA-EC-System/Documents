@@ -379,7 +379,7 @@ Là **Admin**, tôi muốn ngắt một gian hàng và chọn có đưa tồn tr
 
 > Thành, [#28](https://github.com/DA-EC-System/Documents/issues/28). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19, sơ đồ D1 (đơn), D2 (kiện).
 >
-> Đơn và kiện là hai thứ khác nhau. **Đơn** là cái khách mua, chỉ có 4 trạng thái: Chờ thanh toán, Đang xử lý, Hoàn tất, Đã huỷ. **Kiện** là cái kho gửi đi, mang một mã vận đơn: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Tiến độ giao của đơn suy ra từ kiện. App lập một kiện cho cả đơn; đơn nhiều kiện chỉ có khi sàn đã chia.
+> Đơn và kiện là hai thứ khác nhau. **Đơn** là cái khách mua, chỉ có 4 trạng thái: Chờ thanh toán, Đang xử lý, Hoàn tất, Đã huỷ. **Kiện** là cái kho gửi đi, mang một mã vận đơn: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Tiến độ giao của đơn suy ra từ kiện. App lập một kiện cho cả đơn; đơn nhiều kiện có khi sàn đã chia hoặc kho tách kiện (US-DH-19).
 >
 > Với đơn sàn, **sàn là nguồn sự thật cho giao vận**: trạng thái giao do sàn báo về, người dùng không tự bấm "Đã giao". Đơn tạo tay ngoài sàn không thuộc MVP (US-DH-17).
 
