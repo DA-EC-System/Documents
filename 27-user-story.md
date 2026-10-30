@@ -239,12 +239,14 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 | 4 | Dòng thiếu giá, ảnh, kích thước hoặc chưa ghép danh mục | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing` hoặc `category_unmapped`; các dòng khác vẫn đẩy | (chưa có ca) |
 | 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Lỗi đẩy, hiện nguyên văn câu của sàn | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
 | 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Lỗi đẩy | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
-| 7 | Listing Đang đẩy hoặc Sàn khoá | Đẩy lại | Dòng báo `push_in_progress` hoặc `platform_hold` | [C2-X06](kiem-thu/ca-theo-so-do.md#c2) |
-| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Gọi đẩy | 403 | [C2-01q](kiem-thu/ca-theo-so-do.md#c2)…[C2-05q](kiem-thu/ca-theo-so-do.md#c2) |
+| 7 | Listing Đang đẩy | Đẩy lại | Dòng báo `push_in_progress` | [C2-X06](kiem-thu/ca-theo-so-do.md#c2) |
+| 8 | Lazada khoá sản phẩm vì lỗi nội dung (listing Sàn khoá) | Admin sửa nội dung rồi đẩy lại | Listing sang Đang đẩy, sàn duyệt lại | (chưa có ca) |
+| 9 | Đăng nhập Sale, Kho hoặc Mua hàng | Gọi đẩy | 403 | [C2-01q](kiem-thu/ca-theo-so-do.md#c2)…[C2-05q](kiem-thu/ca-theo-so-do.md#c2) |
 
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
+- Đẩy lại listing Sàn khoá theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, máy trạng thái FE và ca C2-X08 đang chặn (`platform_hold`), phải sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 
@@ -913,7 +915,7 @@ Là **Mua hàng**, tôi muốn ghi kết quả làm việc với NCC cho từng 
 | 7 | Người dùng gọi thẳng `auto_resolve` | | 409 `invalid_transition` | [A2-04x](kiem-thu/ca-theo-so-do.md#a2) |
 | 8 | Đăng nhập Kho, Admin hoặc Sale | Ghi kết quả | 403 | (chưa có ca) |
 
-**Ghi chú:** mũi tên `short → resolved` do người làm ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1) chưa có trên sơ đồ A2; máy trạng thái FE chỉ có `auto_resolve` nên dòng 1–4 chưa có ca. [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.2 đã có route `short-resolution`.
+**Ghi chú:** mũi tên `short → resolved` do người làm ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1) chưa có trên sơ đồ A2; máy trạng thái FE chỉ có `auto_resolve` nên dòng 1–4 chưa có ca. BE đã làm bước này ở [commerio-backend#147](https://github.com/DA-EC-System/commerio-backend/pull/147) (`POST /goods-receipts/:id/short-resolution`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.2); chỉ bảng chuyển trạng thái FE (`src/lib/machines/purchasing.ts`) còn thiếu.
 
 #### US-NH-10. Đóng thiếu đề nghị
 
@@ -989,7 +991,7 @@ Là **CEO**, tôi muốn duyệt mọi phiếu trả NCC trước khi hàng rờ
 | 4 | Phiếu Đã gửi trả quá 14 ngày chưa có kết quả | Việc nhắc chạy | Mua hàng nhận nhắc | (chưa có ca) |
 | 5 | Đăng nhập Mua hàng, Admin, Sale hoặc Kho | Duyệt hoặc trả về | 403 | [B4-02q](kiem-thu/ca-theo-so-do.md#b4), [B4-03q](kiem-thu/ca-theo-so-do.md#b4) |
 
-**Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3 ghi "Kho gửi trả (`→ sent`)" sau khi CEO duyệt, nhưng bảng trạng thái không có bước giữa duyệt và gửi. Máy trạng thái gộp thành một bước "Duyệt và gửi" của CEO; story theo máy trạng thái. File 25 cần sửa cho khớp: bỏ "Kho gửi trả", hoặc thêm trạng thái Đã duyệt.
+**Ghi chú:** chốt 30/10/2026: duyệt và gửi là một bước ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3). Hàng lỗi nằm ở chờ xử lý, không bán được, nên lệch vài ngày tới lúc hàng thật rời kho chỉ ảnh hưởng con số chờ xử lý. Kho chỉ giao hàng thật cho NCC, không có thao tác trên app.
 
 #### US-NH-14. Ghi kết quả trả NCC
 
@@ -1006,7 +1008,7 @@ Là **Mua hàng**, tôi muốn ghi NCC đã hoàn tiền, bù hàng hay không n
 | 1 | Phiếu Đã gửi trả | Mua hàng chọn "NCC hoàn tiền", nhập 300.000đ | Sang NCC hoàn tiền; sổ tiền có dòng NCC hoàn 300.000đ chờ khớp ngân hàng (US-TI-09) | [B4-04](kiem-thu/ca-theo-so-do.md#b4) |
 | 2 | Phiếu Đã gửi trả | Chọn hoàn tiền không nhập số tiền | 422 `refund_required` | (chưa có ca) |
 | 3 | Phiếu Đã gửi trả | Chọn "NCC bù hàng" | Sang NCC bù hàng; mở lập đề nghị nhập điền sẵn NCC, dòng, giá bằng giá dòng gốc, có liên kết phiếu trả; đi lại luồng duyệt | [B4-05](kiem-thu/ca-theo-so-do.md#b4) |
-| 4 | Phiếu Đã gửi trả | Chọn "NCC không nhận" | Sang NCC không nhận; hàng quay về chờ xử lý | [B4-06](kiem-thu/ca-theo-so-do.md#b4) |
+| 4 | Phiếu Đã gửi trả | Chọn "NCC không nhận" | Sang NCC không nhận, kết thúc; hàng quay về chờ xử lý, Kho lập phiếu xuất huỷ (US-TK-07); CEO từ chối xuất huỷ thì nhập lại tồn | [B4-06](kiem-thu/ca-theo-so-do.md#b4) |
 | 5 | Người gửi tự ghi kết quả | Ghi kết quả | 409 `second_person_required` | [B4-04p](kiem-thu/ca-theo-so-do.md#b4), [B4-05p](kiem-thu/ca-theo-so-do.md#b4), [B4-06p](kiem-thu/ca-theo-so-do.md#b4) |
 | 6 | Đăng nhập Admin, Sale hoặc Kho | Ghi kết quả | 403 | [B4-04q](kiem-thu/ca-theo-so-do.md#b4), [B4-05q](kiem-thu/ca-theo-so-do.md#b4), [B4-06q](kiem-thu/ca-theo-so-do.md#b4) |
 
@@ -1018,7 +1020,7 @@ Là **CEO**, tôi muốn huỷ phiếu trả NCC và chọn cách xử lý hàng
 
 - **Màn hình:** `/purchasing/returns/:id`
 - **Quyền:** `purchasing.request.approve` (CEO), bắt buộc lý do
-- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3 (Huỷ phiếu), 7.1 (Giá vốn), 7.4, mục 12 (E9)
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3 (Huỷ phiếu), 7.1 (Giá vốn), 7.4
 
 **Tiêu chí chấp nhận**
 
@@ -1028,11 +1030,11 @@ Là **CEO**, tôi muốn huỷ phiếu trả NCC và chọn cách xử lý hàng
 | 2 | Phiếu Nháp hoặc Chờ duyệt | CEO huỷ, chọn "Xuất huỷ" | Sang Đã huỷ; sinh phiếu xuất huỷ nháp nguồn chờ xử lý, cần CEO duyệt (US-TK-07) | [B4-07](kiem-thu/ca-theo-so-do.md#b4), [B4-08](kiem-thu/ca-theo-so-do.md#b4) |
 | 3 | Phiếu Nháp hoặc Chờ duyệt | Huỷ không chọn cách xử lý hàng | 422 `cancel_decision_required` | (chưa có ca) |
 | 4 | Phiếu Nháp hoặc Chờ duyệt | Huỷ không ghi lý do | 422 `reason_required` | [B4-07r](kiem-thu/ca-theo-so-do.md#b4), [B4-08r](kiem-thu/ca-theo-so-do.md#b4) |
-| 5 | Phiếu NCC không nhận | CEO huỷ, chọn cách xử lý hàng | Sang Đã huỷ, xử lý hàng như dòng 1, 2 | (chưa có ca) |
-| 6 | Phiếu Đã gửi trả | Huỷ | 409 `invalid_transition` | [B4-X03](kiem-thu/ca-theo-so-do.md#b4) |
+| 5 | Phiếu Đã gửi trả | Huỷ | 409 `invalid_transition` | [B4-X03](kiem-thu/ca-theo-so-do.md#b4) |
+| 6 | Phiếu NCC không nhận (kết thúc) | Huỷ | 409 `invalid_transition`; hàng xử lý bằng phiếu xuất huỷ (US-NH-14 dòng 4) | [B4-X06](kiem-thu/ca-theo-so-do.md#b4) |
 | 7 | Đăng nhập Mua hàng, Admin, Sale hoặc Kho | Huỷ | 403 | [B4-07q](kiem-thu/ca-theo-so-do.md#b4), [B4-08q](kiem-thu/ca-theo-so-do.md#b4) |
 
-**Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3 cho huỷ từ NCC không nhận (`returned_to_us`); sơ đồ B4 và máy trạng thái coi `returned_to_us` là trạng thái cuối, ca B4-X06 chặn huỷ. Sơ đồ, máy trạng thái và file ca cần thêm mũi tên `returned_to_us → cancelled` ([commerio-backend#113](https://github.com/DA-EC-System/commerio-backend/issues/113)).
+**Ghi chú:** chốt 30/10/2026: chỉ huỷ được từ Nháp hoặc Chờ duyệt; NCC không nhận (`returned_to_us`) là trạng thái kết thúc ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3), khớp sơ đồ B4 và máy trạng thái.
 
 #### US-NH-16. Quản lý nhà cung cấp và xem chất lượng giao hàng
 
