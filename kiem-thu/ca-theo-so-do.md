@@ -10,14 +10,18 @@
 | [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
-| [C1](#c1) | Gian hàng | 4 | 4 | 7 | 11 |
+| [C1](#c1) | Gian hàng | 4 | 4 | 8 | 12 |
 | [C2](#c2) | Listing | 8 | 11 | 21 | 29 |
 | [D1](#d1) | Đơn bán | 4 | 6 | 9 | 31 |
 | [D2](#d2) | Kiện hàng | 12 | 18 | 30 | 77 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
-| | **Tổng** | | | **123** | **287** |
+| [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
+| [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
+| | **Tổng** | | | **140** | **326** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
+
+D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`).
 
 ## A1
 
@@ -275,25 +279,27 @@ Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm
 | Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|
 | C1-01 | `connecting` | Hoàn tất thiết lập (`finish_setup`) | `active` | CEO, Admin | quyền `channel.shop.connect` |
-| C1-02 | `active` | Mất uỷ quyền (`lose_auth`) | `needs_reauth` | Hệ thống / sàn | — |
-| C1-03 | `needs_reauth` | Kết nối lại (`reconnect`) | `active` | CEO, Admin | quyền `channel.shop.connect` |
-| C1-04 | `disconnected` | Kết nối lại (`reconnect`) | `active` | CEO, Admin | quyền `channel.shop.connect` |
-| C1-05 | `connecting` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
-| C1-06 | `active` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
-| C1-07 | `needs_reauth` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
+| C1-02 | `connecting` | Mất uỷ quyền (`lose_auth`) | `needs_reauth` | Hệ thống / sàn | — |
+| C1-03 | `active` | Mất uỷ quyền (`lose_auth`) | `needs_reauth` | Hệ thống / sàn | — |
+| C1-04 | `needs_reauth` | Kết nối lại (`reconnect`) | `active` | CEO, Admin | quyền `channel.shop.connect` |
+| C1-05 | `disconnected` | Kết nối lại (`reconnect`) | `active` | CEO, Admin | quyền `channel.shop.connect` |
+| C1-06 | `connecting` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
+| C1-07 | `active` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
+| C1-08 | `needs_reauth` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
 
 **Ca bị chặn**
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
 | C1-01q | `connecting` | Sale, Kho, Mua hàng gọi `finish_setup` | 403 `forbidden` |
-| C1-02x | `active` | Người dùng gọi `lose_auth` (bước của hệ thống) | 409 `invalid_transition` |
-| C1-03q | `needs_reauth` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
-| C1-04q | `disconnected` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
-| C1-05q | `connecting` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-06q | `active` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-07q | `needs_reauth` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-X01 | `connecting` | Gọi `lose_auth`, `reconnect` | 409 `invalid_transition`, trạng thái không đổi |
+| C1-02x | `connecting` | Người dùng gọi `lose_auth` (bước của hệ thống) | 409 `invalid_transition` |
+| C1-03x | `active` | Người dùng gọi `lose_auth` (bước của hệ thống) | 409 `invalid_transition` |
+| C1-04q | `needs_reauth` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
+| C1-05q | `disconnected` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
+| C1-06q | `connecting` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
+| C1-07q | `active` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
+| C1-08q | `needs_reauth` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
+| C1-X01 | `connecting` | Gọi `reconnect` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X02 | `active` | Gọi `finish_setup`, `reconnect` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X03 | `needs_reauth` | Gọi `finish_setup`, `lose_auth` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X04 | `disconnected` | Gọi `finish_setup`, `lose_auth`, `disconnect` | 409 `invalid_transition`, trạng thái không đổi |
@@ -582,3 +588,85 @@ Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm
 | D3-X04 | `refund_only` (cuối) | Gọi `accept`, `reject`, `refund_only`, `platform_reopen`, `platform_refund`, `receive`, `no_show`, `close`, `buyer_cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | D3-X05 | `received` | Gọi `accept`, `reject`, `refund_only`, `platform_reopen`, `platform_refund`, `receive`, `no_show`, `buyer_cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | D3-X06 | `closed` (cuối) | Gọi `accept`, `reject`, `refund_only`, `platform_reopen`, `platform_refund`, `receive`, `no_show`, `close`, `buyer_cancel` | 409 `invalid_transition`, trạng thái không đổi |
+
+## D42
+
+**Trạng thái thanh toán của đơn (BE).** Sơ đồ `so-do-vong-doi/thanh-toan.html`: 5 trạng thái, 7 mũi tên.
+
+**Ca đúng**
+
+| Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
+|---|---|---|---|---|---|
+| D42-01 | `none` | Kiện đầu tiên giao xong (`first_delivered`) | `pending` | Hệ thống / sàn | — |
+| D42-02 | `pending` | Quyết toán khớp (`settle`) | `settled` | Hệ thống / sàn | — |
+| D42-03 | `pending` | Quyết toán lệch (`mismatch`) | `mismatch` | Hệ thống / sàn | — |
+| D42-04 | `settled` | Điều chỉnh muộn (`late_adjust`) | `mismatch` | Hệ thống / sàn | — |
+| D42-05 | `none` | Sàn thu tiền đơn chưa giao (`cancelled_charged`) | `mismatch` | Hệ thống / sàn | — |
+| D42-06 | `mismatch` | Chốt lệch (`resolve`) | `resolved` | CEO, Admin | quyền `finance.settlement.resolve`; khác người lập; bắt buộc lý do |
+| D42-07 | `resolved` | Lệch mới sau khi chốt (`new_adjust`) | `mismatch` | Hệ thống / sàn | — |
+
+**Ca bị chặn**
+
+| Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
+|---|---|---|---|
+| D42-01x | `none` | Người dùng gọi `first_delivered` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-02x | `pending` | Người dùng gọi `settle` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-03x | `pending` | Người dùng gọi `mismatch` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-04x | `settled` | Người dùng gọi `late_adjust` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-05x | `none` | Người dùng gọi `cancelled_charged` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-06q | `mismatch` | Sale, Kho, Mua hàng gọi `resolve` | 403 `forbidden` |
+| D42-06p | `mismatch` | Người lập tự làm "Chốt lệch" | 409 `second_person_required` |
+| D42-06r | `mismatch` | Chốt lệch không ghi lý do | 422 `reason_required` |
+| D42-07x | `resolved` | Người dùng gọi `new_adjust` (bước của hệ thống) | 409 `invalid_transition` |
+| D42-X01 | `none` | Gọi `settle`, `mismatch`, `late_adjust`, `resolve`, `new_adjust` | 409 `invalid_transition`, trạng thái không đổi |
+| D42-X02 | `pending` | Gọi `first_delivered`, `late_adjust`, `cancelled_charged`, `resolve`, `new_adjust` | 409 `invalid_transition`, trạng thái không đổi |
+| D42-X03 | `settled` | Gọi `first_delivered`, `settle`, `mismatch`, `cancelled_charged`, `resolve`, `new_adjust` | 409 `invalid_transition`, trạng thái không đổi |
+| D42-X04 | `mismatch` | Gọi `first_delivered`, `settle`, `mismatch`, `late_adjust`, `cancelled_charged`, `new_adjust` | 409 `invalid_transition`, trạng thái không đổi |
+| D42-X05 | `resolved` | Gọi `first_delivered`, `settle`, `mismatch`, `late_adjust`, `cancelled_charged`, `resolve` | 409 `invalid_transition`, trạng thái không đổi |
+
+## D44
+
+**Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE).** Sơ đồ `so-do-vong-doi/phien-ban-cau-hinh.html`: 7 trạng thái, 7 mũi tên.
+
+**Ca đúng**
+
+| Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
+|---|---|---|---|---|---|
+| D44-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Admin | quyền `finance.config.manage` |
+| D44-02 | `pending_approval` | Trả về (`request_changes`) | `draft` | CEO | quyền `finance.config.approve`; khác người lập; bắt buộc lý do |
+| D44-03 | `pending_approval` | Duyệt (`approve`) | `scheduled` | CEO | quyền `finance.config.approve`; khác người lập |
+| D44-04 | `pending_approval` | Từ chối (`reject`) | `rejected` | CEO | quyền `finance.config.approve`; khác người lập; bắt buộc lý do |
+| D44-05 | `draft` | Huỷ (`cancel`) | `cancelled` | CEO, Admin | quyền `finance.config.manage`; điều kiện: `config_already_effective` |
+| D44-06 | `pending_approval` | Huỷ (`cancel`) | `cancelled` | CEO, Admin | quyền `finance.config.manage`; điều kiện: `config_already_effective` |
+| D44-07 | `scheduled` | Huỷ (`cancel`) | `cancelled` | CEO, Admin | quyền `finance.config.manage`; điều kiện: `config_already_effective` |
+| D44-08 | `scheduled` | Áp dụng (`activate`) | `active` | Hệ thống / sàn | — |
+| D44-09 | `active` | Hết hiệu lực (`expire`) | `expired` | Hệ thống / sàn | — |
+
+**Ca bị chặn**
+
+| Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
+|---|---|---|---|
+| D44-01q | `draft` | Sale, Kho, Mua hàng gọi `submit` | 403 `forbidden` |
+| D44-02q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `request_changes` | 403 `forbidden` |
+| D44-02p | `pending_approval` | Người lập tự làm "Trả về" | 409 `second_person_required` |
+| D44-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
+| D44-03q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `approve` | 403 `forbidden` |
+| D44-03p | `pending_approval` | Người lập tự làm "Duyệt" | 409 `second_person_required` |
+| D44-04q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `reject` | 403 `forbidden` |
+| D44-04p | `pending_approval` | Người lập tự làm "Từ chối" | 409 `second_person_required` |
+| D44-04r | `pending_approval` | Từ chối không ghi lý do | 422 `reason_required` |
+| D44-05q | `draft` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-05g | `draft` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
+| D44-06q | `pending_approval` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-06g | `pending_approval` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
+| D44-07q | `scheduled` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-07g | `scheduled` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
+| D44-08x | `scheduled` | Người dùng gọi `activate` (bước của hệ thống) | 409 `invalid_transition` |
+| D44-09x | `active` | Người dùng gọi `expire` (bước của hệ thống) | 409 `invalid_transition` |
+| D44-X01 | `draft` | Gọi `request_changes`, `approve`, `reject`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X02 | `pending_approval` | Gọi `submit`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X03 | `scheduled` | Gọi `submit`, `request_changes`, `approve`, `reject`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X04 | `rejected` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X05 | `cancelled` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X06 | `active` | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X07 | `expired` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |

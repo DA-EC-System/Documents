@@ -354,11 +354,11 @@ Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết h
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Gian hàng Hoạt động, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
-| 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Hệ thống nhận tin | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-02](kiem-thu/ca-theo-so-do.md#c1) |
-| 3 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, kéo đơn từ mốc kéo thành công cuối, đưa lên lại listing gỡ do ngắt | [C1-03](kiem-thu/ca-theo-so-do.md#c1), [C1-04](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Hệ thống nhận tin | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, kéo đơn từ mốc kéo thành công cuối, đưa lên lại listing gỡ do ngắt | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Gian hàng Đã ngắt khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | (chưa có ca) |
-| 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Kết nối lại | 403 | [C1-03q](kiem-thu/ca-theo-so-do.md#c1), [C1-04q](kiem-thu/ca-theo-so-do.md#c1) |
-| 6 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-02x](kiem-thu/ca-theo-so-do.md#c1) |
+| 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Kết nối lại | 403 | [C1-04q](kiem-thu/ca-theo-so-do.md#c1), [C1-05q](kiem-thu/ca-theo-so-do.md#c1) |
+| 6 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-03x](kiem-thu/ca-theo-so-do.md#c1) |
 
 #### US-GH-13. Ngắt gian hàng
 
@@ -372,12 +372,12 @@ Là **Admin**, tôi muốn ngắt một gian hàng và chọn có đưa tồn tr
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động | Admin ngắt, chọn đưa tồn về 0 | Đẩy tồn 0 trước; listing còn trên sàn sang Đã gỡ; gian hàng sang Đã ngắt; xoá token, bỏ hàng chờ | [C1-06](kiem-thu/ca-theo-so-do.md#c1) |
+| 1 | Gian hàng Hoạt động | Admin ngắt, chọn đưa tồn về 0 | Đẩy tồn 0 trước; listing còn trên sàn sang Đã gỡ; gian hàng sang Đã ngắt; xoá token, bỏ hàng chờ | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
 | 2 | Gian hàng không gọi được sàn | Ngắt kèm đưa tồn về 0 | 422 `zero_stock_unavailable`, chưa ngắt | (chưa có ca) |
-| 3 | Gian hàng Đang kết nối hoặc Cần kết nối lại | Admin ngắt, không đưa tồn về 0 | Sang Đã ngắt | [C1-05](kiem-thu/ca-theo-so-do.md#c1), [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Gian hàng Đang kết nối hoặc Cần kết nối lại | Admin ngắt, không đưa tồn về 0 | Sang Đã ngắt | [C1-06](kiem-thu/ca-theo-so-do.md#c1), [C1-08](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Gian hàng còn đơn chưa hoàn tất hoặc chưa huỷ | Admin ngắt | 409 `shop_has_open_orders`, báo số đơn và link tới danh sách đơn đó; gian hàng không đổi ([commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178)) | (chưa có ca) |
 | 5 | Gian hàng Đã ngắt | Ngắt lần nữa | 409 `invalid_transition` | [C1-X04](kiem-thu/ca-theo-so-do.md#c1) |
-| 6 | Đăng nhập Sale, Kho hoặc Mua hàng | Ngắt | 403 | [C1-05q](kiem-thu/ca-theo-so-do.md#c1)…[C1-07q](kiem-thu/ca-theo-so-do.md#c1) |
+| 6 | Đăng nhập Sale, Kho hoặc Mua hàng | Ngắt | 403 | [C1-06q](kiem-thu/ca-theo-so-do.md#c1)…[C1-08q](kiem-thu/ca-theo-so-do.md#c1) |
 
 ### 6.4 DH. Đơn và kiện
 
@@ -694,9 +694,9 @@ Là **Admin**, tôi muốn đơn của gian hàng không bao giờ bị bỏ d�
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Gian hàng còn 5 đơn Đang xử lý | Admin ngắt | Bị chặn, báo "Còn 5 đơn chưa xong", link tới 5 đơn đó (US-GH-13) | (chưa có ca) |
-| 2 | Mọi đơn của gian hàng đã Hoàn tất hoặc Đã huỷ | Admin ngắt | Ngắt được | [C1-06](kiem-thu/ca-theo-so-do.md#c1) |
-| 3 | Token hết hạn hoặc seller gỡ app khi còn đơn đang giao | Hệ thống phát hiện | Gian hàng sang Cần kết nối lại, đơn giữ nguyên, nhắc Admin kết nối lại (US-GH-12) | [C1-02](kiem-thu/ca-theo-so-do.md#c1) |
-| 4 | Gian hàng Cần kết nối lại 3 ngày, trong lúc đó 2 kiện đã giao | Admin kết nối lại | Kéo bù đơn từ mốc kéo thành công cuối, 2 kiện cập nhật sang Đã giao, đơn chạy tiếp tới Hoàn tất | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Mọi đơn của gian hàng đã Hoàn tất hoặc Đã huỷ | Admin ngắt | Ngắt được | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Token hết hạn hoặc seller gỡ app khi còn đơn đang giao | Hệ thống phát hiện | Gian hàng sang Cần kết nối lại, đơn giữ nguyên, nhắc Admin kết nối lại (US-GH-12) | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
+| 4 | Gian hàng Cần kết nối lại 3 ngày, trong lúc đó 2 kiện đã giao | Admin kết nối lại | Kéo bù đơn từ mốc kéo thành công cuối, 2 kiện cập nhật sang Đã giao, đơn chạy tiếp tới Hoàn tất | [C1-04](kiem-thu/ca-theo-so-do.md#c1) |
 | 5 | Gian hàng Cần kết nối lại, còn đơn mở | Admin ngắt | Bị chặn như dòng 1: phải kết nối lại để các đơn chạy xong | (chưa có ca) |
 
 **Ghi chú:** chốt 30/10/2026, thay cách cũ "Admin chuyển tay đơn của gian hàng đã ngắt". BE làm ở [commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178). Cờ đơn `shop_disconnected` ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 không còn dùng.
@@ -1291,7 +1291,7 @@ Là **Hệ thống**, tôi muốn chặn mọi thao tác làm tồn tệ hơn, t
 >
 > **Sổ tiền giống thẻ kho**: mỗi khoản là một dòng có loại khoản, nguồn (kiện, yêu cầu trả, phiếu trả NCC, lần quyết toán), cờ ước tính hay thực tế. Không sửa dòng đã ghi; sai thì ghi dòng `adjustment` kèm lý do. Doanh thu ghi theo giá bán, từng loại phí ghi riêng, không ghi thẳng số thực nhận. App **ước tính** trước theo cấu hình phí của gian hàng; **sàn là nguồn sự thật cho số đã trừ**, quyết toán về thì dòng thực tế thay dòng ước tính. Trạng thái thanh toán của đơn tách khỏi trạng thái đơn: đơn đã Hoàn tất vẫn nhận quyết toán.
 >
-> Mức phí, thuế suất, ngưỡng trong tiêu chí chỉ là ví dụ. Trong app chúng là cấu hình có phiên bản của từng công ty, CEO duyệt. Sơ đồ D4 chưa có trong [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md) nên mọi tiêu chí của epic này ghi `(chưa có ca)`.
+> Mức phí, thuế suất, ngưỡng trong tiêu chí chỉ là ví dụ. Trong app chúng là cấu hình có phiên bản của từng công ty, CEO duyệt. Ca của D4.2 (trạng thái thanh toán) và D4.4 (phiên bản cấu hình) sinh từ bảng chuyển của BE, ở mục D42, D44 của [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md). D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái; mã `D41-nn`, `D43-nn` là ca API viết thẳng trong test BE. Tiêu chí không ứng với mũi tên hay ca API nào giữ `(chưa có ca)`, lý do ở mục 8.1.
 
 #### US-TI-01. Ghi sổ tiền ước tính khi kiện giao xong
 
@@ -1345,8 +1345,8 @@ Là **Admin**, tôi muốn xem mọi khoản tiền theo đơn và gian hàng, b
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Sổ có dòng ước tính, thực tế và dòng ước tính đã bị thay | Lọc Ước tính, Thực tế, Đã thay | Chỉ hiện đúng loại; dòng đã thay hiện dòng thực tế thay nó | (chưa có ca) |
-| 2 | | Lọc theo gian hàng, đơn, loại khoản, khoảng ngày | Danh sách và ô tổng theo lọc | (chưa có ca) |
-| 3 | | Xem ô tổng | Hiện phải thu sàn, số dư shop trên sàn, đã rút về ngân hàng, tiền sẽ ra | (chưa có ca) |
+| 2 | | Lọc theo gian hàng, đơn, loại khoản, khoảng ngày | Danh sách và ô tổng theo lọc | `D41-01` (ca API, test BE) |
+| 3 | | Xem ô tổng | Hiện phải thu sàn, số dư shop trên sàn, đã rút về ngân hàng, tiền sẽ ra | `D41-01` (ca API, test BE) |
 | 4 | | Tìm thao tác sửa hoặc xoá dòng | Không có | (chưa có ca) |
 | 5 | Đăng nhập Admin | Mở sổ | Không thấy dòng giá vốn | (chưa có ca) |
 | 6 | Đăng nhập Sale, Kho hoặc Mua hàng | Mở `/finance/ledger` | Không thấy menu; gọi API nhận 403 | (chưa có ca) |
@@ -1385,13 +1385,13 @@ Là **Hệ thống**, tôi muốn giữ cho mỗi đơn một trạng thái than
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đơn chưa kiện nào giao | | Không phát sinh | (chưa có ca) |
-| 2 | Đơn Không phát sinh | Kiện đầu tiên giao xong | Chờ sàn quyết toán | (chưa có ca) |
-| 3 | Ngưỡng lệch 1.000đ hoặc 1%; ước tính 180.000đ | Sàn quyết toán 179.500đ | Đã quyết toán; số thật thay số ước tính | (chưa có ca) |
-| 4 | Như dòng 3 | Sàn quyết toán 175.000đ | Lệch; đơn mang cờ lệch quyết toán | (chưa có ca) |
+| 2 | Đơn Không phát sinh | Kiện đầu tiên giao xong | Chờ sàn quyết toán | [D42-01](kiem-thu/ca-theo-so-do.md#d42) |
+| 3 | Ngưỡng lệch 1.000đ hoặc 1%; ước tính 180.000đ | Sàn quyết toán 179.500đ | Đã quyết toán; số thật thay số ước tính | [D42-02](kiem-thu/ca-theo-so-do.md#d42) |
+| 4 | Như dòng 3 | Sàn quyết toán 175.000đ | Lệch; đơn mang cờ lệch quyết toán | [D42-03](kiem-thu/ca-theo-so-do.md#d42) |
 | 5 | Đơn Hoàn tất, Chờ sàn quyết toán | Quyết toán về | Trạng thái đơn giữ Hoàn tất; chỉ trạng thái thanh toán đổi | (chưa có ca) |
-| 6 | Đơn huỷ khi chưa bàn giao (Không phát sinh) | Sàn vẫn thu hoặc trả tiền cho đơn | Sang Lệch | (chưa có ca) |
+| 6 | Đơn huỷ khi chưa bàn giao (Không phát sinh) | Sàn vẫn thu hoặc trả tiền cho đơn | Sang Lệch | [D42-05](kiem-thu/ca-theo-so-do.md#d42) |
 | 7 | Quyết toán về khi app chưa thấy kiện giao xong | Lần quyết toán chạy | Ghi dòng thực tế, kéo lại trạng thái kiện; xét Đã quyết toán hay Lệch sau khi kiện giao xong | (chưa có ca) |
-| 8 | | Người dùng gọi thẳng thao tác của hệ thống | 409 `invalid_transition` | (chưa có ca) |
+| 8 | | Người dùng gọi thẳng thao tác của hệ thống | 409 `invalid_transition` | [D42-01x](kiem-thu/ca-theo-so-do.md#d42), [D42-02x](kiem-thu/ca-theo-so-do.md#d42), [D42-03x](kiem-thu/ca-theo-so-do.md#d42), [D42-04x](kiem-thu/ca-theo-so-do.md#d42), [D42-05x](kiem-thu/ca-theo-so-do.md#d42), [D42-07x](kiem-thu/ca-theo-so-do.md#d42) |
 
 #### US-TI-06. Kéo quyết toán từ sàn
 
@@ -1414,7 +1414,7 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 | 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | (chưa có ca) |
 | 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | (chưa có ca) |
 | 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | (chưa có ca) |
-| 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | (chưa có ca) |
+| 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | `D43-01` (ca API, test BE) |
 | 11 | Đăng nhập Sale, Kho hoặc Mua hàng | Kéo bảng kê | 403 | (chưa có ca) |
 
 **Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) MVP chưa làm; FE đọc lệch ví của lần chạy gần nhất ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
@@ -1431,14 +1431,14 @@ Là **Admin**, tôi muốn xem các đơn lệch, tìm nguyên nhân rồi chố
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Lệch 5.000đ; hạn mức chốt 50.000đ | Admin chốt kèm lý do | Đã xử lý; lưu người, lúc, lý do | (chưa có ca) |
-| 2 | Đơn Lệch | Chốt không ghi lý do | 422 `reason_required` | (chưa có ca) |
-| 3 | Admin là người soạn cấu hình phí đang áp dụng của gian hàng | Admin chốt | 409 `second_person_required` | (chưa có ca) |
+| 1 | Đơn Lệch 5.000đ; hạn mức chốt 50.000đ | Admin chốt kèm lý do | Đã xử lý; lưu người, lúc, lý do | [D42-06](kiem-thu/ca-theo-so-do.md#d42) |
+| 2 | Đơn Lệch | Chốt không ghi lý do | 422 `reason_required` | [D42-06r](kiem-thu/ca-theo-so-do.md#d42) |
+| 3 | Admin là người soạn cấu hình phí đang áp dụng của gian hàng | Admin chốt | 409 `second_person_required` | [D42-06p](kiem-thu/ca-theo-so-do.md#d42) |
 | 4 | Lệch 80.000đ, vượt hạn mức chốt, CEO chưa duyệt | Admin chốt | 409 `ceo_approval_required` | (chưa có ca) |
 | 5 | Dòng 4 | CEO bấm duyệt, sau đó Admin chốt | Đã xử lý; lưu cả người duyệt | (chưa có ca) |
 | 6 | Lệch vượt hạn mức | CEO tự chốt | Được, không cần bước duyệt | (chưa có ca) |
 | 7 | Lệch trong hạn mức | CEO bấm duyệt | 409 `approval_not_needed` | (chưa có ca) |
-| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Chốt | 403 | (chưa có ca) |
+| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Chốt | 403 | [D42-06q](kiem-thu/ca-theo-so-do.md#d42) |
 
 **Ghi chú:** hai số khác nhau: **ngưỡng lệch** quyết định đơn sang Lệch hay Đã quyết toán; **hạn mức chốt** quyết định Admin tự chốt được hay cần CEO duyệt. Cả hai nằm trong phiên bản cấu hình ngưỡng lệch (US-TI-11).
 
@@ -1455,8 +1455,8 @@ Là **Hệ thống**, tôi muốn ghi khoản sàn điều chỉnh sau khi đơn
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đơn Đã quyết toán | Sàn điều chỉnh, lệch luỹ kế vẫn trong ngưỡng | Ghi dòng điều chỉnh; giữ Đã quyết toán | (chưa có ca) |
-| 2 | Đơn Đã quyết toán | Lệch luỹ kế vượt ngưỡng | Sang Lệch | (chưa có ca) |
-| 3 | Đơn Đã xử lý | Điều chỉnh mới, lệch tính từ lần chốt vượt ngưỡng | Sang Lệch | (chưa có ca) |
+| 2 | Đơn Đã quyết toán | Lệch luỹ kế vượt ngưỡng | Sang Lệch | [D42-04](kiem-thu/ca-theo-so-do.md#d42) |
+| 3 | Đơn Đã xử lý | Điều chỉnh mới, lệch tính từ lần chốt vượt ngưỡng | Sang Lệch | [D42-07](kiem-thu/ca-theo-so-do.md#d42) |
 | 4 | Đơn Đã quyết toán, kiện thất lạc | Bồi thường về | Ghi dòng thực tế, không tính là lệch | (chưa có ca) |
 | 5 | | Mọi điều chỉnh | Dòng cũ giữ nguyên, chỉ thêm dòng mới | (chưa có ca) |
 
@@ -1475,7 +1475,7 @@ Là **Admin**, tôi muốn khớp từng lần rút tiền từ ví sàn, tiền
 | 1 | Dòng rút tiền thực tế chưa khớp | Admin nhập mã giao dịch trên sao kê | Dòng hiện Đã khớp, lưu người, lúc | (chưa có ca) |
 | 2 | Dòng đã khớp | Khớp lần hai | 409 `already_matched` | (chưa có ca) |
 | 3 | Dòng ước tính, hoặc loại khác rút tiền, NCC hoàn, bồi thường | Khớp | 422 `not_bank_matchable` | (chưa có ca) |
-| 4 | Lần rút không thấy trên sao kê | Xem danh sách chưa khớp | Dòng vẫn nằm ở chưa khớp; Admin tìm lại sao kê hoặc hỏi sàn | (chưa có ca) |
+| 4 | Lần rút không thấy trên sao kê | Xem danh sách chưa khớp | Dòng vẫn nằm ở chưa khớp; Admin tìm lại sao kê hoặc hỏi sàn | `D43-02` (ca API, test BE) |
 | 5 | Đăng nhập Sale, Kho hoặc Mua hàng | Khớp | 403 | (chưa có ca) |
 
 #### US-TI-10. (bỏ, ngoài MVP) Ghi khoản không gắn đơn
@@ -1496,12 +1496,12 @@ Là **Admin**, tôi muốn soạn phiên bản mới cho cấu hình phí của 
 |---|---|---|---|---|
 | 1 | Sàn tăng phí giao dịch từ 5% lên 6% | Admin tạo phiên bản phí mới cho gian hàng, hiệu lực 01/12 | Phiên bản Nháp; phiên bản đang áp dụng không đổi | (chưa có ca) |
 | 2 | Phiên bản Nháp | Bấm "Chạy thử" | Hiện tổng phí % mới từng gian hàng, số listing đổi giá, số listing rơi dưới đáy, lãi gộp 30 ngày gần nhất hiện tại và nếu áp bản mới; không ghi sổ | (chưa có ca) |
-| 3 | Nháp chưa chạy thử | Gửi duyệt | 422 `dry_run_required` | (chưa có ca) |
-| 4 | Nháp đã chạy thử | Gửi duyệt | Chờ duyệt, khoá sửa, kèm kết quả chạy thử lần cuối; CEO nhận nhắc việc | (chưa có ca) |
+| 3 | Nháp chưa chạy thử | Gửi duyệt | 422 `dry_run_required` | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
+| 4 | Nháp đã chạy thử | Gửi duyệt | Chờ duyệt, khoá sửa, kèm kết quả chạy thử lần cuối; CEO nhận nhắc việc | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Phiên bản đã duyệt | Sửa | Không sửa được; tạo phiên bản mới | (chưa có ca) |
 | 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | (chưa có ca) |
-| 7 | Phiên bản Chờ hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | (chưa có ca) |
-| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Soạn, chạy thử | 403 | (chưa có ca) |
+| 7 | Phiên bản Chờ hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | [D44-07](kiem-thu/ca-theo-so-do.md#d44), [D44-07g](kiem-thu/ca-theo-so-do.md#d44) |
+| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Soạn, chạy thử | 403 | [D44-01q](kiem-thu/ca-theo-so-do.md#d44) |
 
 **Ghi chú:** chạy thử chưa trả số listing đổi giá và rơi dưới đáy tới khi listing có giá theo sàn ([commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104)).
 
@@ -1517,14 +1517,14 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiên bản Chờ duyệt do Admin soạn, ngày hiệu lực ở tương lai | CEO duyệt | Chờ hiệu lực | (chưa có ca) |
+| 1 | Phiên bản Chờ duyệt do Admin soạn, ngày hiệu lực ở tương lai | CEO duyệt | Chờ hiệu lực | [D44-03](kiem-thu/ca-theo-so-do.md#d44) |
 | 2 | Ngày hiệu lực đã qua | CEO duyệt | Sang thẳng Đang áp dụng; ghi dòng điều chỉnh cho giao dịch từ ngày hiệu lực tới hôm nay | (chưa có ca) |
-| 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | (chưa có ca) |
-| 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | (chưa có ca) |
+| 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | [D44-02](kiem-thu/ca-theo-so-do.md#d44), [D44-04](kiem-thu/ca-theo-so-do.md#d44) |
+| 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [D44-02r](kiem-thu/ca-theo-so-do.md#d44), [D44-04r](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Kết quả chạy thử có listing rơi dưới đáy | CEO duyệt | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới đáy | (chưa có ca) |
-| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | (chưa có ca) |
-| 7 | Phiên bản do Admin soạn | Chính Admin đó duyệt | Không thấy nút; gọi API nhận 403 (Admin không có quyền duyệt) | (chưa có ca) |
-| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Duyệt | 403 | (chưa có ca) |
+| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | `D44-03s` (ca API, test BE) |
+| 7 | Phiên bản do Admin soạn | Chính Admin đó duyệt | Không thấy nút; gọi API nhận 403 (Admin không có quyền duyệt) | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
+| 8 | Đăng nhập Sale, Kho hoặc Mua hàng | Duyệt | 403 | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
 
 **Ghi chú:** chốt 30/10/2026: CEO tự soạn thì tự duyệt được như mọi chứng từ khác (mục 3), khớp [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4 (`selfApproved`). [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và E152 đã sửa theo.
 
@@ -1540,11 +1540,11 @@ Là **Hệ thống**, tôi muốn kích hoạt phiên bản đúng ngày hiệu 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiên bản phí Chờ hiệu lực từ 01/12 | Tới 01/12 | Bản mới Đang áp dụng; bản cũ Hết hiệu lực nhưng vẫn dùng cho giao dịch trước 01/12 | (chưa có ca) |
+| 1 | Phiên bản phí Chờ hiệu lực từ 01/12 | Tới 01/12 | Bản mới Đang áp dụng; bản cũ Hết hiệu lực nhưng vẫn dùng cho giao dịch trước 01/12 | [D44-08](kiem-thu/ca-theo-so-do.md#d44), [D44-09](kiem-thu/ca-theo-so-do.md#d44) |
 | 2 | Dòng 1 | Bản mới có hiệu lực | Giá niêm yết các listing của gian hàng tính lại thành giá chờ xác nhận; Admin xác nhận mới đẩy | (chưa có ca) |
 | 3 | Kiện giao 30/11, quyết toán về 03/12 | Ghi sổ | Dòng ước tính và dòng thuế dùng phiên bản theo ngày giao 30/11 | (chưa có ca) |
 | 4 | Phiên bản sửa lỗi hoặc luật hồi tố từ 01/11 | Có hiệu lực | Ghi dòng điều chỉnh cho mọi đơn từ 01/11, mỗi dòng ghi lý do; không sửa dòng cũ | (chưa có ca) |
-| 5 | | Người dùng gọi thẳng thao tác kích hoạt | 409 `invalid_transition` | (chưa có ca) |
+| 5 | | Người dùng gọi thẳng thao tác kích hoạt | 409 `invalid_transition` | [D44-08x](kiem-thu/ca-theo-so-do.md#d44) |
 
 **Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 đặt tên trạng thái Hết hiệu lực là `superseded`; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4 dùng `expired`. Story theo file 25; mục 21.4 và BE [commerio-backend#118](https://github.com/DA-EC-System/commerio-backend/issues/118) cần sửa tên.
 
@@ -1621,3 +1621,17 @@ Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyế
 ## 8. Kết quả rà
 
 > Khoa, [#32](https://github.com/DA-EC-System/Documents/issues/32). Điền khi các epic đã viết xong.
+
+### 8.1 Tiêu chí TI chưa có ca
+
+Đối chiếu ngày 31/10/2026 với `kiem-thu/ca-theo-so-do.md` và backend `main` (`src/modules/finance`). Một tiêu chí chỉ có mã ca khi nó là một mũi tên của máy D4.2 (`settlement.ts`) hoặc D4.4 (`config-version.ts`), hoặc đã có ca API mang mã trong `test/blackbox/d4-tien.test.ts`. Các tiêu chí dưới đây không thuộc hai loại đó.
+
+| Lý do | Tiêu chí | Cách kiểm |
+|---|---|---|
+| Ghi sổ (D4.1) không có máy trạng thái: dòng sổ chỉ thêm, không chuyển trạng thái | TI-01 dòng 1–8; TI-02 dòng 1–5; TI-08 dòng 1, 4, 5; TI-13 dòng 3, 4; TI-14 dòng 1, 2 | Ca API, thêm mã `D41-nn` vào test BE khi viết (backend#116) |
+| Đối soát (D4.3) không có máy trạng thái: lần chạy kéo bảng kê có trạng thái (Đang chạy, Thất bại) nhưng backend chưa khai bằng `defineMachine`; khớp ngân hàng là một thao tác | TI-06 dòng 1–9, 11; TI-09 dòng 1, 2, 3, 5 | Ca API, mã `D43-nn` (backend#117) |
+| Luật nằm ở service, không phải điều kiện của máy: `ceo_approval_required`, `approval_not_needed` (`service/payments.ts`), `config_overlap` (`service/config-versions.ts`), chạy thử, duyệt khi ngày hiệu lực đã qua, tính lại giá chờ xác nhận | TI-07 dòng 4–7; TI-11 dòng 1, 2, 5, 6; TI-12 dòng 2, 5; TI-13 dòng 2 | Ca API, mã chữ theo máy (`D42-…`, `D44-…`) như `D44-V`; nếu đưa luật vào `guard` của máy thì bộ sinh tự tạo ca `g` |
+| Không phải chuyển trạng thái của đơn: không phát sinh, trạng thái đơn giữ nguyên, hoặc nối sang module khác | TI-05 dòng 1, 5, 7 | Ca API cùng nhóm D4.2 |
+| Xem, lọc, ẩn số theo quyền: không phải mũi tên | TI-03 dòng 1, 4, 5, 6; TI-04 dòng 1–6; TI-14 dòng 3 | Quyền đọc kiểm theo `kiem-thu/ma-tran-quyen.md`; phần hiển thị kiểm bằng E2E (FE#69) |
+| Kiểm sự vắng mặt, kiểm tay | TI-14 dòng 5, 6 | Kiểm tay khi duyệt màn hình |
+| Backend chưa có route | TI-15 dòng 1–3 (xuất tệp MISA); TI-16 dòng 1–3 (dự báo dòng tiền) | Thêm ca khi có route |

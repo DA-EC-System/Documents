@@ -1,12 +1,13 @@
-// Sinh `ca-theo-so-do.md` và `ma-tran-quyen.md` từ bảng chuyển trạng thái của FE (`src/lib/machines`) và danh mục
-// vai trò của backend (`src/modules/core/access/domain/catalog.ts`), để kế hoạch kiểm thử không lệch code.
+// Sinh `ca-theo-so-do.md` và `ma-tran-quyen.md` từ bảng chuyển trạng thái của FE (`src/lib/machines`; D4 lấy từ
+// `src/modules/finance/finance/domain` của backend) và danh mục vai trò của backend
+// (`src/modules/core/access/domain/catalog.ts`), để kế hoạch kiểm thử không lệch code. Backend cần `node_modules`.
 // Chạy lại khi một trong hai thay đổi. Chạy trong thư mục FE (cần alias `@/` của Vite), Node 24:
 //
 //   node node_modules/.pnpm/vite-node@3.2.4*/node_modules/vite-node/vite-node.mjs \
 //     ../Documents/kiem-thu/sinh-ca-kiem-thu.ts ../commerio-backend/src/modules/core/access/domain/catalog.ts \
 //     ../Documents/kiem-thu
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { listingMachine, shopMachine } from '@/lib/machines/channel';
 import { orderMachine, packageMachine } from '@/lib/machines/order';
@@ -17,6 +18,11 @@ import { adjustmentMachine, inspectionMachine } from '@/lib/machines/stockDocume
 
 const [catalogPath, outDir] = process.argv.slice(2);
 const { BUILTIN_ROLES, PERMISSIONS } = await import(pathToFileURL(catalogPath).href);
+// D4 chưa có bảng chuyển ở FE: lấy thẳng từ `domain/` của backend (cùng trường với FE).
+const beModules = resolve(dirname(catalogPath), '../../..');
+const beMachine = (file: string) => import(pathToFileURL(join(beModules, 'finance/finance/domain', file)).href);
+const { settlementMachine } = await beMachine('settlement.ts');
+const { configMachine } = await beMachine('config-version.ts');
 
 const ROLES = ['ceo', 'admin', 'sale', 'kho', 'buyer'] as const;
 const ROLE_NAME: Record<string, string> = { ceo: 'CEO', admin: 'Admin', sale: 'Sale', kho: 'Kho', buyer: 'Mua hàng' };
@@ -49,6 +55,8 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
   { id: 'D1', name: 'Đơn bán', diagram: 'don-ban-full.html', machine: orderMachine },
   { id: 'D2', name: 'Kiện hàng', diagram: 'kien-full.html', machine: packageMachine },
   { id: 'D3', name: 'Yêu cầu trả hàng', diagram: 'yeu-cau-tra.html', machine: returnMachine },
+  { id: 'D42', name: 'Trạng thái thanh toán của đơn (BE)', diagram: 'thanh-toan.html', machine: settlementMachine },
+  { id: 'D44', name: 'Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE)', diagram: 'phien-ban-cau-hinh.html', machine: configMachine },
 ];
 
 const fromList = (t: Transition) => (typeof t.from === 'string' ? [t.from] : [...t.from]);
@@ -142,6 +150,8 @@ writeFileSync(
     `| | **Tổng** | | | **${totalOk}** | **${totalBlocked}** |`,
     '',
     'Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.',
+    '',
+    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`).',
     '',
     ...sections,
   ].join('\n'),
