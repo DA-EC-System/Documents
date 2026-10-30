@@ -201,7 +201,7 @@ Khoản phải trả NCC tính theo **số nhận + số lỗi giữ lại** c�
 | `sent` | Đã gửi trả | Chờ xử lý giảm |
 | `refunded` | NCC hoàn tiền | Kết thúc; **bắt buộc ghi số tiền** |
 | `replaced` | NCC bù bằng hàng | Kết thúc. Lập đề nghị nhập mới có liên kết, giá bằng giá dòng gốc; đi lại luồng [A] |
-| `returned_to_us` | NCC không nhận | Hàng quay về chờ xử lý; sau đó xử lý như huỷ |
+| `returned_to_us` | NCC không nhận | Kết thúc. Hàng quay về chờ xử lý; xử lý tiếp bằng phiếu xuất huỷ (7.3), CEO từ chối xuất huỷ thì nhập lại tồn |
 | `cancelled` | Huỷ | Xem điều kiện bên dưới |
 
 **Chuyển trạng thái:**
@@ -211,13 +211,13 @@ draft → pending_approval (⇄ draft) → sent → refunded | replaced | return
 ```
 
 **Ai làm:**
-- Mọi phiếu cần CEO duyệt trước khi gửi, vì hàng rời khỏi sổ qua đường này. Kho gửi trả (`→ sent`).
+- Mọi phiếu cần CEO duyệt, vì hàng rời khỏi sổ qua đường này. Duyệt và gửi là **một bước** (`pending_approval → sent`, chốt 30/10/2026): hàng lỗi nằm ở chờ xử lý, không bán được, nên lệch vài ngày tới lúc hàng thật rời kho chỉ ảnh hưởng con số chờ xử lý.
 - **Kết quả** (`refunded`, `replaced`, `returned_to_us`) do mua hàng hoặc CEO xác nhận, **khác người gửi**.
 - Huỷ phiếu: CEO.
 - `sent` quá 14 ngày chưa có kết quả thì nhắc (8.5).
 
 **Huỷ phiếu:**
-- Được huỷ từ `draft`, `pending_approval` hoặc `returned_to_us`.
+- Được huỷ từ `draft` hoặc `pending_approval` (chốt 30/10/2026: `returned_to_us` là kết thúc, không huỷ).
 - Khi huỷ, **bắt buộc chọn** cách xử lý hàng đang ở chờ xử lý:
   - Nhập lại tồn (vẫn bán được). Giá vốn theo giá vốn bình quân hiện tại; hàng nguồn từ khách trả thì theo giá vốn trên dòng kiện (7.1).
   - Hoặc lập phiếu xuất huỷ (cần CEO duyệt).
@@ -1172,7 +1172,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | Duyệt, trả về, từ chối đề nghị nhập; huỷ đề nghị đã duyệt; đóng thiếu | CEO |
 | Duyệt phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý, phiếu trả NCC | CEO |
 | Duyệt cấu hình phí sàn và biên tối thiểu | CEO |
-| Kiểm hàng tại chỗ và ghi phiếu nhận; gửi phiếu trả NCC | Nhân viên kho |
+| Kiểm hàng tại chỗ và ghi phiếu nhận; giao hàng trả NCC | Nhân viên kho |
 | Chuyển phiếu nhận Giao thiếu sang Đã xử lý, ghi kết quả làm việc với NCC | Mua hàng hoặc CEO |
 | Chốt kết quả phiếu trả NCC (hoàn tiền, bù hàng, NCC không nhận) | Mua hàng hoặc CEO, khác người gửi |
 | Huỷ phiếu trả NCC | CEO |
@@ -1218,7 +1218,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo mua hàng; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
 | E7 | Hàng lỗi, sai mẫu lúc giao | Người giao còn đó: trả ngay, ghi số trả lại; vẫn trong `còn chờ`. Người giao đã đi: ghi số lỗi giữ lại, vào chờ xử lý, tự sinh phiếu trả NCC (4.1, 4.2) |
 | E8 | NCC đền bằng hàng | `replaced`, lập đề nghị nhập mới có liên kết (4.3) |
-| E9 | NCC không nhận hàng trả | `returned_to_us`, huỷ phiếu kèm cách xử lý hàng (4.3) |
+| E9 | NCC không nhận hàng trả | `returned_to_us`, kết thúc; hàng về chờ xử lý, lập phiếu xuất huỷ; CEO từ chối xuất huỷ thì nhập lại tồn (4.3, 7.3) |
 | E10 | Hàng về nhưng không có đề nghị nhập | Không ghi được phiếu nhận. Phải lập đề nghị, chờ CEO duyệt, rồi mới nhận |
 | E11 | Ghi nhầm số nhận | Phiếu kiểm kê tham chiếu phiếu nhận gốc, CEO duyệt (4.2) |
 | E12 | Hàng về trễ | Nhắc người lập; đề nghị vẫn ở `ordered` (8.5) |
