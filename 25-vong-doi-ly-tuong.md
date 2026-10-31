@@ -339,7 +339,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 **Định danh:**
 - Mỗi gian hàng xác định bằng cặp (sàn, mã shop của sàn).
-- Kết nối lại cùng một shop thì dùng lại bản ghi cũ: `disconnected` hoặc `needs_reauth` → `connecting` → `active`.
+- Kết nối lại cùng một shop thì dùng lại bản ghi cũ và về thẳng `active` (xem Kết nối lại). Riêng gian hàng ngắt khi chưa thiết lập xong thì `disconnected` → `connecting` để chạy thiết lập.
 
 **Kết nối lần đầu:**
 1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4).
