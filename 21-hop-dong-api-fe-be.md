@@ -384,12 +384,13 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 
 ## 8. Danh mục quyền (I4, chốt 16/10/2026)
 
-Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6. Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Hai quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
+Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6. Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Các quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
 
 | Mã | Ý nghĩa | UC | CEO | Admin | Sale | Kho |
 |---|---|---|---|---|---|---|
 | `platform.module.manage` | Bật, tắt phân hệ (không cấp cho vai trò tuỳ biến) | PI-02 | ✓ | | | |
 | `platform.audit.view` | Xem nhật ký thao tác (không cấp cho vai trò tuỳ biến) | PI-07 | ✓ | ✓ | | |
+| `platform.job.manage` | Xem, chạy lại việc nền lỗi (không cấp cho vai trò tuỳ biến; commerio-backend#102) | E | ✓ | ✓ | | |
 | `identity.account.view` | Xem tài khoản nhân viên | PI-05 | ✓ | ✓ | | |
 | `identity.account.manage` | Thêm nhân viên, gán vai trò, khoá tài khoản | PI-05 | ✓ | ✓ | | |
 | `identity.role.view` | Xem vai trò | PI-06 | ✓ | ✓ | | |
@@ -802,6 +803,19 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 ### 14.4 Sàn giả lập (chỉ ở mock, BE không làm)
 
 `GET /dev/marketplace/events` trả `{ types, log }`; `POST /dev/marketplace/events` body `{ type, shopId?, params? }` phát một sự kiện như sàn đẩy về (webhook). Dùng để trình bày các luồng do sàn khởi phát.
+
+### 14.5 Việc nền lỗi (commerio-backend#102, 02/11/2026)
+
+Việc gọi sàn chạy nền theo gian hàng: kéo đơn 5 phút, đồng bộ listing 15 phút, làm mới token 3 giờ sáng. Lỗi tạm thì tự thử lại giãn cách (tối đa 5 lần); vẫn lỗi thì việc vào hàng việc lỗi, giữ 30 ngày. Gian hàng mất uỷ quyền thì việc được giữ (không vào hàng lỗi), `Shop.pendingJobs` đếm số việc đang giữ, nối lại thì chạy tiếp. Trang cho Admin: FE#92.
+
+| Method | Đường dẫn | Body / Query → Response |
+|---|---|---|
+| GET | `/platform/jobs/dead` | Query `queue?` (hàng gốc, vd `channel.order_pull`, ≤ 100 ký tự), `page` (mặc định 1), `pageSize` (1–100, mặc định 20) → `{ items: DeadJob[], total, page, pageSize }`, mới nhất trước, chỉ việc của công ty đang chọn. `DeadJob = { id, queue, shopId \| null, attempts, lastError, failedAt }`; `attempts` kể cả lần đầu; FE tự giữ nhãn tiếng Việt của `queue` |
+| POST | `/platform/jobs/dead/:id/retry` | → 204. Đưa việc về hàng gốc với lượt thử mới, ghi nhật ký thao tác |
+
+Quyền `platform.job.manage` (CEO, Admin). Mã lỗi: 403 `forbidden`, `company_not_selected`, `company_locked`, `account_locked`; 404 `not_found` khi việc không còn trong hàng lỗi hoặc của công ty khác (id sai dạng cũng 404); 422 `validation_failed`.
+
+Hạn mức gọi sàn: Lazada cho app 10.000 lời gọi/ngày, mọi công ty cộng chung. BE đếm ở `channel.api_usage` và dừng ở `LAZADA_DAILY_CALL_LIMIT` (mặc định 9.000); hết lượt thì việc nền thử lại sau, thao tác bấm tay gọi sàn trả 503 `marketplace_unavailable` kèm `platformCode: daily_call_limit`.
 
 ## 15. Tồn kho và phiếu kho (FE#56, sơ đồ B2, B3; đề xuất 27/10/2026)
 
