@@ -613,21 +613,22 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | finance | `issueInvoiceForOrder(orderId)` (gọi trong cùng giao dịch xuất kho; đơn không có dòng hàng → `AppError` 409 `order_has_no_lines`, không lập hoá đơn, #63 B16) · `recordCodCollected(orderId, amount)` | fulfillment (#25) | #27 | đề xuất |
 | finance, inventory, payment, sales | `getDailyFinanceTotals({from,to})`, `getOrderCogs(ids)`, `getDailyPaymentFees({from,to})`, `getOrderChannels(ids)`; gọi trong `withCompany` | report | #29 | đã làm (#29) |
 | channel | `getShops(ids)` → `{ id, shopName, platform }` | report (#29), đối soát (#30) | #29 (A6) | đã làm, báo Khang |
+| inventory (trong `product`) | `receiveGoods(receiptId, lines: { lineId, variantId, accepted, defective, unitCost }[], actorId)`: đạt vào tồn thực theo giá nhập, lỗi vào chờ xử lý · `stockOf(variantIds)` → tồn thực, đang giữ, tạm khoá, khả dụng, chờ xử lý, giá vốn · `nextDocNumber(docType)` → số kế tiếp của loại chứng từ trong công ty (bên gọi ghép tiền tố) | purchasing (#108, #109) | #111 | đã làm (#108, #111) |
 
-### 11.1 Cổng tồn theo kiện (đề xuất 28/10/2026, commerio-backend#101, chờ Khang xác nhận)
+### 11.1 Cổng tồn theo kiện (chốt chữ ký 29/10/2026, bản tạm ở commerio-backend#111)
 
-`inventory` cung cấp, `fulfillment` (#106) và yêu cầu trả (#107) gọi; bản thật và bản tạm ở #111. Hàng đang giữ nằm ở `"order".package_lines.reserved_qty`, `inventory` (lớp 2) không đọc được `order` (lớp 3), nên mọi hàm nhận dòng `{ variantId, quantity }[]`. Gọi trong giao dịch của bên gọi.
+`inventory` cung cấp, `fulfillment` (#106) và yêu cầu trả (#107) gọi. #111 đã export đủ chữ ký: `availableOf` là bản thật; năm hàm còn lại là bản tạm ném `AppError` 501 `not_implemented`, bản thật làm ở PR sau của #111. Hàng đang giữ nằm ở `"order".package_lines.reserved_qty`, `inventory` (lớp 2) không đọc được `order` (lớp 3), nên mọi hàm nhận dòng `{ variantId, quantity }[]`. Gọi trong giao dịch của bên gọi.
 
 | Hàm | Việc | Ghi chú |
 |---|---|---|
 | `reserve(packageId, lines)` → `{ reserved: boolean }` | Giữ hàng cho một kiện | Nguyên kiện: đủ hết thì giữ, thiếu một dòng thì không giữ gì (`reserved: false`, kiện vào Thiếu hàng). Gọi lại cùng kiện không giữ hai lần (#111 chốt cách chống lặp) |
 | `release(packageId, lines)` | Trả phần đang giữ | Huỷ kiện, mở kiện, đơn huỷ. Gọi lại không trả hai lần |
-| `ship(packageId, lines, { actorId })` → phiếu `shipment` | Bàn giao: trừ tồn thực đúng một lần | Gọi lại cùng kiện trả phiếu cũ |
-| `reverseShipment(packageId, lines, { actorId, reason })` → phiếu `shipment_reversal` | Đảo bàn giao (CEO duyệt ở #106) | |
-| `receiveBack(source: { type: 'package' \| 'return_request', id }, lines)` → phiếu `return_inspection` | Kiện hoàn hoặc hàng trả về kho | Tồn chưa đổi tới khi phiếu kiểm hàng về ghi sổ (mục 15.3) |
-| `availableOf(variantIds)` → `Map<variantId, number>` | Số khả dụng | Cho đẩy tồn lên sàn và chia hàng |
+| `ship(packageId, lines, { actorId })` → phiếu `shipment` `{ documentId, number }` | Bàn giao: trừ tồn thực đúng một lần | Gọi lại cùng kiện trả phiếu cũ |
+| `reverseShipment(packageId, lines, { actorId, reason })` → phiếu `shipment_reversal` `{ documentId, number }` | Đảo bàn giao (CEO duyệt ở #106) | |
+| `receiveBack(source: { type: 'package' \| 'return_request', id }, lines)` → phiếu `return_inspection` `{ documentId, number }` | Kiện hoàn hoặc hàng trả về kho | Tồn chưa đổi tới khi phiếu kiểm hàng về ghi sổ (mục 15.3) |
+| `availableOf(variantIds)` → `Map<variantId, number>` | Số khả dụng `max(0, tồn thực − đang giữ − tạm khoá)` | Cho đẩy tồn lên sàn và chia hàng. Có mọi biến thể của công ty trong `variantIds` (chưa có tồn thì 0); id của công ty khác, không tồn tại hoặc không phải uuid thì không có trong Map. Đã làm (#111) |
 
-Chiều ngược: khi tồn thực tụt dưới số giữ hoặc khả dụng tăng, `inventory` phát `inventory.stock_changed` (đã có type, #111 phát ở mọi chỗ đổi số); `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Tạm khoá và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
+Chiều ngược: `inventory` phát `inventory.stock_changed { variantId, onHand, reserved, available }` mỗi lần tồn thực của SKU đổi (một sự kiện cho mỗi SKU trong mỗi lần ghi sổ; chỉ đổi chờ xử lý thì không phát). Payload là số tuyệt đối sau khi ghi, nên bên nghe đọc lại `availableOf` khi nhận, không cộng dồn theo payload; `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Tạm khoá và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
 
 ### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101; Bình xác nhận phần finance nghe 29/10/2026)
 
