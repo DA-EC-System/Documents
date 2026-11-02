@@ -208,7 +208,7 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 
 | Bước | Vai trò | Ghi chú |
 |---|---|---|
-| 1 Lập yêu cầu nhập | Nhân viên kho (hoặc thêm vai trò Mua hàng) | Vai trò Nhân viên kho hiện chưa có quyền lập đơn mua |
+| 1 Lập yêu cầu nhập | Nhân viên kho | Chốt 02/11/2026: không có vai trò Mua hàng; Kho có quyền lập đề nghị nhập |
 | 1' Duyệt | CEO | Đã có quyền `purchasing.order.approve` |
 | 2 Kiểm, nhận hàng | Nhân viên kho | |
 | 3 Hoàn thiện thông tin | Admin, hoặc Sale nếu cho phép | |

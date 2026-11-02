@@ -7,7 +7,7 @@
 | Phần | Nguồn | Tài liệu ca |
 |---|---|---|
 | 16 sơ đồ trạng thái: mỗi mũi tên, mỗi chuyển ngoài bảng | `so-do-vong-doi/`, FE `src/lib/machines` | `kiem-thu/ca-theo-so-do.md` (§3) |
-| Phân quyền 5 vai trò, cô lập dữ liệu giữa công ty | BE `core/access/domain/catalog.ts`, `25` §11 | `kiem-thu/ma-tran-quyen.md` (§4) |
+| Phân quyền 4 vai trò, cô lập dữ liệu giữa công ty | BE `core/access/domain/catalog.ts`, `25` §11 | `kiem-thu/ma-tran-quyen.md` (§4) |
 | Hợp đồng API: hình dạng response, mã lỗi | `21` §1.1 (R1–R12), §14–§22 | commerio-backend#120 |
 | 7 luồng trọn vẹn trên staging | `trinh-bay-vong-doi.html`, issue test luồng | commerio-backend#122–#128 |
 | E2E trọn vòng trong CI | `tron-vong-doi.html` | FE#69 |
@@ -21,8 +21,8 @@ Ngoài MVP, không kiểm: trợ lý AI hỏi số liệu, hoá đơn điện t�
 | Mức | Khi nào | Ai viết | Chạy ở đâu | Không đạt thì |
 |---|---|---|---|---|
 | Unit, integration BE (Vitest) | Mỗi PR backend | Người làm issue | CI backend: `npm run check` | PR không merge |
-| Unit FE (Vitest), E2E Cypress trên mock | Mỗi PR FE | Khoa; spec theo luồng: Bình (FE#69) | CI FE | PR không merge (khi FE#69 xong) |
-| Soát hợp đồng API, ca theo sơ đồ | Khi một issue backend merge vào `develop` | Bình (#120) | Máy QA, staging | Mở issue lỗi hoặc issue lệch hợp đồng |
+| Unit FE (Vitest), E2E Playwright trên mock | Mỗi PR FE | Khoa; spec theo luồng: Bình (FE#69) | CI FE | PR không merge (khi FE#69 xong) |
+| Soát hợp đồng API, ca theo sơ đồ | Khi một issue backend merge vào `main` | Bình (#120) | Máy QA, staging | Mở issue lỗi hoặc issue lệch hợp đồng |
 | Test trọn luồng | Khi mọi issue trong mục "Issue cần xong trước" của luồng đã merge | Bình (#122–#128) | Staging, shop thử Lazada; sàn giả lập (#115) cho tình huống khó | Luồng chưa đạt thì milestone chưa xong |
 | Nghiệm thu milestone | Hạn milestone (§7) | Cả nhóm, Thành chốt | Staging | Dời sang milestone sau, ghi lý do |
 
@@ -31,11 +31,11 @@ Ngoài MVP, không kiểm: trợ lý AI hỏi số liệu, hoá đơn điện t�
 
 ### 2.2 Vòng đời một lỗi
 
-1. Gặp lỗi: kiểm lại trên `develop` mới nhất, tìm issue trùng (lọc nhãn `bug`).
+1. Gặp lỗi: kiểm lại trên `main` mới nhất, tìm issue trùng (lọc nhãn `bug`).
 2. Mở issue bằng mẫu **Báo lỗi** (`.github/ISSUE_TEMPLATE/bao-loi.yml`) ở repo chứa lỗi: lỗi API, dữ liệu ở `commerio-backend`; lỗi màn hình ở `FE`; không chắc thì mở ở `commerio-backend`.
 3. Gắn nhãn: `bug`, mức độ (§5), `module: …`, `luồng N: …` nếu tìm thấy khi test luồng. Gán chủ module (§2.3).
 4. Chủ module sửa, PR ghi `Fixes #<số>`, thêm test tái hiện lỗi.
-5. Người báo kiểm lại trên `develop` (hoặc staging) rồi mới đóng issue. Người sửa không tự đóng lỗi của người khác báo.
+5. Người báo kiểm lại trên `main` (hoặc staging) rồi mới đóng issue. Người sửa không tự đóng lỗi của người khác báo.
 
 Lệch hợp đồng API (response sai hình dạng, sai mã lỗi so với `21`) là một loại lỗi: ghi route, mục §, body thực tế, body đúng. Thấy `21` sai thì sửa `21` trước, không tự đổi một phía.
 
@@ -69,7 +69,7 @@ Với mỗi sơ đồ:
 - **Hai ca chung cho mọi thao tác:** gửi `version` cũ thì 409 `version_conflict` kèm `current`; hai người bấm cùng lúc thì đúng một người thành công.
 - **Ca `p` và ngoại lệ tự duyệt** (`25` §11): CEO, hoặc người duy nhất của công ty, được tự duyệt ở bước có cờ `allowSelfApproval` (khung máy trạng thái của #101), và lịch sử phải ghi đó là tự duyệt. Vì vậy ca `p` dùng người lập **không** phải CEO, trong công ty có ít nhất hai người. Bước mà chỉ CEO có quyền làm thì dựng một vai trò tuỳ biến có cả quyền lập lẫn quyền duyệt (helper `createCustomRole`). Thêm một ca CEO tự duyệt: qua được, và nhật ký có nhãn tự duyệt.
 
-Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự động, tên spec Cypress và trường "Ca kiểm thử" của issue báo lỗi, để truy ngược ca nào đã có test.
+Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự động, tên spec Playwright và trường "Ca kiểm thử" của issue báo lỗi, để truy ngược ca nào đã có test.
 
 ### 3.2 Ca sinh từ bảng chuyển của FE
 
@@ -133,13 +133,13 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 
 ## 4. Phân quyền và cô lập công ty
 
-`kiem-thu/ma-tran-quyen.md`: 52 quyền × 5 vai trò có sẵn (CEO 52, Admin 35, Sale 14, Kho 8, Mua hàng 5), sinh từ `BUILTIN_ROLES`.
+`kiem-thu/ma-tran-quyen.md`: 53 quyền × 4 vai trò có sẵn (CEO 53, Admin 36, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
 
 Cách kiểm:
 - Mỗi route có `authorize`: vai trò không có quyền nhận 403 `forbidden`. FE ẩn nút và menu tương ứng, không chỉ chặn ở API.
 - Tắt phân hệ thì quyền thuộc phân hệ đó hết hiệu lực, kể cả với CEO.
 - Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`.
-- Cô lập công ty: dùng id bản ghi của công ty A khi đang ở công ty B thì nhận 404 `not_found`, không phải 403, để không lộ việc bản ghi tồn tại. Đã có test RLS ở `test/integration` và FE `cypress/e2e/p2/cach-ly-cong-ty.cy.ts`; mỗi module mới thêm một ca.
+- Cô lập công ty: dùng id bản ghi của công ty A khi đang ở công ty B thì nhận 404 `not_found`, không phải 403, để không lộ việc bản ghi tồn tại. Đã có test RLS ở `test/integration` và FE `e2e/mock/p2/cach-ly-cong-ty.spec.ts`; mỗi module mới thêm một ca.
 
 **Lệch phát hiện khi soạn (28/10/2026), chủ module quyết:**
 
@@ -156,7 +156,7 @@ Cách kiểm:
 | Mã ca | Ai làm | Thao tác | Kết quả đúng |
 |---|---|---|---|
 | D1-M01 | Sale, Admin | Ghép dòng đơn chưa nhận ra SKU với một SKU Commerio, ánh xạ mới | Thành công; đơn hết bị treo; đơn sau cùng SKU sàn tự nhận ra |
-| D1-M01q | Kho, Mua hàng | Như D1-M01 | 403 `forbidden` |
+| D1-M01q | Kho | Như D1-M01 | 403 `forbidden` |
 | D1-M02 | Sale, Admin | Đổi một ánh xạ đã dùng | Chờ CEO duyệt, chưa áp dụng |
 | D1-M03 | Sale, Admin | Ghép dòng đơn sang "không quản tồn" | Chờ CEO duyệt, chưa áp dụng |
 | D1-M04 | CEO | Duyệt yêu cầu ở D1-M02, D1-M03 | Áp dụng; lịch sử ghi người duyệt |
@@ -174,16 +174,21 @@ Mã quyền, mã lỗi và đường dẫn API của các ca này điền khi #1
 
 Tiêu đề issue: `[S2][Kho] Ghi sổ phiếu nhận vượt tồn không báo lỗi`. Nhãn mức độ: `mức: S1` … `mức: S4`, dùng chung cho cả `commerio-backend` và `FE`. S1 sửa trước mọi việc khác của chủ module; S2 sửa trong milestone đang chạy.
 
-## 6. Gác cổng phát hành `develop` → `main`
+## 6. Gác cổng merge vào `main` và đóng milestone
 
-PR `develop` → `main` chỉ merge khi đủ:
+Từ 29/10/2026 không còn nhánh `develop` ở `commerio-backend` và `FE`: PR vào thẳng `main`, merge vào `main` là deploy staging (tag image vẫn tên `:develop`).
 
-1. CI xanh trên `develop` ở cả hai repo. Backend gồm lint, typecheck, depcruise, unit, integration, build image; FE gồm lint, typecheck, unit, E2E trên mock (khi FE#69 xong).
+PR vào `main` chỉ merge khi đủ:
+
+1. CI xanh trên PR. Backend gồm lint, typecheck, depcruise, unit, integration, build image; FE gồm lint, typecheck, unit, E2E Playwright trên mock.
 2. Migration chạy được trên PostgreSQL 17 như staging: `TEST_PG_IMAGE=pgvector/pgvector:pg17 npm test`.
-3. Không còn issue `bug` mức S1, S2 đang mở thuộc milestone phát hành.
-4. Mọi issue test luồng của milestone ghi kết quả đạt trên staging, có ảnh và mã ca.
-5. Không còn lệch hợp đồng API đang mở cho route của milestone.
-6. QA (Bình) duyệt PR với checklist trên; Thành merge.
+3. Không lệch hợp đồng API ở `21-hop-dong-api-fe-be.md` cho route PR đụng tới; lệch thì sửa Documents trước hoặc trong cùng đợt.
+
+Milestone chỉ đóng khi đủ:
+
+1. Không còn issue `bug` mức S1, S2 đang mở thuộc milestone.
+2. Mọi issue test luồng của milestone ghi kết quả đạt trên staging, có ảnh và mã ca.
+3. QA (Bình) duyệt với checklist trên; Thành đóng milestone.
 
 ## 7. Lịch theo milestone
 

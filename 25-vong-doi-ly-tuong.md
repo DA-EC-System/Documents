@@ -5,7 +5,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 ## 0. Phạm vi và nguyên tắc
 
 **Phạm vi MVP:**
-- Một công ty, một kho.
+- Nền tảng cho nhiều công ty dùng chung; dữ liệu mỗi công ty tách riêng (`19-mo-hinh-du-lieu.md` mục 2, RLS). Mỗi công ty một kho.
 - Đơn và kiện tách riêng; một đơn có thể nhiều kiện. App chỉ tự lập một kiện mỗi đơn, nhận nhiều kiện khi sàn đã chia (8).
 - Tiền tính bằng VND.
 - Bán trên Lazada (sàn thật đầu tiên, gọi được API từ 27/10/2026), sau đó TikTok Shop và Shopee; thiết kế để thêm sàn khác được (checklist: `tich-hop-san/README.md`).
@@ -18,7 +18,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 | N2 | **Tồn là con số**. Chỉ module tồn kho được đổi; mỗi lần đổi là một dòng thẻ kho, có loại phiếu và chứng từ gốc | Không ai sửa tay số tồn |
 | N3 | **Chứng từ đã ghi sổ không sửa**. Sai thì lập phiếu kiểm kê có ghi chú | Lịch sử luôn truy được |
 | N4 | Mỗi lần chuyển trạng thái đều kiểm điều kiện, ghi lịch sử (ai, lúc nào, từ, tới, lý do) và phát sự kiện | Chuyển sai luồng bị từ chối rõ ràng |
-| N5 | Mọi thao tác ghi, dù từ người hay từ sàn, đều **chống trùng** bằng khoá idempotency. Sự kiện phát ra qua **outbox** (ghi cùng giao dịch, gửi ít nhất một lần) | Bấm hai lần hay webhook tới hai lần thì kết quả như một lần |
+| N5 | Mọi thao tác ghi, dù từ người hay từ sàn, đều **chống trùng**: thao tác của người mang `version` (khoá lạc quan, N7); dữ liệu sàn có ràng buộc duy nhất theo mã của sàn; việc nền có khoá chống chạy đôi; bên nhận sự kiện ghi sự kiện đã xử lý (`19-mo-hinh-du-lieu.md` D5). Sự kiện phát ra qua **outbox** (ghi cùng giao dịch, gửi ít nhất một lần) | Bấm hai lần hay dữ liệu sàn tới hai lần thì kết quả như một lần. Lệnh tạo mới (`POST` lập phiếu) chưa có `version`: FE khoá nút trong lúc gửi; lỡ ra hai bản nháp thì huỷ một bản |
 | N6 | **Sàn** là nguồn sự thật cho trạng thái giao vận của đơn và kiện sàn. **App** là nguồn sự thật cho tồn và giá | Đơn chạy theo sàn; tồn và giá do app đẩy lên, có điều kiện an toàn (6.5) |
 | N7 | Sửa đồng thời dùng khoá lạc quan (`version`) | Người sửa sau nhận lỗi 409 kèm bản mới nhất |
 | N8 | Dữ liệu đã có trong chứng từ thì không xoá, chỉ lưu trữ | Không xoá sản phẩm, NCC, gian hàng đã có giao dịch |
@@ -146,16 +146,16 @@ Ràng buộc: `số nhận + số lỗi giữ lại ≤ còn chờ` của dòng.
 |---|---|---|---|
 | `counting` | Đang kiểm | Hàng đã tới, đang kiểm. Chưa đổi tồn, hàng chưa bán được; đang về vẫn tính phần này. Sửa số tự do | |
 | `matched` | Khớp | Đã ghi sổ; mọi dòng có thiếu so với phiếu giao = 0, kể cả khi có hàng lỗi hoặc trả lại | ✔ |
-| `short` | Giao thiếu | Đã ghi sổ; có dòng thiếu so với phiếu giao > 0. Chờ mua hàng làm việc với NCC | |
+| `short` | Giao thiếu | Đã ghi sổ; có dòng thiếu so với phiếu giao > 0. Chờ kho làm việc với NCC | |
 | `resolved` | Đã xử lý | Đã ghi kết quả làm việc với NCC | ✔ |
 | `cancelled` | Đã huỷ | Lập nhầm, không tác động tồn | ✔ |
 
 | Từ → Tới | Ai | Điều kiện | Tác động |
 |---|---|---|---|
 | (lập) → `counting` | Kho | Hàng tới; đề nghị ở `ordered` hoặc `partially_received`. Lưu ảnh phiếu giao, biên bản có chữ ký người giao (theo số thùng nếu người giao không chờ) | |
-| `counting` → `matched` / `short` | Kho | Ghi sổ. Người ghi khác người lập đề nghị (11). Kiểm ràng buộc `còn chờ` | Tác động ở 4.2. Vào `short` thì báo mua hàng |
+| `counting` → `matched` / `short` | Kho | Ghi sổ. Người ghi khác người lập đề nghị (11). Kiểm ràng buộc `còn chờ` | Tác động ở 4.2. Vào `short` thì báo kho và CEO |
 | `counting` → `cancelled` | Kho | Chỉ khi lập nhầm (sai đề nghị, trùng phiếu); bắt buộc ghi lý do. Hàng thật đã tới thì phải có phiếu nhận đúng thay thế | |
-| `short` → `resolved` | Mua hàng hoặc CEO | Bắt buộc chọn kết quả: giao bù (tham chiếu phiếu nhận giao bù), đóng thiếu, NCC nhận sai phiếu; kèm ghi chú | Lưu người xử lý, thời điểm. Không đổi `còn chờ` |
+| `short` → `resolved` | Kho hoặc CEO | Bắt buộc chọn kết quả: giao bù (tham chiếu phiếu nhận giao bù), đóng thiếu, NCC nhận sai phiếu; kèm ghi chú | Lưu người xử lý, thời điểm. Không đổi `còn chờ` |
 | `short` → `resolved` | Hệ thống | Đề nghị sang `received` (giao bù đủ) hoặc `closed_short` | Kết quả tự điền: "giao bù" hoặc "đóng thiếu" |
 
 - **Đang kiểm quá 24 giờ** kể từ lúc lập thì nhắc kho và CEO (8.5).
@@ -212,7 +212,7 @@ draft → pending_approval (⇄ draft) → sent → refunded | replaced | return
 
 **Ai làm:**
 - Mọi phiếu cần CEO duyệt, vì hàng rời khỏi sổ qua đường này. Duyệt và gửi là **một bước** (`pending_approval → sent`, chốt 30/10/2026): hàng lỗi nằm ở chờ xử lý, không bán được, nên lệch vài ngày tới lúc hàng thật rời kho chỉ ảnh hưởng con số chờ xử lý.
-- **Kết quả** (`refunded`, `replaced`, `returned_to_us`) do mua hàng hoặc CEO xác nhận, **khác người gửi**.
+- **Kết quả** (`refunded`, `replaced`, `returned_to_us`) do kho hoặc CEO xác nhận, **khác người gửi**.
 - Huỷ phiếu: CEO.
 - `sent` quá 14 ngày chưa có kết quả thì nhắc (8.5).
 
@@ -546,7 +546,7 @@ Công thức ở bước 5:
 
 | Phiếu | Trạng thái | Lập / duyệt | Tác động khi ghi sổ |
 |---|---|---|---|
-| Phiếu nhận (của đề nghị nhập) | Đang kiểm → Khớp, hoặc Giao thiếu → Đã xử lý; hoặc Đã huỷ (4.1) | Kho lập và ghi sổ; mua hàng hoặc CEO xử lý Giao thiếu | 4.2 |
+| Phiếu nhận (của đề nghị nhập) | Đang kiểm → Khớp, hoặc Giao thiếu → Đã xử lý; hoặc Đã huỷ (4.1) | Kho lập và ghi sổ; kho hoặc CEO xử lý Giao thiếu | 4.2 |
 | Phiếu kiểm kê | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; **CEO duyệt mọi phiếu** | Tồn thực ±Δ, **hoặc** chờ xử lý ±Δ (chọn khu vực đếm) |
 | Phiếu xuất huỷ | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; CEO duyệt | Tồn thực hoặc chờ xử lý giảm, tuỳ nguồn. Bị từ chối mà nguồn là chờ xử lý thì kho **bắt buộc chọn**: nhập lại tồn, hoặc lập phiếu trả NCC |
 | Phiếu chuyển chờ xử lý | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; CEO duyệt | Tồn thực giảm, chờ xử lý tăng. Dùng khi thấy hàng lỗi trên kệ hoặc lúc nhặt hàng |
@@ -898,8 +898,8 @@ Biến động nào làm khả dụng **tăng** thì chạy chia hàng cho kiệ
 |---|---|
 | Đề nghị `ordered` quá ngày giao dự kiến | Nhắc người lập và người đặt NCC |
 | Phiếu nhận ở Đang kiểm quá 24 giờ | Nhắc kho và CEO (4.1) |
-| Phiếu nhận ở Giao thiếu quá 7 ngày | Nhắc mua hàng (4.1) |
-| Phiếu trả NCC ở `sent` quá 14 ngày | Nhắc mua hàng hoặc CEO chốt kết quả |
+| Phiếu nhận ở Giao thiếu quá 7 ngày | Nhắc kho (4.1) |
+| Phiếu trả NCC ở `sent` quá 14 ngày | Nhắc kho hoặc CEO chốt kết quả |
 | Hạn chuẩn bị hàng của sàn | Còn 25% thời gian, xét từng kiện chưa bàn giao. Quá hạn thì sàn thường tự huỷ; kéo về như đơn huỷ |
 | Dòng chưa ghép SKU | Ngay khi xuất hiện |
 | Kiện `backordered` | Ngay khi vào, và khi sắp quá hạn chuẩn bị |
@@ -1054,7 +1054,7 @@ Mỗi đơn có **trạng thái thanh toán** riêng, tách khỏi trạng thái
 
 **Quy tắc:**
 - Nguồn: API tài chính hoặc báo cáo quyết toán của sàn, kéo định kỳ.
-  - Khoá chống trùng: (gian hàng, mã đơn, mã giao dịch sàn).
+  - Khoá chống trùng: (gian hàng, mã giao dịch sàn). Không gồm mã đơn vì khoản không gắn đơn (phạt, rút tiền) cũng có mã giao dịch (chốt 02/11/2026; mã giao dịch Lazada có duy nhất theo seller hay không: cần tra tài liệu Lazada).
 - Quyết toán về thì ghi các dòng **thực tế** theo từng loại phí. Dòng ước tính được đánh dấu "đã thay", không xoá (T1).
 - Khoản sàn trừ không gắn đơn (phạt, ads trừ số dư) ghi thành dòng của gian hàng.
 - **Rút tiền**: mỗi lần rút từ ví sàn về ngân hàng là một dòng, khớp với sao kê ngân hàng.
@@ -1120,14 +1120,14 @@ Trường hợp đặc biệt:
 | Mã | Tên | Nghĩa |
 |---|---|---|
 | `draft` | Nháp | Đang soạn, sửa tự do, chạy thử bao nhiêu lần cũng được |
-| `pending` | Chờ duyệt | Khoá sửa, kèm kết quả chạy thử lần cuối |
+| `pending_approval` | Chờ duyệt | Khoá sửa, kèm kết quả chạy thử lần cuối |
 | `scheduled` | Chờ hiệu lực | Đã duyệt, ngày hiệu lực ở tương lai |
 | `active` | Đang áp dụng | Phiên bản dùng cho giao dịch phát sinh từ ngày hiệu lực |
 | `superseded` | Hết hiệu lực | Phiên bản sau đã có hiệu lực; vẫn dùng cho giao dịch cũ |
 | `rejected` | Bị từ chối | CEO không duyệt |
 | `cancelled` | Đã huỷ | Huỷ khi chưa tới ngày hiệu lực |
 
-- Chuyển: `draft → pending`; `pending → scheduled`, `active` (ngày hiệu lực đã tới), `draft` (yêu cầu sửa) hoặc `rejected`; `scheduled → active` hoặc `cancelled`; `active → superseded`.
+- Chuyển: `draft → pending_approval`; `pending_approval → scheduled`, `active` (ngày hiệu lực đã tới), `draft` (yêu cầu sửa) hoặc `rejected`; `draft`, `pending_approval`, `scheduled → cancelled` (chỉ trước ngày hiệu lực); `scheduled → active`; `active → superseded`. Tên trạng thái khớp `21-hop-dong-api-fe-be.md` mục 21.4 (chốt 02/11/2026).
 - Phiên bản đã duyệt không sửa được; muốn đổi thì tạo phiên bản mới.
 - Người duyệt khác người soạn. CEO tự soạn thì tự duyệt được, như ngoại lệ tự duyệt ở mục 11 (chốt 30/10/2026).
 - Hai phiên bản thường không được cùng ngày hiệu lực. Ngoại lệ: phiên bản sửa lỗi, ghi rõ thay cho bản nào.
@@ -1168,13 +1168,13 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 
 | Việc | Vai trò |
 |---|---|
-| Lập, sửa, gửi đề nghị nhập; đánh dấu đã đặt NCC | Nhân viên mua hàng (vai trò mới), hoặc Nhân viên kho được cấp quyền |
+| Lập, sửa, gửi đề nghị nhập; đánh dấu đã đặt NCC | Nhân viên kho |
 | Duyệt, trả về, từ chối đề nghị nhập; huỷ đề nghị đã duyệt; đóng thiếu | CEO |
 | Duyệt phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý, phiếu trả NCC | CEO |
 | Duyệt cấu hình phí sàn và biên tối thiểu | CEO |
 | Kiểm hàng tại chỗ và ghi phiếu nhận; giao hàng trả NCC | Nhân viên kho |
-| Chuyển phiếu nhận Giao thiếu sang Đã xử lý, ghi kết quả làm việc với NCC | Mua hàng hoặc CEO |
-| Chốt kết quả phiếu trả NCC (hoàn tiền, bù hàng, NCC không nhận) | Mua hàng hoặc CEO, khác người gửi |
+| Chuyển phiếu nhận Giao thiếu sang Đã xử lý, ghi kết quả làm việc với NCC | Kho hoặc CEO |
+| Chốt kết quả phiếu trả NCC (hoàn tiền, bù hàng, NCC không nhận) | Kho hoặc CEO, khác người gửi |
 | Huỷ phiếu trả NCC | CEO |
 | Đóng gói, mở kiện, bàn giao kiện, nhận hàng hoàn, kiểm hàng về | Nhân viên kho |
 | Lập phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý | Nhân viên kho |
@@ -1215,7 +1215,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E3 | NCC đòi đổi giá sau khi đã đặt | Giá đã chốt không sửa. Phần còn chờ: CEO đóng thiếu hoặc huỷ, lập đề nghị mới theo giá mới (3.2) |
 | E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; gợi ý lưu trữ sản phẩm mới mồ côi (3.2) |
 | E5 | Hàng về thiếu so với số đặt | `partially_received`; chờ đợt sau hoặc đóng thiếu (3.2) |
-| E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo mua hàng; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
+| E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo kho và CEO; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
 | E7 | Hàng lỗi, sai mẫu lúc giao | Người giao còn đó: trả ngay, ghi số trả lại; vẫn trong `còn chờ`. Người giao đã đi: ghi số lỗi giữ lại, vào chờ xử lý, tự sinh phiếu trả NCC (4.1, 4.2) |
 | E8 | NCC đền bằng hàng | `replaced`, lập đề nghị nhập mới có liên kết (4.3) |
 | E9 | NCC không nhận hàng trả | `returned_to_us`, kết thúc; hàng về chờ xử lý, lập phiếu xuất huỷ; CEO từ chối xuất huỷ thì nhập lại tồn (4.3, 7.3) |
@@ -1227,17 +1227,17 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E154 | NCC giao bù phần lỗi đã trả lúc giao | Ghi phiếu nhận mới trên cùng đề nghị; phần đó vẫn trong `còn chờ` nên không cần đề nghị mới (4.1) |
 | E155 | Một dòng lỗi toàn bộ, các dòng khác đạt | Dòng lỗi ghi số nhận 0, toàn bộ là trả lại tại chỗ hoặc lỗi giữ lại (4.1) |
 | E156 | Ghi sổ xong mới thấy lỗi (kiểm sót) | Phiếu còn Đang kiểm thì sửa số lỗi giữ lại. Đã ghi sổ thì xử lý như lỗi phát hiện sau khi nhận: phiếu chuyển chờ xử lý, phiếu trả NCC, CEO duyệt (7.3, 4.3) |
-| E157 | Hoá đơn NCC ghi giá khác giá trên đề nghị | Giá vốn và khoản trả NCC vẫn theo đề nghị; ghi chú lên phiếu nhận, mua hàng làm việc với NCC; NCC không chịu thì xử lý như E3 (3.1) |
+| E157 | Hoá đơn NCC ghi giá khác giá trên đề nghị | Giá vốn và khoản trả NCC vẫn theo đề nghị; ghi chú lên phiếu nhận, kho làm việc với NCC; NCC không chịu thì xử lý như E3 (3.1) |
 | E158 | NCC giao tiếp khi đề nghị đã `received` hoặc `closed_short` | Không ghi được phiếu nhận; trả người giao, hoặc lập đề nghị mới chờ CEO duyệt (4.1) |
 | E159 | Người lập đề nghị đang trực kho lúc hàng về | Không được ghi phiếu nhận của đề nghị mình lập; người kho khác ghi (11) |
 | E160 | Phiếu giao ghi 60, thực tế chỉ có 55 | Ghi báo giao 60, nhận 55; thiếu 5, phiếu nhận ở Giao thiếu; ảnh phiếu giao và biên bản có chữ ký người giao (4.1) |
 | E161 | NCC giao không kèm phiếu giao | Lấy số người giao khai làm số báo giao, ghi chú "không có phiếu" (4.1) |
 | E162 | Hàng thực có nhiều hơn số trên phiếu giao | Thiếu tính ra 0; phần dư xử lý như hàng thừa (E6) |
-| E163 | NCC nói đã giao đủ, kho ghi thiếu | Đối chiếu ảnh phiếu giao và biên bản có chữ ký; mua hàng ghi kết quả khi chuyển phiếu sang Đã xử lý (4.1) |
+| E163 | NCC nói đã giao đủ, kho ghi thiếu | Đối chiếu ảnh phiếu giao và biên bản có chữ ký; kho ghi kết quả khi chuyển phiếu sang Đã xử lý (4.1) |
 | E164 | NCC giao thiếu hoặc giao lỗi nhiều lần | Báo cáo theo NCC hiện số phiếu từng Giao thiếu và tỉ lệ hàng trả lại; chỉ để tham khảo khi chọn NCC, không chặn (4.1) |
 | E165 | CEO đóng thiếu đề nghị khi còn phiếu nhận Giao thiếu | Phiếu tự sang Đã xử lý, kết quả "đóng thiếu" (4.1) |
-| E166 | NCC giao bù phần thiếu của phiếu trước | Lập phiếu nhận mới, chọn phiếu Giao thiếu mà nó bù; đề nghị nhận đủ thì phiếu cũ tự Đã xử lý, chưa đủ thì mua hàng tự chuyển (4.1) |
-| E167 | Phiếu Giao thiếu để lâu không ai xử lý | Còn ở Giao thiếu quá 7 ngày thì nhắc mua hàng; cờ trên đề nghị vẫn hiện (4.1) |
+| E166 | NCC giao bù phần thiếu của phiếu trước | Lập phiếu nhận mới, chọn phiếu Giao thiếu mà nó bù; đề nghị nhận đủ thì phiếu cũ tự Đã xử lý, chưa đủ thì kho tự chuyển (4.1) |
+| E167 | Phiếu Giao thiếu để lâu không ai xử lý | Còn ở Giao thiếu quá 7 ngày thì nhắc kho; cờ trên đề nghị vẫn hiện (4.1) |
 | E168 | Lô lớn, người giao để hàng rồi đi | Ký biên bản theo số thùng; phiếu ở Đang kiểm, hàng chưa bán được; kiểm chi tiết trong 24 giờ (4.1) |
 | E169 | Phiếu Đang kiểm quá 24 giờ | Nhắc kho và CEO; hàng vẫn chưa vào tồn, đang về vẫn tính (4.1, 8.5) |
 | E170 | Mở thùng thấy thiếu khi người giao đã đi | Ghi thiếu, phiếu sang Giao thiếu; ảnh hoặc video mở thùng làm bằng chứng (4.1) |
@@ -1267,7 +1267,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E30 | Kết nối lần đầu, sàn có sẵn đơn cũ | Kiểm kê đầu kỳ; mốc là lúc đếm; chưa ghi sổ thì không đẩy tồn, không giữ hàng, hoãn áp bàn giao (6.1) |
 | E31 | API lỗi, giới hạn tần suất | Hàng chờ, thử lại giãn cách (6.4) |
 | E32 | Sàn khoá giá khuyến mãi | Giữ giá cũ, báo người dùng (6.5) |
-| E33 | Ngắt gian hàng khi còn listing, còn đơn | Hỏi đặt tồn về 0; đơn mở mang cờ (6.1) |
+| E33 | Ngắt gian hàng khi còn listing, còn đơn | Còn đơn chưa `completed` hoặc `cancelled` thì không cho ngắt (409 `shop_has_open_orders`); hết đơn mở thì hỏi đặt tồn về 0 rồi ngắt (6.1) |
 
 ### Tồn và đơn
 
@@ -1419,7 +1419,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E147 | Muốn sửa phiên bản đã duyệt | Không sửa; tạo phiên bản mới (10.4) |
 | E148 | Phát hiện phiên bản `active` nhập sai số | Tạo phiên bản sửa lỗi cùng ngày hiệu lực, ghi rõ thay cho bản nào; duyệt xong bản cũ sang `superseded`, ghi dòng điều chỉnh như hồi tố (10.4) |
 | E149 | Hai phiên bản thường cùng ngày hiệu lực | Không cho duyệt bản thứ hai; huỷ bản kia hoặc đổi ngày (10.4) |
-| E150 | Duyệt sau khi đã qua ngày hiệu lực | `pending` → `active`; giao dịch từ ngày hiệu lực tới hôm nay ghi dòng điều chỉnh (10.4) |
+| E150 | Duyệt sau khi đã qua ngày hiệu lực | `pending_approval` → `active`; giao dịch từ ngày hiệu lực tới hôm nay ghi dòng điều chỉnh (10.4) |
 | E151 | Luật đổi tiếp khi phiên bản đang `scheduled` | Huỷ bản đó, soạn bản mới (10.4) |
 | E152 | CEO tự soạn phiên bản | CEO tự duyệt được; nhật ký gắn nhãn tự duyệt (10.4, 11) |
 | E153 | Chạy thử cho thấy nhiều listing rơi dưới đáy | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới đáy (6.2, 6.5) |

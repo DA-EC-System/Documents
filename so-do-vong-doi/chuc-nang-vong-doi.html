@@ -390,7 +390,7 @@
     <p class="now"><b>Hiện trạng:</b> Có phân quyền theo vai tự định nghĩa (<code>access</code>), nhật ký <code>audit_logs</code>, lịch sử trạng thái đơn, outbox và Kafka cho việc nền, việc nền của payment / report / staff, kênh thông báo SSE, module files. Chưa có: bảng chuyển trạng thái dùng chung cho mọi đối tượng, quy tắc người thứ hai, việc nền kéo đơn / đẩy listing / kéo quyết toán, nhắc việc theo hạn.</p>
     <ul>
       <li><b>Máy trạng thái:</b> một bảng chuyển trạng thái cho mỗi đối tượng. Mỗi lần chuyển đều kiểm điều kiện và ghi lịch sử: ai, lúc nào, từ trạng thái nào sang trạng thái nào, lý do.</li>
-      <li><b>Phân quyền</b> theo vai Nhân viên, Kho, Mua hàng, Admin, CEO.</li>
+      <li><b>Phân quyền</b> theo bốn vai trò có sẵn: CEO, Admin, Sale, Kho (việc nhập hàng thuộc Kho và CEO).</li>
       <li><b>Quy tắc người thứ hai:</b> người duyệt phải khác người lập. Áp cho duyệt nhập, ghi sổ, xác nhận thất lạc, chốt lệch, duyệt phiên bản.</li>
       <li><b>Việc nền:</b> đẩy listing, đồng bộ tồn và giá, kéo đơn, kéo quyết toán, kích hoạt phiên bản. Có thử lại và chống trùng.</li>
       <li><b>Nhắc việc:</b> phiếu đang kiểm quá 24 giờ, giao thiếu quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày, đơn sắp trễ hạn.</li>

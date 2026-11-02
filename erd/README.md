@@ -1,11 +1,11 @@
 # ERD: DBML và script SQL
 
-Sinh từ mô hình dữ liệu ở repo Report (`assets/erd/model.json`), mô hình này lại sinh từ snapshot drizzle của backend. **Không sửa tay** các file ở đây; đổi `schema.ts` ở backend rồi chạy lại. Thiết kế dữ liệu ở `19-mo-hinh-du-lieu.md`.
+Sinh từ mô hình dữ liệu ở repo Report (`assets/erd/model.json`), mô hình này lại sinh từ snapshot drizzle của backend. **Không sửa tay** các file ở đây; đổi `schema.ts` ở backend rồi chạy lại. Thiết kế dữ liệu ở `19-mo-hinh-du-lieu.md`. Số bảng theo `19` mục 3.7 là 82 (thêm `channel.api_usage`, commerio-backend#102); hai file dưới còn 81 bảng tới khi sinh lại từ backend sau khi nhánh #102 merge.
 
 | File | Dùng để |
 |---|---|
-| `commerio.dbml` | Dán vào dbdiagram.io: 81 bảng của 6 schema (`core`, `product`, `order`, `finance`, `channel`, `insight`), enum, khoá ngoại thật và tham chiếu logic giữa module con trong cùng module lớn (chú thích `// logic`) |
-| `commerio.sql` | Tạo nhanh 81 bảng trên một database Postgres/Supabase sạch để xem dữ liệu: enum, khoá chính, duy nhất, khoá ngoại, CHECK như migration của backend; không có RLS, quyền, seed |
+| `commerio.dbml` | Dán vào dbdiagram.io: 82 bảng của 6 schema (`core`, `product`, `order`, `finance`, `channel`, `insight`), enum, khoá ngoại thật và tham chiếu logic giữa module con trong cùng module lớn (chú thích `// logic`) |
+| `commerio.sql` | Tạo nhanh 82 bảng trên một database Postgres/Supabase sạch để xem dữ liệu: enum, khoá chính, duy nhất, khoá ngoại, CHECK như migration của backend; không có RLS, quyền, seed |
 
 Database thật của backend tạo bằng migration drizzle trong `commerio-backend`. Không chạy script SQL này lên database của backend hay database staging.
 
