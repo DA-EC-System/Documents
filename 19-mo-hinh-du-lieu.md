@@ -2,6 +2,7 @@
 
 > Viết lại 28/10/2026 (Thành), thay bản ERD nháp 13/10/2026 (bản cũ: xem lịch sử git của file này).
 > Cập nhật 31/10/2026: khớp snapshot drizzle `0010` của backend `main` (`cff7e6d`), 81 bảng.
+> Cập nhật 02/11/2026: thêm `channel.api_usage` (migration `0013`) và schema `pgboss` của hàng việc nền (`0011`, `0012`), commerio-backend#102; 82 bảng của app.
 > Nguồn: `24-flow-mvp-moi.md`, `25-vong-doi-ly-tuong.md`, `so-do-vong-doi/`, hợp đồng API `21` mục 14–20, báo cáo tiến độ gửi GVHD 28/10/2026, code backend nhánh `refactor/gom-6-module` (PR #97).
 > Trạng thái: **Thành duyệt 28/10/2026**, đã dựng trên nhánh backend `feature/csdl-mvp` (tách từ `refactor/gom-6-module`). Chưa có dữ liệu thật trên DB nào nên migration được xoá hết, sinh lại từ đầu; DB staging cũng xoá làm lại.
 
@@ -104,7 +105,8 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 | `category_maps` | **mới** (#104) | Ghép danh mục Commerio → danh mục lá của sàn: `(company_id, platform, category_id)` unique, `external_category_id`, `attributes jsonb` (thuộc tính bắt buộc của danh mục sàn), `version`. RLS `company_isolation` |
 | `price_calculations` | **mới** | Một lần chạy bộ lọc giá cho một SKU trên một gian hàng: `fee_version_id`, `tax_version_id`, `cost`, `target_net`, `raw_price`, `rounded_price`, `net_received`, `margin_pct`, `below_floor`, `status` (pending_confirm, confirmed, pushed, superseded), `confirmed_by`. `25` §6.2: giá niêm yết lưu kèm phiên bản cấu hình |
 | `raw_orders` | giữ | Dữ liệu gốc của sàn mỗi lần cập nhật |
-| `webhook_events` | giữ | Unique theo mã thông báo của sàn |
+| `webhook_events` | giữ | Unique theo mã thông báo của sàn. Không dùng từ 31/10/2026 (không nhận push của sàn), xoá ở migration sau |
+| `api_usage` | **mới** (#102) | Số lời gọi sàn trong một ngày (giờ Việt Nam) của cả app: khoá chính `(platform, day)`, `calls`. Hạn mức gọi do sàn đặt cho app, mọi công ty cộng chung, nên không có `company_id`, không RLS. Tăng bằng một câu upsert có điều kiện trước mỗi request |
 
 **inbox**: `message_channels`, `conversations`, `messages`, `tags`, `conversation_tags`, `conversation_notes` giữ.
 
@@ -156,11 +158,15 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 |---|---|
 | core | 16 |
 | product | 20 |
-| channel | 12 |
+| channel | 13 |
 | order | 10 |
 | finance | 19 |
 | insight | 4 |
-| **Tổng** | **81** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104) và `finance.bank_matches` (#117)) |
+| **Tổng** | **82** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104), `finance.bank_matches` (#117), `channel.api_usage` (#102)) |
+
+### 3.8 Schema `pgboss` (hàng việc nền, #102)
+
+Không tính vào tổng trên. Bảng của thư viện pg-boss 12.38.0 (ghim bản), tạo bằng migration `0011` sinh từ `getConstructionPlans` của đúng bản đó; app chạy `migrate: false`, không DDL lúc chạy. Tiến trình worker (role chủ bảng) đọc ghi mọi bảng; `commerio_app` chỉ có `INSERT` trên `pgboss.job_common` và `SELECT` trên `pgboss.queue` để gửi việc trong giao dịch của request. Không RLS: mỗi việc mang `companyId` trong `data`, handler chạy trong `withCompany` của việc đó. Lên bản pg-boss mới thì thêm migration sinh bằng `getMigrationPlans`.
 
 ## 4. Tác động lên code backend
 
