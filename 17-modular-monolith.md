@@ -82,7 +82,9 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 - **KT-13 đổi nghĩa**: không còn "nhất quán giữa các dịch vụ" mà là "nhất quán giữa giao dịch và xử lý bất đồng bộ" (sự kiện sang `worker`, `realtime` có thể mất, lặp, sai thứ tự). Saga không còn.
 - **Bỏ** Spring Cloud Gateway, Resilience4j giữa dịch vụ, mỗi dịch vụ một database.
 - **Join trong module lớn được phép** (sửa 28/10/2026): module con cùng module lớn chung một schema, nên nghiệp vụ trải nhiều bảng của một module lớn (đề nghị nhập + phiếu nhận + tồn, đơn + kiện) viết bằng một truy vấn. Ranh giới cứng chỉ còn giữa các module lớn.
-- **Giữ**: Redis (bộ đệm, giới hạn gọi sàn, khoá đẩy tồn, danh sách khoá), SeaweedFS/S3, SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Cypress.
+- **Giữ**: SeaweedFS/S3, SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101).
+- **Thêm pg-boss cho việc nền** (commerio-backend#102, `19-mo-hinh-du-lieu.md` mục 3.8, `21-hop-dong-api-fe-be.md` mục 14.5): việc gọi sàn theo lịch (kéo đơn, đồng bộ listing, làm mới token) cần lịch chạy, thử lại giãn cách, hàng việc lỗi giữ 30 ngày cho Admin chạy lại và khoá chống chạy đôi. Kafka không sẵn có các thứ đó; pg-boss nằm trong PostgreSQL nên gửi việc được trong cùng giao dịch ghi dữ liệu. Kafka vẫn chở sự kiện (mục 4).
+- **Hoãn Redis** tới khi cần bộ đệm (`21` V35). Các việc từng định cho Redis làm bằng PostgreSQL: hạn mức gọi sàn ở `channel.api_usage`; khoá đẩy tồn và khoá relay bằng `pg_try_advisory_xact_lock` (`21` D6); `state` OAuth là token có chữ ký (`21` mục 18.4). Bớt một dịch vụ phải chạy và giám sát trên VPS.
 
 ## 6. Thư viện đề xuất (thay phần Spring)
 

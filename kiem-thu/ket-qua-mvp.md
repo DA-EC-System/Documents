@@ -8,7 +8,7 @@ Báo cáo của commerio-backend#120 theo `26-ke-hoach-kiem-thu.md` §9. Cập n
 |---|---|---|---|
 | Hộp đen | `commerio-backend/test/blackbox/`, `npm run test:blackbox` | Mỗi PR (job `blackbox` của CI, api dựng trong runner); sau mỗi lần deploy staging (job `blackbox`, cần biến `STAGING_API_URL`); trên máy QA khi cần | Gọi HTTP vào server đang chạy như FE: luật chung của API, ma trận quyền, cô lập công ty, ca theo sơ đồ. Response so với schema của route (đủ trường, không thừa) và luật R2, R3, R5 của `21` §1.1 |
 | Integration | `commerio-backend/test/integration/` | Mỗi PR (`npm test`) | Như trên nhưng gọi thẳng vào app, thêm ca cần dựng dữ liệu bằng SQL (sàn, đơn sàn, chạy đua có khoá) |
-| E2E | `FE/cypress/` | CI của FE (mock), `pnpm e2e:be` trên máy | Màn hình, nút theo quyền và trạng thái |
+| E2E | `FE/e2e/` (Playwright) | CI của FE (mock), `pnpm e2e:be` trên máy | Màn hình, nút theo quyền và trạng thái |
 
 Bộ hộp đen dùng hai công ty QA do `npm run db:seed` tạo ("Công ty QA Hộp Đen A" sáu tài khoản, "B" chỉ CEO), không đụng công ty demo. Nhóm ca của module chưa merge tự bỏ qua khi server chưa có route, merge xong tự chạy.
 
