@@ -1067,7 +1067,7 @@ Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage
 |---|---|---|---|---|
 | GET | `/channel/shops` | `shop.view` | | `{ items: Shop[] }` (R6), cũ trước. Thay `Page<Shop>` của mock cũ |
 | GET | `/channel/shops/:id` | `shop.view` | | `Shop` kèm `statusHistory` (R7). Công ty khác: 404 |
-| GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | | `{ url }`. `state` là token ký, hết hạn sau 10 phút, gắn công ty, người bấm và sàn (không lưu DB, không cần Redis). Nối lại cũng dùng route này: gian hàng nhận ra theo mã seller sàn trả về, không cần `shopId`. FE chuyển trang sang `url` |
+| GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | | `{ url }`. `state` là token ký, hết hạn sau 10 phút, gắn công ty, người bấm và sàn (không lưu DB, không cần Redis). Query `shopId` (tuỳ chọn): FE gửi khi bấm Kết nối lại một gian hàng có sẵn, `state` mang theo `shopId` đó; không gửi khi Thêm gian hàng. Gian hàng công ty khác: 404. Không có `shopId` thì gian hàng nhận ra theo mã seller sàn trả về: seller đã có thì nối lại, chưa có thì tạo mới. FE chuyển trang sang `url` |
 | POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ state, params: Record<string, string> }` | 201 khi có gian hàng tạo mới, 200 khi chỉ nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null, shops: { shop, created, reconnect }[] }` như 18.1. `params` là mọi query trên URL callback trừ `state` (Lazada: `code`; Shopee: `code` kèm `shop_id` hoặc `main_account_id`), adapter tự đọc (commerio-backend#170). Một lần uỷ quyền có thể gắn nhiều gian hàng (tài khoản chính Shopee): `shops` đủ cả, `shop`/`created`/`reconnect` là của phần tử đầu. FE mở wizard khi chỉ một gian hàng và `shop.status = connecting`; nhiều gian hàng thì về danh sách |
 | POST | `/channel/shops/:platform/token` | `shop.connect` | `{ accessToken, refreshToken? }` | Như `callback`. Nối bằng token lấy trên console của sàn: shop thử Lazada không có mật khẩu nên không đi OAuth được (`tich-hop-san/lazada.md` §2). Có `refreshToken` thì BE làm mới một lần để biết hạn; không có thì `accessExpiresAt`, `refreshExpiresAt` là null, hết hạn thì dán token mới (commerio-backend#103) |
 
@@ -1079,6 +1079,7 @@ Mã lỗi mới:
 |---|---|---|---|
 | 422 | `oauth_state_invalid` | `state` sai hoặc quá 10 phút | Phiên kết nối đã hết hạn, bấm Kết nối lại |
 | 409 | `shop_connected_elsewhere` | Seller đang gắn (chưa ngắt) với công ty khác | Gian hàng này đã kết nối ở công ty khác |
+| 409 | `shop_mismatch` | `state` có `shopId` nhưng mã seller sàn trả về khác gian hàng đó (đăng nhập nhầm tài khoản trên sàn). Kèm `expected`, `actual` (`{ name, externalShopId }`; `actual.name` null khi seller chưa có trong công ty). BE bỏ token vừa nhận, không đổi trạng thái gian hàng nào | Bạn vừa đăng nhập `actual`, không phải `expected`. Đăng xuất trên sàn, đăng nhập đúng tài khoản rồi kết nối lại |
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm đẩy tồn | Chưa hỗ trợ đẩy tồn 0 khi ngắt |
 | 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1) | Còn đơn chưa xong, đợi đơn xong rồi ngắt |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
