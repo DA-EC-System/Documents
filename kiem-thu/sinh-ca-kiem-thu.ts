@@ -1,5 +1,5 @@
 // Sinh `ca-theo-so-do.md` và `ma-tran-quyen.md` từ bảng chuyển trạng thái của FE (`src/lib/machines`; D4 lấy từ
-// `src/modules/finance/finance/domain` của backend) và danh mục vai trò của backend
+// `src/modules/finance/finance/domain` của backend) và bốn vai trò có sẵn (CEO, Admin, Sale, Kho) của backend
 // (`src/modules/core/access/domain/catalog.ts`), để kế hoạch kiểm thử không lệch code. Backend cần `node_modules`.
 // Chạy lại khi một trong hai thay đổi. Chạy trong thư mục FE (cần alias `@/` của Vite), Node 24:
 //
@@ -23,9 +23,24 @@ const beModules = resolve(dirname(catalogPath), '../../..');
 const beMachine = (file: string) => import(pathToFileURL(join(beModules, 'finance/finance/domain', file)).href);
 const { settlementMachine } = await beMachine('settlement.ts');
 const { configMachine } = await beMachine('config-version.ts');
+// C1: bảng FE chưa có `resume_setup` của BE (`disconnected` → `connecting`, 25 mục 6.1). Giữ bảng FE để không đổi mã ca
+// đã dùng ở 27, nối thêm thao tác chỉ BE có vào cuối (nhãn tự đặt vì bảng BE không có nhãn).
+const { shopMachine: beShopMachine } = await import(
+  pathToFileURL(join(beModules, 'channel/channel/domain/shop.ts')).href
+);
+const BE_ONLY_LABEL: Record<string, string> = { resume_setup: 'Tiếp tục thiết lập' };
+const feShopActions = new Set(shopMachine.transitions.map((t) => t.action as string));
+const shopWithBe = {
+  transitions: [
+    ...(shopMachine.transitions as readonly Transition[]),
+    ...(beShopMachine.transitions as Transition[])
+      .filter((t) => !feShopActions.has(t.action))
+      .map((t) => ({ ...t, label: BE_ONLY_LABEL[t.action] ?? t.action })),
+  ],
+};
 
-const ROLES = ['ceo', 'admin', 'sale', 'kho', 'buyer'] as const;
-const ROLE_NAME: Record<string, string> = { ceo: 'CEO', admin: 'Admin', sale: 'Sale', kho: 'Kho', buyer: 'Mua hàng' };
+const ROLES = ['ceo', 'admin', 'sale', 'kho'] as const;
+const ROLE_NAME: Record<string, string> = { ceo: 'CEO', admin: 'Admin', sale: 'Sale', kho: 'Kho' };
 const hasPerm = (role: string, perm: string) => (BUILTIN_ROLES[role].permissions as string[]).includes(perm);
 const rolesWith = (perm?: string) => (perm ? ROLES.filter((r) => hasPerm(r, perm)) : [...ROLES]);
 const names = (roles: readonly string[]) => roles.map((r) => ROLE_NAME[r]).join(', ');
@@ -50,7 +65,7 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
   { id: 'B3a', name: 'Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý)', diagram: 'phieu-kho.html', machine: adjustmentMachine },
   { id: 'B3b', name: 'Phiếu kiểm hàng về', diagram: 'phieu-kho.html', machine: inspectionMachine },
   { id: 'B4', name: 'Phiếu trả NCC', diagram: 'phieu-tra-ncc.html', machine: supplierReturnMachine },
-  { id: 'C1', name: 'Gian hàng', diagram: 'gian-hang.html', machine: shopMachine },
+  { id: 'C1', name: 'Gian hàng', diagram: 'gian-hang.html', machine: shopWithBe },
   { id: 'C2', name: 'Listing', diagram: 'listing.html', machine: listingMachine },
   { id: 'D1', name: 'Đơn bán', diagram: 'don-ban-full.html', machine: orderMachine },
   { id: 'D2', name: 'Kiện hàng', diagram: 'kien-full.html', machine: packageMachine },
@@ -169,7 +184,7 @@ writeFileSync(
     '',
     '> File sinh tự động bằng `sinh-ca-kiem-thu.ts` từ `BUILTIN_ROLES` của backend. Không sửa tay. Cách kiểm ở `26-ke-hoach-kiem-thu.md` §4.',
     '',
-    `${PERMISSIONS.length} quyền, 5 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 \`forbidden\`, nút tương ứng không hiện.`,
+    `${PERMISSIONS.length} quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 \`forbidden\`, nút tương ứng không hiện.`,
     '',
     `| Phân hệ | Quyền | Việc | ${ROLES.map((r) => ROLE_NAME[r]).join(' | ')} |`,
     `|---|---|---|${ROLES.map(() => ':-:').join('|')}|`,

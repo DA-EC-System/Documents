@@ -2,15 +2,13 @@
 
 > File sinh tự động bằng `sinh-ca-kiem-thu.ts` từ `BUILTIN_ROLES` của backend. Không sửa tay. Cách kiểm ở `26-ke-hoach-kiem-thu.md` §4.
 
-53 quyền, 4 vai trò có sẵn (CEO, Admin, Sale, Kho; không có vai trò Mua hàng, chốt 02/11/2026). Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
-
-> Bản đích sửa tay ngày 02/11/2026 theo `25-vong-doi-ly-tuong.md` mục 11: backend sửa `BUILTIN_ROLES` (bỏ vai trò Mua hàng, thêm `purchasing.request.manage` và `purchasing.return.manage` cho Kho, thêm `platform.job.manage` cho CEO và Admin) rồi chạy lại `sinh-ca-kiem-thu.ts`; bản sinh lại phải trùng bảng này.
+53 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
 
 | Phân hệ | Quyền | Việc | CEO | Admin | Sale | Kho |
 |---|---|---|:-:|:-:|:-:|:-:|
 | platform | `platform.module.manage` | Bật, tắt phân hệ | ✓ |  |  |  |
 |  | `platform.audit.view` | Xem nhật ký thao tác | ✓ | ✓ |  |  |
-|  | `platform.job.manage` | Xem, chạy lại việc nền lỗi (`21` mục 14.5) | ✓ | ✓ |  |  |
+|  | `platform.job.manage` | Xem, chạy lại việc nền lỗi | ✓ | ✓ |  |  |
 | identity | `identity.account.view` | Xem tài khoản nhân viên | ✓ | ✓ |  |  |
 |  | `identity.account.manage` | Thêm nhân viên, gán vai trò, khoá tài khoản | ✓ | ✓ |  |  |
 |  | `identity.role.view` | Xem vai trò | ✓ | ✓ |  |  |
