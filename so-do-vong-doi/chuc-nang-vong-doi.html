@@ -73,17 +73,17 @@
       <tr><td>A2</td><td>Phiếu nhận</td><td><span class="st part">Một phần · 20%</span></td></tr>
       <tr><td>B1</td><td>Sản phẩm / SKU</td><td><span class="st part">Một phần · 40%</span></td></tr>
       <tr><td>B2</td><td>Tồn kho (không lưu trạng thái)</td><td><span class="st part">Một phần · 45%</span></td></tr>
-      <tr><td>B3</td><td>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về</td><td><span class="st part">Một phần · 25%</span></td></tr>
+      <tr><td>B3</td><td>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng hoàn</td><td><span class="st part">Một phần · 25%</span></td></tr>
       <tr><td>B4</td><td>Phiếu trả NCC</td><td><span class="st none">Chưa có · 0%</span></td></tr>
       <tr><td>C1</td><td>Gian hàng</td><td><span class="st table">Mới có bảng / mock · 15%</span></td></tr>
       <tr><td>C2</td><td>Listing</td><td><span class="st table">Mới có bảng / mock · 10%</span></td></tr>
       <tr><td>D1</td><td>Đơn bán</td><td><span class="st table">Mới có bảng / mock · 15%</span></td></tr>
       <tr><td>D2</td><td>Kiện</td><td><span class="st none">Chưa có · 5%</span></td></tr>
       <tr><td>D3</td><td>Yêu cầu trả</td><td><span class="st none">Chưa có · 0%</span></td></tr>
-      <tr><td>D4.1</td><td>Sổ tiền và lãi theo đơn</td><td><span class="st part">Một phần · 30%</span></td></tr>
+      <tr><td>D4.1</td><td>Sổ thu chi và lãi theo đơn</td><td><span class="st part">Một phần · 30%</span></td></tr>
       <tr><td>D4.2</td><td>Trạng thái thanh toán của đơn</td><td><span class="st table">Mới có bảng / mock · 10%</span></td></tr>
       <tr><td>D4.3</td><td>Đối soát</td><td><span class="st part">Một phần · 35%</span></td></tr>
-      <tr><td>D4.4</td><td>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, ngưỡng lệch</td><td><span class="st none">Chưa có · 0%</span></td></tr>
+      <tr><td>D4.4</td><td>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, mức lệch cho phép</td><td><span class="st none">Chưa có · 0%</span></td></tr>
       <tr><td>E</td><td>Nền tảng dùng chung</td><td><span class="st part">Một phần · 35%</span></td></tr>
     </table>
     <p><b>Nhận xét chung:</b> BE đang hiện thực theo mô hình cũ (Documents/21): đơn một enum, trừ tồn theo đơn, phiếu kho không duyệt, không có kiện. Phần lớn trạng thái trong sơ đồ vòng đời chưa có trong schema. Ba router <code>sales</code>, <code>channel</code> và <code>fulfillment</code> còn rỗng, nên các trang FE đơn, gian hàng, listing và lô nhặt chỉ chạy trên mock. Phần đã chạy thật: catalog, tồn kho và phiếu kho đơn giản, tài chính chứng từ, cổng thanh toán, đối soát TikTok, báo cáo, phân quyền và nhân viên.</p>
@@ -105,7 +105,7 @@
 
   <section>
     <div class="head"><h3><span class="id">A1</span>Đề nghị nhập</h3><span class="st table">Mới có bảng / mock · 5%</span><a class="open" href="de-nghi-nhap.html">Sơ đồ</a></div>
-    <p class="now"><b>Hiện trạng:</b> BE chỉ có bảng <code>purchasing.suppliers</code>, <code>purchase_orders</code>, <code>purchase_order_lines</code>. Trạng thái <code>draft → pending_approval → approved → receiving → received / cancelled</code> chưa có <code>changes_requested</code>, <code>ordered</code>, <code>partially_received</code>, <code>closed_short</code>, cũng chưa có số đóng thiếu. Chưa có service, route hay trang FE.</p>
+    <p class="now"><b>Hiện trạng:</b> BE chỉ có bảng <code>purchasing.suppliers</code>, <code>purchase_orders</code>, <code>purchase_order_lines</code>. Trạng thái <code>draft → pending_approval → approved → receiving → received / cancelled</code> chưa có <code>changes_requested</code>, <code>ordered</code>, <code>partially_received</code>, <code>closed_short</code>, cũng chưa có số đóng do giao thiếu. Chưa có service, route hay trang FE.</p>
     <ul>
       <li>Lập, sửa và xoá đề nghị nháp. Mỗi đề nghị chỉ có một NCC, gồm nhiều dòng SKU, mỗi dòng có số lượng và giá nhập. Dòng có thể là sản phẩm mới.</li>
       <li>Gửi duyệt, rút lại, gửi lại sau khi bị trả về.</li>
@@ -124,15 +124,15 @@
           <li>Bị chặn nếu đã có phiếu nhận.</li>
         </ul>
       </li>
-      <li>CEO đóng thiếu phần còn chờ. Bị chặn nếu còn phiếu Đang kiểm.</li>
-      <li>Tính theo dòng: còn chờ = đặt − nhận − đóng thiếu. Tự chuyển sang nhận một phần hoặc nhận xong.</li>
+      <li>CEO đóng do giao thiếu phần còn chờ. Bị chặn nếu còn phiếu Đang kiểm.</li>
+      <li>Tính theo dòng: còn chờ = đặt − nhận − đóng do giao thiếu. Tự chuyển sang nhận một phần hoặc nhận xong.</li>
       <li>Hiện cờ "NCC giao thiếu", suy ra từ các phiếu nhận.</li>
     </ul>
   </section>
 
   <section>
     <div class="head"><h3><span class="id">A2</span>Phiếu nhận</h3><span class="st part">Một phần · 20%</span><a class="open" href="phieu-nhan.html">Sơ đồ</a></div>
-    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập loại <code>purchase</code> gắn đơn mua; ghi sổ làm tăng tồn và tính lại giá vốn bình quân (<code>inventory/service/posting.ts</code>). Chưa có: trạng thái đang kiểm / khớp / giao thiếu; số báo giao, lỗi, trả tại chỗ; ảnh đính kèm; tự sinh phiếu trả NCC; quy tắc người thứ hai; nhắc việc; báo cáo theo NCC.</p>
+    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập loại <code>purchase</code> gắn đơn mua; ghi sổ làm tăng tồn và tính lại giá vốn bình quân (<code>inventory/service/posting.ts</code>). Chưa có: trạng thái đang kiểm / khớp / giao thiếu; số báo giao, lỗi, trả tại chỗ; ảnh đính kèm; tự sinh phiếu trả NCC; quy tắc người duyệt khác; nhắc việc; báo cáo theo NCC.</p>
     <ul>
       <li>Lập phiếu khi hàng tới, gắn với đề nghị.</li>
       <li>Chọn cách giao: người giao đứng chờ, hoặc người giao đã đi (ký theo số thùng, kiểm trong 24 giờ).</li>
@@ -146,7 +146,7 @@
           <li>Người ghi sổ phải khác người lập đề nghị.</li>
         </ul>
       </li>
-      <li>Kết quả ghi sổ: Khớp hoặc Giao thiếu. Ghi kết quả giao thiếu (giao bù, đóng thiếu, NCC nhận sai). Tự sang Đã xử lý khi đề nghị nhận đủ hoặc đã đóng thiếu.</li>
+      <li>Kết quả ghi sổ: Khớp hoặc Giao thiếu. Ghi kết quả giao thiếu (giao bù, đóng do giao thiếu, NCC nhận sai). Tự sang Đã xử lý khi đề nghị nhận đủ hoặc đã đóng do giao thiếu.</li>
       <li>Huỷ phiếu lập nhầm.</li>
       <li>Nhắc việc: phiếu đang kiểm quá 24 giờ, phiếu giao thiếu quá 7 ngày.</li>
       <li>Báo cáo theo NCC: số lần giao thiếu, tỉ lệ hàng lỗi.</li>
@@ -173,9 +173,9 @@
 
   <section>
     <div class="head"><h3><span class="id">B2</span>Tồn kho (không lưu trạng thái)</h3><span class="st part">Một phần · 45%</span><a class="open" href="ton-kho.html">Sơ đồ</a></div>
-    <p class="now"><b>Hiện trạng:</b> Đã có: <code>stock_levels</code> (tồn thực, đang giữ, giá vốn bình quân), khả dụng = thực − giữ; thẻ kho chỉ thêm <code>stock_moves</code>; ràng buộc tồn ≥ 0 và giữ ≤ thực; giữ hàng theo đơn; ngưỡng tồn kèm cảnh báo; trang Tồn kho FE. Chưa có: tạm khoá, đang về, chờ xử lý, đang thiếu; giữ theo kiện; chia hàng cho kiện thiếu; lấy lại phần giữ; cờ Tồn âm; gợi ý nhập lại đưa vào đề nghị nháp (hiện chỉ cảnh báo).</p>
+    <p class="now"><b>Hiện trạng:</b> Đã có: <code>stock_levels</code> (tồn thực, đang giữ, giá vốn bình quân), số có thể bán = thực − giữ; thẻ kho chỉ thêm <code>stock_moves</code>; ràng buộc tồn ≥ 0 và giữ ≤ thực; giữ hàng theo đơn; ngưỡng tồn kèm cảnh báo; trang Tồn kho FE. Chưa có: giữ lại chờ duyệt phiếu, đang về, chờ xử lý, còn thiếu cho đơn; giữ theo kiện; phân hàng cho kiện thiếu; lấy lại phần giữ; cờ Tồn âm; gợi ý nhập lại đưa vào đề nghị nháp (hiện chỉ cảnh báo).</p>
     <ul>
-      <li>Lưu và tính các số theo SKU: tồn thực, đang giữ, tạm khoá, khả dụng, đang về, chờ xử lý, đang thiếu.</li>
+      <li>Lưu và tính các số theo SKU: tồn thực, đang giữ, giữ lại chờ duyệt phiếu, số có thể bán, đang về, chờ xử lý, còn thiếu cho đơn.</li>
       <li>Thẻ kho: mỗi biến động là một dòng gắn với chứng từ gốc.</li>
       <li>Kiểm bất biến:
         <ul>
@@ -184,30 +184,30 @@
         </ul>
       </li>
       <li>Giữ hàng nguyên kiện.</li>
-      <li>Khi khả dụng tăng: chia hàng cho các kiện Thiếu hàng trước, rồi mới đẩy tồn lên sàn.</li>
+      <li>Khi số có thể bán tăng: phân hàng cho các kiện Thiếu hàng trước, rồi mới cập nhật tồn lên sàn.</li>
       <li>Khi tồn thực tụt dưới số đang giữ: lấy lại phần giữ theo thứ tự ưu tiên (đơn chưa thanh toán trước, giữ sau cùng trước).</li>
       <li>Nhãn suy ra: Còn hàng, Sắp hết, Hết hàng, Đang về N, Thiếu N, Lệch tồn, Tồn âm.</li>
-      <li>Gợi ý nhập lại khi khả dụng + đang về − đang thiếu ≤ ngưỡng: đưa vào đề nghị nháp, không tự gửi duyệt.</li>
+      <li>Gợi ý nhập lại khi số có thể bán + đang về − còn thiếu cho đơn ≤ ngưỡng: đưa vào đề nghị nháp, không tự gửi duyệt.</li>
     </ul>
   </section>
 
   <section>
-    <div class="head"><h3><span class="id">B3</span>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về</h3><span class="st part">Một phần · 25%</span><a class="open" href="phieu-kho.html">Sơ đồ</a></div>
-    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập và phiếu xuất tay, trạng thái <code>draft → done / cancelled</code>; nhập hoàn cho đơn giao thất bại (<code>delivery_return</code>); FE có trang phiếu và hộp thoại nhập hoàn. Chưa có: bước chờ duyệt với tạm khoá, kiểm kê Δ, chuyển chờ xử lý, chia bán lại / hỏng / trả NCC, cờ khiếu nại, việc mở kiện.</p>
+    <div class="head"><h3><span class="id">B3</span>Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng hoàn</h3><span class="st part">Một phần · 25%</span><a class="open" href="phieu-kho.html">Sơ đồ</a></div>
+    <p class="now"><b>Hiện trạng:</b> Đã có: phiếu nhập và phiếu xuất tay, trạng thái <code>draft → done / cancelled</code>; nhập hoàn cho đơn giao thất bại (<code>delivery_return</code>); FE có trang phiếu và hộp thoại nhập hoàn. Chưa có: bước chờ duyệt với giữ lại chờ duyệt phiếu, kiểm kê Δ, chuyển chờ xử lý, chia bán lại / hỏng / trả NCC, cờ khiếu nại, việc dỡ kiện về kệ.</p>
     <ul>
-      <li>Lập nháp, gửi duyệt, CEO duyệt hoặc từ chối. Phiếu giảm làm tạm khoá phần hàng trong lúc chờ duyệt.</li>
+      <li>Lập nháp, gửi duyệt, CEO duyệt hoặc từ chối. Phiếu giảm làm giữ lại chờ duyệt phiếu phần hàng trong lúc chờ duyệt.</li>
       <li>Kiểm kê: chọn khu vực đếm (tồn thực hoặc chờ xử lý). Δ = số đếm − tồn sổ lúc đếm. Có thể làm tăng hoặc giảm.</li>
-      <li>Kiểm hàng về:
+      <li>Kiểm hàng hoàn:
         <ul>
           <li>Tự sinh khi kiện đã hoàn về kho hoặc khi yêu cầu trả đã nhận hàng.</li>
           <li>Chia từng dòng thành bán lại, hỏng, trả NCC; phần thiếu bật cờ khiếu nại.</li>
-          <li>Không có phần thiếu thì ghi sổ thẳng; có phần thiếu thì cần người thứ hai duyệt.</li>
+          <li>Không có phần thiếu thì ghi sổ thẳng; có phần thiếu thì cần người duyệt khác duyệt.</li>
           <li>Sai mẫu ghi theo SKU thực nhận.</li>
         </ul>
       </li>
       <li>Sinh phiếu tiếp theo: hàng hỏng sinh phiếu xuất huỷ, hàng trả NCC sinh phiếu trả NCC.</li>
       <li>Từ chối phiếu xuất huỷ hàng ở chờ xử lý: bắt buộc chọn nhập lại tồn hoặc trả NCC.</li>
-      <li>Kiểm kê thấy kiện đóng thiếu món: tạo việc mở kiện.</li>
+      <li>Kiểm kê thấy kiện đóng thiếu món: tạo việc dỡ kiện về kệ.</li>
     </ul>
   </section>
 
@@ -215,7 +215,7 @@
     <div class="head"><h3><span class="id">B4</span>Phiếu trả NCC</h3><span class="st none">Chưa có · 0%</span><a class="open" href="phieu-tra-ncc.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> Chưa có bảng, service hay trang nào.</p>
     <ul>
-      <li>Nguồn: tự sinh từ phiếu nhận hoặc từ kiểm hàng về, hoặc lập tay cho hàng lỗi trên kệ hay lúc nhặt.</li>
+      <li>Nguồn: tự sinh từ phiếu nhận hoặc từ kiểm hàng hoàn, hoặc lập tay cho hàng lỗi trên kệ hay lúc nhặt.</li>
       <li>Gửi duyệt, CEO trả về hoặc duyệt và gửi. Gửi xong thì số chờ xử lý giảm.</li>
       <li>Ghi kết quả với NCC; người ghi phải khác người gửi:
         <ul>
@@ -236,7 +236,7 @@
     <p class="now"><b>Hiện trạng:</b> BE có bảng <code>channel.shops</code> với trạng thái <code>connected / expiring / deauthorized / disconnected</code> (khác bộ trạng thái trong sơ đồ), <code>raw_orders</code>, <code>webhook_events</code>, nhưng router <code>channel</code> còn rỗng. FE có danh sách gian hàng và trang OAuth, đang chạy trên mock.</p>
     <ul>
       <li>Kết nối sàn qua OAuth.</li>
-      <li>Lần đầu kết nối: ghép listing có sẵn, kiểm kê đầu kỳ, đặt mốc kéo đơn.</li>
+      <li>Lần đầu kết nối: ghép listing có sẵn, kiểm kê đầu kỳ, đặt thời điểm bắt đầu lấy đơn.</li>
       <li>Phát hiện token hết hạn thì chuyển sang Cần kết nối lại. Việc chưa đẩy được nằm trong hàng chờ, kết nối lại thì chạy tiếp.</li>
       <li>Ngắt kết nối:
         <ul>
@@ -245,8 +245,8 @@
           <li>Còn đơn chưa xong thì không cho ngắt; đợi đơn hoàn tất hoặc huỷ.</li>
         </ul>
       </li>
-      <li>Kết nối lại cùng shop: dùng lại bản ghi cũ, kéo đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá.</li>
-      <li>Kéo đơn định kỳ.</li>
+      <li>Kết nối lại cùng shop: dùng lại bản ghi cũ, lấy đơn từ mốc cuối, tạo lại listing, đối chiếu tồn và giá.</li>
+      <li>Lấy đơn định kỳ.</li>
       <li>Quản lý cấu hình phí theo từng gian hàng (xem nhóm D4).</li>
     </ul>
   </section>
@@ -258,11 +258,11 @@
       <li>Đẩy SKU lên sàn bằng việc nền. Lỗi tạm thì tự thử lại 5 lần; quá 30 phút thì báo lỗi đẩy.</li>
       <li>Nhận kết quả từ sàn: đang chờ duyệt, bán ngay, từ chối kèm lý do, khoá, gỡ khoá.</li>
       <li>Sửa nội dung rồi đẩy lại. Sửa trường chung của sản phẩm cha thì các listing cùng cha có thể quay về chờ duyệt.</li>
-      <li>Ẩn hoặc hiện theo trạng thái của SKU. Nếu sàn không cho ẩn riêng một phân loại thì đẩy tồn bằng 0.</li>
+      <li>Ẩn hoặc hiện theo trạng thái của SKU. Nếu sàn không cho ẩn riêng một phân loại thì cập nhật tồn lên sàn bằng 0.</li>
       <li>Gỡ listing. Ghép listing có sẵn trên sàn thì tạo thẳng ở trạng thái live.</li>
       <li>Đồng bộ tồn và giá là trường riêng, mỗi thứ có trạng thái Đã đồng bộ, Chờ hoặc Lỗi.</li>
       <li>Tính giá theo tổng phí % và thuế.</li>
-      <li>Khi có phiên bản phí hoặc thuế mới: đưa giá mới vào danh sách chờ xác nhận, gắn cờ Dưới đáy nếu có.</li>
+      <li>Khi có phiên bản phí hoặc thuế mới: đưa giá mới vào danh sách chờ xác nhận, gắn cờ Dưới giá thấp nhất nếu có.</li>
     </ul>
   </section>
 
@@ -272,7 +272,7 @@
     <div class="head"><h3><span class="id">D1</span>Đơn bán</h3><span class="st table">Mới có bảng / mock · 15%</span><a class="open" href="don-ban-full.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> BE có bảng <code>sales.orders</code> và lịch sử chuyển trạng thái, nhưng dùng một enum 9 trạng thái (<code>pending_confirmation … delivered / delivery_failed / cancelled</code>) thay cho 4 trạng thái kèm cờ như sơ đồ; có cờ <code>is_short_stock</code>. Router <code>sales</code> rỗng. FE có danh sách, chi tiết và tạo đơn, chạy trên mock.</p>
     <ul>
-      <li>Kéo đơn và cập nhật từ sàn. Đơn về muộn có thể vào thẳng processing, completed hoặc cancelled.</li>
+      <li>Lấy đơn và cập nhật từ sàn. Đơn về muộn có thể vào thẳng processing, completed hoặc cancelled.</li>
       <li>Lưu 4 trạng thái: unpaid, processing, completed, cancelled.</li>
       <li>Chuyển sang processing khi đã thanh toán (hoặc COD đã được xác nhận) và hết thời gian khách được huỷ.</li>
       <li>Tự hoàn tất khi mọi kiện đã dừng, hết hạn trả, không còn yêu cầu trả mở và COD tự giao đã xác nhận. Ghi kết quả: Giao đủ, Giao một phần hoặc Không giao được.</li>
@@ -294,18 +294,18 @@
     <ul>
       <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Đã giữ hàng; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện. Kho tách được kiện chưa đóng gói để gửi phần có hàng trước.</li>
       <li>Quét đóng gói đủ món, báo sàn, in và dán vận đơn.</li>
-      <li>Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): trừ tồn đúng một lần. Đảo bàn giao cần CEO duyệt.</li>
+      <li>Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): trừ tồn đúng một lần. Huỷ bàn giao nhầm cần CEO duyệt.</li>
       <li>Cập nhật vận chuyển từ sàn: đã giao, thất bại, giao lại, hoàn, quét nhận hoàn, mất, tìm thấy.
         <ul>
           <li>Chỉ áp những chuyển có trong bảng chuyển trạng thái.</li>
           <li>Gặp chuyển nhảy cóc thì bù tồn một lần.</li>
         </ul>
       </li>
-      <li>Mở kiện để sửa, huỷ, huỷ dòng hoặc chia lại. Có cờ Chờ mở kiện.</li>
+      <li>Dỡ kiện về kệ để sửa, huỷ, huỷ dòng hoặc chia lại. Có cờ Chờ dỡ kiện về kệ.</li>
       <li>Tự giao: giao xong cần xác nhận COD; thất lạc phải do người khác người giao xác nhận.</li>
-      <li>Đánh dấu thất lạc bằng tay: cần mã khiếu nại và người thứ hai.</li>
-      <li>Kiện về kho thì sinh phiếu kiểm hàng về.</li>
-      <li>Ghi sổ tiền theo kiện:
+      <li>Đánh dấu thất lạc bằng tay: cần mã khiếu nại và người duyệt khác.</li>
+      <li>Kiện về kho thì sinh phiếu kiểm hàng hoàn.</li>
+      <li>Ghi sổ thu chi theo kiện:
         <ul>
           <li>Đã giao: doanh thu, phí, thuế, giá vốn theo số ước tính.</li>
           <li>Hoàn: phí khi hoàn.</li>
@@ -323,7 +323,7 @@
       <li>Chấp nhận, từ chối, hoặc chỉ hoàn tiền (khách giữ hàng).</li>
       <li>Ghi nhận khi sàn xử cho khách.</li>
       <li>Kho quét nhận hàng trả. Kiện không khớp yêu cầu nào thì vào chờ xử lý kèm cờ.</li>
-      <li>Đóng yêu cầu khi kiểm hàng về đã ghi sổ, hoặc khi khách không gửi hàng.</li>
+      <li>Đóng yêu cầu khi kiểm hàng hoàn đã ghi sổ, hoặc khi khách không gửi hàng.</li>
       <li>Ghi tiền hoàn cho khách, điều chỉnh giá vốn phần hàng trả, phí khi hoàn.</li>
     </ul>
   </section>
@@ -331,10 +331,10 @@
   <h2 id="d4">D4. Tiền <span class="later">trong MVP từ 26/10/2026, làm sau A–E</span></h2>
 
   <section>
-    <div class="head"><h3><span class="id">D4.1</span>Sổ tiền và lãi theo đơn</h3><span class="st part">Một phần · 30%</span><a class="open" href="dong-tien.html">Sơ đồ</a></div>
+    <div class="head"><h3><span class="id">D4.1</span>Sổ thu chi và lãi theo đơn</h3><span class="st part">Một phần · 30%</span><a class="open" href="dong-tien.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> Đã có (BE và FE): hoá đơn bán, phiếu thu, phiếu chi (<code>draft / posted / reversed</code>), hoàn tiền, xác nhận COD, tiền chưa khớp, báo cáo tổng quan / theo ngày / xuất file. Đây là mô hình chứng từ, chưa phải sổ dòng ước tính / thực tế với dòng điều chỉnh; chưa có lãi theo đơn, cảnh báo thuế, chứng từ kiểu MISA, dự báo dòng tiền.</p>
     <ul>
-      <li>Sổ tiền:
+      <li>Sổ thu chi:
         <ul>
           <li>Mỗi khoản là một dòng, có cờ ước tính hoặc thực tế.</li>
           <li>Ghi gộp, không ghi thẳng số thực nhận.</li>
@@ -357,25 +357,25 @@
     <p class="now"><b>Hiện trạng:</b> Có <code>payment.order_payments</code>, nhưng trạng thái là thanh toán qua cổng / COD (<code>unpaid, paid, cod_pending, cod_collected, not_collected</code>), không phải trạng thái quyết toán sàn <code>none → pending → settled / mismatch → resolved</code>.</p>
     <ul>
       <li>Các trạng thái none, pending, settled, mismatch, resolved, tách khỏi trạng thái đơn.</li>
-      <li>Có ngưỡng lệch. Có xử lý điều chỉnh muộn và trường hợp đơn đã huỷ mà sàn vẫn thu tiền.</li>
+      <li>Có mức lệch cho phép. Có xử lý điều chỉnh muộn và trường hợp đơn đã huỷ mà sàn vẫn thu tiền.</li>
     </ul>
   </section>
 
   <section>
     <div class="head"><h3><span class="id">D4.3</span>Đối soát</h3><span class="st part">Một phần · 35%</span><a class="open" href="doi-soat.html">Sơ đồ</a></div>
-    <p class="now"><b>Hiện trạng:</b> Đã có: nhận bảng kê TikTok (<code>settlement-ingest.ts</code>), khớp từng dòng với đơn, lý do lệch, bỏ trùng theo mã giao dịch, route xem bảng kê và nhập thử (<code>/settlements/dev/import</code>), trang Đối soát FE. Chưa có: việc nền kéo theo mốc, admin chốt lệch / CEO duyệt, khớp rút tiền với sao kê, so số dư ví.</p>
+    <p class="now"><b>Hiện trạng:</b> Đã có: nhận bảng kê TikTok (<code>settlement-ingest.ts</code>), khớp từng dòng với đơn, lý do lệch, bỏ trùng theo mã giao dịch, route xem bảng kê và nhập thử (<code>/settlements/dev/import</code>), trang Đối soát FE. Chưa có: việc nền kéo theo mốc, admin chấp nhận khoản lệch / CEO duyệt, khớp rút tiền với sao kê, so số dư ví.</p>
     <ul>
       <li>Việc nền kéo quyết toán từ mốc cuối, bằng API hoặc file khi gian hàng đã ngắt.</li>
       <li>Bỏ trùng; ghi dòng thực tế thay dòng ước tính.</li>
       <li>Gom danh sách đơn lệch.</li>
-      <li>Admin chốt lệch; lệch vượt ngưỡng chốt cần CEO duyệt.</li>
+      <li>Admin chấp nhận khoản lệch; lệch vượt ngưỡng chốt cần CEO duyệt.</li>
       <li>Khớp các lần rút tiền với sao kê; so số dư ví, lệch thì bật cờ.</li>
       <li>Chạy lại an toàn: mốc chỉ tiến khi cả lô ghi xong.</li>
     </ul>
   </section>
 
   <section>
-    <div class="head"><h3><span class="id">D4.4</span>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, ngưỡng lệch</h3><span class="st none">Chưa có · 0%</span><a class="open" href="phien-ban-cau-hinh.html">Sơ đồ</a></div>
+    <div class="head"><h3><span class="id">D4.4</span>Phiên bản cấu hình: phí, loại hình thuế, quy tắc thuế, mức lệch cho phép</h3><span class="st none">Chưa có · 0%</span><a class="open" href="phien-ban-cau-hinh.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> Chưa có phiên bản cấu hình phí hay thuế.</p>
     <ul>
       <li>Soạn, chạy thử không ghi dữ liệu, duyệt, chờ hiệu lực, tự kích hoạt đúng ngày, hết hiệu lực, huỷ.</li>
@@ -387,12 +387,12 @@
   <h2 id="e">E. Nền tảng dùng chung <span class="st part">Một phần · 35%</span></h2>
 
   <section>
-    <p class="now"><b>Hiện trạng:</b> Có phân quyền theo vai tự định nghĩa (<code>access</code>), nhật ký <code>audit_logs</code>, lịch sử trạng thái đơn, outbox và Kafka cho việc nền, việc nền của payment / report / staff, kênh thông báo SSE, module files. Chưa có: bảng chuyển trạng thái dùng chung cho mọi đối tượng, quy tắc người thứ hai, việc nền kéo đơn / đẩy listing / kéo quyết toán, nhắc việc theo hạn.</p>
+    <p class="now"><b>Hiện trạng:</b> Có phân quyền theo vai tự định nghĩa (<code>access</code>), nhật ký <code>audit_logs</code>, lịch sử trạng thái đơn, outbox và Kafka cho việc nền, việc nền của payment / report / staff, kênh thông báo SSE, module files. Chưa có: bảng chuyển trạng thái dùng chung cho mọi đối tượng, quy tắc người duyệt khác, việc nền lấy đơn / đẩy listing / kéo quyết toán, nhắc việc theo hạn.</p>
     <ul>
       <li><b>Máy trạng thái:</b> một bảng chuyển trạng thái cho mỗi đối tượng. Mỗi lần chuyển đều kiểm điều kiện và ghi lịch sử: ai, lúc nào, từ trạng thái nào sang trạng thái nào, lý do.</li>
       <li><b>Phân quyền</b> theo bốn vai trò có sẵn: CEO, Admin, Sale, Kho (việc nhập hàng thuộc Kho và CEO).</li>
-      <li><b>Quy tắc người thứ hai:</b> người duyệt phải khác người lập. Áp cho duyệt nhập, ghi sổ, xác nhận thất lạc, chốt lệch, duyệt phiên bản.</li>
-      <li><b>Việc nền:</b> đẩy listing, đồng bộ tồn và giá, kéo đơn, kéo quyết toán, kích hoạt phiên bản. Có thử lại và chống trùng.</li>
+      <li><b>Quy tắc người duyệt khác:</b> người duyệt phải khác người lập. Áp cho duyệt nhập, ghi sổ, xác nhận thất lạc, chấp nhận khoản lệch, duyệt phiên bản.</li>
+      <li><b>Việc nền:</b> đẩy listing, đồng bộ tồn và giá, lấy đơn, kéo quyết toán, kích hoạt phiên bản. Có thử lại và chống trùng.</li>
       <li><b>Nhắc việc:</b> phiếu đang kiểm quá 24 giờ, giao thiếu quá 7 ngày, phiếu trả NCC đã gửi quá 14 ngày, đơn sắp trễ hạn.</li>
       <li><b>Lưu chứng từ đính kèm:</b> ảnh, video, biên bản.</li>
     </ul>

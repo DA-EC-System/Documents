@@ -36,8 +36,8 @@
     { "id": "match", "lane": "nhap", "col": 1, "type": "security", "label": "Khớp PO, QC?", "sublabel": "kiểm đếm số thực" },
     { "id": "post", "lane": "nhap", "col": 2, "type": "database", "label": "Ghi sổ nhập", "sublabel": "định danh SKU, tồn tăng" },
     { "id": "low", "lane": "nhap", "col": 5, "type": "security", "label": "Dưới ngưỡng?", "sublabel": "gợi ý lập PO" },
-    { "id": "ready", "lane": "hethong", "col": 2, "type": "backend", "label": "Sẵn sàng bán", "sublabel": "đẩy khả dụng lên sàn" },
-    { "id": "reserve", "lane": "hethong", "col": 3, "type": "database", "label": "Khách đặt, giữ chỗ", "sublabel": "khả dụng giảm" },
+    { "id": "ready", "lane": "hethong", "col": 2, "type": "backend", "label": "Sẵn sàng bán", "sublabel": "đẩy số có thể bán lên sàn" },
+    { "id": "reserve", "lane": "hethong", "col": 3, "type": "database", "label": "Khách đặt, giữ chỗ", "sublabel": "số có thể bán giảm" },
     { "id": "done", "lane": "hethong", "col": 5, "type": "backend", "label": "Hoàn tất đơn", "sublabel": "hết hạn đổi trả" },
     { "id": "pick", "lane": "xuat", "col": 3, "type": "frontend", "label": "Nhặt, đóng gói", "sublabel": "hàng vẫn trong kho" },
     { "id": "issue", "lane": "xuat", "col": 4, "type": "database", "label": "Xuất kho", "sublabel": "tồn giảm, có hoá đơn" },
@@ -69,13 +69,13 @@
     { "dot": "emerald", "title": "Vòng khép kín", "items": [
       "Nhập: PO → khớp, QC → ghi sổ, tồn tăng → sẵn sàng bán",
       "Bán: giữ chỗ → nhặt → xuất kho → giao → hoàn tất",
-      "Khả dụng dưới ngưỡng: gợi ý lập PO, vòng quay lại từ đầu (thực tế kiểm ngay khi khả dụng giảm, không đợi đơn hoàn tất)"
+      "Có thể bán dưới ngưỡng: gợi ý lập PO, vòng quay lại từ đầu (thực tế kiểm ngay khi số có thể bán giảm, không đợi đơn hoàn tất)"
     ] },
     { "dot": "cyan", "title": "Tồn đổi ở đâu", "items": [
       "Ghi sổ nhập: tồn thực tăng, tự giữ cho đơn đang chờ",
-      "Giữ chỗ: khả dụng giảm, tồn thực giữ nguyên",
+      "Giữ chỗ: số có thể bán giảm, tồn thực giữ nguyên",
       "Xuất kho: tồn thực giảm",
-      "Huỷ, chuyển hoàn, khách trả còn bán được: khả dụng tăng lại"
+      "Huỷ, chuyển hoàn, khách trả còn bán được: số có thể bán tăng lại"
     ] },
     { "dot": "rose", "title": "Ngoại lệ", "items": [
       "Nhập: sai PO thì từ chối; hàng lỗi trả NCC; lệch số nhận theo số thực; SKU mới tạo trước khi ghi sổ",

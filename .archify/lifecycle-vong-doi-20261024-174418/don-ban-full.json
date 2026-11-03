@@ -91,7 +91,7 @@
       "id": "dang_huy",
       "type": "waiting",
       "label": "Đang huỷ",
-      "sublabel": "cờ; chờ mở kiện đã đóng",
+      "sublabel": "cờ; chờ dỡ kiện về kệ đã đóng",
       "tag": "processing"
     },
     {
@@ -243,7 +243,7 @@
         "settled: lệch trong ngưỡng; mismatch: vượt ngưỡng; resolved: đã chốt kèm lý do",
         "Đơn huỷ mà sàn vẫn thu tiền: none sang mismatch (E138)",
         "Hoàn tất đơn không chờ tiền về; đơn completed vẫn nhận quyết toán và điều chỉnh",
-        "Lãi gộp chỉ tính phần đã giao, nhãn Ước tính; thấp hơn đáy thì cờ Dưới đáy thực tế"
+        "Lãi gộp chỉ tính phần đã giao, nhãn Ước tính; thấp hơn giá thấp nhất thì cờ Dưới giá thấp nhất thực tế"
       ]
     }
   ]

@@ -56,7 +56,7 @@
     {
       "id": "kha_dung",
       "type": "active",
-      "label": "Khả dụng",
+      "label": "Có thể bán",
       "sublabel": "tồn thực, chưa giữ",
       "tag": "tồn thực",
       "step": "02"
@@ -88,7 +88,7 @@
     {
       "id": "tam_khoa",
       "type": "decision",
-      "label": "Tạm khoá",
+      "label": "Giữ lại chờ duyệt phiếu",
       "sublabel": "phiếu giảm chờ CEO duyệt",
       "tag": "tồn thực"
     },
@@ -157,7 +157,7 @@
       "id": "t-dao",
       "from": "da_xuat",
       "to": "dang_giu",
-      "label": "đảo bàn giao",
+      "label": "huỷ bàn giao nhầm",
       "variant": "security"
     },
     {
@@ -249,18 +249,18 @@
       "dot": "cyan",
       "title": "Các con số theo SKU",
       "items": [
-        "Tồn thực = Khả dụng + Đang giữ + Tạm khoá; gồm cả hàng trong kiện chưa bàn giao",
-        "Khả dụng = max(0, tồn thực − đang giữ − tạm khoá); đây là số đẩy lên sàn",
+        "Tồn thực = Có thể bán + Đang giữ + Giữ lại chờ duyệt phiếu; gồm cả hàng trong kiện chưa bàn giao",
+        "Có thể bán = max(0, tồn thực − đang giữ − giữ lại chờ duyệt phiếu); đây là số đẩy lên sàn",
         "Đang về = tổng còn chờ (kể cả hàng ở phiếu nhận Đang kiểm); Chờ xử lý không bán được, không thuộc tồn thực",
-        "Đang thiếu = hàng kiện Thiếu hàng cần − khả dụng (không tính kiện chờ thay, chờ đầu kỳ)"
+        "Còn thiếu cho đơn = hàng kiện Thiếu hàng cần − số có thể bán (không tính kiện chờ thay, chờ kiểm kê lần đầu)"
       ]
     },
     {
       "dot": "violet",
-      "title": "Giữ hàng và chia hàng",
+      "title": "Giữ hàng và phân hàng cho kiện",
       "items": [
-        "Giữ nguyên kiện: mọi dòng có quản tồn đủ khả dụng mới giữ",
-        "Khả dụng tăng: chia hàng cho kiện Thiếu hàng trước (hạn sớm, đơn về trước), rồi mới đẩy tồn",
+        "Giữ nguyên kiện: mọi dòng có quản tồn đủ số có thể bán mới giữ",
+        "Có thể bán tăng: phân hàng cho kiện Thiếu hàng trước (hạn sớm, đơn về trước), rồi mới cập nhật tồn lên sàn",
         "Tồn thực xuống dưới đang giữ: lấy lại kiện Đã giữ hàng của đơn unpaid trước, giữ sau cùng trước",
         "Kiện đã đóng không bị lấy lại; bàn giao bắt buộc theo sàn có thể làm tồn âm"
       ]
@@ -272,16 +272,16 @@
         "tồn thực ≥ 0, 0 ≤ đang giữ ≤ tồn thực, chờ xử lý ≥ 0, còn chờ ≥ 0",
         "Làm vỡ thì từ chối; trừ bàn giao bắt buộc và kiểm kê CEO duyệt; SKU vỡ mang cờ Tồn âm",
         "Kiểm kê, xuất huỷ, chuyển chờ xử lý đều cần CEO duyệt; kiểm kê có thể tăng (ngược chiều Hao hụt)",
-        "Kiểm hàng về có phần thiếu cần người thứ hai duyệt; tính theo số quét thực tế"
+        "Kiểm hàng hoàn có phần thiếu cần người duyệt khác duyệt; tính theo số quét thực tế"
       ]
     },
     {
       "dot": "amber",
       "title": "Trạng thái suy ra và nhập lại",
       "items": [
-        "Còn hàng (khả dụng > ngưỡng), Sắp hết (0 < khả dụng ≤ ngưỡng), Hết hàng (= 0)",
+        "Còn hàng (số có thể bán > ngưỡng), Sắp hết (0 < số có thể bán ≤ ngưỡng), Hết hàng (= 0)",
         "Nhãn: Đang về N, Thiếu N cho đơn, Lệch tồn, Tồn âm",
-        "Khả dụng + đang về − đang thiếu ≤ ngưỡng: gợi ý vào đề nghị nhập nháp, không tự gửi duyệt",
+        "Có thể bán + đang về − còn thiếu cho đơn ≤ ngưỡng: gợi ý vào đề nghị nhập nháp, không tự gửi duyệt",
         "Giá vốn bình quân cập nhật khi tồn thực tăng có giá; nhận hàng theo giá dòng đề nghị (E40, E157)"
       ]
     }

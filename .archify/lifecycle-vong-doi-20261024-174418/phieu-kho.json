@@ -2,8 +2,8 @@
   "schema_version": 3,
   "diagram_type": "lifecycle",
   "meta": {
-    "title": "Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về",
-    "subtitle": "Một vòng đời chung; kiểm hàng về đi thẳng Nháp → Ghi sổ trừ khi có phần thiếu",
+    "title": "Phiếu kho: kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng hoàn",
+    "subtitle": "Một vòng đời chung; kiểm hàng hoàn đi thẳng Nháp → Ghi sổ trừ khi có phần thiếu",
     "locale": "vi",
     "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phieu-kho.html",
     "quality_profile": "showcase",
@@ -43,7 +43,7 @@
       "id": "pending",
       "type": "decision",
       "label": "Chờ duyệt",
-      "sublabel": "khoá sửa; phiếu giảm làm tạm khoá tăng",
+      "sublabel": "khoá sửa; phiếu giảm làm giữ lại chờ duyệt phiếu tăng",
       "tag": "pending",
       "step": "02"
     },
@@ -59,7 +59,7 @@
       "id": "rejected",
       "type": "failure",
       "label": "Từ chối",
-      "sublabel": "hết tạm khoá, không đổi tồn",
+      "sublabel": "hết giữ lại chờ duyệt phiếu, không đổi tồn",
       "tag": "rejected"
     }
   ],
@@ -75,7 +75,7 @@
       "from": "pending",
       "to": "posted",
       "label": "duyệt",
-      "note": "CEO; kiểm hàng về: người thứ hai",
+      "note": "CEO; kiểm hàng hoàn: người duyệt khác",
       "variant": "emphasis"
     },
     {
@@ -90,7 +90,7 @@
       "from": "draft",
       "to": "posted",
       "label": "ghi sổ thẳng",
-      "note": "chỉ kiểm hàng về, phần thiếu = 0"
+      "note": "chỉ kiểm hàng hoàn, phần thiếu = 0"
     }
   ],
   "cards": [
@@ -101,7 +101,7 @@
         "Kiểm kê: tồn thực ±Δ hoặc chờ xử lý ±Δ (chọn khu vực đếm); Δ = số đếm − tồn sổ lúc đếm",
         "Xuất huỷ: tồn thực hoặc chờ xử lý giảm, tuỳ nguồn",
         "Chuyển chờ xử lý: tồn thực giảm, chờ xử lý tăng (hàng lỗi trên kệ, lúc nhặt, hoặc ghi sổ phiếu nhận rồi mới thấy lỗi E156)",
-        "Kiểm hàng về: bán lại về tồn thực; hỏng sinh phiếu xuất huỷ; trả NCC sinh phiếu trả NCC"
+        "Kiểm hàng hoàn: bán lại về tồn thực; hỏng sinh phiếu xuất huỷ; trả NCC sinh phiếu trả NCC"
       ]
     },
     {
@@ -109,8 +109,8 @@
       "title": "Ai lập, ai duyệt",
       "items": [
         "Kiểm kê, xuất huỷ, chuyển chờ xử lý: kho lập, CEO duyệt mọi phiếu",
-        "Kiểm hàng về: sinh tự động khi kiện Đã hoàn về kho hoặc yêu cầu trả Đã nhận",
-        "Kiểm hàng về có phần thiếu ≠ 0: người thứ hai (CEO, hoặc kho khác người quét) duyệt",
+        "Kiểm hàng hoàn: sinh tự động khi kiện Đã hoàn về kho hoặc yêu cầu trả Đã nhận",
+        "Kiểm hàng hoàn có phần thiếu ≠ 0: người duyệt khác (CEO, hoặc kho khác người quét) duyệt",
         "Kiểm kê CEO duyệt luôn ghi sổ được, kể cả khi làm vỡ bất biến (cờ Tồn âm)"
       ]
     },
@@ -119,14 +119,14 @@
       "title": "Từ chối và sau ghi sổ",
       "items": [
         "Từ chối xuất huỷ có nguồn chờ xử lý: kho bắt buộc chọn nhập lại tồn hoặc lập phiếu trả NCC",
-        "Từ chối hoặc ghi sổ làm khả dụng tăng: chia hàng cho kiện Thiếu hàng trước, rồi đẩy tồn",
+        "Từ chối hoặc ghi sổ làm số có thể bán tăng: phân hàng cho kiện Thiếu hàng trước, rồi cập nhật tồn lên sàn",
         "Tồn thực xuống dưới đang giữ: lấy lại phần giữ của kiện Đã giữ hàng",
-        "Kiểm kê thấy kiện đóng thiếu món: tạo việc Mở kiện để kho kiểm lại"
+        "Kiểm kê thấy kiện đóng thiếu món: tạo việc Dỡ kiện về kệ để kho kiểm lại"
       ]
     },
     {
       "dot": "amber",
-      "title": "Kiểm hàng về: chia từng dòng",
+      "title": "Kiểm hàng hoàn: chia từng dòng",
       "items": [
         "bán lại + hỏng + trả NCC = số quét; thiếu = số dự kiến − số quét",
         "Thiếu: không đổi tồn, bật cờ khiếu nại ĐVVC hoặc sàn",

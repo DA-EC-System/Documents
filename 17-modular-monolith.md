@@ -32,18 +32,18 @@ Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identi
 | | `files` | Thông tin tệp, tệp đính kèm chứng từ; nội dung ở SeaweedFS/S3 |
 | | `notification` | Không có bảng |
 | `product` | `catalog` | Danh mục, thuộc tính, sản phẩm, SKU và trạng thái kinh doanh, quy tắc SKU |
-| | `inventory` | Tồn theo SKU, thẻ kho, phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng về, xuất theo kiện), giá vốn, ngưỡng tồn. Nơi duy nhất đổi số tồn |
+| | `inventory` | Tồn theo SKU, thẻ kho, phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng hoàn, xuất theo kiện), giá vốn, ngưỡng tồn. Nơi duy nhất đổi số tồn |
 | | `purchasing` | Nhà cung cấp, đề nghị nhập, phiếu nhận, phiếu trả NCC |
 | `order` | `sales` | Đơn hàng, kênh nguồn, hồ sơ khách hàng, yêu cầu trả |
 | | `fulfillment` | Kiện: giữ hàng, đóng gói, bàn giao, giao, hoàn |
-| `finance` | `finance` | Sổ tiền, trạng thái tiền của đơn, đối soát quyết toán, phiên bản cấu hình phí và thuế, hoá đơn, phiếu thu, phiếu chi |
+| `finance` | `finance` | Sổ thu chi, trạng thái tiền của đơn, đối soát quyết toán, phiên bản cấu hình phí và thuế, hoá đơn, phiếu thu, phiếu chi |
 | | `payment` | (ngoài MVP) Mã thanh toán, giao dịch, trạng thái thanh toán của đơn tự bán, cấu hình cổng |
 | `channel` | `channel` | Gian hàng, token, listing (kiêm ghép SKU), lần tính giá theo sàn, dữ liệu gốc sàn. Không đổi tồn |
 | | `inbox` | (ngoài MVP) Hội thoại, tin nhắn, nhãn, ghi chú |
 | `insight` | `assistant` | (ngoài MVP) Tài liệu nội bộ, vector |
 | | `report` | Bảng dựng từ sự kiện |
 
-`platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số khả dụng để đẩy lên sàn và chuyển đơn sàn cho `sales`.
+`platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số có thể bán để đẩy lên sàn và chuyển đơn sàn cho `sales`.
 
 Luật ranh giới:
 
@@ -69,7 +69,7 @@ Luật ranh giới:
 
 Monolith không có nghĩa là một tiến trình. `api` ghi dữ liệu; `worker` và `realtime` phải phản ứng:
 
-- `worker` đẩy tồn lên sàn, dựng bảng số liệu cho Report, gửi email. Các việc này gọi API ngoài, chậm và có thể lỗi, không được chạy trong yêu cầu HTTP.
+- `worker` cập nhật tồn lên sàn, dựng bảng số liệu cho Report, gửi email. Các việc này gọi API ngoài, chậm và có thể lỗi, không được chạy trong yêu cầu HTTP.
 - `realtime` chạy nhiều bản sao giữ kết nối SSE; mỗi bản sao phải nhận mọi sự kiện.
 - Report nhận sự kiện làm tín hiệu để tính lại bảng số liệu. Đổi cách tính thì dựng lại bằng cách tính lại từ dữ liệu gốc, không phát lại Kafka (đổi 18/10/2026, `Documents/21` D7: dòng outbox và Kafka chỉ giữ 7 ngày).
 
@@ -83,8 +83,8 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 - **Bỏ** Spring Cloud Gateway, Resilience4j giữa dịch vụ, mỗi dịch vụ một database.
 - **Join trong module lớn được phép** (sửa 28/10/2026): module con cùng module lớn chung một schema, nên nghiệp vụ trải nhiều bảng của một module lớn (đề nghị nhập + phiếu nhận + tồn, đơn + kiện) viết bằng một truy vấn. Ranh giới cứng chỉ còn giữa các module lớn.
 - **Giữ**: SeaweedFS/S3, SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101).
-- **Thêm pg-boss cho việc nền** (commerio-backend#102, `19-mo-hinh-du-lieu.md` mục 3.8, `21-hop-dong-api-fe-be.md` mục 14.5): việc gọi sàn theo lịch (kéo đơn, đồng bộ listing, làm mới token) cần lịch chạy, thử lại giãn cách, hàng việc lỗi giữ 30 ngày cho Admin chạy lại và khoá chống chạy đôi. Kafka không sẵn có các thứ đó; pg-boss nằm trong PostgreSQL nên gửi việc được trong cùng giao dịch ghi dữ liệu. Kafka vẫn chở sự kiện (mục 4).
-- **Hoãn Redis** tới khi cần bộ đệm (`21` V35). Các việc từng định cho Redis làm bằng PostgreSQL: hạn mức gọi sàn ở `channel.api_usage`; khoá đẩy tồn và khoá relay bằng `pg_try_advisory_xact_lock` (`21` D6); `state` OAuth là token có chữ ký (`21` mục 18.4). Bớt một dịch vụ phải chạy và giám sát trên VPS.
+- **Thêm pg-boss cho việc nền** (commerio-backend#102, `19-mo-hinh-du-lieu.md` mục 3.8, `21-hop-dong-api-fe-be.md` mục 14.5): việc gọi sàn theo lịch (lấy đơn, đồng bộ listing, làm mới token) cần lịch chạy, thử lại giãn cách, hàng việc lỗi giữ 30 ngày cho Admin chạy lại và khoá chống chạy đôi. Kafka không sẵn có các thứ đó; pg-boss nằm trong PostgreSQL nên gửi việc được trong cùng giao dịch ghi dữ liệu. Kafka vẫn chở sự kiện (mục 4).
+- **Hoãn Redis** tới khi cần bộ đệm (`21` V35). Các việc từng định cho Redis làm bằng PostgreSQL: hạn mức gọi sàn ở `channel.api_usage`; khoá cập nhật tồn lên sàn và khoá relay bằng `pg_try_advisory_xact_lock` (`21` D6); `state` OAuth là token có chữ ký (`21` mục 18.4). Bớt một dịch vụ phải chạy và giám sát trên VPS.
 
 ## 6. Thư viện đề xuất (thay phần Spring)
 

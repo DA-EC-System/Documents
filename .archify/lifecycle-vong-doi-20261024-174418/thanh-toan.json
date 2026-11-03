@@ -69,7 +69,7 @@
       "id": "resolved",
       "type": "neutral",
       "label": "Đã xử lý",
-      "sublabel": "chốt lệch kèm lý do",
+      "sublabel": "chấp nhận khoản lệch kèm lý do",
       "tag": "resolved"
     }
   ],
@@ -108,7 +108,7 @@
       "id": "t-chot",
       "from": "mismatch",
       "to": "resolved",
-      "label": "chốt lệch",
+      "label": "chấp nhận khoản lệch",
       "note": "Admin; vượt ngưỡng chốt cần CEO duyệt"
     },
     {
@@ -141,9 +141,9 @@
       "dot": "violet",
       "title": "Không chặn đơn",
       "items": [
-        "Đơn completed vẫn nhận quyết toán; chỉ sổ tiền đổi",
+        "Đơn completed vẫn nhận quyết toán; chỉ sổ thu chi đổi",
         "Điều chỉnh trong ngưỡng: ghi dòng điều chỉnh, giữ settled",
-        "Người chốt lệch khác người soạn cấu hình phí của gian hàng"
+        "Người chấp nhận khoản lệch khác người soạn cấu hình phí của gian hàng"
       ]
     },
     {

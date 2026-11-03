@@ -117,7 +117,7 @@
       "from": "short",
       "to": "resolved",
       "label": "tự xử lý",
-      "note": "đề nghị nhận đủ hoặc đóng thiếu",
+      "note": "đề nghị nhận đủ hoặc đóng do giao thiếu",
       "variant": "dashed"
     }
   ],
@@ -149,15 +149,15 @@
         "Nhận: tồn thực tăng, còn chờ giảm, tính lại giá vốn theo giá dòng đề nghị",
         "Lỗi giữ lại: chờ xử lý tăng, còn chờ giảm, tự sinh phiếu trả NCC ở Nháp",
         "Trả lại tại chỗ, thiếu: không đổi tồn, vẫn trong còn chờ",
-        "Sau đó: chia hàng cho kiện Thiếu hàng, đẩy khả dụng lên sàn, kiểm đáy giá"
+        "Sau đó: phân hàng cho kiện Thiếu hàng, đẩy số có thể bán lên sàn, kiểm giá thấp nhất"
       ]
     },
     {
       "dot": "rose",
       "title": "Giao thiếu và theo dõi NCC",
       "items": [
-        "Kết quả bắt buộc: giao bù (tham chiếu phiếu bù), đóng thiếu, NCC nhận sai phiếu",
-        "Đề nghị nhận đủ hoặc CEO đóng thiếu: tự sang Đã xử lý; quá 7 ngày thì nhắc mua hàng",
+        "Kết quả bắt buộc: giao bù (tham chiếu phiếu bù), đóng do giao thiếu, NCC nhận sai phiếu",
+        "Đề nghị nhận đủ hoặc CEO đóng do giao thiếu: tự sang Đã xử lý; quá 7 ngày thì nhắc mua hàng",
         "Đề nghị hiện cờ NCC giao thiếu khi còn phiếu ở Giao thiếu; suy ra, không lưu riêng",
         "Báo cáo theo NCC: số phiếu từng Giao thiếu, tỉ lệ hàng lỗi; tham khảo, không chặn"
       ]
@@ -168,7 +168,7 @@
       "items": [
         "Lưu ảnh phiếu giao, biên bản có chữ ký người giao, ảnh hoặc video mở thùng",
         "Người ghi sổ khác người lập đề nghị; phải trả NCC theo nhận + lỗi giữ lại",
-        "Còn phiếu Đang kiểm thì đề nghị không huỷ, không đóng thiếu được (E171)",
+        "Còn phiếu Đang kiểm thì đề nghị không huỷ, không đóng do giao thiếu được (E171)",
         "Ghi nhầm số: không đảo phiếu; phiếu kiểm kê tham chiếu phiếu gốc, CEO duyệt (E11)"
       ]
     }

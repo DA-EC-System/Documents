@@ -109,7 +109,7 @@
       "id": "closed_short",
       "type": "neutral",
       "label": "Đóng, nhận thiếu",
-      "sublabel": "còn chờ → đã đóng thiếu",
+      "sublabel": "còn chờ → đã đóng do giao thiếu",
       "tag": "closed_short"
     },
     {
@@ -187,8 +187,8 @@
       "id": "t-partial-closed",
       "from": "partially_received",
       "to": "closed_short",
-      "label": "CEO đóng thiếu",
-      "note": "phần còn chờ thành đã đóng thiếu",
+      "label": "CEO đóng do giao thiếu",
+      "note": "phần còn chờ thành đã đóng do giao thiếu",
       "variant": "security"
     },
     {
@@ -227,7 +227,7 @@
       "dot": "cyan",
       "title": "Số theo dòng",
       "items": [
-        "còn chờ = số đặt − đã nhận − đã đóng thiếu, luôn ≥ 0",
+        "còn chờ = số đặt − đã nhận − đã đóng do giao thiếu, luôn ≥ 0",
         "Giá nhập chốt theo thoả thuận, hợp đồng với NCC; là giá vốn của hàng nhận về",
         "Đang về của SKU = tổng còn chờ của đề nghị ordered / partially_received, tính lại từ nguồn",
         "CEO duyệt: người duyệt khác người lập; được loại từng dòng, phải còn ≥ 1 dòng"
@@ -248,8 +248,8 @@
       "title": "Đổi sau khi duyệt",
       "items": [
         "Trước ordered: huỷ, lập đề nghị mới",
-        "NCC giao thiếu hoặc giao lỗi: chờ đợt sau, hoặc CEO đóng thiếu",
-        "NCC đòi đổi giá: không sửa; đóng thiếu hoặc huỷ phần còn chờ, lập đề nghị mới"
+        "NCC giao thiếu hoặc giao lỗi: chờ đợt sau, hoặc CEO đóng do giao thiếu",
+        "NCC đòi đổi giá: không sửa; đóng do giao thiếu hoặc huỷ phần còn chờ, lập đề nghị mới"
       ]
     },
     {
@@ -259,7 +259,7 @@
         "Nháp, Cần sửa, Chờ duyệt: người lập huỷ",
         "Đã duyệt, Chờ vận chuyển: chỉ CEO, ghi lý do; đang về giảm",
         "Chỉ huỷ khi chưa có phiếu nhận nào (không tính phiếu đã huỷ)",
-        "Còn phiếu Đang kiểm thì không huỷ, không đóng thiếu được (E171)"
+        "Còn phiếu Đang kiểm thì không huỷ, không đóng do giao thiếu được (E171)"
       ]
     },
     {
@@ -288,7 +288,7 @@
       "title": "Cờ NCC giao thiếu",
       "items": [
         "Đề nghị hiện cờ khi còn phiếu nhận ở Giao thiếu; suy ra, không lưu riêng",
-        "Đề nghị nhận đủ hoặc CEO đóng thiếu: phiếu Giao thiếu tự sang Đã xử lý (E165, E166)",
+        "Đề nghị nhận đủ hoặc CEO đóng do giao thiếu: phiếu Giao thiếu tự sang Đã xử lý (E165, E166)",
         "Báo cáo theo NCC đếm số phiếu từng Giao thiếu (E164)"
       ]
     }

@@ -30,7 +30,7 @@ Số ca sinh từ bảng chuyển ở `ca-theo-so-do.md` (26 §3.2); D4 lấy t�
 | Sơ đồ | Ca đúng | Đã tự động | Ca bị chặn | Đã tự động | Bằng | Còn thiếu |
 |---|---|---|---|---|---|---|
 | A1 Đề nghị nhập | 18 | 13 | 44 | 29 | Hộp đen `a1-de-nghi-nhap.test.ts`; integration `a1-ca-so-do.test.ts` (#122) | A1-08..A1-11, A1-13 cần phiếu nhận (#109); ca chặn `g` theo dòng |
-| D4.1 Sổ tiền | 4 bất biến (26 §3.3) | 4 | — | 2 | Integration `ledger.test.ts` (#116), `settlement-runs.test.ts` (#117: dòng thực tế thay dòng ước tính, chạy lại không ghi trùng); hộp đen D41 | Xuất kiểu MISA chưa làm |
+| D4.1 Sổ thu chi | 4 bất biến (26 §3.3) | 4 | — | 2 | Integration `ledger.test.ts` (#116), `settlement-runs.test.ts` (#117: dòng thực tế thay dòng ước tính, chạy lại không ghi trùng); hộp đen D41 | Xuất kiểu MISA chưa làm |
 | D4.2 Trạng thái tiền | 8 | 8 | — | 6 | Integration `settlement-runs.test.ts`, unit `settlement.test.ts` (`late_adjust`); hộp đen D42 | Cờ `payment_mismatch` trên đơn (D42-03) chưa làm; lệch tiền thật trên staging cần sàn giả lập #115 |
 | D4.3 Đối soát | 2 | 2 | — | 4 | Như trên; hộp đen D43 | Chưa có ca `not_bank_matchable`; nhập từ tệp chưa làm |
 | D4.4 Cấu hình tiền | 8 | 8 | — | 6 | Integration `config-versions.test.ts` (#118); hộp đen D44 | D44-06, D44-07 (việc nền) chỉ có ở integration, hộp đen không gọi được |
@@ -40,7 +40,7 @@ Ngoài sơ đồ:
 - **Luật chung** (`chung.test.ts`): 401 không token, token rác; 403 `company_not_selected`; 404 kèm `instance`; 400 `malformed_json`; 422 `validation_failed` kèm `errors` theo ô; `Page<T>` (R6).
 - **Ma trận quyền** (`phan-quyen.test.ts`): 5 vai trò có sẵn × 10 route đọc = 50 ca, đáp án sinh từ `BUILTIN_ROLES` (cùng nguồn với `ma-tran-quyen.md`).
 - **Cô lập công ty** (`co-lap-cong-ty.test.ts`): 5 ca; dùng id của công ty A từ công ty B thì 404 `not_found`, danh sách của B không lộ bản ghi của A (đề nghị nhập, NCC, sản phẩm, tồn, nhân viên).
-- **Người thứ hai**: ca `p` dùng tài khoản có vai trò tuỳ biến vừa lập vừa duyệt (không phải CEO): A1-04p, A1-05p, A1-06p, D44-03p. Ca CEO tự duyệt: A1-04s, D44-03s.
+- **Người duyệt khác**: ca `p` dùng tài khoản có vai trò tuỳ biến vừa lập vừa duyệt (không phải CEO): A1-04p, A1-05p, A1-06p, D44-03p. Ca CEO tự duyệt: A1-04s, D44-03s.
 
 ## 4. Lỗi và lệch
 

@@ -189,7 +189,7 @@
       "type": "backend",
       "icon": "active",
       "label": "available",
-      "sublabel": "Khả dụng, tồn tăng",
+      "sublabel": "Có thể bán, tồn tăng",
       "tag": "Tồn"
     },
     {
@@ -241,7 +241,7 @@
       "type": "backend",
       "icon": "active",
       "label": "reserved",
-      "sublabel": "Đã giữ hàng, khả dụng giảm",
+      "sublabel": "Đã giữ hàng, số có thể bán giảm",
       "tag": "Kiện"
     },
     {
@@ -430,7 +430,7 @@
       "type": "backend",
       "icon": "active",
       "label": "inspecting",
-      "sublabel": "Kiểm hàng về",
+      "sublabel": "Kiểm hàng hoàn",
       "tag": "Phiếu kho"
     }
   ],
@@ -619,7 +619,7 @@
     {
       "from": "ls_dang_hien_thi",
       "to": "don_cho_tt",
-      "label": "kéo đơn",
+      "label": "lấy đơn",
       "role": "main",
       "variant": "emphasis"
     },
@@ -656,7 +656,7 @@
     {
       "from": "kien_cho_lay",
       "to": "kien_da_giu",
-      "label": "mở kiện",
+      "label": "dỡ kiện về kệ",
       "role": "return"
     },
     {
@@ -743,7 +743,7 @@
     {
       "from": "tt_lech",
       "to": "tt_da_xu_ly",
-      "label": "chốt lệch",
+      "label": "chấp nhận khoản lệch",
       "role": "branch"
     },
     {
@@ -760,7 +760,7 @@
       "items": [
         "Tên ô là mã status (tiếng Anh); dòng dưới là nghĩa, nhãn nhỏ là đối tượng giữ status",
         "Đường chính: đề nghị nhập, tồn, sàn, đơn, kiện, tới tiền về",
-        "Khả dụng ≤ ngưỡng thì gợi ý đề nghị mới: khép vòng"
+        "Có thể bán ≤ ngưỡng thì gợi ý đề nghị mới: khép vòng"
       ]
     },
     {
@@ -768,13 +768,13 @@
       "title": "Chạy song song",
       "items": [
         "Sản phẩm tạo khi đề nghị được duyệt, điền lúc chờ hàng về",
-        "Gian hàng phải Hoạt động mới đẩy listing, kéo đơn được",
+        "Gian hàng phải Hoạt động mới đẩy listing, lấy đơn được",
         "Một đơn nhiều kiện; đơn Giao đủ khi mọi kiện dừng"
       ]
     },
     {
       "dot": "rose",
-      "title": "Hàng quay về",
+      "title": "Hàng hoàn",
       "items": [
         "Hàng lỗi khi nhận, kiện hoàn, khách trả đều về quarantined",
         "Từ quarantined: bán lại, trả NCC hoặc xuất huỷ",

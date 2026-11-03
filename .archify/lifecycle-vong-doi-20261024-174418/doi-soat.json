@@ -25,7 +25,7 @@
     {
       "id": "so",
       "type": "database",
-      "label": "Sổ tiền",
+      "label": "Sổ thu chi",
       "sublabel": "dòng không sửa"
     },
     {
@@ -131,7 +131,7 @@
       "from": "admin",
       "to": "don",
       "y": 403,
-      "label": "chốt lệch kèm lý do"
+      "label": "chấp nhận khoản lệch kèm lý do"
     },
     {
       "id": "m-duyet",
@@ -221,7 +221,7 @@
       "dot": "rose",
       "title": "Phân quyền",
       "items": [
-        "Admin chốt lệch; vượt ngưỡng chốt cần CEO duyệt",
+        "Admin chấp nhận khoản lệch; vượt ngưỡng chốt cần CEO duyệt",
         "Người chốt khác người soạn cấu hình phí của gian hàng",
         "Không sửa dòng đã ghi, chỉ thêm dòng điều chỉnh"
       ]

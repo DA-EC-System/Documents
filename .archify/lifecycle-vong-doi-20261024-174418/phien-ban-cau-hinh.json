@@ -3,7 +3,7 @@
   "diagram_type": "lifecycle",
   "meta": {
     "title": "Vòng đời phiên bản cấu hình tiền",
-    "subtitle": "Chung cho cấu hình phí gian hàng, loại hình thuế, quy tắc thuế và ngưỡng lệch. Mục 6.2, 10.4 file 25",
+    "subtitle": "Chung cho cấu hình phí gian hàng, loại hình thuế, quy tắc thuế và mức lệch cho phép. Mục 6.2, 10.4 file 25",
     "locale": "vi",
     "output": "Documents/.archify/lifecycle-vong-doi-20261024-174418/phien-ban-cau-hinh.html",
     "quality_profile": "showcase",
@@ -154,7 +154,7 @@
       "items": [
         "Không ghi gì vào dữ liệu thật",
         "Tổng phí % mới của từng gian hàng",
-        "Listing có giá đề xuất đổi hoặc rơi dưới đáy",
+        "Listing có giá đề xuất đổi hoặc rơi dưới giá thấp nhất",
         "Lãi gộp ước tính 30 ngày gần nhất nếu áp phiên bản mới"
       ]
     },
@@ -163,7 +163,7 @@
       "title": "Chọn phiên bản",
       "items": [
         "Theo ngày phát sinh: ngày kiện delivered, không theo ngày tính",
-        "Mỗi dòng sổ tiền và giá niêm yết lưu mã phiên bản đã dùng",
+        "Mỗi dòng sổ thu chi và giá niêm yết lưu mã phiên bản đã dùng",
         "Quy tắc thuế: chọn bậc theo doanh thu luỹ kế năm"
       ]
     },
@@ -172,7 +172,7 @@
       "title": "Kiểm soát",
       "items": [
         "Phiên bản đã duyệt không sửa; đổi thì tạo phiên bản mới",
-        "Người duyệt khác người soạn; CEO tự soạn cần người thứ hai xác nhận",
+        "Người duyệt khác người soạn; CEO tự soạn cần người duyệt khác xác nhận",
         "Không hai bản cùng ngày hiệu lực, trừ bản sửa lỗi ghi rõ thay bản nào",
         "Kiểu tính thuế chưa có (ví dụ luỹ tiến) phải sửa code, không cấu hình được"
       ]
@@ -184,7 +184,7 @@
         "Nhập sai số ở bản active: bản sửa lỗi cùng ngày hiệu lực; bản cũ sang superseded, ghi dòng điều chỉnh (E148)",
         "Duyệt khi đã qua ngày hiệu lực: pending sang active, điều chỉnh từ ngày hiệu lực (E150)",
         "Luật đổi tiếp khi đang scheduled: huỷ, soạn bản mới (E151)",
-        "Chạy thử thấy listing dưới đáy: vẫn duyệt được; listing vào giá chờ xác nhận kèm cờ (E153)"
+        "Chạy thử thấy listing dưới giá thấp nhất: vẫn duyệt được; listing vào giá chờ xác nhận kèm cờ (E153)"
       ]
     }
   ]

@@ -97,7 +97,7 @@
     {
       "id": "platform_hold",
       "type": "failure",
-      "label": "Sàn khoá",
+      "label": "Sàn tạm ẩn",
       "sublabel": "vi phạm, kèm lý do",
       "tag": "platform_hold"
     },
@@ -184,14 +184,14 @@
       "id": "t-live-hold",
       "from": "live",
       "to": "platform_hold",
-      "label": "sàn khoá",
+      "label": "sàn tạm ẩn",
       "variant": "security"
     },
     {
       "id": "t-hidden-hold",
       "from": "hidden",
       "to": "platform_hold",
-      "label": "sàn khoá",
+      "label": "sàn tạm ẩn",
       "variant": "security"
     },
     {
@@ -242,7 +242,7 @@
       "title": "Đồng bộ là trường riêng",
       "items": [
         "Tồn và giá mỗi thứ có Đã đồng bộ / Chờ / Lỗi, không đổi trạng thái listing",
-        "Đẩy tồn cho mọi listing đã có trên sàn: chờ duyệt, live, ẩn, sàn khoá"
+        "Cập nhật tồn lên sàn cho mọi listing đã có trên sàn: chờ duyệt, live, ẩn, sàn tạm ẩn"
       ]
     },
     {
@@ -261,7 +261,7 @@
         "Listing cùng cha trên một gian hàng chung một mã sản phẩm sàn; đẩy chung một việc nền",
         "Sàn duyệt, từ chối, khoá theo cả sản phẩm: áp cho mọi listing cùng mã",
         "Sửa trường chung của cha: mọi listing live của cha sang chờ duyệt nếu sàn đòi",
-        "Sàn không ẩn riêng phân loại: đẩy tồn 0, vẫn ghi Đã ẩn; gỡ phân loại cuối thì gỡ cả sản phẩm"
+        "Sàn không ẩn riêng phân loại: cập nhật tồn lên sàn 0, vẫn ghi Đã ẩn; gỡ phân loại cuối thì gỡ cả sản phẩm"
       ]
     },
     {
@@ -270,7 +270,7 @@
       "items": [
         "Tổng phí % gồm phí sàn và thuế theo loại hình: hộ KD +1,5%, doanh nghiệp + v / (1 + v)",
         "Phiên bản phí, thuế mới có hiệu lực: chạy lại bộ lọc, giá mới chờ xác nhận",
-        "Giá mới dưới đáy: vẫn vào danh sách chờ xác nhận, kèm cờ Dưới đáy (E153)",
+        "Giá mới dưới giá thấp nhất: vẫn vào danh sách chờ xác nhận, kèm cờ Dưới giá thấp nhất (E153)",
         "Đơn đã phát sinh giữ phiên bản phí, thuế cũ"
       ]
     }

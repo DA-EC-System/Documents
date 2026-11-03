@@ -45,7 +45,7 @@ Lệch hợp đồng API (response sai hình dạng, sai mã lỗi so với `21`
 |---|---|---|
 | Nền chung, việc nền, sàn Lazada, đơn, kiện, trả hàng, realtime | #101–#107, #133, #134 | `ThanhNguyenNCT` |
 | Nhập hàng, sản phẩm, kho, trả NCC, nhắc việc, nhập SP từ file | #108–#114, #121, #131 | `davidnguyen1802` |
-| Tiền: sổ tiền, trạng thái tiền, đối soát, cấu hình phí thuế | #116–#118 | `binhvu284` |
+| Tiền: sổ thu chi, trạng thái tiền, đối soát, cấu hình phí thuế | #116–#118 | `binhvu284` |
 | Giao diện | FE#70–#81 | `khoaphunsonac` |
 
 ## 3. Kiểm thử theo sơ đồ trạng thái
@@ -60,7 +60,7 @@ Với mỗi sơ đồ:
 | Hậu tố | Ràng buộc | Kết quả đúng |
 |---|---|---|
 | `q` | Vai trò không có quyền của bước | 403 `forbidden` |
-| `p` | Người lập tự làm bước cần người thứ hai | 409 `second_person_required` |
+| `p` | Người lập tự làm bước cần người duyệt khác | 409 `second_person_required` |
 | `r` | Bước cần lý do mà không ghi | 422 `reason_required` |
 | `g` | Vi phạm điều kiện dữ liệu (guard) | 409, mã của guard |
 | `x` | Người dùng gọi bước chỉ hệ thống hoặc sàn được làm | 409 `invalid_transition` |
@@ -80,7 +80,7 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 | A1 | Đề nghị nhập | 12 | 18 | 44 |
 | A2 | Phiếu nhận hàng | 4 | 4 | 14 |
 | B1 | Trạng thái kinh doanh sản phẩm | 6 | 8 | 13 |
-| B3 | Phiếu kho; phiếu kiểm hàng về | 4; 4 | 8 | 23 |
+| B3 | Phiếu kho; phiếu kiểm hàng hoàn | 4; 4 | 8 | 23 |
 | B4 | Phiếu trả NCC | 7 | 8 | 23 |
 | C1 | Gian hàng | 4 | 7 | 11 |
 | C2 | Listing | 11 | 21 | 29 |
@@ -98,9 +98,9 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 - Thao tác làm vỡ bất biến bị từ chối trong cùng giao dịch. Chỉ hai ngoại lệ được ghi: bàn giao bắt buộc theo sàn, và phiếu kiểm kê CEO đã duyệt. SKU đang vỡ mang cờ "Tồn âm"; thao tác cải thiện (nhập, kiểm kê tăng, hàng hoàn) vẫn được làm.
 - Mỗi lần tồn đổi có đúng một dòng thẻ kho gắn chứng từ nguồn. Bàn giao kiện trừ tồn thực đúng một lần, kể cả khi sàn gửi trùng sự kiện.
 - Giá vốn bình quân: phiếu nhận tính lại theo giá dòng; kiểm kê không đổi giá vốn; tồn trước khi tăng ≤ 0 thì giá vốn mới bằng giá lần tăng đó.
-- Chỉ số khả dụng được đẩy lên sàn.
+- Chỉ số có thể bán được đẩy lên sàn.
 
-**D4.1 Sổ tiền (`dong-tien.html`).** Kiểm bất biến của `25` §10:
+**D4.1 Sổ thu chi (`dong-tien.html`).** Kiểm bất biến của `25` §10:
 - Dòng chỉ thêm, không sửa, không xoá. Số thực tế về thì dòng ước tính mang `replaced = true`; sai thì có dòng `adjustment`.
 - Ghi gộp: doanh thu theo giá bán, mỗi loại phí một dòng. `cogs` không cộng vào thực nhận.
 - Lãi theo đơn chỉ tính phần đã giao. Thiếu `inventory.cost.view` thì `cogs`, `gross` là `null`.
@@ -197,7 +197,7 @@ Milestone chỉ đóng khi đủ:
 | M1 | 06/11/2026 | #122 luồng 1 nhập hàng | Xong #119; E2E trên mock chạy trong CI FE (FE#69) |
 | M2 | 13/11/2026 | #123 luồng 2 kho | |
 | M3 | 20/11/2026 | #124 luồng 3 lên sàn | Sàn giả lập Lazada (#115) |
-| M4 | 27/11/2026 | #125 bán và giao, #126 hàng quay về | Nhánh giao thất bại, thất lạc, trả hàng trên sàn giả lập |
+| M4 | 27/11/2026 | #125 bán và giao, #126 hàng hoàn | Nhánh giao thất bại, thất lạc, trả hàng trên sàn giả lập |
 | M5 | 04/12/2026 | #127 tiền, #128 nhập SP từ file | Báo cáo kết quả kiểm thử (#120); spec trọn vòng xanh trên staging (FE#69) |
 
 ## 8. Môi trường và dữ liệu
