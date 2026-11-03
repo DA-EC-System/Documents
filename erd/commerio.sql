@@ -1,4 +1,4 @@
--- Commerio: tạo nhanh 81 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0010_snapshot.json bằng report/assets/erd/build_sql.mjs.
+-- Commerio: tạo nhanh 82 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0014_snapshot.json bằng report/assets/erd/build_sql.mjs.
 -- Không có RLS, quyền, seed. Không chạy lên database của backend hay staging.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -74,6 +74,12 @@ CREATE TYPE product.short_resolution AS ENUM ('follow_up', 'close_short', 'suppl
 CREATE TYPE product.supplier_return_source AS ENUM ('receipt_defect', 'quarantine', 'customer_return', 'write_off_rejected', 'manual');
 CREATE TYPE product.supplier_return_status AS ENUM ('draft', 'pending_approval', 'sent', 'refunded', 'replaced', 'returned_to_us', 'cancelled');
 
+CREATE TABLE channel.api_usage (
+  platform "channel"."marketplace",
+  day date,
+  calls integer NOT NULL,
+  PRIMARY KEY (platform, day)
+);
 CREATE TABLE channel.category_maps (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   company_id uuid NOT NULL,
@@ -1288,6 +1294,7 @@ CREATE TABLE product.goods_receipts (
   created_by uuid,
   posted_by uuid,
   posted_at timestamp with time zone,
+  self_approved boolean NOT NULL DEFAULT false,
   created_at timestamp with time zone NOT NULL DEFAULT now(),
   updated_at timestamp with time zone NOT NULL DEFAULT now(),
   version integer NOT NULL DEFAULT 1,
