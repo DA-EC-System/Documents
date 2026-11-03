@@ -2,7 +2,7 @@ Project commerio {
   database_type: 'PostgreSQL'
   Note: '''
   Commerio: mô hình dữ liệu MVP vòng đời hàng hoá, 6 module lớn, mỗi module lớn một schema.
-  Sinh từ drizzle snapshot 0010_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
+  Sinh từ drizzle snapshot 0015_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
   Ref thường là khoá ngoại thật; Ref có chú thích // logic là tham chiếu giữa module con trong cùng module lớn, không đặt khoá ngoại.
   Tham chiếu sang module lớn khác (variant_id, order_id, shop_id, người làm...) không vẽ.
   '''
@@ -472,6 +472,18 @@ enum "product"."supplier_return_status" {
   replaced
   returned_to_us
   cancelled
+}
+
+Table "channel"."api_usage" [headercolor: #2E7D5B] {
+  platform "channel"."marketplace"
+  day date
+  calls integer [not null]
+
+  indexes {
+    (platform, day) [pk]
+  }
+
+  Note: 'Module con: channel'
 }
 
 Table "channel"."category_maps" [headercolor: #2E7D5B] {
@@ -1920,6 +1932,7 @@ Table "product"."goods_receipts" [headercolor: #3A6EA5] {
   created_by uuid
   posted_by uuid
   posted_at timestamptz
+  self_approved boolean [not null, default: `false`]
   created_at timestamptz [not null, default: `now()`]
   updated_at timestamptz [not null, default: `now()`]
   version integer [not null, default: `1`]
@@ -2127,6 +2140,7 @@ TableGroup finance {
 }
 
 TableGroup channel {
+  "channel"."api_usage"
   "channel"."category_maps"
   "channel"."listings"
   "channel"."price_calculations"
