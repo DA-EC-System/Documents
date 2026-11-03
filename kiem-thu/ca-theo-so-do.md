@@ -10,14 +10,14 @@
 | [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
-| [C1](#c1) | Gian hàng | 4 | 5 | 9 | 13 |
+| [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
 | [C2](#c2) | Listing | 8 | 11 | 21 | 29 |
 | [D1](#d1) | Đơn bán | 4 | 6 | 9 | 31 |
 | [D2](#d2) | Kiện hàng | 12 | 18 | 30 | 77 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
-| | **Tổng** | | | **141** | **327** |
+| | **Tổng** | | | **142** | **328** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -286,7 +286,8 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C1-06 | `connecting` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
 | C1-07 | `active` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
 | C1-08 | `needs_reauth` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
-| C1-09 | `disconnected` | Tiếp tục thiết lập (`resume_setup`) | `connecting` | CEO, Admin | quyền `channel.shop.connect` |
+| C1-09 | `needs_reauth` | Tiếp tục thiết lập (`resume_setup`) | `connecting` | CEO, Admin | quyền `channel.shop.connect` |
+| C1-10 | `disconnected` | Tiếp tục thiết lập (`resume_setup`) | `connecting` | CEO, Admin | quyền `channel.shop.connect` |
 
 **Ca bị chặn**
 
@@ -300,10 +301,11 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C1-06q | `connecting` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
 | C1-07q | `active` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
 | C1-08q | `needs_reauth` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
-| C1-09q | `disconnected` | Sale, Kho gọi `resume_setup` | 403 `forbidden` |
+| C1-09q | `needs_reauth` | Sale, Kho gọi `resume_setup` | 403 `forbidden` |
+| C1-10q | `disconnected` | Sale, Kho gọi `resume_setup` | 403 `forbidden` |
 | C1-X01 | `connecting` | Gọi `reconnect`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X02 | `active` | Gọi `finish_setup`, `reconnect`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
-| C1-X03 | `needs_reauth` | Gọi `finish_setup`, `lose_auth`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
+| C1-X03 | `needs_reauth` | Gọi `finish_setup`, `lose_auth` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X04 | `disconnected` | Gọi `finish_setup`, `lose_auth`, `disconnect` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## C2
