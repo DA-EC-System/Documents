@@ -23,7 +23,7 @@ const beModules = resolve(dirname(catalogPath), '../../..');
 const beMachine = (file: string) => import(pathToFileURL(join(beModules, 'finance/finance/domain', file)).href);
 const { settlementMachine } = await beMachine('settlement.ts');
 const { configMachine } = await beMachine('config-version.ts');
-// C1: bảng FE chưa có `resume_setup` của BE (`disconnected` → `connecting`, 25 mục 6.1). Giữ bảng FE để không đổi mã ca
+// C1: bảng FE chưa có `resume_setup` của BE (`needs_reauth`, `disconnected` → `connecting`, 25 mục 6.1). Giữ bảng FE để không đổi mã ca
 // đã dùng ở 27, nối thêm thao tác chỉ BE có vào cuối (nhãn tự đặt vì bảng BE không có nhãn).
 const { shopMachine: beShopMachine } = await import(
   pathToFileURL(join(beModules, 'channel/channel/domain/shop.ts')).href

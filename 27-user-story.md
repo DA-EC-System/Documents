@@ -744,7 +744,7 @@ Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết h
 | 1 | Gian hàng Hoạt động, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
 | 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Lần làm mới token hoặc lần gọi sàn kế tiếp bị từ chối | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
 | 3 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, lấy đơn từ lần lấy đơn thành công cuối; listing đã gỡ lúc ngắt mà sản phẩm trên sàn còn thì tạo listing mới ở Đang hiển thị, liên kết listing cũ | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
-| 4 | Gian hàng Đã ngắt khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | (chưa có ca) |
+| 4 | Gian hàng Đã ngắt hoặc Cần kết nối lại khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | [C1-09](kiem-thu/ca-theo-so-do.md#c1), [C1-10](kiem-thu/ca-theo-so-do.md#c1) |
 | 5 | Đăng nhập Sale hoặc Kho | Kết nối lại | 403 `forbidden` | [C1-04q](kiem-thu/ca-theo-so-do.md#c1), [C1-05q](kiem-thu/ca-theo-so-do.md#c1) |
 | 6 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-03x](kiem-thu/ca-theo-so-do.md#c1) |
 
@@ -2328,7 +2328,7 @@ Ba chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-l
 
 | Story | Theo `25` | Máy hiện tại |
 |---|---|---|
-| US-GH-12 dòng 4 | Gian hàng ngắt khi chưa thiết lập xong: `disconnected` → `connecting` để chạy thiết lập (mục 6.1). Các trường hợp khác về thẳng `active` (dòng 3) | Backend đã có `resume_setup` (`domain/shop.ts`, `reconnectAction` chọn khi chưa có thời điểm bắt đầu lấy đơn); `shopMachine` của FE thiếu mũi tên này |
+| US-GH-12 dòng 4 | Gian hàng ngắt hoặc mất uỷ quyền khi chưa thiết lập xong: `disconnected`, `needs_reauth` → `connecting` để chạy thiết lập (mục 6.1). Các trường hợp khác về thẳng `active` (dòng 3) | Backend đã có `resume_setup` (`domain/shop.ts`, `reconnectAction` chọn khi chưa có thời điểm bắt đầu lấy đơn); `shopMachine` của FE thiếu mũi tên này |
 | US-NH-09 dòng 1, 3 | Kho hoặc CEO chuyển `short` → `resolved`, chọn kết quả kèm ghi chú | `goodsReceiptMachine` của FE chỉ có bước hệ thống `auto_resolve` ([A2-04](kiem-thu/ca-theo-so-do.md#a2)); backend chưa có máy phiếu nhận |
 | US-DH-10 dòng 1, 2 | Sàn báo đã giao, giao thất bại, đang hoàn; kiện nhảy cóc theo sàn (mục 8.3, 8.4) | `packageMachine` chỉ có các mũi tên này cho người bấm với đơn tạo tay |
 

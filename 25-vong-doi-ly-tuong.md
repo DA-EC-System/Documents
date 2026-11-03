@@ -339,7 +339,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 **Định danh:**
 - Mỗi gian hàng xác định bằng cặp (sàn, mã shop của sàn).
-- Kết nối lại cùng một shop thì dùng lại bản ghi cũ và về thẳng `active` (xem Kết nối lại). Riêng gian hàng ngắt khi chưa thiết lập xong thì `disconnected` → `connecting` để chạy thiết lập.
+- Kết nối lại cùng một shop thì dùng lại bản ghi cũ và về thẳng `active` (xem Kết nối lại). Riêng gian hàng chưa thiết lập xong (chưa có thời điểm bắt đầu lấy đơn) mà bị ngắt hoặc mất uỷ quyền thì `disconnected` hoặc `needs_reauth` → `connecting` để chạy thiết lập.
 
 **Kết nối lần đầu:**
 1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4).
@@ -359,7 +359,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 - Listing trong app chuyển `delisted`.
 - App hỏi người dùng có muốn đặt tồn trên sàn về 0 trước khi ngắt không.
 - Còn đơn chưa `completed` hoặc `cancelled` thì **không cho ngắt** (409 `shop_has_open_orders`, commerio-backend#178; chốt 30/10/2026). Ngắt xong app không còn nhận cập nhật từ sàn, nên phải đợi đơn xong rồi mới ngắt.
-- Mất uỷ quyền (token hết hạn, seller gỡ app) không phải ngắt: gian hàng sang `needs_reauth`, đơn vẫn chờ, kết nối lại thì lấy lại đơn bị sót.
+- Mất uỷ quyền (token hết hạn, seller gỡ app, kể cả khi đang thiết lập) không phải ngắt: gian hàng `connecting` hoặc `active` sang `needs_reauth`, đơn vẫn chờ, kết nối lại thì lấy lại đơn bị sót.
 
 ### 6.2 Bộ lọc giá theo sàn
 
