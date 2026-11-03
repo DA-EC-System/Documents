@@ -102,7 +102,7 @@
       "id": "t-recv-closed",
       "from": "received",
       "to": "closed",
-      "label": "kiểm hàng về đã ghi sổ",
+      "label": "kiểm hàng hoàn đã ghi sổ",
       "variant": "emphasis"
     },
     {

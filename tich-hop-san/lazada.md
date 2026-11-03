@@ -130,7 +130,7 @@ Theo [tài liệu đơn thử](https://open.lazada.com/apps/doc/doc?nodeId=10533
 | Một đơn nhiều kiện | Mỗi món mang `package_id` riêng | MVP nhận cách chia của sàn: khớp |
 | Vận chuyển | Sàn chỉ định (`shipping_allocate_type: TFS`), gán LEX VN hoặc J&T VN | N6, sàn là nguồn sự thật cho giao vận: khớp |
 | Trạng thái đơn | Mảng `statuses` gom trạng thái của các món | Đơn 4 trạng thái kèm cờ, trạng thái hiển thị suy từ kiện: adapter phải ánh xạ |
-| Tiền | Có giao dịch phí theo đơn và payout theo kỳ (mục 7.6) | Sổ tiền ước tính, thay bằng số quyết toán (10.1, 10.3): có nguồn dữ liệu |
+| Tiền | Có giao dịch phí theo đơn và payout theo kỳ (mục 7.6) | Sổ thu chi ước tính, thay bằng số quyết toán (10.1, 10.3): có nguồn dữ liệu |
 
 ## 6. Lỗi hay gặp
 
@@ -236,7 +236,7 @@ Shop thử có 1.031 yêu cầu trả. Chưa thử API xử lý yêu cầu (`/or
 | `/finance/transaction/details/get` | GET | `start_time`, `end_time` (dạng `2026-10-01`), `limit` | Từng khoản phí, thu: `transaction_date`, `amount`, `fee_name`, `fee_type`, `transaction_type`, `paid_status`, `WHT_amount` (thuế khấu trừ), `transaction_number` |
 | `/finance/payout/status/get` | GET | `created_after` (dạng `2026-09-01`) | Kỳ quyết toán: `item_revenue`, `fees_total`, `refunds`, `subtotal1`, `subtotal2`, `payout`, `created_at` |
 
-Hai API này là nguồn số thực cho sổ tiền và đối soát (`25` §10.1, §10.3).
+Hai API này là nguồn số thực cho sổ thu chi và đối soát (`25` §10.1, §10.3).
 
 ```powershell
 npm run smoke:lazada -- call GET /finance/transaction/details/get start_time=2026-10-01 end_time=2026-10-27 limit=20
@@ -246,7 +246,7 @@ npm run smoke:lazada -- call GET /finance/transaction/details/get start_time=202
 
 Chốt 31/10/2026: app **không nhận push** của Lazada. Lazada chỉ đẩy tới HTTPS dùng chứng chỉ OV hoặc EV; chứng chỉ này cấp cho tổ chức có đăng ký kinh doanh, nhóm không xin được (mục 10). commerio-backend#133 (push) và #135 (chứng chỉ) đã đóng.
 
-Đơn và trạng thái về bằng **kéo định kỳ** (commerio-backend#105): mỗi 5 phút cho mọi gian hàng `active`, kéo đơn cập nhật sau mốc lần trước lùi 2 phút, cũ trước, trang 100; đơn không mới hơn bản đã lưu thì bỏ qua; sàn lỗi giữa chừng thì mốc dừng ở đơn cuối đã xong. Mất uỷ quyền phát hiện khi làm mới token hoặc gọi API bị từ chối, không chờ tin push.
+Đơn và trạng thái về bằng **kéo định kỳ** (commerio-backend#105): mỗi 5 phút cho mọi gian hàng `active`, lấy đơn cập nhật sau mốc lần trước lùi 2 phút, cũ trước, trang 100; đơn không mới hơn bản đã lưu thì bỏ qua; sàn lỗi giữa chừng thì mốc dừng ở đơn cuối đã xong. Mất uỷ quyền phát hiện khi làm mới token hoặc gọi API bị từ chối, không chờ tin push.
 
 Để tham khảo nếu sau này có chứng chỉ, tài liệu "Lazada Push Mechanism" (truy cập 30/10/2026) ghi:
 - Header `Authorization` = `hex( HMAC_SHA256( app_secret, app_key + rawBody ) )`.

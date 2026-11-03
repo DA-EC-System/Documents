@@ -14,7 +14,7 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
    - `capabilities`: sàn có duyệt listing trước khi bán không, ẩn listing bằng tắt hay bằng tồn 0 (`21` §18.4). FE chỉ đọc trường này.
    - Uỷ quyền: `authorizeUrl`, `exchangeCode(params)` đọc đủ tham số sàn trả trên URL callback, trả **danh sách** gian hàng (một lần uỷ quyền có thể gắn nhiều shop). `TokenSet` điền `authExpiresAt` nếu sàn có hạn uỷ quyền.
    - Ngưỡng làm mới token và refresh token có dùng lại được không (`21` §18.4).
-   - Kéo đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm kéo đơn còn mở cho thiết lập lần đầu (`21` §18.2).
+   - Lấy đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm lấy đơn còn mở cho thiết lập lần đầu (`21` §18.2).
    - Chuẩn hoá trạng thái đơn, kiện, listing về mã chung (`25` §4, §8).
    - Quyết toán: mỗi khoản điền `kind` (loại sổ) từ tên phí của sàn; khoản không nhận ra để null, finance ghi `adjustment` (`25` §10.3).
    - Push (`PushCapable`), chỉ khi app nhận được push của sàn đó (Lazada thì không, `lazada.md` mục 8): xác minh chữ ký, chuẩn hoá tin, khoá chống trùng; tin huỷ uỷ quyền và sắp hết uỷ quyền đổi về loại tin chung.

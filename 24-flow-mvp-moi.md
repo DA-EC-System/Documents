@@ -13,7 +13,7 @@ Bản ý tưởng làm lại từ đầu, không dựa trên thiết kế cũ. R
 | 2 | Bộ phận kiểm hàng | Hàng tới công ty, kiểm, xác nhận nhận đủ | **Ready**: đã có sẵn thông tin từ yêu cầu |
 | 3 | Nhân viên | Điền phần còn thiếu: giá muốn bán, ngưỡng tồn,… Hệ thống gợi ý khi có nhiều sản phẩm | Đủ thông tin |
 | 4 | Nhân viên | Bấm **Push**. Danh sách đi qua bộ lọc giá theo từng sàn (TikTok Shop, Shopee,…) rồi lên sàn | Đang bán trên sàn |
-| 5 | Hệ thống | Khách đặt trên sàn, sàn xác nhận, hệ thống kéo đơn về: trừ tồn, đơn ở trạng thái Chờ xác nhận | Đơn: Chờ xác nhận |
+| 5 | Hệ thống | Khách đặt trên sàn, sàn xác nhận, hệ thống lấy đơn về: trừ tồn, đơn ở trạng thái Chờ xác nhận | Đơn: Chờ xác nhận |
 | 6 | Kho | Đóng gói xong, rẽ hai nhánh: (a) có hợp tác ĐVVC thì chờ ĐVVC tới lấy, đưa về kho tập trung của họ; (b) tự đi giao | (a) Chờ ĐVVC lấy hàng; (b) Tự giao |
 | 7 | Hệ thống | Gọi API sàn, cập nhật trạng thái tới khi khách nhận hàng | Theo trạng thái sàn |
 
@@ -27,7 +27,7 @@ Từ bước 5 trở đi, mô tả đang chuyển *sản phẩm* sang "chờ xá
 |---|---|---|
 | Trạng thái **lô nhập / yêu cầu nhập** | Chờ duyệt, Đang chờ vận chuyển, Đã nhận | Yêu cầu nhập (bước 1–2) |
 | Trạng thái **sản phẩm** | Chờ hoàn thiện, Đang bán, Tạm ngừng | Sản phẩm/SKU (bước 3–4) |
-| **Số tồn** | Tồn thực, đang giữ, khả dụng | Sản phẩm, theo kho |
+| **Số tồn** | Tồn thực, đang giữ, có thể bán | Sản phẩm, theo kho |
 | Trạng thái **đơn hàng** | Chờ xác nhận, Đang đóng gói, Đang giao | Đơn (bước 5–7) |
 
 Một sản phẩm có 50 cái thì cùng lúc có thể có 3 đơn đang giao, 2 đơn chờ đóng gói. Vì vậy "chờ xác nhận" phải là trạng thái của **đơn**; sản phẩm vẫn "Đang bán", chỉ số tồn thay đổi.
@@ -42,7 +42,7 @@ Một sản phẩm có 50 cái thì cùng lúc có thể có 3 đơn đang giao,
 | 2 | "Ready" nhưng còn thiếu giá bán: tên dễ hiểu nhầm là đã bán được. Đề xuất đổi thành **Đã nhận, chờ hoàn thiện** |
 | 3 | Thông tin sàn bắt buộc mà chưa nói tới: ảnh, mô tả, danh mục sàn, thuộc tính bắt buộc theo danh mục, **biến thể** (màu, size), SKU, **cân nặng và kích thước** (sàn dùng để tính phí ship) |
 | 4 | Phải **kết nối gian hàng** (OAuth) trước khi push. Sàn **duyệt listing** (chờ duyệt, bị từ chối). Push lỗi một phần (sàn A được, sàn B lỗi). Đồng bộ tồn sau đó: bán ở sàn A thì sàn B phải giảm theo |
-| 5 | Kéo đơn bằng webhook hay định kỳ, hay cả hai. Trừ tồn ở thời điểm nào (xem 2.3). Đơn bị khách huỷ trên sàn sau khi đã kéo về. Thanh toán: COD hay đã trả qua sàn |
+| 5 | Lấy đơn bằng webhook hay định kỳ, hay cả hai. Trừ tồn ở thời điểm nào (xem 2.3). Đơn bị khách huỷ trên sàn sau khi đã kéo về. Thanh toán: COD hay đã trả qua sàn |
 | 6a | Trên TikTok Shop, Shopee, ĐVVC phần lớn do **sàn chỉ định**: shop chỉ cần "chuẩn bị hàng", in vận đơn, ĐVVC tới lấy. "Chờ nhập kho" nên gọi là **Chờ ĐVVC lấy hàng** để khỏi nhầm với nhập kho của mình |
 | 6b | Tự giao thì sàn không có trạng thái để kéo về: người giao phải tự cập nhật (đã giao, giao thất bại). Không phải shop nào cũng được sàn cho tự giao |
 | 7 | Sau "đã giao" còn: **trả hàng, hoàn tiền** từ sàn; **đối soát tiền** sàn chuyển về (đã trừ phí); thời hạn khiếu nại; khi nào đơn coi là xong hẳn |
@@ -51,9 +51,9 @@ Một sản phẩm có 50 cái thì cùng lúc có thể có 3 đơn đang giao,
 
 ### 2.3 Trừ tồn: đề xuất tách giữ chỗ và trừ thật
 
-| Thời điểm | Tồn thực | Đang giữ | Khả dụng (đẩy lên sàn) |
+| Thời điểm | Tồn thực | Đang giữ | Có thể bán (đẩy lên sàn) |
 |---|---|---|---|
-| Kéo đơn về | giữ nguyên | +1 | −1 |
+| Lấy đơn về | giữ nguyên | +1 | −1 |
 | Bàn giao ĐVVC hoặc xuất đi giao | −1 | −1 | giữ nguyên |
 | Huỷ trước khi bàn giao | giữ nguyên | −1 | +1 |
 | Hàng hoàn về, còn bán được | +1 | | +1 |
@@ -84,7 +84,7 @@ Chưa đăng → Đang đẩy → Chờ sàn duyệt → Đang hiển thị
                      ↘ Lỗi đẩy         ↘ Sàn từ chối, Bị sàn ẩn
 ```
 
-Hết hàng không phải trạng thái: tính ra từ số khả dụng.
+Hết hàng không phải trạng thái: tính ra từ số có thể bán.
 
 **Đơn hàng**
 
@@ -102,11 +102,11 @@ Nhánh: Huỷ (trước khi bàn giao) · Giao thất bại → Đang hoàn → 
 | E2 | Hàng về thiếu hoặc thừa so với yêu cầu | Nhận theo số thực, ghi chênh lệch; còn thiếu thì để Đã nhận một phần, chờ đợt sau hoặc chốt đóng |
 | E3 | Hàng hỏng hoặc sai mẫu khi kiểm | Tách ra, không cộng tồn, lập phiếu trả NCC |
 | E4 | Hàng về mà không có yêu cầu nào khớp | Không nhận hoặc tạo yêu cầu bổ sung cần CEO duyệt; không cho nhập "chui" |
-| E5 | Sản phẩm đã có, nhập thêm | Khớp theo SKU, chỉ cộng tồn, tính lại giá vốn bình quân, đẩy số khả dụng mới lên sàn; không bắt điền lại |
+| E5 | Sản phẩm đã có, nhập thêm | Khớp theo SKU, chỉ cộng tồn, tính lại giá vốn bình quân, đẩy số có thể bán mới lên sàn; không bắt điền lại |
 | E6 | Push: sàn A thành công, sàn B lỗi | Trạng thái riêng từng sàn; thử lại riêng sàn lỗi, không push lại sàn đã lên |
 | E7 | Sàn từ chối listing (thiếu thuộc tính, ảnh vi phạm) | Lưu lý do sàn trả về, cho sửa rồi đẩy lại |
-| E8 | Giá sau bộ lọc thấp hơn giá vốn hoặc biên tối thiểu | Chặn push dòng đó, báo người dùng (xem 5.3) |
-| E9 | **Bán vượt tồn**: hai sàn cùng bán món cuối cùng trước khi kịp đồng bộ | Đẩy tồn ngay khi khả dụng đổi; giữ lại một ít tồn đệm không đẩy lên sàn; đơn tới mà hết hàng thì báo người dùng xử lý (huỷ hoặc chờ hàng) |
+| E8 | Giá sau bộ lọc thấp hơn giá vốn hoặc lãi tối thiểu | Chặn push dòng đó, báo người dùng (xem 5.3) |
+| E9 | **Bán vượt tồn**: hai sàn cùng bán món cuối cùng trước khi kịp đồng bộ | Cập nhật tồn lên sàn ngay khi số có thể bán đổi; giữ lại một ít tồn đệm không đẩy lên sàn; đơn tới mà hết hàng thì báo người dùng xử lý (huỷ hoặc chờ hàng) |
 | E10 | Kéo trùng một đơn (webhook và kéo định kỳ cùng về) | Khoá duy nhất theo (sàn, mã đơn sàn); kéo lại chỉ cập nhật trạng thái |
 | E11 | Đơn có SKU chưa ghép với sản phẩm trong hệ thống | Đơn vào hàng chờ "chưa ghép", không trừ tồn tới khi ghép |
 | E12 | Khách huỷ trên sàn sau khi đã kéo về | Kéo trạng thái huỷ về, trả giữ chỗ; nếu đã đóng gói thì báo kho dừng |
@@ -118,7 +118,7 @@ Nhánh: Huỷ (trước khi bàn giao) · Giao thất bại → Đang hoàn → 
 | E18 | API sàn lỗi hoặc giới hạn tần suất | Hàng đợi, thử lại có giãn cách; trạng thái trong app ghi rõ "chưa đồng bộ" |
 | E19 | Đổi giá bán sau khi đã lên sàn | Chạy lại bộ lọc giá cho sản phẩm đó, đẩy giá mới; không đụng giá của đơn đã đặt |
 | E20 | Sàn đang chạy khuyến mãi của sàn, khoá giá | Đẩy giá bị sàn từ chối: giữ giá cũ, báo người dùng |
-| E21 | Kiểm kê thấy lệch tồn | Phiếu điều chỉnh có duyệt, đẩy số khả dụng mới lên sàn |
+| E21 | Kiểm kê thấy lệch tồn | Phiếu điều chỉnh có duyệt, đẩy số có thể bán mới lên sàn |
 
 ## 5. Bộ lọc giá theo sàn (bước 4)
 
@@ -142,7 +142,7 @@ Bộ lọc là một chuỗi bước (pipeline). Mỗi sàn có cấu hình riê
 
 ### 5.2 Ví dụ (số minh hoạ, không phải phí thật)
 
-Giá muốn bán 200.000 ₫, giá vốn 150.000 ₫, biên tối thiểu 10%.
+Giá muốn bán 200.000 ₫, giá vốn 150.000 ₫, lãi tối thiểu 10%.
 
 | Sàn | Tổng phí % | Phí cố định | Bù phí | Làm tròn | Thực nhận | Lãi so với giá vốn |
 |---|---|---|---|---|---|---|
@@ -155,7 +155,7 @@ Thực nhận = `giá × (1 − tổng phí %) − phí cố định`.
 
 ### 5.3 Quy tắc phụ
 
-- **Chặn đáy**: thực nhận < giá vốn × (1 + biên tối thiểu) thì đánh dấu dòng đó, không push.
+- **Chặn giá thấp nhất**: thực nhận < giá vốn × (1 + lãi tối thiểu) thì đánh dấu dòng đó, không push.
 - **Xem trước** trước khi push: bảng sản phẩm × sàn, có giá niêm yết, thực nhận, biên lãi; dòng vi phạm tô đỏ.
 - Cấu hình phí và lần chạy bộ lọc đều có phiên bản, để biết giá trên sàn ra từ cấu hình nào.
 - Đổi phí sàn thì tính lại hàng loạt, nhưng chỉ đẩy giá sau khi người dùng xác nhận.
@@ -213,7 +213,7 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 | 2 Kiểm, nhận hàng | Nhân viên kho | |
 | 3 Hoàn thiện thông tin | Admin, hoặc Sale nếu cho phép | |
 | 4 Push lên sàn | Admin | Quyền `channel.listing.manage` |
-| 5 Kéo đơn | Hệ thống | |
+| 5 Lấy đơn | Hệ thống | |
 | 6 Đóng gói, giao | Nhân viên kho; Sale nếu tự giao | |
 | 7 Theo dõi | Hệ thống; Sale xử lý ngoại lệ | |
 
@@ -225,10 +225,10 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 | 2 | Yêu cầu nhập | 1 | Lập yêu cầu nhiều dòng, nhà cung cấp, CEO duyệt hoặc trả về | Có |
 | 3 | Nhận hàng | 2 | Kiểm theo yêu cầu, ghi số thực, chênh lệch, hàng hỏng, nhận nhiều đợt | Có |
 | 4 | Sản phẩm | 3 | Hoàn thiện thông tin, biến thể, SKU, sửa hàng loạt dạng bảng, gợi ý điền | Có |
-| 5 | Tồn kho | Xuyên suốt | Tồn thực, đang giữ, khả dụng, ngưỡng, cảnh báo dưới ngưỡng, giá vốn | Có |
-| 6 | Định giá theo sàn | 4 | Cấu hình phí từng sàn, chạy bộ lọc giá, xem trước, chặn đáy | Có |
+| 5 | Tồn kho | Xuyên suốt | Tồn thực, đang giữ, số có thể bán, ngưỡng, cảnh báo dưới ngưỡng, giá vốn | Có |
+| 6 | Định giá theo sàn | 4 | Cấu hình phí từng sàn, chạy bộ lọc giá, xem trước, chặn giá thấp nhất | Có |
 | 7 | Kết nối sàn và đăng bán | 4, 7 | OAuth gian hàng, push listing, trạng thái từng sàn, đồng bộ tồn và giá, ghép SKU | Có |
-| 8 | Đơn hàng | 5, 7 | Kéo đơn (webhook và định kỳ), chống trùng, trạng thái theo sàn, huỷ | Có |
+| 8 | Đơn hàng | 5, 7 | Lấy đơn (webhook và định kỳ), chống trùng, trạng thái theo sàn, huỷ | Có |
 | 9 | Giao hàng | 6 | Đóng gói, in vận đơn, nhánh ĐVVC hoặc tự giao, nhập hoàn | Có |
 | 10 | Nhật ký và thông báo | Chung | Ai làm gì; báo CEO có phiếu chờ duyệt, báo kho có đơn mới | Có |
 | 11 | Báo cáo | Sau | Doanh thu theo sàn, tồn, hàng bán chạy | Bản đơn giản |

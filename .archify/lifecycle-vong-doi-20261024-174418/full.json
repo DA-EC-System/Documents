@@ -121,7 +121,7 @@
       "id": "returned",
       "type": "neutral",
       "label": "Đã hoàn về kho",
-      "sublabel": "sinh phiếu kiểm hàng về",
+      "sublabel": "sinh phiếu kiểm hàng hoàn",
       "tag": "returned"
     },
     {
@@ -175,19 +175,19 @@
       "id": "t7",
       "from": "packed",
       "to": "reserved",
-      "label": "mở kiện"
+      "label": "dỡ kiện về kệ"
     },
     {
       "id": "t8",
       "from": "awaiting_pickup",
       "to": "reserved",
-      "label": "mở kiện"
+      "label": "dỡ kiện về kệ"
     },
     {
       "id": "t9",
       "from": "in_transit",
       "to": "awaiting_pickup",
-      "label": "đảo bàn giao",
+      "label": "huỷ bàn giao nhầm",
       "variant": "security"
     },
     {
@@ -206,13 +206,13 @@
       "id": "t12",
       "from": "packed",
       "to": "cancelled",
-      "label": "mở kiện, huỷ"
+      "label": "dỡ kiện về kệ, huỷ"
     },
     {
       "id": "t13",
       "from": "awaiting_pickup",
       "to": "cancelled",
-      "label": "mở kiện, huỷ"
+      "label": "dỡ kiện về kệ, huỷ"
     },
     {
       "id": "t14",
@@ -334,7 +334,7 @@
       "items": [
         "Đơn giữ phần của khách; giữ hàng, đóng gói, giao, hoàn tính theo kiện",
         "Chỉ đóng gói khi đơn Đang xử lý; kiện vẫn giữ hàng khi đơn chưa thanh toán",
-        "Huỷ khi chưa kiện nào bàn giao; còn kiện đã đóng thì cờ Đang huỷ tới khi mở kiện xong",
+        "Huỷ khi chưa kiện nào bàn giao; còn kiện đã đóng thì cờ Đang huỷ tới khi dỡ kiện về kệ xong",
         "Hoàn tất khi mọi kiện dừng, hết hạn trả, COD tự giao đã xác nhận; kết quả Giao đủ / một phần / Không giao được"
       ]
     },
@@ -344,18 +344,18 @@
       "items": [
         "Lập kiện: giữ đủ cả kiện thì Đã giữ hàng, không thì Thiếu hàng",
         "Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): tồn thực và đang giữ giảm đúng một lần",
-        "Đảo bàn giao: cộng lại, CEO duyệt; Đã hoàn về kho: chờ xử lý + số quét",
-        "Huỷ hoặc mở kiện: trả phần đã giữ ra khả dụng"
+        "Huỷ bàn giao nhầm: cộng lại, CEO duyệt; Đã hoàn về kho: chờ xử lý + số quét",
+        "Huỷ hoặc dỡ kiện về kệ: trả phần đã giữ ra có thể bán"
       ]
     },
     {
       "dot": "amber",
-      "title": "Mở kiện và thất lạc",
+      "title": "Dỡ kiện về kệ và thất lạc",
       "items": [
-        "Kiện đã đóng cần huỷ, huỷ dòng, đổi ánh xạ hoặc chia lại: cờ Chờ mở kiện, vẫn giữ hàng",
+        "Kiện đã đóng cần huỷ, huỷ dòng, đổi ánh xạ hoặc chia lại: cờ Chờ dỡ kiện về kệ, vẫn giữ hàng",
         "Mở xong: còn món và mã kiện sàn còn hiệu lực → Đã giữ hàng; không thì Đã huỷ",
-        "Không tìm thấy kiện (kể cả Đã đóng gói): người thứ hai xác nhận, ghi bàn giao rồi Thất lạc",
-        "Đánh dấu Thất lạc tay cần mã khiếu nại và người thứ hai; tự giao thì người khác người giao"
+        "Không tìm thấy kiện (kể cả Đã đóng gói): người duyệt khác xác nhận, ghi bàn giao rồi Thất lạc",
+        "Đánh dấu Thất lạc tay cần mã khiếu nại và người duyệt khác; tự giao thì người khác người giao"
       ]
     },
     {
@@ -364,12 +364,12 @@
       "items": [
         "Chỉ áp chuyển có trong bảng; nhảy cóc tới trước bù tồn một lần; không áp được thì cờ Cần xử lý",
         "Sàn huỷ đơn sau bàn giao: kiện chạy tiếp theo sàn, đơn mang cờ Sàn đã huỷ",
-        "Yêu cầu trả gắn với kiện Đã giao; hàng trả về đi phiếu kiểm hàng về (sơ đồ Yêu cầu trả)"
+        "Yêu cầu trả gắn với kiện Đã giao; hàng trả về đi phiếu kiểm hàng hoàn (sơ đồ Yêu cầu trả)"
       ]
     },
     {
       "dot": "emerald",
-      "title": "Sổ tiền theo kiện (10.1)",
+      "title": "Sổ thu chi theo kiện (10.1)",
       "items": [
         "Đã giao: ghi doanh thu, sàn trợ giá, phí, thuế khấu trừ (ước tính) và giá vốn trên dòng kiện",
         "Đã hoàn về kho: không doanh thu cho phần đó; ghi phí khi hoàn, ship chiều về",

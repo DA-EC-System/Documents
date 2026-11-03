@@ -66,7 +66,7 @@
       "from": "connecting",
       "to": "active",
       "label": "OAuth xong",
-      "note": "lần đầu: ghép listing, kiểm kê đầu kỳ, mốc kéo đơn"
+      "note": "lần đầu: ghép listing, kiểm kê đầu kỳ, thời điểm bắt đầu lấy đơn"
     },
     {
       "id": "t-active-reauth",
@@ -107,7 +107,7 @@
       "title": "Kết nối lại",
       "items": [
         "Định danh (sàn, mã shop): cùng shop dùng lại bản ghi cũ",
-        "Kéo đơn từ mốc cuối → tạo lại listing → đối chiếu tồn và giá"
+        "Lấy đơn từ mốc cuối → tạo lại listing → đối chiếu tồn và giá"
       ]
     },
     {
@@ -115,7 +115,7 @@
       "title": "Khi ngắt",
       "items": [
         "Listing chuyển delisted; đơn mở mang cờ Gian hàng đã ngắt",
-        "Admin chuyển tay đơn mở, người thứ hai xác nhận khi sang đã giao / hoàn / mất",
+        "Admin chuyển tay đơn mở, người duyệt khác xác nhận khi sang đã giao / hoàn / mất",
         "Đơn còn chờ quyết toán: nhập file báo cáo quyết toán của sàn thay API (E143)"
       ]
     },

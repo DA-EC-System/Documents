@@ -288,7 +288,7 @@
     },
     {
       "dot": "cyan",
-      "title": "Sổ tiền và đối soát (T1–T4, 10.3)",
+      "title": "Sổ thu chi và đối soát (T1–T4, 10.3)",
       "items": [
         "Mỗi khoản là một dòng: loại, đơn hoặc kiện, cờ ước tính hay thực tế; sai thì ghi điều chỉnh",
         "Ghi gộp: doanh thu theo giá bán, từng loại phí riêng, không ghi thẳng thực nhận",
