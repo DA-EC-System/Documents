@@ -10,14 +10,14 @@
 | [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
-| [C1](#c1) | Gian hàng | 4 | 4 | 8 | 12 |
+| [C1](#c1) | Gian hàng | 4 | 5 | 9 | 13 |
 | [C2](#c2) | Listing | 8 | 11 | 21 | 29 |
 | [D1](#d1) | Đơn bán | 4 | 6 | 9 | 31 |
 | [D2](#d2) | Kiện hàng | 12 | 18 | 30 | 77 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
-| | **Tổng** | | | **140** | **326** |
+| | **Tổng** | | | **141** | **327** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -31,22 +31,22 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|
-| A1-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Mua hàng | quyền `purchasing.request.manage`; điều kiện: `empty_document` |
-| A1-02 | `pending_approval` | Rút lại (`withdraw`) | `draft` | CEO, Mua hàng | quyền `purchasing.request.manage` |
-| A1-03 | `changes_requested` | Gửi lại (`resubmit`) | `pending_approval` | CEO, Mua hàng | quyền `purchasing.request.manage`; điều kiện: `empty_document` |
+| A1-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Kho | quyền `purchasing.request.manage`; điều kiện: `empty_document` |
+| A1-02 | `pending_approval` | Rút lại (`withdraw`) | `draft` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-03 | `changes_requested` | Gửi lại (`resubmit`) | `pending_approval` | CEO, Kho | quyền `purchasing.request.manage`; điều kiện: `empty_document` |
 | A1-04 | `pending_approval` | Duyệt (`approve`) | `approved` | CEO | quyền `purchasing.request.approve`; khác người lập; điều kiện: `all_lines_excluded` |
 | A1-05 | `pending_approval` | Trả về (`request_changes`) | `changes_requested` | CEO | quyền `purchasing.request.approve`; khác người lập; bắt buộc lý do |
 | A1-06 | `pending_approval` | Từ chối (`reject`) | `rejected` | CEO | quyền `purchasing.request.approve`; khác người lập; bắt buộc lý do |
-| A1-07 | `approved` | Đã đặt NCC (`order`) | `ordered` | CEO, Mua hàng | quyền `purchasing.request.manage` |
+| A1-07 | `approved` | Đã đặt NCC (`order`) | `ordered` | CEO, Kho | quyền `purchasing.request.manage` |
 | A1-08 | `ordered` | Nhận một phần (`receive_partial`) | `partially_received` | Hệ thống / sàn | — |
 | A1-09 | `partially_received` | Nhận một phần (`receive_partial`) | `partially_received` | Hệ thống / sàn | — |
 | A1-10 | `ordered` | Nhận xong (`receive_all`) | `received` | Hệ thống / sàn | — |
 | A1-11 | `partially_received` | Nhận xong (`receive_all`) | `received` | Hệ thống / sàn | — |
 | A1-12 | `ordered` | Đóng thiếu (`close_short`) | `closed_short` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `receipt_counting` |
 | A1-13 | `partially_received` | Đóng thiếu (`close_short`) | `closed_short` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `receipt_counting` |
-| A1-14 | `draft` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Mua hàng | quyền `purchasing.request.manage` |
-| A1-15 | `changes_requested` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Mua hàng | quyền `purchasing.request.manage` |
-| A1-16 | `pending_approval` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Mua hàng | quyền `purchasing.request.manage` |
+| A1-14 | `draft` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-15 | `changes_requested` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-16 | `pending_approval` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
 | A1-17 | `approved` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
 | A1-18 | `ordered` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
 
@@ -54,38 +54,38 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| A1-01q | `draft` | Admin, Sale, Kho gọi `submit` | 403 `forbidden` |
+| A1-01q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | A1-01g | `draft` | Gửi duyệt khi vi phạm điều kiện | 409 `empty_document` |
-| A1-02q | `pending_approval` | Admin, Sale, Kho gọi `withdraw` | 403 `forbidden` |
-| A1-03q | `changes_requested` | Admin, Sale, Kho gọi `resubmit` | 403 `forbidden` |
+| A1-02q | `pending_approval` | Admin, Sale gọi `withdraw` | 403 `forbidden` |
+| A1-03q | `changes_requested` | Admin, Sale gọi `resubmit` | 403 `forbidden` |
 | A1-03g | `changes_requested` | Gửi lại khi vi phạm điều kiện | 409 `empty_document` |
-| A1-04q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `approve` | 403 `forbidden` |
+| A1-04q | `pending_approval` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
 | A1-04p | `pending_approval` | Người lập tự làm "Duyệt" | 409 `second_person_required` |
 | A1-04g | `pending_approval` | Duyệt khi vi phạm điều kiện | 409 `all_lines_excluded` |
-| A1-05q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `request_changes` | 403 `forbidden` |
+| A1-05q | `pending_approval` | Admin, Sale, Kho gọi `request_changes` | 403 `forbidden` |
 | A1-05p | `pending_approval` | Người lập tự làm "Trả về" | 409 `second_person_required` |
 | A1-05r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
-| A1-06q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `reject` | 403 `forbidden` |
+| A1-06q | `pending_approval` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
 | A1-06p | `pending_approval` | Người lập tự làm "Từ chối" | 409 `second_person_required` |
 | A1-06r | `pending_approval` | Từ chối không ghi lý do | 422 `reason_required` |
-| A1-07q | `approved` | Admin, Sale, Kho gọi `order` | 403 `forbidden` |
+| A1-07q | `approved` | Admin, Sale gọi `order` | 403 `forbidden` |
 | A1-08x | `ordered` | Người dùng gọi `receive_partial` (bước của hệ thống) | 409 `invalid_transition` |
 | A1-09x | `partially_received` | Người dùng gọi `receive_partial` (bước của hệ thống) | 409 `invalid_transition` |
 | A1-10x | `ordered` | Người dùng gọi `receive_all` (bước của hệ thống) | 409 `invalid_transition` |
 | A1-11x | `partially_received` | Người dùng gọi `receive_all` (bước của hệ thống) | 409 `invalid_transition` |
-| A1-12q | `ordered` | Admin, Sale, Kho, Mua hàng gọi `close_short` | 403 `forbidden` |
+| A1-12q | `ordered` | Admin, Sale, Kho gọi `close_short` | 403 `forbidden` |
 | A1-12r | `ordered` | Đóng thiếu không ghi lý do | 422 `reason_required` |
 | A1-12g | `ordered` | Đóng thiếu khi vi phạm điều kiện | 409 `receipt_counting` |
-| A1-13q | `partially_received` | Admin, Sale, Kho, Mua hàng gọi `close_short` | 403 `forbidden` |
+| A1-13q | `partially_received` | Admin, Sale, Kho gọi `close_short` | 403 `forbidden` |
 | A1-13r | `partially_received` | Đóng thiếu không ghi lý do | 422 `reason_required` |
 | A1-13g | `partially_received` | Đóng thiếu khi vi phạm điều kiện | 409 `receipt_counting` |
-| A1-14q | `draft` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
-| A1-15q | `changes_requested` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
-| A1-16q | `pending_approval` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
-| A1-17q | `approved` | Admin, Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| A1-14q | `draft` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-15q | `changes_requested` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-16q | `pending_approval` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-17q | `approved` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | A1-17r | `approved` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
 | A1-17g | `approved` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
-| A1-18q | `ordered` | Admin, Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| A1-18q | `ordered` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | A1-18r | `ordered` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
 | A1-18g | `ordered` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
 | A1-X01 | `draft` | Gọi `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
@@ -116,13 +116,13 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| A2-01q | `counting` | Admin, Sale, Mua hàng gọi `post` | 403 `forbidden` |
+| A2-01q | `counting` | Admin, Sale gọi `post` | 403 `forbidden` |
 | A2-01p | `counting` | Người lập tự làm "Ghi sổ" | 409 `second_person_required` |
 | A2-01g | `counting` | Ghi sổ khi vi phạm điều kiện | 409 `has_shortage` |
-| A2-02q | `counting` | Admin, Sale, Mua hàng gọi `post_short` | 403 `forbidden` |
+| A2-02q | `counting` | Admin, Sale gọi `post_short` | 403 `forbidden` |
 | A2-02p | `counting` | Người lập tự làm "Ghi sổ, báo giao thiếu" | 409 `second_person_required` |
 | A2-02g | `counting` | Ghi sổ, báo giao thiếu khi vi phạm điều kiện | 409 `no_shortage` |
-| A2-03q | `counting` | Admin, Sale, Mua hàng gọi `cancel` | 403 `forbidden` |
+| A2-03q | `counting` | Admin, Sale gọi `cancel` | 403 `forbidden` |
 | A2-03r | `counting` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
 | A2-04x | `short` | Người dùng gọi `auto_resolve` (bước của hệ thống) | 409 `invalid_transition` |
 | A2-X01 | `counting` | Gọi `auto_resolve` | 409 `invalid_transition`, trạng thái không đổi |
@@ -152,15 +152,15 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| B1-01q | `selling` | Sale, Kho, Mua hàng gọi `pause` | 403 `forbidden` |
-| B1-02q | `discontinued` | Sale, Kho, Mua hàng gọi `pause` | 403 `forbidden` |
-| B1-03q | `paused` | Sale, Kho, Mua hàng gọi `unpause` | 403 `forbidden` |
-| B1-04q | `selling` | Sale, Kho, Mua hàng gọi `discontinue` | 403 `forbidden` |
-| B1-05q | `paused` | Sale, Kho, Mua hàng gọi `discontinue` | 403 `forbidden` |
-| B1-06q | `discontinued` | Sale, Kho, Mua hàng gọi `reactivate` | 403 `forbidden` |
-| B1-07q | `discontinued` | Sale, Kho, Mua hàng gọi `archive` | 403 `forbidden` |
+| B1-01q | `selling` | Sale, Kho gọi `pause` | 403 `forbidden` |
+| B1-02q | `discontinued` | Sale, Kho gọi `pause` | 403 `forbidden` |
+| B1-03q | `paused` | Sale, Kho gọi `unpause` | 403 `forbidden` |
+| B1-04q | `selling` | Sale, Kho gọi `discontinue` | 403 `forbidden` |
+| B1-05q | `paused` | Sale, Kho gọi `discontinue` | 403 `forbidden` |
+| B1-06q | `discontinued` | Sale, Kho gọi `reactivate` | 403 `forbidden` |
+| B1-07q | `discontinued` | Sale, Kho gọi `archive` | 403 `forbidden` |
 | B1-07g | `discontinued` | Lưu trữ khi vi phạm điều kiện | 409 `archive_blocked` |
-| B1-08q | `archived` | Sale, Kho, Mua hàng gọi `restore` | 403 `forbidden` |
+| B1-08q | `archived` | Sale, Kho gọi `restore` | 403 `forbidden` |
 | B1-X01 | `selling` | Gọi `unpause`, `reactivate`, `archive`, `restore` | 409 `invalid_transition`, trạng thái không đổi |
 | B1-X02 | `discontinued` | Gọi `unpause`, `discontinue`, `restore` | 409 `invalid_transition`, trạng thái không đổi |
 | B1-X03 | `paused` | Gọi `pause`, `reactivate`, `archive`, `restore` | 409 `invalid_transition`, trạng thái không đổi |
@@ -183,12 +183,12 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| B3a-01q | `draft` | Admin, Sale, Mua hàng gọi `submit` | 403 `forbidden` |
+| B3a-01q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | B3a-01g | `draft` | Gửi duyệt khi vi phạm điều kiện | 409 `empty_document` |
-| B3a-02q | `pending` | Admin, Sale, Kho, Mua hàng gọi `approve` | 403 `forbidden` |
-| B3a-03q | `pending` | Admin, Sale, Kho, Mua hàng gọi `reject` | 403 `forbidden` |
+| B3a-02q | `pending` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
+| B3a-03q | `pending` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
 | B3a-03r | `pending` | Từ chối không ghi lý do | 422 `reason_required` |
-| B3a-04q | `draft` | Admin, Sale, Mua hàng gọi `cancel` | 403 `forbidden` |
+| B3a-04q | `draft` | Admin, Sale gọi `cancel` | 403 `forbidden` |
 | B3a-X01 | `draft` | Gọi `approve`, `reject` | 409 `invalid_transition`, trạng thái không đổi |
 | B3a-X02 | `pending` | Gọi `submit`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | B3a-X03 | `posted` (cuối) | Gọi `submit`, `approve`, `reject`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
@@ -212,13 +212,13 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| B3b-01q | `draft` | Admin, Sale, Mua hàng gọi `post` | 403 `forbidden` |
+| B3b-01q | `draft` | Admin, Sale gọi `post` | 403 `forbidden` |
 | B3b-01g | `draft` | Ghi sổ khi vi phạm điều kiện | 409 `shortage_needs_review` |
-| B3b-02q | `draft` | Admin, Sale, Mua hàng gọi `submit` | 403 `forbidden` |
+| B3b-02q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | B3b-02g | `draft` | Gửi duyệt phần thiếu khi vi phạm điều kiện | 409 `no_shortage` |
-| B3b-03q | `pending` | Admin, Sale, Mua hàng gọi `approve` | 403 `forbidden` |
+| B3b-03q | `pending` | Admin, Sale gọi `approve` | 403 `forbidden` |
 | B3b-03p | `pending` | Người lập tự làm "Duyệt và ghi sổ" | 409 `second_person_required` |
-| B3b-04q | `pending` | Admin, Sale, Mua hàng gọi `reject` | 403 `forbidden` |
+| B3b-04q | `pending` | Admin, Sale gọi `reject` | 403 `forbidden` |
 | B3b-04p | `pending` | Người lập tự làm "Yêu cầu kiểm lại" | 409 `second_person_required` |
 | B3b-04r | `pending` | Yêu cầu kiểm lại không ghi lý do | 422 `reason_required` |
 | B3b-X01 | `draft` | Gọi `approve`, `reject` | 409 `invalid_transition`, trạng thái không đổi |
@@ -233,12 +233,12 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|
-| B4-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Mua hàng | quyền `purchasing.return.manage`; điều kiện: `empty_document`, `supplier_required` |
+| B4-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Kho | quyền `purchasing.return.manage`; điều kiện: `empty_document`, `supplier_required` |
 | B4-02 | `pending_approval` | Trả về (`send_back`) | `draft` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 | B4-03 | `pending_approval` | Duyệt và gửi (`approve_send`) | `sent` | CEO | quyền `purchasing.request.approve` |
-| B4-04 | `sent` | NCC hoàn tiền (`record_refund`) | `refunded` | CEO, Mua hàng | quyền `purchasing.return.manage`; khác người lập |
-| B4-05 | `sent` | NCC bù hàng (`record_replaced`) | `replaced` | CEO, Mua hàng | quyền `purchasing.return.manage`; khác người lập |
-| B4-06 | `sent` | NCC không nhận (`record_rejected`) | `returned_to_us` | CEO, Mua hàng | quyền `purchasing.return.manage`; khác người lập |
+| B4-04 | `sent` | NCC hoàn tiền (`record_refund`) | `refunded` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
+| B4-05 | `sent` | NCC bù hàng (`record_replaced`) | `replaced` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
+| B4-06 | `sent` | NCC không nhận (`record_rejected`) | `returned_to_us` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
 | B4-07 | `draft` | Huỷ phiếu (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 | B4-08 | `pending_approval` | Huỷ phiếu (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 
@@ -246,21 +246,21 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| B4-01q | `draft` | Admin, Sale, Kho gọi `submit` | 403 `forbidden` |
+| B4-01q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | B4-01g | `draft` | Gửi duyệt khi vi phạm điều kiện | 409 `empty_document` |
 | B4-01g | `draft` | Gửi duyệt khi vi phạm điều kiện | 409 `supplier_required` |
-| B4-02q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `send_back` | 403 `forbidden` |
+| B4-02q | `pending_approval` | Admin, Sale, Kho gọi `send_back` | 403 `forbidden` |
 | B4-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
-| B4-03q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `approve_send` | 403 `forbidden` |
-| B4-04q | `sent` | Admin, Sale, Kho gọi `record_refund` | 403 `forbidden` |
+| B4-03q | `pending_approval` | Admin, Sale, Kho gọi `approve_send` | 403 `forbidden` |
+| B4-04q | `sent` | Admin, Sale gọi `record_refund` | 403 `forbidden` |
 | B4-04p | `sent` | Người lập tự làm "NCC hoàn tiền" | 409 `second_person_required` |
-| B4-05q | `sent` | Admin, Sale, Kho gọi `record_replaced` | 403 `forbidden` |
+| B4-05q | `sent` | Admin, Sale gọi `record_replaced` | 403 `forbidden` |
 | B4-05p | `sent` | Người lập tự làm "NCC bù hàng" | 409 `second_person_required` |
-| B4-06q | `sent` | Admin, Sale, Kho gọi `record_rejected` | 403 `forbidden` |
+| B4-06q | `sent` | Admin, Sale gọi `record_rejected` | 403 `forbidden` |
 | B4-06p | `sent` | Người lập tự làm "NCC không nhận" | 409 `second_person_required` |
-| B4-07q | `draft` | Admin, Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| B4-07q | `draft` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | B4-07r | `draft` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
-| B4-08q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| B4-08q | `pending_approval` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | B4-08r | `pending_approval` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
 | B4-X01 | `draft` | Gọi `send_back`, `approve_send`, `record_refund`, `record_replaced`, `record_rejected` | 409 `invalid_transition`, trạng thái không đổi |
 | B4-X02 | `pending_approval` | Gọi `submit`, `record_refund`, `record_replaced`, `record_rejected` | 409 `invalid_transition`, trạng thái không đổi |
@@ -272,7 +272,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 ## C1
 
-**Gian hàng.** Sơ đồ `so-do-vong-doi/gian-hang.html`: 4 trạng thái, 4 mũi tên.
+**Gian hàng.** Sơ đồ `so-do-vong-doi/gian-hang.html`: 4 trạng thái, 5 mũi tên.
 
 **Ca đúng**
 
@@ -286,22 +286,24 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C1-06 | `connecting` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
 | C1-07 | `active` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
 | C1-08 | `needs_reauth` | Ngắt kết nối (`disconnect`) | `disconnected` | CEO, Admin | quyền `channel.shop.disconnect` |
+| C1-09 | `disconnected` | Tiếp tục thiết lập (`resume_setup`) | `connecting` | CEO, Admin | quyền `channel.shop.connect` |
 
 **Ca bị chặn**
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| C1-01q | `connecting` | Sale, Kho, Mua hàng gọi `finish_setup` | 403 `forbidden` |
+| C1-01q | `connecting` | Sale, Kho gọi `finish_setup` | 403 `forbidden` |
 | C1-02x | `connecting` | Người dùng gọi `lose_auth` (bước của hệ thống) | 409 `invalid_transition` |
 | C1-03x | `active` | Người dùng gọi `lose_auth` (bước của hệ thống) | 409 `invalid_transition` |
-| C1-04q | `needs_reauth` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
-| C1-05q | `disconnected` | Sale, Kho, Mua hàng gọi `reconnect` | 403 `forbidden` |
-| C1-06q | `connecting` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-07q | `active` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-08q | `needs_reauth` | Sale, Kho, Mua hàng gọi `disconnect` | 403 `forbidden` |
-| C1-X01 | `connecting` | Gọi `reconnect` | 409 `invalid_transition`, trạng thái không đổi |
-| C1-X02 | `active` | Gọi `finish_setup`, `reconnect` | 409 `invalid_transition`, trạng thái không đổi |
-| C1-X03 | `needs_reauth` | Gọi `finish_setup`, `lose_auth` | 409 `invalid_transition`, trạng thái không đổi |
+| C1-04q | `needs_reauth` | Sale, Kho gọi `reconnect` | 403 `forbidden` |
+| C1-05q | `disconnected` | Sale, Kho gọi `reconnect` | 403 `forbidden` |
+| C1-06q | `connecting` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
+| C1-07q | `active` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
+| C1-08q | `needs_reauth` | Sale, Kho gọi `disconnect` | 403 `forbidden` |
+| C1-09q | `disconnected` | Sale, Kho gọi `resume_setup` | 403 `forbidden` |
+| C1-X01 | `connecting` | Gọi `reconnect`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
+| C1-X02 | `active` | Gọi `finish_setup`, `reconnect`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
+| C1-X03 | `needs_reauth` | Gọi `finish_setup`, `lose_auth`, `resume_setup` | 409 `invalid_transition`, trạng thái không đổi |
 | C1-X04 | `disconnected` | Gọi `finish_setup`, `lose_auth`, `disconnect` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## C2
@@ -338,11 +340,11 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| C2-01q | `push_failed` | Sale, Kho, Mua hàng gọi `push` | 403 `forbidden` |
-| C2-02q | `rejected` | Sale, Kho, Mua hàng gọi `push` | 403 `forbidden` |
-| C2-03q | `delisted` | Sale, Kho, Mua hàng gọi `push` | 403 `forbidden` |
-| C2-04q | `live` | Sale, Kho, Mua hàng gọi `push` | 403 `forbidden` |
-| C2-05q | `under_review` | Sale, Kho, Mua hàng gọi `push` | 403 `forbidden` |
+| C2-01q | `push_failed` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-02q | `rejected` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-03q | `delisted` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-04q | `live` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-05q | `under_review` | Sale, Kho gọi `push` | 403 `forbidden` |
 | C2-06x | `pushing` | Người dùng gọi `go_live` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-07x | `pushing` | Người dùng gọi `send_review` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-08x | `pushing` | Người dùng gọi `fail` (bước của hệ thống) | 409 `invalid_transition` |
@@ -353,12 +355,12 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-13x | `platform_hold` | Người dùng gọi `release` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-14x | `live` | Người dùng gọi `hide` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-15x | `hidden` | Người dùng gọi `unhide` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-16q | `live` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
-| C2-17q | `hidden` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
-| C2-18q | `under_review` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
-| C2-19q | `platform_hold` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
-| C2-20q | `rejected` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
-| C2-21q | `push_failed` | Sale, Kho, Mua hàng gọi `delist` | 403 `forbidden` |
+| C2-16q | `live` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-17q | `hidden` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-18q | `under_review` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-19q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-20q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-21q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
 | C2-X01 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X02 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X03 | `delisted` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist` | 409 `invalid_transition`, trạng thái không đổi |
@@ -390,30 +392,30 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| D1-01q | `unpaid` | Kho, Mua hàng gọi `confirm` | 403 `forbidden` |
+| D1-01q | `unpaid` | Kho gọi `confirm` | 403 `forbidden` |
 | D1-01g | `unpaid` | Xác nhận đơn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-01g | `unpaid` | Xác nhận đơn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-01g | `unpaid` | Xác nhận đơn khi vi phạm điều kiện | 409 `cod` |
 | D1-01g | `unpaid` | Xác nhận đơn khi vi phạm điều kiện | 409 `payment_required` |
 | D1-02x | `unpaid` | Người dùng gọi `pay` (bước của hệ thống) | 409 `invalid_transition` |
 | D1-03x | `processing` | Người dùng gọi `complete` (bước của hệ thống) | 409 `invalid_transition` |
-| D1-04q | `unpaid` | Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D1-04q | `unpaid` | Kho gọi `cancel` | 403 `forbidden` |
 | D1-04r | `unpaid` | Huỷ đơn không ghi lý do | 422 `reason_required` |
 | D1-04g | `unpaid` | Huỷ đơn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-04g | `unpaid` | Huỷ đơn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-04g | `unpaid` | Huỷ đơn khi vi phạm điều kiện | 409 `already_handed_over` |
-| D1-05q | `processing` | Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D1-05q | `processing` | Kho gọi `cancel` | 403 `forbidden` |
 | D1-05r | `processing` | Huỷ đơn không ghi lý do | 422 `reason_required` |
 | D1-05g | `processing` | Huỷ đơn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-05g | `processing` | Huỷ đơn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-05g | `processing` | Huỷ đơn khi vi phạm điều kiện | 409 `already_handed_over` |
 | D1-06x | `unpaid` | Người dùng gọi `platform_cancel` (bước của hệ thống) | 409 `invalid_transition` |
 | D1-07x | `processing` | Người dùng gọi `platform_cancel` (bước của hệ thống) | 409 `invalid_transition` |
-| D1-08q | `unpaid` | Kho, Mua hàng gọi `cancel_on_platform` | 403 `forbidden` |
+| D1-08q | `unpaid` | Kho gọi `cancel_on_platform` | 403 `forbidden` |
 | D1-08g | `unpaid` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-08g | `unpaid` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-08g | `unpaid` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `already_handed_over` |
-| D1-09q | `processing` | Kho, Mua hàng gọi `cancel_on_platform` | 403 `forbidden` |
+| D1-09q | `processing` | Kho gọi `cancel_on_platform` | 403 `forbidden` |
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `already_handed_over` |
@@ -467,69 +469,69 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 |---|---|---|---|
 | D2-01x | `backordered` | Người dùng gọi `hold` (bước của hệ thống) | 409 `invalid_transition` |
 | D2-02x | `reserved` | Người dùng gọi `reclaim` (bước của hệ thống) | 409 `invalid_transition` |
-| D2-03q | `reserved` | Admin, Sale, Mua hàng gọi `pack` | 403 `forbidden` |
+| D2-03q | `reserved` | Admin, Sale gọi `pack` | 403 `forbidden` |
 | D2-03g | `reserved` | Đóng gói khi vi phạm điều kiện | 409 `processing` |
 | D2-03g | `reserved` | Đóng gói khi vi phạm điều kiện | 409 `order_not_processing` |
-| D2-04q | `packed` | Admin, Sale, Mua hàng gọi `mark_ready` | 403 `forbidden` |
+| D2-04q | `packed` | Admin, Sale gọi `mark_ready` | 403 `forbidden` |
 | D2-04g | `packed` | Báo sàn sẵn sàng khi vi phạm điều kiện | 409 `self_delivery` |
-| D2-05q | `awaiting_pickup` | Admin, Sale, Mua hàng gọi `hand_over` | 403 `forbidden` |
-| D2-06q | `in_transit` | Admin, Sale, Kho, Mua hàng gọi `undo_handover` | 403 `forbidden` |
+| D2-05q | `awaiting_pickup` | Admin, Sale gọi `hand_over` | 403 `forbidden` |
+| D2-06q | `in_transit` | Admin, Sale, Kho gọi `undo_handover` | 403 `forbidden` |
 | D2-06r | `in_transit` | Đảo bàn giao không ghi lý do | 422 `reason_required` |
-| D2-07q | `packed` | Admin, Sale, Mua hàng gọi `open` | 403 `forbidden` |
-| D2-08q | `awaiting_pickup` | Admin, Sale, Mua hàng gọi `open` | 403 `forbidden` |
-| D2-09q | `packed` | Admin, Sale, Mua hàng gọi `open_cancel` | 403 `forbidden` |
-| D2-10q | `awaiting_pickup` | Admin, Sale, Mua hàng gọi `open_cancel` | 403 `forbidden` |
+| D2-07q | `packed` | Admin, Sale gọi `open` | 403 `forbidden` |
+| D2-08q | `awaiting_pickup` | Admin, Sale gọi `open` | 403 `forbidden` |
+| D2-09q | `packed` | Admin, Sale gọi `open_cancel` | 403 `forbidden` |
+| D2-10q | `awaiting_pickup` | Admin, Sale gọi `open_cancel` | 403 `forbidden` |
 | D2-11x | `backordered` | Người dùng gọi `cancel` (bước của hệ thống) | 409 `invalid_transition` |
 | D2-12x | `reserved` | Người dùng gọi `cancel` (bước của hệ thống) | 409 `invalid_transition` |
-| D2-13q | `packed` | Admin, Mua hàng gọi `self_deliver` | 403 `forbidden` |
+| D2-13q | `packed` | Admin gọi `self_deliver` | 403 `forbidden` |
 | D2-13g | `packed` | Tự giao khi vi phạm điều kiện | 409 `carrier_delivery` |
-| D2-14q | `in_transit` | Admin, Mua hàng gọi `deliver` | 403 `forbidden` |
+| D2-14q | `in_transit` | Admin gọi `deliver` | 403 `forbidden` |
 | D2-14g | `in_transit` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-14g | `in_transit` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-15q | `self_delivering` | Admin, Mua hàng gọi `deliver` | 403 `forbidden` |
+| D2-15q | `self_delivering` | Admin gọi `deliver` | 403 `forbidden` |
 | D2-15g | `self_delivering` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-15g | `self_delivering` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-16q | `delivery_failed` | Admin, Mua hàng gọi `deliver` | 403 `forbidden` |
+| D2-16q | `delivery_failed` | Admin gọi `deliver` | 403 `forbidden` |
 | D2-16g | `delivery_failed` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-16g | `delivery_failed` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-17q | `in_transit` | Admin, Mua hàng gọi `fail` | 403 `forbidden` |
+| D2-17q | `in_transit` | Admin gọi `fail` | 403 `forbidden` |
 | D2-17r | `in_transit` | Giao thất bại không ghi lý do | 422 `reason_required` |
 | D2-17g | `in_transit` | Giao thất bại khi vi phạm điều kiện | 409 `marketplace` |
 | D2-17g | `in_transit` | Giao thất bại khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-18q | `self_delivering` | Admin, Mua hàng gọi `fail` | 403 `forbidden` |
+| D2-18q | `self_delivering` | Admin gọi `fail` | 403 `forbidden` |
 | D2-18r | `self_delivering` | Giao thất bại không ghi lý do | 422 `reason_required` |
 | D2-18g | `self_delivering` | Giao thất bại khi vi phạm điều kiện | 409 `marketplace` |
 | D2-18g | `self_delivering` | Giao thất bại khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-19q | `delivery_failed` | Admin, Mua hàng gọi `redeliver` | 403 `forbidden` |
+| D2-19q | `delivery_failed` | Admin gọi `redeliver` | 403 `forbidden` |
 | D2-19g | `delivery_failed` | Giao lại khi vi phạm điều kiện | 409 `self_delivery` |
-| D2-20q | `delivery_failed` | Admin, Mua hàng gọi `redeliver_self` | 403 `forbidden` |
+| D2-20q | `delivery_failed` | Admin gọi `redeliver_self` | 403 `forbidden` |
 | D2-20g | `delivery_failed` | Giao lại khi vi phạm điều kiện | 409 `carrier_delivery` |
-| D2-21q | `in_transit` | Admin, Mua hàng gọi `return` | 403 `forbidden` |
+| D2-21q | `in_transit` | Admin gọi `return` | 403 `forbidden` |
 | D2-21g | `in_transit` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-21g | `in_transit` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-22q | `delivery_failed` | Admin, Mua hàng gọi `return` | 403 `forbidden` |
+| D2-22q | `delivery_failed` | Admin gọi `return` | 403 `forbidden` |
 | D2-22g | `delivery_failed` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-22g | `delivery_failed` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-23q | `self_delivering` | Admin, Mua hàng gọi `return` | 403 `forbidden` |
+| D2-23q | `self_delivering` | Admin gọi `return` | 403 `forbidden` |
 | D2-23g | `self_delivering` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-23g | `self_delivering` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-24q | `returning` | Admin, Sale, Mua hàng gọi `receive_return` | 403 `forbidden` |
-| D2-25q | `awaiting_pickup` | Admin, Sale, Mua hàng gọi `lose` | 403 `forbidden` |
+| D2-24q | `returning` | Admin, Sale gọi `receive_return` | 403 `forbidden` |
+| D2-25q | `awaiting_pickup` | Admin, Sale gọi `lose` | 403 `forbidden` |
 | D2-25p | `awaiting_pickup` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-25r | `awaiting_pickup` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
-| D2-26q | `in_transit` | Admin, Sale, Mua hàng gọi `lose` | 403 `forbidden` |
+| D2-26q | `in_transit` | Admin, Sale gọi `lose` | 403 `forbidden` |
 | D2-26p | `in_transit` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-26r | `in_transit` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
-| D2-27q | `delivery_failed` | Admin, Sale, Mua hàng gọi `lose` | 403 `forbidden` |
+| D2-27q | `delivery_failed` | Admin, Sale gọi `lose` | 403 `forbidden` |
 | D2-27p | `delivery_failed` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-27r | `delivery_failed` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
-| D2-28q | `returning` | Admin, Sale, Mua hàng gọi `lose` | 403 `forbidden` |
+| D2-28q | `returning` | Admin, Sale gọi `lose` | 403 `forbidden` |
 | D2-28p | `returning` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-28r | `returning` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
-| D2-29q | `self_delivering` | Admin, Sale, Mua hàng gọi `lose` | 403 `forbidden` |
+| D2-29q | `self_delivering` | Admin, Sale gọi `lose` | 403 `forbidden` |
 | D2-29p | `self_delivering` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-29r | `self_delivering` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
-| D2-30q | `lost` | Admin, Sale, Mua hàng gọi `found` | 403 `forbidden` |
+| D2-30q | `lost` | Admin, Sale gọi `found` | 403 `forbidden` |
 | D2-X01 | `backordered` | Gọi `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
 | D2-X02 | `reserved` | Gọi `hold`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
 | D2-X03 | `packed` | Gọi `hold`, `reclaim`, `pack`, `hand_over`, `undo_handover`, `cancel`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
@@ -566,18 +568,18 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| D3-01q | `requested` | Kho, Mua hàng gọi `accept` | 403 `forbidden` |
-| D3-02q | `requested` | Kho, Mua hàng gọi `reject` | 403 `forbidden` |
+| D3-01q | `requested` | Kho gọi `accept` | 403 `forbidden` |
+| D3-02q | `requested` | Kho gọi `reject` | 403 `forbidden` |
 | D3-02r | `requested` | Từ chối không ghi lý do | 422 `reason_required` |
-| D3-03q | `requested` | Kho, Mua hàng gọi `refund_only` | 403 `forbidden` |
-| D3-04q | `rejected` | Kho, Mua hàng gọi `platform_reopen` | 403 `forbidden` |
+| D3-03q | `requested` | Kho gọi `refund_only` | 403 `forbidden` |
+| D3-04q | `rejected` | Kho gọi `platform_reopen` | 403 `forbidden` |
 | D3-04g | `rejected` | Sàn xử cho khách: trả hàng khi vi phạm điều kiện | 409 `marketplace` |
 | D3-04g | `rejected` | Sàn xử cho khách: trả hàng khi vi phạm điều kiện | 409 `not_marketplace` |
-| D3-05q | `rejected` | Kho, Mua hàng gọi `platform_refund` | 403 `forbidden` |
+| D3-05q | `rejected` | Kho gọi `platform_refund` | 403 `forbidden` |
 | D3-05g | `rejected` | Sàn xử cho khách: hoàn tiền khi vi phạm điều kiện | 409 `marketplace` |
 | D3-05g | `rejected` | Sàn xử cho khách: hoàn tiền khi vi phạm điều kiện | 409 `not_marketplace` |
-| D3-06q | `awaiting_return` | Admin, Sale, Mua hàng gọi `receive` | 403 `forbidden` |
-| D3-07q | `awaiting_return` | Kho, Mua hàng gọi `no_show` | 403 `forbidden` |
+| D3-06q | `awaiting_return` | Admin, Sale gọi `receive` | 403 `forbidden` |
+| D3-07q | `awaiting_return` | Kho gọi `no_show` | 403 `forbidden` |
 | D3-07r | `awaiting_return` | Khách không gửi hàng không ghi lý do | 422 `reason_required` |
 | D3-08x | `received` | Người dùng gọi `close` (bước của hệ thống) | 409 `invalid_transition` |
 | D3-09x | `requested` | Người dùng gọi `buyer_cancel` (bước của hệ thống) | 409 `invalid_transition` |
@@ -614,7 +616,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D42-03x | `pending` | Người dùng gọi `mismatch` (bước của hệ thống) | 409 `invalid_transition` |
 | D42-04x | `settled` | Người dùng gọi `late_adjust` (bước của hệ thống) | 409 `invalid_transition` |
 | D42-05x | `none` | Người dùng gọi `cancelled_charged` (bước của hệ thống) | 409 `invalid_transition` |
-| D42-06q | `mismatch` | Sale, Kho, Mua hàng gọi `resolve` | 403 `forbidden` |
+| D42-06q | `mismatch` | Sale, Kho gọi `resolve` | 403 `forbidden` |
 | D42-06p | `mismatch` | Người lập tự làm "Chốt lệch" | 409 `second_person_required` |
 | D42-06r | `mismatch` | Chốt lệch không ghi lý do | 422 `reason_required` |
 | D42-07x | `resolved` | Người dùng gọi `new_adjust` (bước của hệ thống) | 409 `invalid_transition` |
@@ -646,20 +648,20 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| D44-01q | `draft` | Sale, Kho, Mua hàng gọi `submit` | 403 `forbidden` |
-| D44-02q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `request_changes` | 403 `forbidden` |
+| D44-01q | `draft` | Sale, Kho gọi `submit` | 403 `forbidden` |
+| D44-02q | `pending_approval` | Admin, Sale, Kho gọi `request_changes` | 403 `forbidden` |
 | D44-02p | `pending_approval` | Người lập tự làm "Trả về" | 409 `second_person_required` |
 | D44-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
-| D44-03q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `approve` | 403 `forbidden` |
+| D44-03q | `pending_approval` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
 | D44-03p | `pending_approval` | Người lập tự làm "Duyệt" | 409 `second_person_required` |
-| D44-04q | `pending_approval` | Admin, Sale, Kho, Mua hàng gọi `reject` | 403 `forbidden` |
+| D44-04q | `pending_approval` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
 | D44-04p | `pending_approval` | Người lập tự làm "Từ chối" | 409 `second_person_required` |
 | D44-04r | `pending_approval` | Từ chối không ghi lý do | 422 `reason_required` |
-| D44-05q | `draft` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-05q | `draft` | Sale, Kho gọi `cancel` | 403 `forbidden` |
 | D44-05g | `draft` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
-| D44-06q | `pending_approval` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-06q | `pending_approval` | Sale, Kho gọi `cancel` | 403 `forbidden` |
 | D44-06g | `pending_approval` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
-| D44-07q | `scheduled` | Sale, Kho, Mua hàng gọi `cancel` | 403 `forbidden` |
+| D44-07q | `scheduled` | Sale, Kho gọi `cancel` | 403 `forbidden` |
 | D44-07g | `scheduled` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
 | D44-08x | `scheduled` | Người dùng gọi `activate` (bước của hệ thống) | 409 `invalid_transition` |
 | D44-09x | `active` | Người dùng gọi `expire` (bước của hệ thống) | 409 `invalid_transition` |
