@@ -1,4 +1,4 @@
--- Commerio: tạo nhanh 82 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0014_snapshot.json bằng report/assets/erd/build_sql.mjs.
+-- Commerio: tạo nhanh 82 bảng của 6 schema để xem dữ liệu. Sinh từ drizzle snapshot 0015_snapshot.json bằng report/assets/erd/build_sql.mjs.
 -- Không có RLS, quyền, seed. Không chạy lên database của backend hay staging.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS btree_gist;

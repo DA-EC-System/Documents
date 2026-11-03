@@ -2,7 +2,7 @@ Project commerio {
   database_type: 'PostgreSQL'
   Note: '''
   Commerio: mô hình dữ liệu MVP vòng đời hàng hoá, 6 module lớn, mỗi module lớn một schema.
-  Sinh từ drizzle snapshot 0014_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
+  Sinh từ drizzle snapshot 0015_snapshot.json của backend bằng report/assets/erd (from_snapshot.mjs, build_dbml.mjs), không sửa tay.
   Ref thường là khoá ngoại thật; Ref có chú thích // logic là tham chiếu giữa module con trong cùng module lớn, không đặt khoá ngoại.
   Tham chiếu sang module lớn khác (variant_id, order_id, shop_id, người làm...) không vẽ.
   '''
