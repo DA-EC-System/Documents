@@ -331,7 +331,7 @@ Sản phẩm 13501614866, SKU 117545122341:
 ### 11.6 Token và hạn mức
 
 - Refresh token hết hạn sau 50 ngày, "cannot be refreshed using the RefreshAccessToken API" ([Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260)).
-- App ở trạng thái Testing: "shorter access token validity period" và "limited to 10,000 API calls per day" ([Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108055)). Hạn mức gắn với app, mọi công ty cộng chung (`21` §14.5). Kéo đơn 10 phút là 144 lượt một ngày cho mỗi gian hàng; đối chiếu tồn 15 phút cũng tính vào hạn mức này.
+- App ở trạng thái Testing: "shorter access token validity period" và "limited to 10,000 API calls per day" ([Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108055)). Hạn mức gắn với app, mọi công ty cộng chung (`21` §14.5). Kéo đơn 5 phút là 288 lượt một ngày cho mỗi gian hàng; đối chiếu tồn 15 phút cũng tính vào hạn mức này.
 
 ## Nguồn
 

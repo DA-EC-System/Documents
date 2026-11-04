@@ -39,7 +39,7 @@ Thuộc MVP từ 03/11/2026 (cùng Lazada). File này ghi cách thử và các d
 | Huỷ, trả hàng | `POST /return_refund/202309/cancellations`, `.../cancellations/search`, `POST /return_refund/202309/returns/search` |
 | Quyết toán | `GET /finance/202309/statements`, `GET /finance/202501/statements/{statement_id}/statement_transactions` |
 
-Kéo đơn mỗi 10 phút như Lazada, không dùng webhook (`21` §14.5).
+Kéo đơn mỗi 5 phút như Lazada, không dùng webhook (`21` §14.5).
 
 ## Nguồn
 

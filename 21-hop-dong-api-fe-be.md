@@ -785,7 +785,7 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 
 ### 14.5 Việc nền lỗi (commerio-backend#102, 02/11/2026)
 
-Việc gọi sàn chạy nền theo gian hàng: lấy đơn 10 phút (không dùng webhook sàn, chốt 03/11/2026; mỗi gian hàng 144 lượt kéo một ngày, chưa tính lượt đọc dòng đơn), đồng bộ listing 15 phút, làm mới token 3 giờ sáng. Lỗi tạm thì tự thử lại giãn cách (tối đa 5 lần); vẫn lỗi thì việc vào hàng việc lỗi, giữ 30 ngày. Gian hàng mất uỷ quyền thì việc được giữ (không vào hàng lỗi), `Shop.pendingJobs` đếm số việc đang giữ, nối lại thì chạy tiếp. Trang cho Admin: FE#92.
+Việc gọi sàn chạy nền theo gian hàng: lấy đơn 5 phút (không dùng webhook sàn, chốt 04/11/2026; mỗi gian hàng 288 lượt kéo một ngày, chưa tính lượt đọc dòng đơn), đồng bộ listing 15 phút, làm mới token 3 giờ sáng. Lỗi tạm thì tự thử lại giãn cách (tối đa 5 lần); vẫn lỗi thì việc vào hàng việc lỗi, giữ 30 ngày. Gian hàng mất uỷ quyền thì việc được giữ (không vào hàng lỗi), `Shop.pendingJobs` đếm số việc đang giữ, nối lại thì chạy tiếp. Trang cho Admin: FE#92.
 
 | Method | Đường dẫn | Body / Query → Response |
 |---|---|---|
@@ -1111,9 +1111,9 @@ Lấy đơn (commerio-backend#105; 29/10/2026):
 |---|---|---|---|---|
 | POST | `/channel/shops/:id/orders/pull` | `shop.sync` | | `{ pulled, created, updated }`: số đơn có cập nhật mới đã lấy chi tiết, số đơn mới, số đơn đổi trạng thái, cờ hoặc kiện. Gian hàng chưa kết nối: 409 `shop_not_connected`; sàn lỗi tạm: 503 `marketplace_unavailable` (các đơn trước lỗi đã lưu) |
 
-BE tự kéo mỗi 10 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
+BE tự kéo mỗi 5 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
 
-Không có webhook nhận đơn từ sàn: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026). Đơn và trạng thái về bằng kéo định kỳ (`POST /channel/shops/:id/orders/pull` và vòng 10 phút, commerio-backend#105; chốt 03/11/2026, kể cả TikTok); đơn đổi thì đẩy lên FE qua SSE (mục 13). Mất uỷ quyền phát hiện khi gọi sàn bị từ chối.
+Không có webhook nhận đơn từ sàn: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026). Đơn và trạng thái về bằng kéo định kỳ (`POST /channel/shops/:id/orders/pull` và vòng 5 phút, commerio-backend#105; chốt 04/11/2026, kể cả TikTok); đơn đổi thì đẩy lên FE qua SSE (mục 13). Mất uỷ quyền phát hiện khi gọi sàn bị từ chối.
 
 ### 18.5 Listing trên sàn thật (commerio-backend#104; FE#73; 28/10/2026)
 
