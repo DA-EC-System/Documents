@@ -1,6 +1,6 @@
 # Tích hợp sàn
 
-Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
+Mỗi sàn một file ghi cách dùng API thật: [`lazada.md`](lazada.md), [`tiktok.md`](tiktok.md). Mẫu thiết kế: `16` bài toán 1, 3, 4. Hợp đồng FE–BE: `21` §18.
 
 ## Mục tiêu
 
@@ -11,7 +11,7 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
 1. **Tài liệu sàn**: thêm `tich-hop-san/<sàn>.md` theo khuôn `lazada.md` (app, uỷ quyền, ký request, API đã gọi được, push, giới hạn).
 2. **Adapter** (`marketplaces/<sàn>.ts`) cài `MarketplaceAdapter`:
    - `name`, `connectMethods()` (OAuth hay dán token, `21` §18.1).
-   - `capabilities`: sàn có duyệt listing trước khi bán không, ẩn listing bằng tắt hay bằng tồn 0 (`21` §18.4). FE chỉ đọc trường này.
+   - `capabilities`: sàn có duyệt listing trước khi bán không, ẩn listing bằng tắt hay bằng tồn 0, tách kiện tới mức nào (`splitLevel`), biết hết hạn trả bằng số ngày hay bằng trạng thái sàn (`returnWindow`) (`21` §18.4). FE chỉ đọc trường này.
    - Uỷ quyền: `authorizeUrl`, `exchangeCode(params)` đọc đủ tham số sàn trả trên URL callback, trả **danh sách** gian hàng (một lần uỷ quyền có thể gắn nhiều shop). `TokenSet` điền `authExpiresAt` nếu sàn có hạn uỷ quyền.
    - Ngưỡng làm mới token và refresh token có dùng lại được không (`21` §18.4).
    - Lấy đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm lấy đơn còn mở cho thiết lập lần đầu (`21` §18.2).

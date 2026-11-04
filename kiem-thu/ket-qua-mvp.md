@@ -38,7 +38,7 @@ Số ca sinh từ bảng chuyển ở `ca-theo-so-do.md` (26 §3.2); D4 lấy t�
 
 Ngoài sơ đồ:
 - **Luật chung** (`chung.test.ts`): 401 không token, token rác; 403 `company_not_selected`; 404 kèm `instance`; 400 `malformed_json`; 422 `validation_failed` kèm `errors` theo ô; `Page<T>` (R6).
-- **Ma trận quyền** (`phan-quyen.test.ts`): 5 vai trò có sẵn × 10 route đọc = 50 ca, đáp án sinh từ `BUILTIN_ROLES` (cùng nguồn với `ma-tran-quyen.md`).
+- **Ma trận quyền** (`phan-quyen.test.ts`): 4 vai trò có sẵn × 10 route đọc = 40 ca, đáp án sinh từ `BUILTIN_ROLES` (cùng nguồn với `ma-tran-quyen.md`).
 - **Cô lập công ty** (`co-lap-cong-ty.test.ts`): 5 ca; dùng id của công ty A từ công ty B thì 404 `not_found`, danh sách của B không lộ bản ghi của A (đề nghị nhập, NCC, sản phẩm, tồn, nhân viên).
 - **Người duyệt khác**: ca `p` dùng tài khoản có vai trò tuỳ biến vừa lập vừa duyệt (không phải CEO): A1-04p, A1-05p, A1-06p, D44-03p. Ca CEO tự duyệt: A1-04s, D44-03s.
 

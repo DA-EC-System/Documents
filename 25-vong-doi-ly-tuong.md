@@ -8,7 +8,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 - Nền tảng cho nhiều công ty dùng chung; dữ liệu mỗi công ty tách riêng (`19-mo-hinh-du-lieu.md` mục 2, RLS). Mỗi công ty một kho.
 - Đơn và kiện tách riêng; một đơn có thể nhiều kiện. App chỉ tự lập một kiện mỗi đơn, nhận nhiều kiện khi sàn đã chia (8).
 - Tiền tính bằng VND.
-- Bán trên Lazada (sàn thật đầu tiên, gọi được API từ 27/10/2026), sau đó TikTok Shop và Shopee; thiết kế để thêm sàn khác được (checklist: `tich-hop-san/README.md`).
+- Bán trên Lazada (sàn thật đầu tiên, gọi được API từ 27/10/2026) và TikTok Shop (thuộc MVP, chốt 03/11/2026); Shopee để sau; thiết kế để thêm sàn khác được (checklist: `tich-hop-san/README.md`).
 - Dòng tiền và đối soát (mục 10) thuộc MVP trọn vẹn, kể cả khớp quyết toán, xuất chứng từ kế toán, dự báo dòng tiền (chốt 26/10/2026). Danh sách chức năng và tiến độ: `so-do-vong-doi/chuc-nang-vong-doi.html`.
 - Những phần chừa chỗ cho sau MVP: xem mục 13.
 
@@ -659,7 +659,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 ### 8.1 Lấy đơn, ghép SKU và lập kiện
 
 **Lấy đơn:**
-- Nguồn: **kéo định kỳ** mỗi 5 phút. Không dùng push: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026).
+- Nguồn: **kéo định kỳ** mỗi 10 phút (chốt 03/11/2026, cả Lazada và TikTok); đơn đổi thì đẩy lên FE qua SSE. Không dùng push: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026).
 - Kéo theo khoảng "cập nhật sau mốc cuối", chồng lấn vài phút. Lật trang theo con trỏ của sàn hoặc theo mốc cập nhật của đơn cuối trang, **không theo offset**: danh sách đổi trong lúc lật thì offset làm sót đơn (commerio-backend#168).
 - Khoá duy nhất của đơn: (gian hàng, mã đơn sàn). Kéo lại thì chỉ cập nhật đơn đã có.
 - Kéo kèm **danh sách kiện của sàn**: mã kiện, các món trong kiện, mã vận đơn, trạng thái.
@@ -721,7 +721,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | `unpaid`, `processing` → `cancelled` | Sàn hoặc khách, sàn tự huỷ (quá hạn), hoặc shop huỷ kèm lý do | Chưa kiện nào bàn giao, **và không kiện nào đang chờ mở** | Mọi kiện → `cancelled` (8.3) |
 | `processing` (giữ nguyên, cờ **Đang huỷ**) | Như dòng trên | Lệnh huỷ tới khi còn kiện đã đóng | Kiện đã đóng qua Dỡ kiện về kệ. Mọi kiện đã `cancelled` thì đơn → `cancelled`. Có kiện hoá ra đã bàn giao (sàn báo đã lấy, hoặc không tìm thấy kiện) thì đi theo "Sàn huỷ đơn khi đã có kiện bàn giao" |
 | `processing` → `cancelled` | Hệ thống | Mọi kiện đều đã `cancelled` (ví dụ huỷ dòng làm hết món, hoặc cờ Đang huỷ đã mở xong mọi kiện) | |
-| `processing` → `completed` | Hệ thống | (1) Mọi kiện đã **dừng**: `delivered`, `returned`, `lost` hoặc `cancelled`, và có ít nhất một kiện không `cancelled`. (2) Có kiện `delivered` thì đã hết hạn trả hàng của sàn, tính từ kiện giao sau cùng. (3) Không còn yêu cầu trả đang mở (`rejected` không tính là mở). (4) Mọi kiện tự giao có thu COD đã được xác nhận số thực thu | Ghi **kết quả đơn** (bên dưới) |
+| `processing` → `completed` | Hệ thống | (1) Mọi kiện đã **dừng**: `delivered`, `returned`, `lost` hoặc `cancelled`, và có ít nhất một kiện không `cancelled`. (2) Có kiện `delivered` thì đã hết hạn trả hàng của sàn, tính từ kiện giao sau cùng. Sàn không trả hạn trả (Lazada) thì hạn = mốc giao + số ngày cấu hình cho gian hàng; sàn có trạng thái hết quyền trả (TikTok `COMPLETED`) thì theo trạng thái đó (`21` mục 19). (3) Không còn yêu cầu trả đang mở (`rejected` không tính là mở). (4) Mọi kiện tự giao có thu COD đã được xác nhận số thực thu | Ghi **kết quả đơn** (bên dưới) |
 
 **Sàn huỷ đơn khi đã có kiện bàn giao:**
 - Đơn **không** sang `cancelled`, vì còn hàng ngoài kho.

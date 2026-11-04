@@ -381,7 +381,7 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 | K10 | Ghi sổ | Một lần ghi sổ là một giao dịch, khoá dòng tồn để tránh hai phiếu xuất cùng lấy một số có thể bán. Phiếu đã ghi sổ không sửa, không huỷ; sai thì lập phiếu ngược | Đồng ý |
 | K11 | `stockValue`, `totalValue` | `stockValue = round(onHand × avg_cost lưu trong DB, 2 chữ số)` về đồng (V30 rõ nghĩa: 5 × 100000.40 = 500002); `summary.totalValue` = tổng các `stockValue` đã làm tròn | Chốt 18/10 (#16 A4) |
 | K12 | Ai thấy giá | `inventory.cost.view`: giá vốn, giá trị tồn, giá trên thẻ kho, giá mọi dòng phiếu. Chỉ có `inventory.receipt.create`: giá nhập trên phiếu nhập **tay** (`kind = 'manual'`). Quyền đọc từ DB mỗi request (D1): thu quyền là lần gọi sau thấy `null` | Chốt 18/10 (#16 A1, A14) |
-| K13 | Ngưỡng và sự kiện | `inventory.stock_changed` mỗi lần số có thể bán đổi (ghi sổ, giữ hàng, trả giữ chỗ); xuất theo đơn không đổi có thể bán nên không phát. `below_threshold` theo V31, kể cả do giữ hàng | Chốt 18/10 (#16 A9) |
+| K13 | Ngưỡng và sự kiện | ~~`inventory.stock_changed` mỗi lần số có thể bán đổi (ghi sổ, giữ hàng, trả giữ chỗ); xuất theo đơn không đổi có thể bán nên không phát.~~ Sửa 04/11/2026: `inventory.stock_changed` phát theo mục 11.1 (tồn thực hoặc phần tạm khoá đổi; giữ và nhả cho kiện không phát). `below_threshold` theo V31, kể cả do giữ hàng | Chốt 18/10 (#16 A9) |
 | K14 | Giới hạn | Danh sách tồn lọc trong bộ nhớ (D10), ổn tới ~2000 biến thể; `stockValue` trên ~9×10^15 đồng mất chính xác ở JSON | Giới hạn đã biết (#16, 18/10) |
 
 ## 8. Danh mục quyền (I4, chốt 16/10/2026)
@@ -591,7 +591,7 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | `receiveBack(source: { type: 'package' \| 'return_request', id }, lines)` → phiếu `return_inspection` `{ documentId, number }` | Kiện hoàn hoặc hàng trả về kho | Tồn chưa đổi tới khi phiếu kiểm hàng hoàn ghi sổ (mục 15.3) |
 | `availableOf(variantIds)` → `Map<variantId, number>` | Số có thể bán `max(0, tồn thực − đang giữ − tạm khoá)` | Cho cập nhật tồn lên sàn và phân hàng cho kiện. Có mọi biến thể của công ty trong `variantIds` (chưa có tồn thì 0); id của công ty khác, không tồn tại hoặc không phải uuid thì không có trong Map. Đã làm (#111) |
 
-Chiều ngược: `inventory` phát `inventory.stock_changed { variantId, onHand, reserved, available }` mỗi lần tồn thực của SKU đổi (một sự kiện cho mỗi SKU trong mỗi lần ghi sổ; chỉ đổi chờ xử lý thì không phát). Payload là số tuyệt đối sau khi ghi, nên bên nghe đọc lại `availableOf` khi nhận, không cộng dồn theo payload; `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Giữ lại chờ duyệt phiếu và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
+Chiều ngược: `inventory` phát `inventory.stock_changed { variantId, onHand, reserved, available }` mỗi lần **tồn thực hoặc phần tạm khoá** của SKU đổi: ghi sổ phiếu, giữ lại hoặc nhả phần chờ duyệt phiếu (một sự kiện cho mỗi SKU trong mỗi lần ghi; chỉ đổi chờ xử lý thì không phát). Giữ và nhả cho kiện (`reserve`, `release`) **không phát**: số đang giữ do `fulfillment` ghi nên `fulfillment` tự biết (chốt 04/11/2026, thay câu cũ ở K13 mục 7). Payload là số tuyệt đối sau khi ghi, nên bên nghe đọc lại `availableOf` khi nhận, không cộng dồn theo payload; `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Xong mỗi lượt phân hàng (do `stock_changed`, kiện mới, kiện huỷ hoặc dỡ về kệ), `fulfillment` phát `fulfillment.allocation_done { variantIds }`; `channel` đẩy tồn lên sàn khi nhận sự kiện này, **không nghe thẳng `stock_changed`**, để số đẩy lên đã trừ phần vừa giữ cho kiện (chia hàng trước, đẩy sàn sau; Thành chốt 03/11/2026). Giữ lại chờ duyệt phiếu và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
 
 ### 11.2 Sự kiện vòng đời (đề xuất 28/10/2026, commerio-backend#101; Bình xác nhận phần finance nghe 29/10/2026)
 
@@ -599,7 +599,8 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
-| `inventory.stock_changed` | inventory (#111) | đã có | channel cập nhật tồn lên sàn (#104), fulfillment phân hàng cho kiện (#106) |
+| `inventory.stock_changed` | inventory (#111) | đã có | fulfillment phân hàng cho kiện (#106). Channel không nghe (mục 11.1) |
+| `fulfillment.allocation_done` | fulfillment (#106), sau mỗi lượt phân hàng | `{ variantIds: string[] }` | channel đọc `availableOf` rồi đẩy tồn lên sàn (Lazada, TikTok) |
 | `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
 | `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
@@ -609,9 +610,11 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
 | `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ thu chi (#116) |
-| `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng hoàn có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ thu chi (#116) |
+| `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng hoàn có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ thu chi (#116); yêu cầu trả đóng yêu cầu (#107) |
 | `purchasing.supplier_return_refunded` | purchasing (#113) | `{ supplierReturnId, supplierId, refundAmount, recordedAt }` | finance sổ thu chi: dòng `supplier_refund` chờ khớp ngân hàng (`25-vong-doi-ly-tuong.md` mục 10.1, US-NH-14) |
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
+| `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, lines: { variantId, countedQty, delta }[] }` | channel (#169): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` (mục 18.2 `firstShopOfCompany`). fulfillment: sau lượt phân hàng mà tồn thực vẫn nhỏ hơn đang giữ thì tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU (`25` mục 7.4) |
+| `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
 - `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
@@ -626,6 +629,16 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 - ~~#38: topic, ngữ cảnh công ty ở worker, V40, cột outbox~~ đã chốt ở mục 10.8 (D4–D7).
 - ~~ERD tài chính~~ đã chốt D14, sửa trong PR chuẩn bị (không còn ở #23 PR1): `sales_invoices` bỏ unique `order_id` (chứng từ đảo cùng đơn); `payment_vouchers` cho phép số tiền âm của chứng từ đảo; `payment_code` unique toàn hệ thống (webhook đến không mang công ty).
 - API tiền cho FE: mục 21 (thay mục 12 cũ).
+
+### 11.3 Cổng bổ sung (đề xuất 04/11/2026)
+
+Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọi làm trước khi bên cung cấp xong.
+
+| Cổng | Bên cung cấp (issue) | Bên gọi | Ghi chú, bản tạm |
+|---|---|---|---|
+| `createOpeningStocktake(shopId, { actorId })` → `{ documentId, number, created: boolean }` | inventory (K4) | channel, thiết lập gian hàng đầu tiên của công ty (#169) | Lập phiếu kiểm kê nháp nguồn `shop_setup`. Gọi lại khi gian hàng đã có phiếu nháp nguồn này thì trả phiếu cũ, `created: false`. Ghi sổ xong phát `inventory.stocktake_posted` (mục 11.2). Bản tạm: ném 501 |
+| `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
+| `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
 
 ## 12. (bỏ) Thanh toán và tài chính cũ
 
@@ -772,7 +785,7 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 
 ### 14.5 Việc nền lỗi (commerio-backend#102, 02/11/2026)
 
-Việc gọi sàn chạy nền theo gian hàng: lấy đơn 5 phút, đồng bộ listing 15 phút, làm mới token 3 giờ sáng. Lỗi tạm thì tự thử lại giãn cách (tối đa 5 lần); vẫn lỗi thì việc vào hàng việc lỗi, giữ 30 ngày. Gian hàng mất uỷ quyền thì việc được giữ (không vào hàng lỗi), `Shop.pendingJobs` đếm số việc đang giữ, nối lại thì chạy tiếp. Trang cho Admin: FE#92.
+Việc gọi sàn chạy nền theo gian hàng: lấy đơn 10 phút (không dùng webhook sàn, chốt 03/11/2026; mỗi gian hàng 144 lượt kéo một ngày, chưa tính lượt đọc dòng đơn), đồng bộ listing 15 phút, làm mới token 3 giờ sáng. Lỗi tạm thì tự thử lại giãn cách (tối đa 5 lần); vẫn lỗi thì việc vào hàng việc lỗi, giữ 30 ngày. Gian hàng mất uỷ quyền thì việc được giữ (không vào hàng lỗi), `Shop.pendingJobs` đếm số việc đang giữ, nối lại thì chạy tiếp. Trang cho Admin: FE#92.
 
 | Method | Đường dẫn | Body / Query → Response |
 |---|---|---|
@@ -1084,9 +1097,9 @@ Mã lỗi mới:
 | 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1) | Còn đơn chưa xong, đợi đơn xong rồi ngắt |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
 
-`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được), `authExpiresAt` (ISO, null được: hạn uỷ quyền seller chọn trên sàn, Shopee 7–365 ngày; Lazada không có). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi tới **ngưỡng adapter khai** (#102, commerio-backend#171; Lazada: còn dưới 24 giờ; Shopee: access chỉ sống 4 giờ). Làm mới chạy trong khoá theo gian hàng, vì refresh token của một số sàn chỉ dùng được một lần. Nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt`, còn dưới 3 ngày**; FE dùng trường BE trả, không tự tính. Tới hạn đó thì chỉ người dùng kết nối lại được.
+`Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được), `authExpiresAt` (ISO, null được: hạn uỷ quyền seller chọn trên sàn, Shopee 7–365 ngày; Lazada không có). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi tới **ngưỡng adapter khai** (#102, commerio-backend#171; Lazada: còn dưới 24 giờ; Shopee: access chỉ sống 4 giờ). Lazada: refresh token hết hạn sau 50 ngày và không gia hạn được ("The refresh token cannot be refreshed using the RefreshAccessToken API", [Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260), tra 03/11/2026), nên `refreshExpiresAt` là mốc phải kết nối lại; app ở trạng thái Testing có access token sống ngắn hơn, ngưỡng làm mới đo trên shop thử rồi ghi vào đây. Làm mới chạy trong khoá theo gian hàng, vì refresh token của một số sàn chỉ dùng được một lần. Nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt`, còn dưới 3 ngày**; FE dùng trường BE trả, không tự tính. Tới hạn đó thì chỉ người dùng kết nối lại được.
 
-`ShopPlatform` (18.1) và `Shop` thêm `capabilities: { listingReview: boolean, hideBy: 'deactivate' | 'zero_stock' }` do adapter khai: `listingReview` là sàn duyệt listing trước khi bán, `hideBy` là cách ẩn listing. FE rẽ nhánh theo năng lực, không theo mã sàn (commerio-backend#170, FE#102).
+`ShopPlatform` (18.1) và `Shop` thêm `capabilities: { listingReview: boolean, hideBy: 'deactivate' | 'zero_stock', splitLevel: 'unit' | 'sku' | 'none', returnWindow: 'days' | 'platform_status' }` do adapter khai: `listingReview` là sàn duyệt listing trước khi bán, `hideBy` là cách ẩn listing; `splitLevel` là mức tách kiện sàn cho phép (Lazada `unit`: chọn từng dòng đơn vị khi đóng gói; TikTok VN `sku`: tách theo nhóm dòng; thử 03/11/2026, `tich-hop-san/lazada.md` mục 11, `tich-hop-san/tiktok.md`); `returnWindow` là cách biết hết hạn trả hàng (mục 19, Hoàn tất). `Shop` thêm `returnWindowDays` (số nguyên, null được): bắt buộc khi `returnWindow = 'days'`, Admin nhập lúc thiết lập. FE rẽ nhánh theo năng lực, không theo mã sàn (commerio-backend#170, FE#102).
 
 `ChannelListing` thêm:
 - `qcAlert: { reason: string, at: string } | null`: sàn báo lỗi QC (`GetQCAlertProducts`).
@@ -1098,9 +1111,9 @@ Lấy đơn (commerio-backend#105; 29/10/2026):
 |---|---|---|---|---|
 | POST | `/channel/shops/:id/orders/pull` | `shop.sync` | | `{ pulled, created, updated }`: số đơn có cập nhật mới đã lấy chi tiết, số đơn mới, số đơn đổi trạng thái, cờ hoặc kiện. Gian hàng chưa kết nối: 409 `shop_not_connected`; sàn lỗi tạm: 503 `marketplace_unavailable` (các đơn trước lỗi đã lưu) |
 
-BE tự kéo mỗi 5 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
+BE tự kéo mỗi 10 phút, từ mốc `lastOrderSyncAt` (lần đầu: `orderCutoffAt` lúc thiết lập) lùi 2 phút; đơn đặt trước `orderCutoffAt` bỏ qua. Nút "Đồng bộ đơn" ở danh sách gian hàng gọi route này (thay `POST /channel/shops/:id/sync` chỉ có trong mock), xong thì làm mới danh sách gian hàng và đơn.
 
-Không có webhook nhận đơn từ sàn: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026). Đơn và trạng thái về bằng kéo định kỳ (`POST /channel/shops/:id/orders/pull` và vòng 5 phút, commerio-backend#105); mất uỷ quyền phát hiện khi gọi sàn bị từ chối.
+Không có webhook nhận đơn từ sàn: Lazada chỉ gửi push tới HTTPS có chứng chỉ OV hoặc EV, nhóm không xin được (commerio-backend#133, #135 đóng 31/10/2026). Đơn và trạng thái về bằng kéo định kỳ (`POST /channel/shops/:id/orders/pull` và vòng 10 phút, commerio-backend#105; chốt 03/11/2026, kể cả TikTok); đơn đổi thì đẩy lên FE qua SSE (mục 13). Mất uỷ quyền phát hiện khi gọi sàn bị từ chối.
 
 ### 18.5 Listing trên sàn thật (commerio-backend#104; FE#73; 28/10/2026)
 
@@ -1163,7 +1176,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 **Giai đoạn** (`stageOf`): huỷ, hoàn tất giữ nguyên; `unmapped` khi có cờ; `unpaid` thì `awaiting_confirmation` (COD người bán) hoặc `awaiting_payment`; cờ Đang huỷ thì `cancelling`; có kiện `lost`, `delivery_failed`, `returning` thì hiện trạng thái đó; mọi kiện đã dừng thì `awaiting_completion`; còn lại là trạng thái của kiện chậm nhất. FE hiện kèm "x/y kiện đã giao".
 
-**Hoàn tất** (`25-vong-doi-ly-tuong.md` mục 8.2): (1) mọi kiện dừng (`delivered, returned, lost, cancelled`) và **có ít nhất một kiện không `cancelled`** (mọi kiện huỷ thì đơn sang `cancelled`, dòng `all_packages_cancelled`); (2) có kiện `delivered` thì đã **hết hạn trả hàng của sàn**, tính từ kiện giao sau cùng (`returnWindowEndsAt` lấy theo sàn, không viết cứng 7 ngày; cách đọc hạn từ API sàn: cần tra tài liệu Lazada); (3) không còn yêu cầu trả đang mở (`requested`, `awaiting_return`, `received`; `refund_only` không tính là mở, mục 20); (4) kiện tự giao có thu COD đã được người duyệt khác xác nhận. Kết quả tính trên kiện chưa huỷ. Đơn về muộn đã ở trạng thái kết thúc trên sàn thì lập thẳng `completed` hoặc `cancelled` (`25` mục 8.1).
+**Hoàn tất** (`25-vong-doi-ly-tuong.md` mục 8.2): (1) mọi kiện dừng (`delivered, returned, lost, cancelled`) và **có ít nhất một kiện không `cancelled`** (mọi kiện huỷ thì đơn sang `cancelled`, dòng `all_packages_cancelled`); (2) có kiện `delivered` thì đã **hết hạn trả hàng của sàn**, tính từ kiện giao sau cùng (`returnWindowEndsAt`, theo `capabilities.returnWindow` của sàn, mục 18.4: `days` thì bằng mốc giao của kiện giao sau cùng cộng `Shop.returnWindowDays`; `platform_status` thì là lúc sàn báo đơn hết quyền trả. Lazada là `days`: API không trả hạn trả, mốc giao lấy ở `/logistic/order/trace` dòng `detail_type: delivered`, `event_time`. TikTok là `platform_status`: đơn sang `COMPLETED`, "no further returns or refunds are allowed"; mốc giao là `delivery_time`. Thử 03/11/2026, `tich-hop-san/`); (3) không còn yêu cầu trả đang mở (`requested`, `awaiting_return`, `received`; `refund_only` không tính là mở, mục 20); (4) kiện tự giao có thu COD đã được người duyệt khác xác nhận. Kết quả tính trên kiện chưa huỷ. Đơn về muộn đã ở trạng thái kết thúc trên sàn thì lập thẳng `completed` hoặc `cancelled` (`25` mục 8.1).
 
 **Huỷ**: kiện `reserved`/`backordered` huỷ ngay và nhả hàng; kiện đã đóng gói (`packed`, `awaiting_pickup`) gắn cờ `needs_open`, `openPurpose = cancel`, đơn mang cờ `cancelling` tới khi mở hết rồi mới sang `cancelled`. Đơn đã trả trước sang Chờ hoàn tiền (mục 21.2).
 
@@ -1353,6 +1366,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước thời điểm bắt đầu lấy đơn, §11.2), `cogs` và `gross` thiếu phần đó |
 | GET | `/finance/tax-warnings` | xem | | `{ regime, items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90%. Mốc lấy từ phiên bản `tax_rules` đang áp dụng |
 | GET | `/finance/ledger/export` | `report.dashboard.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
+| GET | `/finance/cash-forecast` | xem | `from`, `to` (ngày; mặc định hôm nay tới 30 ngày sau), `shopId?` | `{ inflow: { date, amount, orderCount }[], outflow: { date, amount, source: 'supplier_request' \| 'ads' \| 'opex' }[], totals: { inflow, outflow, net } }` (`25` mục 10.6; đề xuất 04/11/2026, chốt khi làm). Ngày tiền về dự kiến = hết hạn trả (mục 19, Hoàn tất) + chu kỳ quyết toán của gian hàng |
 
 ### 21.2 Trạng thái tiền của đơn (D4.2)
 

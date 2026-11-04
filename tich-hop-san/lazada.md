@@ -290,6 +290,49 @@ Dòng đơn có `is_cancel_pending` hoặc `need_cancel_confirm`, hoặc có đ�
 
 Lazada không nhận chứng chỉ DV (Let's Encrypt, ZeroSSL, Cloudflare Universal, AWS ACM) và không nhận chứng chỉ tự ký. OV phải xác minh một tổ chức có đăng ký kinh doanh; cá nhân hay nhóm sinh viên không xin được. Nhóm không có tổ chức đứng tên nên bỏ (commerio-backend#135, đóng 31/10/2026).
 
+## 11. Kết quả thử trên shop thử VN (03/11/2026)
+
+App Commerio (143465), shop thử mượn ở App Console. Gọi qua API Explorer. Token không ghi ở đây.
+
+### 11.1 Hạn trả hàng
+
+Đơn 530326804480318 (1 áo thun, SOF): đóng gói, `/order/package/rts`, `/order/package/sof/delivered`.
+- `/order/get` sau khi giao: `statuses: ["delivered"]`, không có trường hạn trả hay ngày giao. `updated_at` đổi theo mọi cập nhật nên không dùng làm mốc giao.
+- `/order/items/get`: `status: delivered`, `return_status` rỗng, `sla_time_stamp` rỗng.
+- Mốc giao lấy ở `/logistic/order/trace`: dòng `detail_type: "delivered"`, `status_code: "1400"`, `event_time` (mili giây). API này "only available in the state after ready to ship".
+- Yêu cầu trả lấy ở `/reverse/getreverseordersforseller`: mỗi dòng có `trade_order_line_id`, `reverse_status` (gặp `REFUND_SUCCESS`, `REFUND_REJECT`, `REQUEST_CANCEL`), `ofc_status`, `is_dispute`, `return_order_line_gmt_create`. Không có trường hạn trả.
+
+Kết luận: adapter khai `returnWindow: 'days'`; hạn trả = `event_time` của dòng delivered + `Shop.returnWindowDays` (`21` §18.4, §19).
+
+### 11.2 Tách kiện
+
+- Mỗi đơn vị hàng là một dòng có `order_item_id` riêng. Đơn 2 hộp cùng SKU cho ra 2 dòng, không phải 1 dòng số lượng 2.
+- `/order/fulfill/pack` với một dòng thì đóng gói được dòng đó: ra `package_id` và vận đơn riêng; dòng còn lại vẫn `pending`. Đóng gói tiếp dòng thứ hai ra kiện thứ hai (đơn thử 533770542880318, 530304044880318).
+- Vậy người bán tách được đến từng đơn vị, kể cả cùng SKU, bằng cách chọn dòng khi đóng gói. Không có API "split" riêng. Adapter khai `splitLevel: 'unit'`.
+- Sàn chia lại kiện: phát hiện qua `package_id` theo dòng ở `/order/items/get`.
+
+### 11.3 Huỷ một phần
+
+- Huỷ một dòng trong Seller Center tạo một yêu cầu sau bán. Khi yêu cầu đó còn mở thì huỷ dòng còn lại bị chặn ("This order already has an active or completed after-sales request").
+- Huỷ nhiều dòng phải gửi một lần: `/order/reverse/cancel/create` nhận `order_item_id_list`, `reason_id` lấy từ `/order/reverse/cancel/validate`.
+
+### 11.4 Ẩn, hiện listing
+
+Sản phẩm 13501614866, SKU 117545122341:
+- `/product/deactivate` đưa SKU sang `inactive`, SKU còn lại của sản phẩm vẫn `active`.
+- `/product/update` với `Status: active` của SKU trả `item_status: Active`, không qua Pending QC; giá và tồn giữ nguyên ([UpdateProduct](https://open.lazada.com/apps/doc/doc?nodeId=30715&docId=121228): "Status … One of the following values: 'active','inactive' or 'deleted'").
+- Tác dụng phụ: sau update, thuộc tính sản phẩm có thêm `delivery_option_standard: "Yes"` và `Delivery_Option_Instant: "Yes"`. Adapter phải đọc thuộc tính giao hàng hiện có và gửi kèm khi update.
+
+### 11.5 Đơn còn mở, giao không thành công
+
+- Đơn còn mở cho `listOpenOrders` (`21` §18.2): theo enum trạng thái của `/orders/get` (`unpaid`, `pending`, `packed`, `topack`, `toship`, `ready_to_ship`, `shipped`). Lazada không có tín hiệu "hết thời gian khách được huỷ"; `cancel_trigger_time` là hạn người bán trả lời yêu cầu huỷ.
+- Giao không thành công: không có mã lý do riêng. Nhận biết theo trạng thái `failed_delivery`, `shipped_back*` và `cancel_return_initiator`. Chưa thử trên shop thử.
+
+### 11.6 Token và hạn mức
+
+- Refresh token hết hạn sau 50 ngày, "cannot be refreshed using the RefreshAccessToken API" ([Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260)).
+- App ở trạng thái Testing: "shorter access token validity period" và "limited to 10,000 API calls per day" ([Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108055)). Hạn mức gắn với app, mọi công ty cộng chung (`21` §14.5). Kéo đơn 10 phút là 144 lượt một ngày cho mỗi gian hàng; đối chiếu tồn 15 phút cũng tính vào hạn mức này.
+
 ## Nguồn
 
 Truy cập 27/10/2026:
