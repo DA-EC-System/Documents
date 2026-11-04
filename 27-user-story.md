@@ -729,13 +729,14 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 | 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-03](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-16q](kiem-thu/ca-theo-so-do.md#c2)…[C2-21q](kiem-thu/ca-theo-so-do.md#c2) |
 
-#### US-GH-12. Kết nối lại gian hàng khi mất uỷ quyền
+#### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 
-Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết hạn và kết nối lại được khi gian hàng mất quyền, để đơn và tồn không ngừng đồng bộ.
+Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết hạn và biết ngay khi gian hàng mất quyền, để kết nối lại kịp trước khi đơn và tồn ngừng đồng bộ.
 
-- **Màn hình:** `/channel/shops` (nhãn "Sắp hết hạn", trạng thái Cần kết nối lại, nút Kết nối lại); nhắc việc `shop.reauth`
-- **Quyền:** `channel.shop.connect`; xem màn gian hàng cần `channel.shop.view`
-- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Kết nối lại); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.1, 18.4
+- **Màn hình:** `/channel/shops` (nhãn "Sắp hết hạn", trạng thái Cần kết nối lại); nhắc việc `shop.reauth`
+- **Quyền:** xem màn gian hàng cần `channel.shop.view`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Kết nối lại); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4
+- Tách từ US-GH-12 cũ ngày 04/11/2026 (INVEST, mỗi story một năng lực); phần kết nối lại sang US-GH-14.
 
 **Tiêu chí chấp nhận**
 
@@ -743,10 +744,6 @@ Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết h
 |---|---|---|---|---|
 | 1 | Gian hàng Hoạt động, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
 | 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Lần làm mới token hoặc lần gọi sàn kế tiếp bị từ chối | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
-| 3 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, lấy đơn từ lần lấy đơn thành công cuối; listing đã gỡ lúc ngắt mà sản phẩm trên sàn còn thì tạo listing mới ở Đang hiển thị, liên kết listing cũ | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
-| 4 | Gian hàng Đã ngắt hoặc Cần kết nối lại khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | [C1-09](kiem-thu/ca-theo-so-do.md#c1), [C1-10](kiem-thu/ca-theo-so-do.md#c1) |
-| 5 | Đăng nhập Sale hoặc Kho | Kết nối lại | 403 `forbidden` | [C1-04q](kiem-thu/ca-theo-so-do.md#c1), [C1-05q](kiem-thu/ca-theo-so-do.md#c1) |
-| 6 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-03x](kiem-thu/ca-theo-so-do.md#c1) |
 
 #### US-GH-13. Ngắt gian hàng
 
@@ -766,6 +763,24 @@ Là **Admin**, tôi muốn ngắt một gian hàng và chọn có đưa tồn tr
 | 4 | Gian hàng còn đơn chưa hoàn tất hoặc chưa huỷ | Admin ngắt | 409 `shop_has_open_orders`, báo số đơn và link tới danh sách đơn đó; gian hàng không đổi ([commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178)) | (chưa có ca) |
 | 5 | Gian hàng Đã ngắt | Ngắt lần nữa | 409 `invalid_transition` | [C1-X04](kiem-thu/ca-theo-so-do.md#c1) |
 | 6 | Đăng nhập Sale hoặc Kho | Ngắt | 403 `forbidden` | [C1-06q](kiem-thu/ca-theo-so-do.md#c1)…[C1-08q](kiem-thu/ca-theo-so-do.md#c1) |
+
+#### US-GH-14. Kết nối lại gian hàng khi mất uỷ quyền
+
+Là **Admin**, tôi muốn kết nối lại được gian hàng đã mất quyền hoặc đã ngắt, để đơn và tồn đồng bộ tiếp từ chỗ dừng mà không phải tạo gian hàng mới.
+
+- **Màn hình:** `/channel/shops` (nút Kết nối lại)
+- **Quyền:** `channel.shop.connect`; xem màn gian hàng cần `channel.shop.view`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Kết nối lại); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.1
+- Tách từ US-GH-12 cũ ngày 04/11/2026; dòng 1–4 dưới đây là dòng 3–6 của US-GH-12 cũ.
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, lấy đơn từ lần lấy đơn thành công cuối; listing đã gỡ lúc ngắt mà sản phẩm trên sàn còn thì tạo listing mới ở Đang hiển thị, liên kết listing cũ | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Gian hàng Đã ngắt hoặc Cần kết nối lại khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | [C1-09](kiem-thu/ca-theo-so-do.md#c1), [C1-10](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Đăng nhập Sale hoặc Kho | Kết nối lại | 403 `forbidden` | [C1-04q](kiem-thu/ca-theo-so-do.md#c1), [C1-05q](kiem-thu/ca-theo-so-do.md#c1) |
+| 4 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-03x](kiem-thu/ca-theo-so-do.md#c1) |
 
 ### 6.4 DH. Đơn và kiện
 
@@ -2292,7 +2307,7 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | Bật, gỡ cờ trên đơn, kiện, yêu cầu; trạng thái giữ nguyên | SP-06 dòng 2; SP-07 dòng 4; DH-04 dòng 1; DH-05 dòng 1–3; DH-10 dòng 3, 4; DH-12 dòng 1; DH-13 dòng 3; DH-14 dòng 1–4, 6; DH-15 dòng 1, 4; DH-16 dòng 3; TK-08 dòng 3; TK-10 dòng 1; TK-11 dòng 2–4; TH-01 dòng 1–7; TH-03 dòng 10; TH-04 dòng 4; TH-06 dòng 3; TH-07 dòng 1 | Ca API kiểm cờ và trạng thái không đổi |
 | Nhật ký gắn nhãn tự duyệt | CT-10 dòng 2; NH-03 dòng 9; TK-09 dòng 6 | Ca API, mã chữ theo máy; chờ [commerio-backend#183](https://github.com/DA-EC-System/commerio-backend/issues/183) chốt mã |
 | Ghi sổ thu chi khi trả hàng (D4.1, không có máy trạng thái) | TH-09 dòng 1–6 | Như TI ở mục 8.5, mã `D41-nn` |
-| Máy trạng thái thiếu mũi tên (xem mục 8.7) | GH-12 dòng 4; DH-10 dòng 1, 2; NH-09 dòng 1, 3 | Sửa máy theo [FE#110](https://github.com/DA-EC-System/FE/issues/110), chạy lại `kiem-thu/sinh-ca-kiem-thu.ts` rồi gắn ca |
+| Máy trạng thái thiếu mũi tên (xem mục 8.7) | GH-14 dòng 2; DH-10 dòng 1, 2; NH-09 dòng 1, 3 | Sửa máy theo [FE#110](https://github.com/DA-EC-System/FE/issues/110), chạy lại `kiem-thu/sinh-ca-kiem-thu.ts` rồi gắn ca |
 
 ### 8.5 Tiêu chí TI chưa có ca
 
@@ -2328,7 +2343,7 @@ Ba chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-l
 
 | Story | Theo `25` | Máy hiện tại |
 |---|---|---|
-| US-GH-12 dòng 4 | Gian hàng ngắt hoặc mất uỷ quyền khi chưa thiết lập xong: `disconnected`, `needs_reauth` → `connecting` để chạy thiết lập (mục 6.1). Các trường hợp khác về thẳng `active` (dòng 3) | Backend đã có `resume_setup` (`domain/shop.ts`, `reconnectAction` chọn khi chưa có thời điểm bắt đầu lấy đơn); `shopMachine` của FE thiếu mũi tên này |
+| US-GH-14 dòng 2 | Gian hàng ngắt hoặc mất uỷ quyền khi chưa thiết lập xong: `disconnected`, `needs_reauth` → `connecting` để chạy thiết lập (mục 6.1). Các trường hợp khác về thẳng `active` (dòng 3) | Backend đã có `resume_setup` (`domain/shop.ts`, `reconnectAction` chọn khi chưa có thời điểm bắt đầu lấy đơn); `shopMachine` của FE thiếu mũi tên này |
 | US-NH-09 dòng 1, 3 | Kho hoặc CEO chuyển `short` → `resolved`, chọn kết quả kèm ghi chú | `goodsReceiptMachine` của FE chỉ có bước hệ thống `auto_resolve` ([A2-04](kiem-thu/ca-theo-so-do.md#a2)); backend chưa có máy phiếu nhận |
 | US-DH-10 dòng 1, 2 | Sàn báo đã giao, giao thất bại, đang hoàn; kiện nhảy cóc theo sàn (mục 8.3, 8.4) | `packageMachine` chỉ có các mũi tên này cho người bấm với đơn tạo tay |
 

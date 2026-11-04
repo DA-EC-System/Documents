@@ -89,7 +89,7 @@ Mục 1 chốt cách gửi lỗi và phân trang. Mục này chốt **hình dạ
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
 |---|---|---|---|
-| A1 | Lưu token | UC-PI-03 yêu cầu cookie HttpOnly. FE hiện giữ access token trong localStorage, chờ BE có refresh token | Đồng ý một phần: refresh token trong cookie `HttpOnly; Secure; SameSite=Strict`; access token trả trong body và FE **chỉ giữ trong bộ nhớ, không lưu localStorage**. Tải lại trang thì gọi `/identity/refresh` |
+| A1 | Lưu token | use case cũ PI-03 yêu cầu cookie HttpOnly. FE hiện giữ access token trong localStorage, chờ BE có refresh token | Đồng ý một phần: refresh token trong cookie `HttpOnly; Secure; SameSite=Strict`; access token trả trong body và FE **chỉ giữ trong bộ nhớ, không lưu localStorage**. Tải lại trang thì gọi `/identity/refresh` |
 | A2 | Refresh token | `POST /auth/refresh` bằng cookie HttpOnly; access token trả trong body, thời hạn ngắn | Đồng ý, đường dẫn là `POST /identity/refresh` (xem A3). Access token sống 15 phút |
 | A3 | Hợp đồng `/auth/*` | `login`, `select-company`, `register`, `google`, `change-password` (xem `src/types/auth.ts`) | Đồng ý một phần: giữ nội dung, đổi tiền tố `/auth/*` thành `/identity/*` (`/identity/login`, `/identity/register`, `/identity/google`, `/identity/select-company`, `/identity/change-password`, `/identity/me`, `/identity/refresh`, `/identity/logout`). Lý do: đường dẫn BE là `/api/v1/<module>/…`. Thêm 21/10 (#7): body `POST /identity/google` là `{ credential }` (ID token lấy từ Google Identity Services, 20–4096 ký tự); thành công trả như `/login`. Thêm 30/10 (#79): `POST /identity/select-company` trả `context.canSelfApprove: boolean`; `true` khi người gọi là CEO hoặc là thành viên hoạt động duy nhất của công ty. FE dùng cờ này cho đúng các bước máy trạng thái có `allowSelfApproval`, không suy từ tên vai trò |
 | A4 | Mã lỗi | `email_taken`, `password_change_required` (403), `google_account_not_found`, `company_locked` (403) | Đồng ý. Thêm 21/10 (#7), chờ Thành chốt: 503 `google_unavailable` khi BE không lấy được khoá công khai của Google hoặc chưa cấu hình Google, để FE tách khỏi 401 `google_token_invalid` (token sai) |
@@ -325,7 +325,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | G1 | Kiểu giá | Số nguyên đồng (JSON number), 0 ≤ giá ≤ 10 tỷ. ERD để `numeric(18,2)`; FE không cho nhập lẻ | Đồng ý một phần: API dùng số nguyên đồng như đề xuất; DB giữ `numeric(18,2)`, BE tính bằng `decimal.js` |
 | G2 | Bảng giá chuẩn | Mỗi công ty đúng một bảng, BE tạo sẵn khi tạo công ty, không xoá được; đổi tên được | Đồng ý |
 | G3 | Bảng theo gian hàng | Tối đa một bảng mỗi gian hàng (`unique(shop_id)`); không tạo cho gian hàng đã ngắt | Đồng ý: `pricing.pricelists.shop_id` unique (D29) |
-| G4 | "Đang được sử dụng" (UC-CP-03 ngoại lệ xoá) | Bảng chuẩn luôn đang dùng; bảng gian hàng đang dùng khi gian hàng chưa ở trạng thái `disconnected`. Khi có phân hệ Đơn hàng, cần thêm điều kiện "còn đơn đang xử lý lấy giá từ bảng này"? | Đồng ý. Điều kiện "còn đơn đang xử lý lấy giá từ bảng này" thêm ở P4 khi có phân hệ Đơn hàng |
+| G4 | "Đang được sử dụng" (use case cũ CP-03 ngoại lệ xoá) | Bảng chuẩn luôn đang dùng; bảng gian hàng đang dùng khi gian hàng chưa ở trạng thái `disconnected`. Khi có phân hệ Đơn hàng, cần thêm điều kiện "còn đơn đang xử lý lấy giá từ bảng này"? | Đồng ý. Điều kiện "còn đơn đang xử lý lấy giá từ bảng này" thêm ở P4 khi có phân hệ Đơn hàng |
 | G5 | Biến thể chưa có giá trong bảng gian hàng | Lấy giá chuẩn; trong bảng chuẩn cũng chưa có thì đơn không lấy được giá (Đơn hàng xử lý sau) | Đồng ý |
 | G6 | Lưu giá | Một lần `PUT items` là một giao dịch: lỗi một dòng thì không lưu dòng nào. Chỉ tăng `version` và ghi nhật ký khi có giá thật sự đổi; nhật ký chỉ ghi các dòng đổi | Đồng ý |
 | G7 | `copyFromStandard` | Chép giá tại lúc tạo; sau đó hai bảng độc lập | Đồng ý |
@@ -373,7 +373,7 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 | K2 | Giá vốn | Bình quân gia quyền, tính lại khi ghi sổ phiếu nhập mua/lập tay. Nhập hoàn lấy giá vốn hiện tại, không đổi bình quân. Phiếu xuất ghi nhận giá vốn lúc xuất | Đồng ý |
 | K3 | Ai thấy giá | Giá vốn, giá trị tồn chỉ trả về cho người có `inventory.cost.view` (CEO), người khác nhận `null`. FE đề xuất thêm: người lập phiếu (`inventory.receipt.create`) thấy và nhập được giá nhập trên phiếu nhập lập tay, nhưng không thấy giá vốn bình quân | Đồng ý |
 | K4 | Phiếu xuất tay | ERD chỉ có `receipt_kind`; FE thêm phiếu xuất lập tay (`kind: 'manual'`, bắt buộc ghi lý do) cho hàng hỏng, mất, kiểm kê lệch. Phiếu xuất theo đơn (`kind: 'order'`) do phân hệ Đơn hàng sinh, kho chỉ xem | Đồng ý: `inventory.stock_issues.kind` (`manual`, `order`), thêm `note`, `created_by` cho phiếu nhập và xuất (D28) |
-| K5 | Quyền Admin | UC-IN-01, 02 cho Admin xem tồn và đặt ngưỡng, nên mock gán Admin `inventory.stock.view` và `inventory.reorder.manage` (trái với ghi chú cũ "Admin không có quyền kho"). Admin không lập phiếu, không thấy giá vốn | Đồng ý |
+| K5 | Quyền Admin | use case cũ IN-01, 02 cho Admin xem tồn và đặt ngưỡng, nên mock gán Admin `inventory.stock.view` và `inventory.reorder.manage` (trái với ghi chú cũ "Admin không có quyền kho"). Admin không lập phiếu, không thấy giá vốn | Đồng ý |
 | K6 | Quyền mới | `inventory.receipt.create` (lập, ghi sổ, huỷ phiếu và nhập hoàn), `inventory.reorder.manage`, `inventory.cost.view`; `inventory.stock.view` đã có | Đồng ý |
 | K7 | Ngưỡng tồn | ~~Số nguyên ≥ 0 so với số có thể bán; `belowMin = available < minQty`.~~ Thay bằng mục 15.1 và `25-vong-doi-ly-tuong.md` mục 7.5 (02/11/2026). Thông báo dưới ngưỡng (QT-16) và sinh đơn mua nháp do BE làm, FE chỉ hiện cảnh báo trên lưới | Đồng ý |
 | K8 | Nhập hoàn | Mỗi đơn nhập hoàn một lần; số thực nhận từ 0 tới số đã xuất, khác số đã xuất thì bắt buộc ghi chú. Phiếu ghi sổ ngay, dòng số 0 bị bỏ. Danh sách đơn hiện là dữ liệu mock thay cho phân hệ Đơn hàng/Giao vận | Đồng ý một phần: luật nhập hoàn giữ như đề xuất, nhưng `/inventory/returns` cần đơn hàng nên BE làm ở P4 (commerio-backend#25); tới đó FE giữ mock |
@@ -441,7 +441,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
-| V1 | Bản ghi công ty khác: UC-PI-02, 05, 06, 07, UC-CP-01..04, UC-IN-01, 02 ghi 403, C4 chốt 404 | Giữ 404 (C4) | Sửa đặc tả UC trong báo cáo; mock FE (`findOwned`, `ownedVariant`) đổi sang 404 |
+| V1 | Bản ghi công ty khác: use case cũ PI-02, 05, 06, 07, use case cũ CP-01..04, use case cũ IN-01, 02 ghi 403, C4 chốt 404 | Giữ 404 (C4) | Sửa đặc tả UC trong báo cáo; mock FE (`findOwned`, `ownedVariant`) đổi sang 404 |
 | V2 | Sai email hoặc mật khẩu chưa có mã | 401 `invalid_credentials`, cùng một câu cho hai trường hợp | #4, FE#2 |
 | V3 | Tài khoản bị khoá ở một công ty dùng chung `company_locked` | Thêm 403 `account_locked`; `company_locked` chỉ cho công ty bị khoá | #4, #7, FE#2 hiện hai thông báo khác nhau |
 | V4 | Status chưa ghi | `email_taken` 409 kèm `errors["ceo.email"]`; `google_account_not_found` 401; ID token Google sai 401 `google_token_invalid`; `ai_consent_required` 422; `module_has_data` 409; `role_name_taken` 409 kèm `errors.name` | #4, #7, #8, #10 |
@@ -466,24 +466,24 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
-| V16 | Vai trò có sẵn: QT-05 ghi CEO, Admin, Sale; mục 8 có thêm Kho | 4 vai trò có sẵn: CEO, Admin, Sale, Nhân viên kho | Sửa QT-05, UC-PI-06 |
+| V16 | Vai trò có sẵn: QT-05 ghi CEO, Admin, Sale; mục 8 có thêm Kho | 4 vai trò có sẵn: CEO, Admin, Sale, Nhân viên kho | Sửa QT-05, use case cũ PI-06 |
 | V17 | Quyền Admin: QT-08 ghi không có quyền kho, mua hàng | Theo mục 8: Admin xem tồn, đặt ngưỡng, quản lý nhà cung cấp; không lập phiếu, không giá vốn, không tài chính | Sửa QT-08 |
-| V18 | API quản trị nền tảng (UC-PI-08) chưa có trong hợp đồng | Theo mock: `GET /platform/companies`, `POST /platform/companies/:id/lock` `{ reason, version }`, `POST /platform/companies/:id/unlock` `{ version }`, `GET /platform/audit-logs`; xung đột trả 409 `version_conflict` kèm `current` (không dùng `state_conflict`) | #10, mock FE. BE làm ở commerio-backend#152 (29/10/2026), thêm `GET /platform/overview`. Khác mock: không phải quản trị nền tảng 403 có `code: forbidden`; `lockReason`, `lockedAt` là `null` khi đang mở (mock bỏ trường); lý do khoá 1–500 ký tự; khoá khi đã khoá hay mở khi đang mở cũng là 409 `version_conflict`. Cờ quản trị nền tảng (`core.accounts.is_platform_admin`) đọc mỗi request, cấp bằng `db/platform-admin.ts`. CEO trong danh sách công ty là người đăng ký (dòng nhật ký `create core.companies`); nhật ký nền tảng đọc từ `core.audit_logs` (`company.registered` · `company.locked` kèm `reason` · `company.unlocked`) |
+| V18 | API quản trị nền tảng (use case cũ PI-08) chưa có trong hợp đồng | Theo mock: `GET /platform/companies`, `POST /platform/companies/:id/lock` `{ reason, version }`, `POST /platform/companies/:id/unlock` `{ version }`, `GET /platform/audit-logs`; xung đột trả 409 `version_conflict` kèm `current` (không dùng `state_conflict`) | #10, mock FE. BE làm ở commerio-backend#152 (29/10/2026), thêm `GET /platform/overview`. Khác mock: không phải quản trị nền tảng 403 có `code: forbidden`; `lockReason`, `lockedAt` là `null` khi đang mở (mock bỏ trường); lý do khoá 1–500 ký tự; khoá khi đã khoá hay mở khi đang mở cũng là 409 `version_conflict`. Cờ quản trị nền tảng (`core.accounts.is_platform_admin`) đọc mỗi request, cấp bằng `db/platform-admin.ts`. CEO trong danh sách công ty là người đăng ký (dòng nhật ký `create core.companies`); nhật ký nền tảng đọc từ `core.audit_logs` (`company.registered` · `company.locked` kèm `reason` · `company.unlocked`) |
 | V19 | Bật/tắt phân hệ không gửi `version` | Ngoại lệ của C3: dùng `module_state_changed` như M2. Body `{ enabled, aiConsent? }`; trả `{ module, enabledModules }` | #10 |
-| V20 | UC-PI-08 bước 6 (công ty bị khoá vẫn nhận thanh toán, đơn; dừng đẩy sàn) | Kiểm ở issue của P3, P4 (#21, #23), không ở #10 | — |
+| V20 | use case cũ PI-08 bước 6 (công ty bị khoá vẫn nhận thanh toán, đơn; dừng đẩy sàn) | Kiểm ở issue của P3, P4 (#21, #23), không ở #10 | — |
 
 ### 10.4 Sản phẩm, bảng giá
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V21 | D27 `attribute_values.code` chưa có trong API | `values: [{ id?, value, code? }]`; bỏ trống thì sinh từ `value` (bảng 9.2); trùng `code` trong một thuộc tính thì 422 `errors["values.<i>.code"]`; SKU dùng `code` | #12, FE#5, `sku.ts` |
-| V22 | UC-CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`; catalog không import pricing (A12, chiều pricing → catalog), lấy qua `ctx.standardPrices` do `src/wiring.ts` tiêm; trả `null` tới khi #14 làm giá | #14, #19 |
+| V22 | use case cũ CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`; catalog không import pricing (A12, chiều pricing → catalog), lấy qua `ctx.standardPrices` do `src/wiring.ts` tiêm; trả `null` tới khi #14 làm giá | #14, #19 |
 | V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
 | V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
 | V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
 | V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | BE kiểm kích thước thật khi gắn ảnh vào sản phẩm, quá 5 MB trả 422 `errors.images` | #14 |
 | V27 | Một `version` cho cả bảng giá (đổi tên làm người sửa lưới bị 409) | Chủ ý, giữ | — |
-| V28 | "Theo kênh" và "theo gian hàng" | Báo cáo dùng "theo gian hàng" | Sửa UC-CP-03, QT-12 |
+| V28 | "Theo kênh" và "theo gian hàng" | Báo cáo dùng "theo gian hàng" | Sửa use case cũ CP-03, QT-12 |
 
 ### 10.5 Kho
 
@@ -511,8 +511,8 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
-| V41 | Đặc tả UC còn câu cũ | Sửa: UC-PI-04 bỏ nhánh quên mật khẩu (A7); UC-PI-03 lưu token theo A1, Google theo A6; UC-PI-02 bỏ chữ "Gateway"; UC-CP-02 SKU thuộc biến thể; 403 thành 404 (V1) | Báo cáo |
-| V42 | #4, FE#2 làm cả UC-PI-04 nhưng tiêu đề không ghi | Thêm UC-PI-04 vào tiêu đề | Đã sửa |
+| V41 | Đặc tả UC còn câu cũ | Sửa: use case cũ PI-04 bỏ nhánh quên mật khẩu (A7); use case cũ PI-03 lưu token theo A1, Google theo A6; use case cũ PI-02 bỏ chữ "Gateway"; use case cũ CP-02 SKU thuộc biến thể; 403 thành 404 (V1) | Báo cáo |
+| V42 | #4, FE#2 làm cả use case cũ PI-04 nhưng tiêu đề không ghi | Thêm use case cũ PI-04 vào tiêu đề | Đã sửa |
 | V43 | FE#1 đã đóng nhưng các việc A1, A2, A3 của FE chưa làm | Mở lại FE#1 đến khi đạt AC-3, 4, 5, 13 | FE#1 |
 | V44 | FE dùng Vite + React 18 + MUI, khác stack trong CLAUDE.md (Next.js 16, React 19, Tailwind v4) | Ghi quyết định và lý do vào `docs/` như CLAUDE.md yêu cầu | Khoa |
 | V45 | Mock trả 422 kiểm dữ liệu không có `code` | Mock thêm `code: validation_failed` | mock FE |
@@ -785,7 +785,7 @@ Hạn mức gọi sàn: Lazada cho app 10.000 lời gọi/ngày, mọi công ty 
 
 ## 15. Tồn kho và phiếu kho (FE#56, sơ đồ B2, B3; đề xuất 27/10/2026)
 
-Thay mục UC-IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con số, phiếu kho có duyệt, nhập hoàn thay bằng phiếu kiểm hàng hoàn do hệ thống sinh. Phiếu nhập, xuất (`receipt`, `issue`) giữ để xem lịch sử, sẽ thay bằng phiếu nhận (FE#17) và kiện (FE#59).
+Thay mục use case cũ IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con số, phiếu kho có duyệt, nhập hoàn thay bằng phiếu kiểm hàng hoàn do hệ thống sinh. Phiếu nhập, xuất (`receipt`, `issue`) giữ để xem lịch sử, sẽ thay bằng phiếu nhận (FE#17) và kiện (FE#59).
 
 ### 15.1 Bảy con số
 
