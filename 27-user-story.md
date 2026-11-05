@@ -1118,7 +1118,7 @@ Là **Nhân viên kho**, tôi muốn tách một kiện chưa đóng gói thành
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | (chưa có ca) |
-| 2 | Lazada | Tách kiện đơn sàn | Gọi sàn tách trước; sàn từ chối thì không tách trong app, hiện câu của sàn | (chưa có ca) |
+| 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | (chưa có ca) |
 | 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | (chưa có ca) |
 | 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | (chưa có ca) |
 | 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | (chưa có ca) |
@@ -2017,7 +2017,7 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 | 3 | Lần chạy trước đã ghi | Kéo lại cùng kỳ | Bỏ trùng theo (gian hàng, mã giao dịch sàn); lần chạy hiện số dòng bỏ | (chưa có ca) |
 | 4 | Gian hàng đang có lần chạy | Kéo tiếp | 409 `settlement_running` | (chưa có ca) |
 | 5 | Lần chạy lỗi giữa chừng | | Lần chạy Thất bại kèm lỗi; mốc kéo không tiến; chạy lại an toàn | (chưa có ca) |
-| 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | (chưa có ca) |
+| 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | `D43-03` (ca API, test BE) |
 | 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | (chưa có ca) |
 | 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | (chưa có ca) |
 | 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | (chưa có ca) |

@@ -55,7 +55,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 | `files` | giữ | |
 | `attachments` | **mới** | `file_id`, `entity_type`, `entity_id`, `purpose`. Ảnh phiếu giao, video mở thùng, biên bản (`21` mục 14.3) |
 | `outbox_messages`, `processed_events` | giữ | |
-| `state_transitions` | **mới** | `entity_type`, `entity_id`, `from_state`, `to_state`, `action`, `actor_id` (null khi sàn, hệ thống), `source` (user/marketplace/system), `reason`, `at`. Chỉ thêm. Index `(entity_type, entity_id, at)` |
+| `state_transitions` | **mới** | `entity_type`, `entity_id`, `from_state`, `to_state`, `action`, `actor_id` (null khi sàn, hệ thống), `source` (user/marketplace/system), `reason`, `self_approved boolean DEFAULT false` (bước người duyệt khác đi theo ngoại lệ tự duyệt, cho `statusHistory[].selfApproved` ở `21` mục 14.1; thêm 05/11/2026), `at`. Chỉ thêm. Index `(entity_type, entity_id, at)` |
 
 ### 3.2 `product` (catalog, inventory, purchasing)
 

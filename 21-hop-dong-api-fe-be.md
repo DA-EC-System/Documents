@@ -753,6 +753,7 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 | `goods_receipt.counting` | Nhập hàng | `purchasing.receipt.manage` | Phiếu nhận `counting`, mọi cách giao | Lúc lập phiếu | 24 giờ | `goods_receipt` | #179 |
 | `goods_receipt.short` | Nhập hàng | `purchasing.request.manage` | Phiếu nhận `short`, chưa ghi kết quả | Lúc ghi sổ | 7 ngày | `goods_receipt` | #179 |
 | `supplier_return.sent` | Nhập hàng | `purchasing.return.manage` | Phiếu trả NCC `sent` | Lúc gửi | 14 ngày | `supplier_return` | #179 |
+| `purchase_request.overdue` | Nhập hàng | `purchasing.request.manage` | Đề nghị nhập `ordered` đã qua ngày giao dự kiến, chưa có phiếu nhận (`25` §8.5, thêm 05/11/2026) | Ngày giao dự kiến | 0 (quá hạn ngay khi qua mốc) | `purchase_request` | #179 |
 | `stock_document.approve` | Kho | `inventory.document.approve` | Phiếu kho chờ duyệt, trừ phiếu kiểm hàng hoàn | Lần gửi duyệt gần nhất | 24 giờ | `stock_document` | #112 |
 | `stock_document.inspection` | Kho | `inventory.receipt.create` | Phiếu kiểm hàng hoàn chưa xong; hoặc xuất huỷ bị từ chối, chờ chọn cách xử lý hàng | Lúc lập phiếu | 24 giờ | `stock_document` | #112 |
 | `package.ship_by` | Giao vận | `fulfillment.order.process` | Kiện chưa bàn giao, có hạn chuẩn bị hàng của sàn (25 §8.5) | Lúc lập kiện | Tới `shipBy` | `package` | #106 (mock FE chưa có) |
@@ -927,7 +928,7 @@ Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_req
 
 ### 16.5 Nhắc việc
 
-`GET /tasks` (mục 14.2) có bốn loại của nhập hàng, quyền, mốc và thời hạn ở bảng mục 14.2 (commerio-backend#179): đề nghị chờ duyệt (`purchase_request.approve`), phiếu nhận đang kiểm quá 24 giờ (`goods_receipt.counting`), phiếu giao thiếu chưa ghi kết quả quá 7 ngày (`goods_receipt.short`), phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả (`supplier_return.sent`). Nhắc mọi phiếu đang kiểm, không riêng "người giao đã đi" (cập nhật 30/10/2026, theo 25 §4.1).
+`GET /tasks` (mục 14.2) có năm loại của nhập hàng, quyền, mốc và thời hạn ở bảng mục 14.2 (commerio-backend#179): đề nghị chờ duyệt (`purchase_request.approve`), phiếu nhận đang kiểm quá 24 giờ (`goods_receipt.counting`), phiếu giao thiếu chưa ghi kết quả quá 7 ngày (`goods_receipt.short`), phiếu trả NCC đã gửi quá 14 ngày chưa có kết quả (`supplier_return.sent`), đề nghị đã đặt NCC quá ngày giao dự kiến chưa có phiếu nhận (`purchase_request.overdue`). Nhắc mọi phiếu đang kiểm, không riêng "người giao đã đi" (cập nhật 30/10/2026, theo 25 §4.1).
 
 ## 17. Trạng thái sản phẩm (FE#57, sơ đồ B1; đề xuất 27/10/2026)
 
@@ -1223,7 +1224,7 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 | POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác |
 | POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
 | POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package` |
-| POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ |
+| POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
 | POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code }` | `Package` |

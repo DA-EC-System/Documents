@@ -400,6 +400,7 @@ CREATE TABLE core.state_transitions (
   actor_id uuid,
   source "core"."transition_source" NOT NULL,
   reason text,
+  self_approved boolean NOT NULL DEFAULT false,
   at timestamp with time zone NOT NULL DEFAULT now()
 );
 CREATE TABLE core.accounts (
