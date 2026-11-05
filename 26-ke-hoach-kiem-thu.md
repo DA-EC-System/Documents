@@ -150,7 +150,9 @@ Cách kiểm:
 | Q2 | `25` §11 ghi Sale được "ghép SKU", nhưng `channel.listing.manage` chỉ CEO, Admin có | `catalog.ts` | `ThanhNguyenNCT`, **đã chốt 29/10/2026**, xem dưới |
 | Q3 | Bản nháp `21` §21 dùng sáu quyền chưa có trong danh mục BE (`finance.ledger.view`, `finance.ledger.export`, `finance.config.view`, `finance.config.edit`, `finance.settlement.view`, `finance.settlement.run`). Bản đề xuất chốt 28/10/2026 bỏ cả sáu, dùng quyền đã có (§21.0) | `21` §21, `catalog.ts` | `binhvu284`, chờ Khoa xác nhận §21 |
 
-**Q2 đã chốt (29/10/2026, Thành).** Giữ `channel.listing.manage` cho CEO, Admin, vì quyền này đẩy, gỡ, đổi giá trên sàn. "Ghép SKU: Admin, Sale" ở `25` §11 là ghép **dòng đơn** chưa nhận ra SKU (D1 §8.1), không phải ghép listing: commerio-backend#105 thêm một quyền riêng, cấp cho Admin và Sale, để người xử lý đơn ghép ngay trên đơn và đơn không bị treo. Đổi ánh xạ đã dùng, hoặc ghép sang "không quản tồn", thì CEO duyệt. Ca test theo hướng này:
+**Q2 sửa 05/11/2026 (Thành):** thêm quyền `channel.listing.match` chỉ để ghép SKU (US-GH-04 và ghép từ dòng đơn US-DH-05), cấp CEO, Admin, Sale; `channel.listing.manage` giữ CEO, Admin. `ma-tran-quyen.md` sinh lại khi commerio-backend#220 thêm quyền vào `catalog.ts`. Sale gọi `listings/match` nhận 200 (hoặc 202 khi cần CEO duyệt), gọi `push`, `delist` vẫn nhận 403.
+
+**Q2 đã chốt (29/10/2026, Thành), nay thay bằng dòng trên.** Giữ `channel.listing.manage` cho CEO, Admin, vì quyền này đẩy, gỡ, đổi giá trên sàn. "Ghép SKU: Admin, Sale" ở `25` §11 là ghép **dòng đơn** chưa nhận ra SKU (D1 §8.1), không phải ghép listing: commerio-backend#105 thêm một quyền riêng, cấp cho Admin và Sale, để người xử lý đơn ghép ngay trên đơn và đơn không bị treo. Đổi ánh xạ đã dùng, hoặc ghép sang "không quản tồn", thì CEO duyệt. Ca test theo hướng này:
 - C2: giữ như `ca-theo-so-do.md`; Sale gọi thao tác listing nhận 403 `forbidden`.
 - D1: thêm các ca dưới khi #105 có mã quyền. Lúc đó sinh lại `ma-tran-quyen.md`; mô tả "Ghép SKU" của `channel.listing.manage` trong `catalog.ts` đổi cùng lúc để khỏi hiểu nhầm.
 

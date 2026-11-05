@@ -574,10 +574,10 @@ Là **Admin**, tôi muốn ghép các sản phẩm shop đã bán sẵn trên s�
 
 #### US-GH-04. Ghép SKU sàn với biến thể
 
-Là **Admin**, tôi muốn tự ghép SKU trên sàn với biến thể ở Commerio khi mã không trùng nhau, để đơn về trừ đúng tồn và tồn, giá đẩy đúng sản phẩm.
+Là **Admin** hoặc **Sale**, tôi muốn tự ghép SKU trên sàn với biến thể ở Commerio khi mã không trùng nhau, để đơn về trừ đúng tồn và tồn, giá đẩy đúng sản phẩm.
 
 - **Màn hình:** `/channel/shops/:id` (cột SKU sàn, hộp thoại Ghép SKU sàn với biến thể)
-- **Quyền:** `channel.listing.manage`; ghép sang "không quản tồn" hoặc đổi ghép đã có đơn cần CEO duyệt; xem màn gian hàng cần `channel.shop.view`
+- **Quyền:** `channel.listing.match` (CEO, Admin, Sale); ghép sang "không quản tồn" hoặc đổi ghép đã có đơn cần CEO duyệt; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (Ghép listing có sẵn), mục 11
 
 **Tiêu chí chấp nhận**
@@ -588,7 +588,7 @@ Là **Admin**, tôi muốn tự ghép SKU trên sàn với biến thể ở Comm
 | 2 | SKU đã ghép, đã có đơn dùng ghép này | Admin đổi ghép sang biến thể khác | Chờ CEO duyệt mới đổi | (chưa có ca) |
 | 3 | Mọi SKU sàn đã ghép | Admin mở hộp thoại | Báo "Mọi SKU trên sàn đã được ghép" | (chưa có ca) |
 
-**Ghi chú:** chỉ CEO, Admin được ghép (chốt 30/10/2026): ghép sai thì đơn trừ nhầm tồn và tồn trên sàn lệch. [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11 đã sửa theo, bỏ Sale khỏi việc ghép SKU.
+**Ghi chú:** chốt 05/11/2026, thay chốt 30/10/2026 (chỉ CEO, Admin): Sale cũng ghép được, qua quyền riêng `channel.listing.match` chỉ dùng để ghép. Quyền `channel.listing.manage` (đẩy, gỡ, đổi giá trên sàn) vẫn chỉ CEO, Admin. Rủi ro ghép sai (đơn trừ nhầm tồn) giữ ở mức chấp nhận được vì đổi ghép đã có đơn và ghép sang "không quản tồn" vẫn chờ CEO duyệt. [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11 sửa theo.
 
 #### US-GH-05. Ghép danh mục với danh mục sàn
 
@@ -866,10 +866,10 @@ Là **Sale**, tôi muốn biết ngay kiện nào chưa giữ đủ hàng và qu
 
 #### US-DH-05. Ghép SKU cho dòng đơn chưa ghép
 
-Là **Admin**, tôi muốn ghép SKU ngay từ dòng đơn bị cờ Chưa ghép SKU, để kiện giữ được hàng và đi tiếp.
+Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị cờ Chưa ghép SKU, để kiện giữ được hàng và đi tiếp.
 
 - **Màn hình:** `/sales/orders/:id` (dòng có cờ, nút ghép); `/channel/shops/:id`
-- **Quyền:** `channel.listing.manage` (CEO, Admin, như US-GH-04)
+- **Quyền:** `channel.listing.match` (CEO, Admin, Sale, như US-GH-04)
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.1 (Ghép SKU)
 
 **Tiêu chí chấp nhận**
