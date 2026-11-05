@@ -1162,7 +1162,7 @@ Lazada (gọi thật 28/10/2026, `tich-hop-san/lazada.md`): đổi giá, tồn p
 
 ### 18.6 Chốt hợp đồng chức năng sàn, đợt 1–5 (commerio-backend#198–#227, FE#135, FE#145; 05/11/2026)
 
-**Trạng thái:** Thành soạn 05/11/2026, chờ Khoa duyệt ở PR này. Phần này bổ sung 18.1–18.5 cho các issue sàn đang mở; chỗ nào 18.1–18.5 viết khác thì theo 18.6. Mỗi tiểu mục ghi đợt mà BE trả được trên staging.
+**Trạng thái:** Thành soạn, Khoa duyệt 05/11/2026 (Documents#69). Phần này bổ sung 18.1–18.5 cho các issue sàn đang mở; chỗ nào 18.1–18.5 viết khác thì theo 18.6. Mỗi tiểu mục ghi đợt mà BE trả được trên staging.
 
 **Luật chuyển tiếp.** Merge `main` là deploy staging, BE và FE không lên cùng lúc. Trong một đợt BE merge trước và chỉ **thêm** trường, route, mã lỗi; body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt đó merge, rồi BE mới bỏ. FE sửa `FE/src/types/shop.ts` và handler MSW theo 18.6 trước khi dựng màn, tên trường trùng schema Zod của BE.
 
@@ -1176,7 +1176,7 @@ Lazada (gọi thật 28/10/2026, `tich-hop-san/lazada.md`): đổi giá, tồn p
 4. 409 `shop_has_open_orders`: còn đơn của gian hàng chưa `completed` hoặc `cancelled`. Problem body thêm `openOrders: number` (≥ 1). Kiểm trong giao dịch có khoá dòng gian hàng, nên đơn về giữa chừng không lọt.
 5. Qua hết mới đẩy tồn 0 khi `zeroStock: true`; không gọi được sàn: 422 `zero_stock_unavailable`, chưa ngắt.
 
-Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qua bước 4. FE: câu báo "Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt", kèm link tới trang Đơn bán lọc `shopId` của gian hàng.
+Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qua bước 4. FE: câu báo "Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt", kèm link tới trang Đơn bán lọc theo gian hàng: `/c/:companyId/sales/orders?shopId=<id>`. Trang Đơn bán đọc `shopId` từ query và gửi sang `GET /sales/orders` (FE làm trong đợt 1). Body chưa có `openOrders` (BE chưa lên commerio-backend#207) thì FE báo câu không có số: "Còn đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt".
 
 #### 18.6.2 Thiết lập lần đầu (commerio-backend#198, #200; đợt 2)
 
@@ -1220,7 +1220,7 @@ Lỗi của cả request, trước mọi dòng: 409 `shop_not_active` (gian hàn
 
 Lỗi của sàn không còn nằm trong `PushResult`: việc nền thử lại lỗi tạm tối đa 5 lần, giãn cách tăng dần; lỗi vĩnh viễn hoặc quá 30 phút vẫn `pushing` thì listing sang `push_failed`. `ChannelListing.pushError: { code, message, at } | null` ghi lỗi lần cuối (`code` là `marketplace_rejected` hoặc `marketplace_unavailable`, `message` là câu của sàn), `pushAttempts` đếm số lần đã thử.
 
-**FE theo dõi** (R12): còn dòng `status = 'pushing'` trong `GET /channel/shops/:id/listings` thì gọi lại mỗi 5 giây; hết dòng `pushing`, hoặc đã gọi 30 phút, thì dừng. Khi SSE (commerio-backend#216) có sự kiện listing thì thay việc gọi lại bằng sự kiện.
+**FE theo dõi** (R12): còn dòng `status = 'pushing'` trong `GET /channel/shops/:id/listings` thì gọi lại mỗi 5 giây; hết dòng `pushing`, hoặc đã gọi 30 phút, thì dừng. Tab trình duyệt bị ẩn thì tạm ngừng gọi, hiện lại thì gọi ngay một lần rồi tiếp tục chu kỳ. Khi SSE (commerio-backend#216) có sự kiện listing thì thay việc gọi lại bằng sự kiện.
 
 Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow` luôn trỏ tới listing chưa `delisted` mới nhất của SKU ở gian hàng đó. Gỡ listing đang `pushing`: 409 `invalid_transition`.
 
