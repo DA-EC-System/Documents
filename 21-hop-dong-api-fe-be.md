@@ -1294,7 +1294,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 `Order` thêm: `flags[]` (`needs_attention, unmapped_sku, cancel_requested, cancelling, platform_cancelled, due_soon, return_requested, cod_mismatch`; bỏ `shop_disconnected` vì không cho ngắt gian hàng còn đơn mở, mục 18.1), `stage` (giai đoạn hiển thị, suy ra), `outcome` (`full | partial | none`, khi hoàn tất), `completionBlocker` (`packages_open | return_window | return_requested | cod_unconfirmed | null`), `returnWindowEndsAt`, `rawMarketplaceStatus`, `shipBy`, `packages: PackageSummary[]`. Dòng đơn sàn thêm `externalSku`; `variantId = null` thì cờ `unmapped_sku`. Bỏ `isShortStock` và cột `available` ở dòng.
 
-**Thông tin đơn sàn** (commerio-backend#260, chốt 05/11/2026, đo trên payload thật Lazada `/order/get`, `/order/items/get` cùng ngày). Đơn tạo tay, hộp thư: mọi trường dưới đây `null` (số nguyên đồng cho tiền).
+**Thông tin đơn sàn** (commerio-backend#260, chốt 05/11/2026, đo trên payload thật Lazada `/order/get`, `/order/items/get` cùng ngày). Tiền là số nguyên đồng. Đơn tạo tay, hộp thư: các trường lấy từ sàn (`externalOrderId`, `recipientName`, `platformPaymentMethod`, `buyerNote`, phí ship gốc và hai khoản giảm, `ward`, `postCode`, mọi trường sàn của dòng và kiện) là `null`; `itemsPreview`, `totalQty` có ở mọi đơn có dòng, `attributesLabel` theo biến thể.
 
 - `OrderSummary` thêm:
   - `externalOrderId: string | null`: mã đơn trên sàn.
@@ -1327,7 +1327,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 ### 19.2 Kiện
 
-`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
+`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, shipmentProvider, shippingProviderType, promisedShippingAt (trường vận chuyển sàn trả, mục 19.1, commerio-backend#260), handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
 
 | Thao tác | Từ | Đến | Ai | Ghi chú |
 |---|---|---|---|---|
