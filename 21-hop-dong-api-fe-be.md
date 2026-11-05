@@ -1294,6 +1294,24 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 `Order` thêm: `flags[]` (`needs_attention, unmapped_sku, cancel_requested, cancelling, platform_cancelled, due_soon, return_requested, cod_mismatch`; bỏ `shop_disconnected` vì không cho ngắt gian hàng còn đơn mở, mục 18.1), `stage` (giai đoạn hiển thị, suy ra), `outcome` (`full | partial | none`, khi hoàn tất), `completionBlocker` (`packages_open | return_window | return_requested | cod_unconfirmed | null`), `returnWindowEndsAt`, `rawMarketplaceStatus`, `shipBy`, `packages: PackageSummary[]`. Dòng đơn sàn thêm `externalSku`; `variantId = null` thì cờ `unmapped_sku`. Bỏ `isShortStock` và cột `available` ở dòng.
 
+**Thông tin đơn sàn** (commerio-backend#260, chốt 05/11/2026, đo trên payload thật Lazada `/order/get`, `/order/items/get` cùng ngày). Đơn tạo tay, hộp thư: mọi trường dưới đây `null` (số nguyên đồng cho tiền).
+
+- `OrderSummary` thêm:
+  - `externalOrderId: string | null`: mã đơn trên sàn.
+  - `recipientName: string | null`: tên người nhận (sàn đã che một phần), chỉ khi đơn chưa gắn khách (`customer = null`).
+  - `platformPaymentMethod: string | null`: phương thức khách trả trên sàn, giá trị gốc (`COD`, `MIXEDCARD`…). `paymentMethod` giữ nghĩa cũ (`prepaid | cod` của đơn tự bán, đơn sàn `null`), không nhận giá trị sàn.
+  - `itemsPreview: { productName, attributesLabel, thumbnailUrl, quantity } | null`: dòng đầu của đơn; `totalQty`: tổng số lượng mọi dòng (`lineCount` đã có).
+- `Order` thêm: `buyerNote: string | null` (ghi chú của khách), `shippingFeeOriginal`, `shippingFeeDiscountSeller`, `shippingFeeDiscountPlatform` (`number | null`). `shippingAddress` thêm `ward: string | null` (phường) và `postCode: string | null`. Lazada che số nhà, đường, tỉnh; địa chỉ chỉ còn hai cấp tỉnh, phường, nên không có `province`, `district`.
+- `Order.lines[]` thêm:
+  - `thumbnailUrl: string | null` (ảnh SKU trên sàn); `attributesLabel` giữ `string`: thuộc tính sàn trả (`variation`), không có thì của biến thể đã ghép, không có nữa thì `''`.
+  - `externalSkuId`, `externalShopSku`, `externalProductId` (Lazada `sku_id`, `shop_sku`, `product_id`): định danh ổn định phía sàn.
+  - `paidPrice`, `taxAmount` (`number | null`): khách trả cho dòng, thuế trong giá.
+  - `cancelReason`, `cancelReasonDetail`, `reverseOrderId`, `returnStatus` (`string | null`, giá trị gốc của sàn).
+  - `cancelInitiator: 'buyer' | 'seller' | 'platform' | null` và `cancelKind: 'cancellation' | 'return' | 'refund' | 'failed_delivery' | null`: adapter chuẩn hoá từ Lazada `cancel_return_initiator` (`<loại>-<người>`: `customer` → `buyer`, `seller` → `seller`, `internal` → `platform`; `cancellation-failed Delivery` là `failed_delivery`, không ai huỷ, `cancelInitiator = null`; `null-null` và giá trị lạ → `null`).
+- `PackageSummary` thêm `shipmentProvider` (đơn vị vận chuyển sàn trả, vd "Drop-off: J&T VN, Delivery: J&T VN"), `shippingProviderType` (`standard`, `seller_own_fleet`…), `promisedShippingAt` (ISO, null khi sàn không trả).
+- Kéo lại đơn đã có thì cập nhật các trường trên; chỉ trường này đổi thì không phát `sales.order_status_changed`, không tính vào số "đơn cập nhật" của `POST /channel/shops/:id/orders/pull`.
+- Không lưu, không trả: `recipient_info` (`identify_no`, `passport_no`, `detail_address`), `tax_code`, `national_registration_number`, `branch_number`, `address_billing`, `digital_delivery_info` (dữ liệu cá nhân của người mua, Nghị định 13/2023).
+
 **Giai đoạn** (`stageOf`): huỷ, hoàn tất giữ nguyên; `unmapped` khi có cờ; `unpaid` thì `awaiting_confirmation` (COD người bán) hoặc `awaiting_payment`; cờ Đang huỷ thì `cancelling`; có kiện `lost`, `delivery_failed`, `returning` thì hiện trạng thái đó; mọi kiện đã dừng thì `awaiting_completion`; còn lại là trạng thái của kiện chậm nhất. FE hiện kèm "x/y kiện đã giao".
 
 **Hoàn tất** (`25-vong-doi-ly-tuong.md` mục 8.2): (1) mọi kiện dừng (`delivered, returned, lost, cancelled`) và **có ít nhất một kiện không `cancelled`** (mọi kiện huỷ thì đơn sang `cancelled`, dòng `all_packages_cancelled`); (2) có kiện `delivered` thì đã **hết hạn trả hàng của sàn**, tính từ kiện giao sau cùng (`returnWindowEndsAt`, theo `capabilities.returnWindow` của sàn, mục 18.4: `days` thì bằng mốc giao của kiện giao sau cùng cộng `Shop.returnWindowDays`; `platform_status` thì là lúc sàn báo đơn hết quyền trả. Lazada là `days`: API không trả hạn trả, mốc giao lấy ở `/logistic/order/trace` dòng `detail_type: delivered`, `event_time`. TikTok là `platform_status`: đơn sang `COMPLETED`, "no further returns or refunds are allowed"; mốc giao là `delivery_time`. Thử 03/11/2026, `tich-hop-san/`); (3) không còn yêu cầu trả đang mở (`requested`, `awaiting_return`, `received`; `refund_only` không tính là mở, mục 20); (4) kiện tự giao có thu COD đã được người duyệt khác xác nhận. Kết quả tính trên kiện chưa huỷ. Đơn về muộn đã ở trạng thái kết thúc trên sàn thì lập thẳng `completed` hoặc `cancelled` (`25` mục 8.1).
