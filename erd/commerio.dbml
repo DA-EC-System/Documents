@@ -901,6 +901,7 @@ Table "core"."state_transitions" [headercolor: #7B5EA7] {
   actor_id uuid
   source "core"."transition_source" [not null]
   reason text
+  self_approved boolean [not null, default: `false`]
   at timestamptz [not null, default: `now()`]
 
   Note: 'Module con: platform'
