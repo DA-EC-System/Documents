@@ -491,7 +491,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 |---|---|---|---|
 | V29 | Làm tròn giá vốn | DB `numeric(18,2)` làm tròn nửa lên; API trả số nguyên đồng | #16 |
 | V30 | `stockValue` | `onHand × avgCost`, làm tròn đồng | #16 |
-| V31 | Sự kiện dưới ngưỡng | `inventory.stock_changed` mỗi lần ghi sổ đổi `available`; `inventory.below_threshold` phát một lần khi xuống dưới ngưỡng (`alert_active` bật), lên lại ≥ ngưỡng thì reset; đặt ngưỡng khi đã dưới ngưỡng thì phát ngay | #16, #38 |
+| V31 | Sự kiện dưới ngưỡng | ~~`inventory.stock_changed` mỗi lần ghi sổ đổi `available`; `inventory.below_threshold` phát một lần khi xuống dưới ngưỡng (`alert_active` bật), lên lại ≥ ngưỡng thì reset; đặt ngưỡng khi đã dưới ngưỡng thì phát ngay~~ Sửa 05/11/2026: `inventory.below_threshold` phát một lần khi vừa chạm ngưỡng theo điều kiện `belowMin` ở mục 15.1 (`alert_active` bật); lên lại **trên** ngưỡng, bỏ ngưỡng, SKU ngừng bán hoặc lưu trữ thì tắt (`25-vong-doi-ly-tuong.md` mục 7.5); đặt ngưỡng khi đã ở dưới thì phát ngay. Xét lại mỗi khi một số trong điều kiện đổi: ghi sổ tồn, giữ và nhả cho kiện, đặt ngưỡng, đang về đổi, trạng thái kinh doanh của SKU đổi. Khi nào phát `stock_changed` theo mục 11.1 | #16, #38; commerio-backend#255 |
 | V32 | Số phiếu unique | Unique theo `(company_id, number)` | ERD đã sinh như vậy, ghi rõ |
 | V33 | Chưa có ngưỡng | `reorderVersion = 0`; `minQty: null` thì xoá dòng `reorder_rules` | #16 |
 | V34 | Tab Nhập hoàn khi chạy API thật | Ẩn khi `VITE_USE_MOCKS=false` tới P4 | FE#6 |
@@ -614,7 +614,7 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `purchasing.supplier_return_refunded` | purchasing (#113) | `{ supplierReturnId, supplierId, refundAmount, recordedAt }` | finance sổ thu chi: dòng `supplier_refund` chờ khớp ngân hàng (`25-vong-doi-ly-tuong.md` mục 10.1, US-NH-14) |
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
 | `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, lines: { variantId, countedQty, delta }[] }` | channel (#169): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` (mục 18.2 `firstShopOfCompany`). fulfillment: sau lượt phân hàng mà tồn thực vẫn nhỏ hơn đang giữ thì tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU (`25` mục 7.4) |
-| `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được |
+| `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được. inventory xét lại cảnh báo dưới ngưỡng (V31; catalog ở dưới inventory nên không gọi thẳng) |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
 - `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
