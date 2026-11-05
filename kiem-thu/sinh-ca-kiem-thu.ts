@@ -23,22 +23,6 @@ const beModules = resolve(dirname(catalogPath), '../../..');
 const beMachine = (file: string) => import(pathToFileURL(join(beModules, 'finance/finance/domain', file)).href);
 const { settlementMachine } = await beMachine('settlement.ts');
 const { configMachine } = await beMachine('config-version.ts');
-// C1: bảng FE chưa có `resume_setup` của BE (`needs_reauth`, `disconnected` → `connecting`, 25 mục 6.1). Giữ bảng FE để không đổi mã ca
-// đã dùng ở 27, nối thêm thao tác chỉ BE có vào cuối (nhãn tự đặt vì bảng BE không có nhãn).
-const { shopMachine: beShopMachine } = await import(
-  pathToFileURL(join(beModules, 'channel/channel/domain/shop.ts')).href
-);
-const BE_ONLY_LABEL: Record<string, string> = { resume_setup: 'Tiếp tục thiết lập' };
-const feShopActions = new Set(shopMachine.transitions.map((t) => t.action as string));
-const shopWithBe = {
-  transitions: [
-    ...(shopMachine.transitions as readonly Transition[]),
-    ...(beShopMachine.transitions as Transition[])
-      .filter((t) => !feShopActions.has(t.action))
-      .map((t) => ({ ...t, label: BE_ONLY_LABEL[t.action] ?? t.action })),
-  ],
-};
-
 const ROLES = ['ceo', 'admin', 'sale', 'kho'] as const;
 const ROLE_NAME: Record<string, string> = { ceo: 'CEO', admin: 'Admin', sale: 'Sale', kho: 'Kho' };
 const hasPerm = (role: string, perm: string) => (BUILTIN_ROLES[role].permissions as string[]).includes(perm);
@@ -65,7 +49,7 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
   { id: 'B3a', name: 'Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý)', diagram: 'phieu-kho.html', machine: adjustmentMachine },
   { id: 'B3b', name: 'Phiếu kiểm hàng về', diagram: 'phieu-kho.html', machine: inspectionMachine },
   { id: 'B4', name: 'Phiếu trả NCC', diagram: 'phieu-tra-ncc.html', machine: supplierReturnMachine },
-  { id: 'C1', name: 'Gian hàng', diagram: 'gian-hang.html', machine: shopWithBe },
+  { id: 'C1', name: 'Gian hàng', diagram: 'gian-hang.html', machine: shopMachine },
   { id: 'C2', name: 'Listing', diagram: 'listing.html', machine: listingMachine },
   { id: 'D1', name: 'Đơn bán', diagram: 'don-ban-full.html', machine: orderMachine },
   { id: 'D2', name: 'Kiện hàng', diagram: 'kien-full.html', machine: packageMachine },

@@ -5,19 +5,19 @@
 | Sơ đồ | Chứng từ | Trạng thái | Mũi tên | Ca đúng | Ca bị chặn |
 |---|---|---|---|---|---|
 | [A1](#a1) | Đề nghị nhập | 10 | 12 | 18 | 44 |
-| [A2](#a2) | Phiếu nhận hàng | 5 | 4 | 4 | 14 |
+| [A2](#a2) | Phiếu nhận hàng | 5 | 5 | 5 | 16 |
 | [B1](#b1) | Trạng thái kinh doanh sản phẩm | 4 | 6 | 8 | 13 |
 | [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
 | [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
-| [C2](#c2) | Listing | 8 | 11 | 21 | 29 |
-| [D1](#d1) | Đơn bán | 4 | 6 | 9 | 31 |
-| [D2](#d2) | Kiện hàng | 12 | 18 | 30 | 77 |
+| [C2](#c2) | Listing | 9 | 12 | 22 | 31 |
+| [D1](#d1) | Đơn bán | 4 | 7 | 10 | 32 |
+| [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 86 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
-| | **Tổng** | | | **142** | **328** |
+| | **Tổng** | | | **151** | **342** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -101,7 +101,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 ## A2
 
-**Phiếu nhận hàng.** Sơ đồ `so-do-vong-doi/phieu-nhan.html`: 5 trạng thái, 4 mũi tên.
+**Phiếu nhận hàng.** Sơ đồ `so-do-vong-doi/phieu-nhan.html`: 5 trạng thái, 5 mũi tên.
 
 **Ca đúng**
 
@@ -111,6 +111,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | A2-02 | `counting` | Ghi sổ, báo giao thiếu (`post_short`) | `short` | CEO, Kho | quyền `purchasing.receipt.manage`; khác người lập; điều kiện: `no_shortage` |
 | A2-03 | `counting` | Huỷ phiếu (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.receipt.manage`; bắt buộc lý do |
 | A2-04 | `short` | Đã xử lý (`auto_resolve`) | `resolved` | Hệ thống / sàn | — |
+| A2-05 | `short` | Ghi kết quả giao thiếu (`resolve`) | `resolved` | CEO, Kho | quyền `purchasing.receipt.manage`; bắt buộc lý do |
 
 **Ca bị chặn**
 
@@ -125,11 +126,13 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | A2-03q | `counting` | Admin, Sale gọi `cancel` | 403 `forbidden` |
 | A2-03r | `counting` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
 | A2-04x | `short` | Người dùng gọi `auto_resolve` (bước của hệ thống) | 409 `invalid_transition` |
-| A2-X01 | `counting` | Gọi `auto_resolve` | 409 `invalid_transition`, trạng thái không đổi |
-| A2-X02 | `matched` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve` | 409 `invalid_transition`, trạng thái không đổi |
+| A2-05q | `short` | Admin, Sale gọi `resolve` | 403 `forbidden` |
+| A2-05r | `short` | Ghi kết quả giao thiếu không ghi lý do | 422 `reason_required` |
+| A2-X01 | `counting` | Gọi `auto_resolve`, `resolve` | 409 `invalid_transition`, trạng thái không đổi |
+| A2-X02 | `matched` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve`, `resolve` | 409 `invalid_transition`, trạng thái không đổi |
 | A2-X03 | `short` | Gọi `post`, `post_short`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
-| A2-X04 | `cancelled` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve` | 409 `invalid_transition`, trạng thái không đổi |
-| A2-X05 | `resolved` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve` | 409 `invalid_transition`, trạng thái không đổi |
+| A2-X04 | `cancelled` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve`, `resolve` | 409 `invalid_transition`, trạng thái không đổi |
+| A2-X05 | `resolved` (cuối) | Gọi `post`, `post_short`, `cancel`, `auto_resolve`, `resolve` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## B1
 
@@ -310,71 +313,74 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 ## C2
 
-**Listing.** Sơ đồ `so-do-vong-doi/listing.html`: 8 trạng thái, 11 mũi tên.
+**Listing.** Sơ đồ `so-do-vong-doi/listing.html`: 9 trạng thái, 12 mũi tên.
 
 **Ca đúng**
 
 | Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|
-| C2-01 | `push_failed` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-02 | `rejected` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-03 | `delisted` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-04 | `live` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-05 | `under_review` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-06 | `pushing` | Sàn nhận, bán ngay (`go_live`) | `live` | Hệ thống / sàn | — |
-| C2-07 | `pushing` | Sàn nhận, chờ duyệt (`send_review`) | `under_review` | Hệ thống / sàn | — |
-| C2-08 | `pushing` | Lỗi đẩy (`fail`) | `push_failed` | Hệ thống / sàn | — |
-| C2-09 | `under_review` | Sàn duyệt (`approve`) | `live` | Hệ thống / sàn | — |
-| C2-10 | `under_review` | Sàn từ chối (`reject`) | `rejected` | Hệ thống / sàn | — |
-| C2-11 | `live` | Sàn khoá (`hold`) | `platform_hold` | Hệ thống / sàn | — |
-| C2-12 | `hidden` | Sàn khoá (`hold`) | `platform_hold` | Hệ thống / sàn | — |
-| C2-13 | `platform_hold` | Sàn gỡ khoá (`release`) | `live` | Hệ thống / sàn | — |
-| C2-14 | `live` | Ẩn (`hide`) | `hidden` | Hệ thống / sàn | — |
-| C2-15 | `hidden` | Hiện lại (`unhide`) | `live` | Hệ thống / sàn | — |
-| C2-16 | `live` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-17 | `hidden` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-18 | `under_review` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-19 | `platform_hold` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-20 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-21 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-01 | `not_listed` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-02 | `push_failed` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-03 | `rejected` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-04 | `platform_hold` | Đẩy lên sàn (`push`) | `pushing` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-05 | `pushing` | Sàn nhận, bán ngay (`go_live`) | `live` | Hệ thống / sàn | — |
+| C2-06 | `pushing` | Sàn nhận, chờ duyệt (`send_review`) | `under_review` | Hệ thống / sàn | — |
+| C2-07 | `pushing` | Lỗi đẩy (`fail`) | `push_failed` | Hệ thống / sàn | — |
+| C2-08 | `under_review` | Sàn duyệt (`approve`) | `live` | Hệ thống / sàn | — |
+| C2-09 | `under_review` | Sàn từ chối (`reject`) | `rejected` | Hệ thống / sàn | — |
+| C2-10 | `live` | Sàn khoá (`hold`) | `platform_hold` | Hệ thống / sàn | — |
+| C2-11 | `hidden` | Sàn khoá (`hold`) | `platform_hold` | Hệ thống / sàn | — |
+| C2-12 | `platform_hold` | Sàn gỡ khoá (`release`) | `live` | Hệ thống / sàn | — |
+| C2-13 | `live` | Ẩn (`hide`) | `hidden` | Hệ thống / sàn | — |
+| C2-14 | `hidden` | Hiện lại (`unhide`) | `live` | Hệ thống / sàn | — |
+| C2-15 | `live` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-16 | `hidden` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-17 | `under_review` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-18 | `platform_hold` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-19 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-20 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-21 | `not_listed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-22 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
 
 **Ca bị chặn**
 
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
-| C2-01q | `push_failed` | Sale, Kho gọi `push` | 403 `forbidden` |
-| C2-02q | `rejected` | Sale, Kho gọi `push` | 403 `forbidden` |
-| C2-03q | `delisted` | Sale, Kho gọi `push` | 403 `forbidden` |
-| C2-04q | `live` | Sale, Kho gọi `push` | 403 `forbidden` |
-| C2-05q | `under_review` | Sale, Kho gọi `push` | 403 `forbidden` |
-| C2-06x | `pushing` | Người dùng gọi `go_live` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-07x | `pushing` | Người dùng gọi `send_review` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-08x | `pushing` | Người dùng gọi `fail` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-09x | `under_review` | Người dùng gọi `approve` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-10x | `under_review` | Người dùng gọi `reject` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-11x | `live` | Người dùng gọi `hold` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-12x | `hidden` | Người dùng gọi `hold` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-13x | `platform_hold` | Người dùng gọi `release` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-14x | `live` | Người dùng gọi `hide` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-15x | `hidden` | Người dùng gọi `unhide` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-16q | `live` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-17q | `hidden` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-18q | `under_review` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-19q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-20q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-21q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-X01 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X02 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X03 | `delisted` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X04 | `live` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X05 | `under_review` | Gọi `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X06 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X07 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X08 | `platform_hold` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-01q | `not_listed` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-02q | `push_failed` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-03q | `rejected` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-04q | `platform_hold` | Sale, Kho gọi `push` | 403 `forbidden` |
+| C2-05x | `pushing` | Người dùng gọi `go_live` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-06x | `pushing` | Người dùng gọi `send_review` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-07x | `pushing` | Người dùng gọi `fail` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-08x | `under_review` | Người dùng gọi `approve` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-09x | `under_review` | Người dùng gọi `reject` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-10x | `live` | Người dùng gọi `hold` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-11x | `hidden` | Người dùng gọi `hold` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-12x | `platform_hold` | Người dùng gọi `release` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-13x | `live` | Người dùng gọi `hide` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-14x | `hidden` | Người dùng gọi `unhide` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-15q | `live` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-16q | `hidden` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-17q | `under_review` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-18q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-19q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-20q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-21q | `not_listed` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-22x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X05 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X06 | `live` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X07 | `under_review` | Gọi `push`, `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X08 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X09 | `delisted` (cuối) | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## D1
 
-**Đơn bán.** Sơ đồ `so-do-vong-doi/don-ban-full.html`: 4 trạng thái, 6 mũi tên.
+**Đơn bán.** Sơ đồ `so-do-vong-doi/don-ban-full.html`: 4 trạng thái, 7 mũi tên.
 
 **Ca đúng**
 
@@ -382,13 +388,14 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 |---|---|---|---|---|---|
 | D1-01 | `unpaid` | Xác nhận đơn (`confirm`) | `processing` | CEO, Admin, Sale | quyền `sales.order.create`; điều kiện: `marketplace`, `not_allowed_for_source`, `cod`, `payment_required` |
 | D1-02 | `unpaid` | Đã trả (`pay`) | `processing` | Hệ thống / sàn | — |
-| D1-03 | `processing` | Hoàn tất (`complete`) | `completed` | Hệ thống / sàn | — |
+| D1-03 | `processing` | Hoàn tất (`complete`) | `completed` | Hệ thống / sàn | điều kiện: `all_packages_cancelled` |
 | D1-04 | `unpaid` | Huỷ đơn (`cancel`) | `cancelled` | CEO, Admin, Sale | quyền `sales.order.cancel`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source`, `already_handed_over` |
 | D1-05 | `processing` | Huỷ đơn (`cancel`) | `cancelled` | CEO, Admin, Sale | quyền `sales.order.cancel`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source`, `already_handed_over` |
 | D1-06 | `unpaid` | Sàn huỷ (`platform_cancel`) | `cancelled` | Hệ thống / sàn | — |
 | D1-07 | `processing` | Sàn huỷ (`platform_cancel`) | `cancelled` | Hệ thống / sàn | — |
 | D1-08 | `unpaid` | Huỷ đơn sàn (`cancel_on_platform`) | `cancelled` | CEO, Admin, Sale | quyền `sales.order.cancel`; điều kiện: `marketplace`, `not_allowed_for_source`, `already_handed_over` |
 | D1-09 | `processing` | Huỷ đơn sàn (`cancel_on_platform`) | `cancelled` | CEO, Admin, Sale | quyền `sales.order.cancel`; điều kiện: `marketplace`, `not_allowed_for_source`, `already_handed_over` |
+| D1-10 | `processing` | Mọi kiện đã huỷ (`auto_cancel`) | `cancelled` | Hệ thống / sàn | điều kiện: `packages_not_cancelled` |
 
 **Ca bị chặn**
 
@@ -421,14 +428,15 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `marketplace` |
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D1-09g | `processing` | Huỷ đơn sàn khi vi phạm điều kiện | 409 `already_handed_over` |
-| D1-X01 | `unpaid` | Gọi `complete` | 409 `invalid_transition`, trạng thái không đổi |
+| D1-10x | `processing` | Người dùng gọi `auto_cancel` (bước của hệ thống) | 409 `invalid_transition` |
+| D1-X01 | `unpaid` | Gọi `complete`, `auto_cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | D1-X02 | `processing` | Gọi `confirm`, `pay` | 409 `invalid_transition`, trạng thái không đổi |
-| D1-X03 | `completed` (cuối) | Gọi `confirm`, `pay`, `complete`, `cancel`, `platform_cancel`, `cancel_on_platform` | 409 `invalid_transition`, trạng thái không đổi |
-| D1-X04 | `cancelled` (cuối) | Gọi `confirm`, `pay`, `complete`, `cancel`, `platform_cancel`, `cancel_on_platform` | 409 `invalid_transition`, trạng thái không đổi |
+| D1-X03 | `completed` (cuối) | Gọi `confirm`, `pay`, `complete`, `cancel`, `platform_cancel`, `cancel_on_platform`, `auto_cancel` | 409 `invalid_transition`, trạng thái không đổi |
+| D1-X04 | `cancelled` (cuối) | Gọi `confirm`, `pay`, `complete`, `cancel`, `platform_cancel`, `cancel_on_platform`, `auto_cancel` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## D2
 
-**Kiện hàng.** Sơ đồ `so-do-vong-doi/kien-full.html`: 12 trạng thái, 18 mũi tên.
+**Kiện hàng.** Sơ đồ `so-do-vong-doi/kien-full.html`: 12 trạng thái, 22 mũi tên.
 
 **Ca đúng**
 
@@ -439,7 +447,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D2-03 | `reserved` | Đóng gói (`pack`) | `packed` | CEO, Kho | quyền `fulfillment.order.process`; điều kiện: `processing`, `order_not_processing` |
 | D2-04 | `packed` | Báo sàn sẵn sàng (`mark_ready`) | `awaiting_pickup` | CEO, Kho | quyền `fulfillment.order.process`; điều kiện: `self_delivery` |
 | D2-05 | `awaiting_pickup` | Bàn giao (`hand_over`) | `in_transit` | CEO, Kho | quyền `fulfillment.order.process` |
-| D2-06 | `in_transit` | Đảo bàn giao (`undo_handover`) | `awaiting_pickup` | CEO | quyền `fulfillment.handover.revert`; bắt buộc lý do |
+| D2-06 | `in_transit` | Đảo bàn giao (`undo_handover`) | `awaiting_pickup` | CEO | quyền `fulfillment.handover.revert`; bắt buộc lý do; điều kiện: `pickup_confirmed` |
 | D2-07 | `packed` | Mở kiện (`open`) | `reserved` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-08 | `awaiting_pickup` | Mở kiện (`open`) | `reserved` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-09 | `packed` | Mở kiện, huỷ (`open_cancel`) | `cancelled` | CEO, Kho | quyền `fulfillment.order.process` |
@@ -464,6 +472,12 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D2-28 | `returning` | Xác nhận thất lạc (`lose`) | `lost` | CEO, Kho | quyền `fulfillment.order.process`; khác người lập; bắt buộc lý do |
 | D2-29 | `self_delivering` | Xác nhận thất lạc (`lose`) | `lost` | CEO, Kho | quyền `fulfillment.order.process`; khác người lập; bắt buộc lý do |
 | D2-30 | `lost` | Tìm thấy (`found`) | `returned` | CEO, Kho | quyền `fulfillment.order.process` |
+| D2-31 | `backordered` | Sàn báo đã lấy (`forced_handover`) | `in_transit` | Hệ thống / sàn | — |
+| D2-32 | `packed` | Dỡ kiện không thấy (`lose_on_unload`) | `lost` | CEO, Kho | quyền `fulfillment.order.process`; khác người lập; bắt buộc lý do |
+| D2-33 | `lost` | Sàn báo đang giao (`platform_in_transit`) | `in_transit` | Hệ thống / sàn | điều kiện: `status_from_platform` |
+| D2-34 | `returning` | Sàn báo đang giao (`platform_in_transit`) | `in_transit` | Hệ thống / sàn | điều kiện: `status_from_platform` |
+| D2-35 | `lost` | Sàn báo đã giao (`platform_deliver`) | `delivered` | Hệ thống / sàn | điều kiện: `status_from_platform` |
+| D2-36 | `returning` | Sàn báo đã giao (`platform_deliver`) | `delivered` | Hệ thống / sàn | điều kiện: `status_from_platform` |
 
 **Ca bị chặn**
 
@@ -479,6 +493,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D2-05q | `awaiting_pickup` | Admin, Sale gọi `hand_over` | 403 `forbidden` |
 | D2-06q | `in_transit` | Admin, Sale, Kho gọi `undo_handover` | 403 `forbidden` |
 | D2-06r | `in_transit` | Đảo bàn giao không ghi lý do | 422 `reason_required` |
+| D2-06g | `in_transit` | Đảo bàn giao khi vi phạm điều kiện | 409 `pickup_confirmed` |
 | D2-07q | `packed` | Admin, Sale gọi `open` | 403 `forbidden` |
 | D2-08q | `awaiting_pickup` | Admin, Sale gọi `open` | 403 `forbidden` |
 | D2-09q | `packed` | Admin, Sale gọi `open_cancel` | 403 `forbidden` |
@@ -534,18 +549,26 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D2-29p | `self_delivering` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
 | D2-29r | `self_delivering` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-30q | `lost` | Admin, Sale gọi `found` | 403 `forbidden` |
-| D2-X01 | `backordered` | Gọi `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X02 | `reserved` | Gọi `hold`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X03 | `packed` | Gọi `hold`, `reclaim`, `pack`, `hand_over`, `undo_handover`, `cancel`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X04 | `awaiting_pickup` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `undo_handover`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X05 | `in_transit` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `open`, `open_cancel`, `cancel`, `self_deliver`, `redeliver`, `redeliver_self`, `receive_return`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X06 | `cancelled` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X07 | `self_delivering` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `redeliver`, `redeliver_self`, `receive_return`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X08 | `delivery_failed` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `fail`, `receive_return`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X09 | `delivered` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X10 | `returning` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X11 | `returned` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found` | 409 `invalid_transition`, trạng thái không đổi |
-| D2-X12 | `lost` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-31x | `backordered` | Người dùng gọi `forced_handover` (bước của hệ thống) | 409 `invalid_transition` |
+| D2-32q | `packed` | Admin, Sale gọi `lose_on_unload` | 403 `forbidden` |
+| D2-32p | `packed` | Người lập tự làm "Dỡ kiện không thấy" | 409 `second_person_required` |
+| D2-32r | `packed` | Dỡ kiện không thấy không ghi lý do | 422 `reason_required` |
+| D2-33x | `lost` | Người dùng gọi `platform_in_transit` (bước của hệ thống) | 409 `invalid_transition` |
+| D2-34x | `returning` | Người dùng gọi `platform_in_transit` (bước của hệ thống) | 409 `invalid_transition` |
+| D2-35x | `lost` | Người dùng gọi `platform_deliver` (bước của hệ thống) | 409 `invalid_transition` |
+| D2-36x | `returning` | Người dùng gọi `platform_deliver` (bước của hệ thống) | 409 `invalid_transition` |
+| D2-X01 | `backordered` | Gọi `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X02 | `reserved` | Gọi `hold`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X03 | `packed` | Gọi `hold`, `reclaim`, `pack`, `hand_over`, `undo_handover`, `cancel`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `forced_handover`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X04 | `awaiting_pickup` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `undo_handover`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X05 | `in_transit` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `open`, `open_cancel`, `cancel`, `self_deliver`, `redeliver`, `redeliver_self`, `receive_return`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X06 | `cancelled` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X07 | `self_delivering` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `redeliver`, `redeliver_self`, `receive_return`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X08 | `delivery_failed` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `fail`, `receive_return`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X09 | `delivered` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X10 | `returning` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `found`, `forced_handover`, `lose_on_unload` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X11 | `returned` (cuối) | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `found`, `forced_handover`, `lose_on_unload`, `platform_in_transit`, `platform_deliver` | 409 `invalid_transition`, trạng thái không đổi |
+| D2-X12 | `lost` | Gọi `hold`, `reclaim`, `pack`, `mark_ready`, `hand_over`, `undo_handover`, `open`, `open_cancel`, `cancel`, `self_deliver`, `deliver`, `fail`, `redeliver`, `redeliver_self`, `return`, `receive_return`, `lose`, `forced_handover`, `lose_on_unload` | 409 `invalid_transition`, trạng thái không đổi |
 
 ## D3
 

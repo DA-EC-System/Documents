@@ -619,20 +619,20 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, danh mục đã ghép | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-05](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hiển thị | [C2-06](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Gian hàng có `listingReview` | Sàn trả kết quả | Listing sang Chờ sàn duyệt | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, danh mục đã ghép | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hiển thị | [C2-05](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Gian hàng có `listingReview` | Sàn trả kết quả | Listing sang Chờ sàn duyệt | [C2-06](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Dòng thiếu giá, ảnh, kích thước hoặc chưa ghép danh mục | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing` hoặc `category_unmapped`; các dòng khác vẫn đẩy | (chưa có ca) |
-| 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Lỗi đẩy, hiện nguyên văn câu của sàn | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
-| 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Lỗi đẩy | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
-| 7 | Listing Đang đẩy | Đẩy lại | Dòng báo `push_in_progress` | [C2-X06](kiem-thu/ca-theo-so-do.md#c2) |
-| 8 | Lazada khoá sản phẩm vì lỗi nội dung (listing Sàn tạm ẩn) | Admin sửa nội dung rồi đẩy lại | Listing sang Đang đẩy, sàn duyệt lại | (chưa có ca) |
-| 9 | Đăng nhập Sale hoặc Kho | Gọi đẩy | 403 `forbidden` | [C2-01q](kiem-thu/ca-theo-so-do.md#c2)…[C2-05q](kiem-thu/ca-theo-so-do.md#c2) |
+| 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Lỗi đẩy, hiện nguyên văn câu của sàn | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Lỗi đẩy | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 7 | Listing Đang đẩy | Đẩy lại | Dòng báo `push_in_progress` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
+| 8 | Lazada khoá sản phẩm vì lỗi nội dung (listing Sàn tạm ẩn) | Admin sửa nội dung rồi đẩy lại | Listing sang Đang đẩy, sàn duyệt lại | [C2-04](kiem-thu/ca-theo-so-do.md#c2) |
+| 9 | Đăng nhập Sale hoặc Kho | Gọi đẩy | 403 `forbidden` | [C2-01q](kiem-thu/ca-theo-so-do.md#c2)…[C2-04q](kiem-thu/ca-theo-so-do.md#c2) |
 
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
-- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, máy trạng thái FE và ca C2-X08 đang chặn (`platform_hold`), phải sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
+- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3 và backend còn chặn `platform_hold`, sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 
@@ -646,12 +646,12 @@ Là **Hệ thống**, tôi muốn đọc trạng thái listing trên sàn và c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing Chờ sàn duyệt | Sàn duyệt | Mọi SKU cùng sản phẩm sàn sang Đang hiển thị | [C2-09](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Listing Chờ sàn duyệt | Sàn từ chối | Sang Sàn từ chối, hiện lý do; Admin sửa rồi đẩy lại được | [C2-10](kiem-thu/ca-theo-so-do.md#c2), [C2-02](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đang hiển thị hoặc Đã ẩn | Sàn tạm ẩn | Sang Sàn tạm ẩn, hiện lý do | [C2-11](kiem-thu/ca-theo-so-do.md#c2), [C2-12](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Listing Sàn tạm ẩn | Sàn gỡ khoá | Về Đang hiển thị, không cần đẩy lại | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
-| 5 | Listing kẹt Đang đẩy quá 30 phút | Lượt đồng bộ chạy | Sang Lỗi đẩy | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
-| 6 | Người dùng gọi thẳng các bước này | | 409 `invalid_transition` | [C2-06x](kiem-thu/ca-theo-so-do.md#c2)…[C2-13x](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing Chờ sàn duyệt | Sàn duyệt | Mọi SKU cùng sản phẩm sàn sang Đang hiển thị | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Listing Chờ sàn duyệt | Sàn từ chối | Sang Sàn từ chối, hiện lý do; Admin sửa rồi đẩy lại được | [C2-09](kiem-thu/ca-theo-so-do.md#c2), [C2-03](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đang hiển thị hoặc Đã ẩn | Sàn tạm ẩn | Sang Sàn tạm ẩn, hiện lý do | [C2-10](kiem-thu/ca-theo-so-do.md#c2), [C2-11](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Listing Sàn tạm ẩn | Sàn gỡ khoá | Về Đang hiển thị, không cần đẩy lại | [C2-12](kiem-thu/ca-theo-so-do.md#c2) |
+| 5 | Listing kẹt Đang đẩy quá 30 phút | Lượt đồng bộ chạy | Sang Lỗi đẩy | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 6 | Người dùng gọi thẳng các bước này | | 409 `invalid_transition` | [C2-05x](kiem-thu/ca-theo-so-do.md#c2)…[C2-12x](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-08. Đồng bộ tồn và giá lên sàn
 
@@ -707,10 +707,10 @@ Là **Admin**, tôi muốn khi tạm ngừng bán một SKU thì listing của n
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing Đang hiển thị, gian hàng có `hideBy = deactivate` | Admin tạm ngừng SKU | Listing sang Đã ẩn, sản phẩm tắt trên sàn | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Gian hàng có `hideBy = zero_stock` | Admin tạm ngừng SKU | Listing sang Đã ẩn, cập nhật tồn lên sàn 0 lên sàn | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đã ẩn | Admin bỏ tạm ngừng | Về Đang hiển thị, đẩy lại số có thể bán | [C2-15](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Người dùng gọi thẳng `hide`, `unhide` | | 409 `invalid_transition` | [C2-14x](kiem-thu/ca-theo-so-do.md#c2), [C2-15x](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing Đang hiển thị, gian hàng có `hideBy = deactivate` | Admin tạm ngừng SKU | Listing sang Đã ẩn, sản phẩm tắt trên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Gian hàng có `hideBy = zero_stock` | Admin tạm ngừng SKU | Listing sang Đã ẩn, cập nhật tồn lên sàn 0 lên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đã ẩn | Admin bỏ tạm ngừng | Về Đang hiển thị, đẩy lại số có thể bán | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Người dùng gọi thẳng `hide`, `unhide` | | 409 `invalid_transition` | [C2-13x](kiem-thu/ca-theo-so-do.md#c2), [C2-14x](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-11. Gỡ listing khỏi sàn
 
@@ -724,10 +724,10 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-16](kiem-thu/ca-theo-so-do.md#c2)…[C2-21](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X06](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-03](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-16q](kiem-thu/ca-theo-so-do.md#c2)…[C2-21q](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-21](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-21q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 
@@ -965,7 +965,7 @@ Là **Hệ thống**, tôi muốn áp trạng thái vận chuyển của từng 
 |---|---|---|---|---|
 | 1 | Kiện Đang giao | Sàn báo đã giao, giao thất bại, hoặc đang hoàn | Kiện sang trạng thái tương ứng | (chưa có ca) |
 | 2 | Shop thao tác trên app của sàn, kiện nhảy từ Đã giữ hàng tới Đang giao | Sàn báo | Áp nhảy cóc, bù trừ tồn đúng một lần | (chưa có ca) |
-| 3 | Kiện Thiếu hàng mà sàn báo đã giao cho ĐVVC | Sàn báo | Bàn giao bắt buộc: trừ tồn theo sàn, bật cờ Cần xử lý, bắt lập phiếu kiểm kê | (chưa có ca) |
+| 3 | Kiện Thiếu hàng mà sàn báo đã giao cho ĐVVC | Sàn báo | Bàn giao bắt buộc: trừ tồn theo sàn, bật cờ Cần xử lý, bắt lập phiếu kiểm kê | [D2-31](kiem-thu/ca-theo-so-do.md#d2), [D2-31x](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Sàn báo một chuyển không có trong bảng | Sàn báo | Giữ trạng thái cũ, bật cờ Cần xử lý | (chưa có ca) |
 | 5 | Đơn sàn | Người dùng bấm "Đã giao" | 409 `not_allowed_for_source` | [D2-14g](kiem-thu/ca-theo-so-do.md#d2) |
 
@@ -1060,7 +1060,7 @@ Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã
 | 1 | Kiện Đã đóng gói hoặc Chờ ĐVVC lấy cần huỷ | Hệ thống nhận lệnh huỷ | Kiện bật cờ Chờ dỡ kiện về kệ, vẫn giữ hàng; kho nhận việc | (chưa có ca) |
 | 2 | Kiện còn món, mã kiện sàn vẫn còn | Kho xác nhận đã mở | Kiện về Đã giữ hàng; phần bị bỏ trả về số có thể bán; Lazada đóng gói lại phía sàn | [D2-07](kiem-thu/ca-theo-so-do.md#d2), [D2-08](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Đơn huỷ hoặc kiện hết món | Kho xác nhận đã mở | Kiện sang Đã huỷ, trả hàng giữ | [D2-09](kiem-thu/ca-theo-so-do.md#d2), [D2-10](kiem-thu/ca-theo-so-do.md#d2) |
-| 4 | Kho không tìm thấy kiện, sàn không báo đã lấy | Kho báo, người duyệt khác xác nhận | Ghi bàn giao rồi chuyển Thất lạc | (chưa có ca) |
+| 4 | Kho không tìm thấy kiện, sàn không báo đã lấy | Kho báo, người duyệt khác xác nhận | Ghi bàn giao rồi chuyển Thất lạc | [D2-32](kiem-thu/ca-theo-so-do.md#d2), [D2-32p](kiem-thu/ca-theo-so-do.md#d2), [D2-32r](kiem-thu/ca-theo-so-do.md#d2), [D2-32q](kiem-thu/ca-theo-so-do.md#d2) |
 | 5 | Đăng nhập Admin hoặc Sale | Dỡ kiện về kệ | 403 `forbidden` | [D2-07q](kiem-thu/ca-theo-so-do.md#d2)…[D2-10q](kiem-thu/ca-theo-so-do.md#d2) |
 
 #### US-DH-16. Đơn tự hoàn tất
@@ -1078,7 +1078,8 @@ Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn tất khi mọi
 | 1 | Mọi kiện đã dừng, có kiện Đã giao, đã qua hạn trả tính từ kiện giao sau cùng, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất, ghi kết quả Giao đủ (mọi kiện không huỷ đều Đã giao) hoặc Giao một phần | [D1-03](kiem-thu/ca-theo-so-do.md#d1) |
 | 1b | Mọi kiện không huỷ đều Đã hoàn hoặc Thất lạc, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất ngay, không chờ hạn trả; kết quả Không giao được | (chưa có ca) |
 | 2 | Còn trong hạn trả hoặc còn yêu cầu trả mở | Việc chạy | Đơn chưa hoàn tất, chi tiết đơn hiện lý do đang chờ | (chưa có ca) |
-| 3 | Đơn Hoàn tất, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn tất, bật cờ Cần xử lý | (chưa có ca) |
+| 3 | Đơn Hoàn tất, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn tất, bật cờ Cần xử lý | [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
+| 3b | Mọi kiện của đơn đều Đã huỷ | Việc hoàn tất chạy | Đơn không hoàn tất mà sang Đã huỷ | [D1-10](kiem-thu/ca-theo-so-do.md#d1), [D1-10x](kiem-thu/ca-theo-so-do.md#d1) |
 | 4 | Người dùng gọi thẳng `complete` | | 409 `invalid_transition` | [D1-03x](kiem-thu/ca-theo-so-do.md#d1) |
 
 #### US-DH-17. (bỏ, ngoài MVP) Đơn tạo tay, tự giao, thu COD
@@ -1310,14 +1311,14 @@ Là **Nhân viên kho**, tôi muốn ghi kết quả làm việc với NCC cho t
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu PN-1 Giao thiếu 5; NCC giao bù bằng phiếu PN-2 cùng đề nghị | Kho chọn "Giao bù", nhập số PN-2, ghi chú | PN-1 sang Đã xử lý, lưu người, lúc; còn chờ không đổi | (chưa có ca) |
+| 1 | Phiếu PN-1 Giao thiếu 5; NCC giao bù bằng phiếu PN-2 cùng đề nghị | Kho chọn "Giao bù", nhập số PN-2, ghi chú | PN-1 sang Đã xử lý, lưu người, lúc; còn chờ không đổi | [A2-05](kiem-thu/ca-theo-so-do.md#a2), [A2-05r](kiem-thu/ca-theo-so-do.md#a2) |
 | 2 | Số phiếu giao bù thuộc đề nghị khác hoặc đã huỷ | Ghi kết quả | 422 `follow_up_invalid` | (chưa có ca) |
-| 3 | NCC chứng minh đã giao đủ, kho nhận nhầm phiếu | Kho chọn "NCC nhận sai phiếu" kèm ghi chú | Sang Đã xử lý | (chưa có ca) |
+| 3 | NCC chứng minh đã giao đủ, kho nhận nhầm phiếu | Kho chọn "NCC nhận sai phiếu" kèm ghi chú | Sang Đã xử lý | [A2-05](kiem-thu/ca-theo-so-do.md#a2) |
 | 4 | Phiếu đã ghi kết quả | Ghi lần hai | 409 `resolution_recorded` | (chưa có ca) |
 | 5 | Phiếu Giao thiếu; giao bù làm đề nghị Đã nhận xong, hoặc CEO đóng đề nghị do giao thiếu | Hệ thống | Phiếu tự sang Đã xử lý, kết quả "giao bù" hoặc "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
 | 6 | Phiếu Giao thiếu quá 7 ngày | Việc nhắc chạy | Kho nhận nhắc; đề nghị vẫn hiện cờ NCC giao thiếu | (chưa có ca) |
 | 7 | Người dùng gọi thẳng `auto_resolve` | | 409 `invalid_transition` | [A2-04x](kiem-thu/ca-theo-so-do.md#a2) |
-| 8 | Đăng nhập Admin hoặc Sale | Ghi kết quả | 403 `forbidden` | (chưa có ca) |
+| 8 | Đăng nhập Admin hoặc Sale | Ghi kết quả | 403 `forbidden` | [A2-05q](kiem-thu/ca-theo-so-do.md#a2) |
 
 **Ghi chú:** mũi tên `short → resolved` do người làm ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1) chưa có trên sơ đồ A2; máy trạng thái FE chỉ có `auto_resolve` nên dòng 1–4 chưa có ca. BE đã làm bước này ở [commerio-backend#147](https://github.com/DA-EC-System/commerio-backend/pull/147) (`POST /goods-receipts/:id/short-resolution`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.2); chỉ bảng chuyển trạng thái FE (`src/lib/machines/purchasing.ts`) còn thiếu.
 
@@ -2339,12 +2340,10 @@ Ca bị chặn chưa được trỏ: 118 mã. Phần lớn là ca `X` (56, gọi
 
 ### 8.7 Máy trạng thái thiếu mũi tên
 
-Ba chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) và máy trạng thái của FE thiếu mũi tên nên bộ sinh chưa có ca. Sửa máy FE theo [FE#110](https://github.com/DA-EC-System/FE/issues/110).
+Chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) và máy trạng thái của FE thiếu mũi tên nên bộ sinh chưa có ca. [FE#149](https://github.com/DA-EC-System/FE/issues/149) đã thêm `resume_setup` (US-GH-14, ca C1), `resolve` của phiếu nhận (US-NH-09, ca A2-05) và bàn giao bắt buộc (US-DH-10 dòng 3, ca D2-31).
 
 | Story | Theo `25` | Máy hiện tại |
 |---|---|---|
-| US-GH-14 dòng 2 | Gian hàng ngắt hoặc mất uỷ quyền khi chưa thiết lập xong: `disconnected`, `needs_reauth` → `connecting` để chạy thiết lập (mục 6.1). Các trường hợp khác về thẳng `active` (dòng 3) | Backend đã có `resume_setup` (`domain/shop.ts`, `reconnectAction` chọn khi chưa có thời điểm bắt đầu lấy đơn); `shopMachine` của FE thiếu mũi tên này |
-| US-NH-09 dòng 1, 3 | Kho hoặc CEO chuyển `short` → `resolved`, chọn kết quả kèm ghi chú | `goodsReceiptMachine` của FE chỉ có bước hệ thống `auto_resolve` ([A2-04](kiem-thu/ca-theo-so-do.md#a2)); backend chưa có máy phiếu nhận |
 | US-DH-10 dòng 1, 2 | Sàn báo đã giao, giao thất bại, đang hoàn; kiện nhảy cóc theo sàn (mục 8.3, 8.4) | `packageMachine` chỉ có các mũi tên này cho người bấm với đơn tạo tay |
 
 ### 8.8 Để sau
