@@ -795,7 +795,9 @@ Việc gọi sàn chạy nền theo gian hàng: lấy đơn 5 phút (không dùn
 
 Quyền `platform.job.manage` (CEO, Admin). Mã lỗi: 403 `forbidden`, `company_not_selected`, `company_locked`, `account_locked`; 404 `not_found` khi việc không còn trong hàng lỗi hoặc của công ty khác (id sai dạng cũng 404); 422 `validation_failed`.
 
-Hạn mức gọi sàn: Lazada cho app 10.000 lời gọi/ngày, mọi công ty cộng chung. BE đếm ở `channel.api_usage` và dừng ở `LAZADA_DAILY_CALL_LIMIT` (mặc định 9.000); hết lượt thì việc nền thử lại sau, thao tác bấm tay gọi sàn trả 503 `marketplace_unavailable` kèm `platformCode: daily_call_limit`.
+Hạn mức gọi sàn: Lazada cho app 10.000 lời gọi/ngày, mọi công ty cộng chung. BE đếm ở `channel.api_usage` và dừng ở `LAZADA_DAILY_CALL_LIMIT` (mặc định 9.000); hết lượt thì việc nền thử lại sau, thao tác bấm tay gọi sàn trả 503 `marketplace_unavailable` kèm `platformCode: daily_call_limit`. Từ commerio-backend#215 mỗi công ty còn có phần riêng trong trần chung, luật chia ở 18.6.8.
+
+Tên hàng (`queue`) FE cần nhãn: `channel.order_pull` (Lấy đơn), `channel.listing_sync` (Đồng bộ listing), `channel.token_refresh` (Làm mới uỷ quyền sàn), thêm từ commerio-backend#219, #223: `channel.listing_push` (Đẩy sản phẩm lên sàn), `channel.stock_push` (Cập nhật tồn, giá lên sàn). Gặp tên lạ thì FE hiện nguyên tên.
 
 ## 15. Tồn kho và phiếu kho (FE#56, sơ đồ B2, B3; đề xuất 27/10/2026)
 
@@ -1035,7 +1037,7 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio. Gian hàng không ở `connecting`: 409 `invalid_transition` |
-| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake' }` | `{ shop, matched, stocktakeNumber }` |
+| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake', returnWindowDays? }` (18.6.2) | `{ shop, matched, stocktakeNumber }` |
 
 Kiểm: `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy số có thể bán ngay. `stocktake`: SKU có số trên sàn khác có thể bán giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì cập nhật tồn lên sàn.
 
@@ -1095,7 +1097,7 @@ Mã lỗi mới:
 | 409 | `shop_connected_elsewhere` | Seller đang gắn (chưa ngắt) với công ty khác | Gian hàng này đã kết nối ở công ty khác |
 | 409 | `shop_mismatch` | `state` có `shopId` nhưng mã seller sàn trả về khác gian hàng đó (đăng nhập nhầm tài khoản trên sàn). Kèm `expected`, `actual` (`{ name, externalShopId }`; `actual.name` null khi seller chưa có trong công ty). BE bỏ token vừa nhận, không đổi trạng thái gian hàng nào | Bạn vừa đăng nhập `actual`, không phải `expected`. Đăng xuất trên sàn, đăng nhập đúng tài khoản rồi kết nối lại |
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm cập nhật tồn lên sàn | Chưa hỗ trợ cập nhật tồn lên sàn 0 khi ngắt |
-| 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1) | Còn đơn chưa xong, đợi đơn xong rồi ngắt |
+| 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1). Kèm `openOrders` (18.6.1) | Còn `openOrders` đơn chưa xong, đợi đơn xong rồi ngắt |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
 
 `Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được), `authExpiresAt` (ISO, null được: hạn uỷ quyền seller chọn trên sàn, Shopee 7–365 ngày; Lazada không có). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi tới **ngưỡng adapter khai** (#102, commerio-backend#171; Lazada: còn dưới 24 giờ; Shopee: access chỉ sống 4 giờ). Lazada: refresh token hết hạn sau 50 ngày và không gia hạn được ("The refresh token cannot be refreshed using the RefreshAccessToken API", [Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260), tra 03/11/2026), nên `refreshExpiresAt` là mốc phải kết nối lại; app ở trạng thái Testing có access token sống ngắn hơn, ngưỡng làm mới đo trên shop thử rồi ghi vào đây. Làm mới chạy trong khoá theo gian hàng, vì refresh token của một số sàn chỉ dùng được một lần. Nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt`, còn dưới 3 ngày**; FE dùng trường BE trả, không tự tính. Tới hạn đó thì chỉ người dùng kết nối lại được.
@@ -1126,11 +1128,11 @@ Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên s
 | GET | `/channel/shops/:id/categories/:externalId/attributes` | `listing.manage` | | `{ items: { name, label, options[] }[] }`: thuộc tính bắt buộc cấp sản phẩm; tên, mô tả, giá, kích thước gói BE tự điền |
 | GET | `/channel/shops/:id/category-maps` | `shop.view` | | `{ items: CategoryMap[] }` |
 | PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, version, updatedAt`). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
-| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl: null` |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới |
+| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl: null`. Trường thêm cho giá theo gian hàng: 18.6.7 |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
 | POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | `{ checked, changed, pushed, errors }`. Xem dưới |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Tắt sản phẩm trên sàn rồi `delisted` |
-| GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2. `openingStock: 'stocktake'` chưa hỗ trợ (cần phiếu kiểm kê, #112): 422 `errors.openingStock`. `unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung) |
+| GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2 và 18.6.2. `openingStock: 'stocktake'` được hỗ trợ từ commerio-backend#198 (bỏ 422 `errors.openingStock` cũ). `unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung) |
 
 Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_not_connected`.
 
@@ -1142,7 +1144,7 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 |---|---|
 | `not_found` | Biến thể không có hoặc ngừng bán |
 | `push_in_progress`, `platform_hold` | Như 18.3 |
-| `already_listed` | Đã có sản phẩm trên sàn: giá, tồn cập nhật bằng `sync`; sửa nội dung chưa làm |
+| `already_listed` | Listing của SKU ở gian hàng này đang `under_review`, `live` hoặc `hidden`: giá, tồn cập nhật bằng `sync`; sửa nội dung chưa làm. Listing `push_failed`, `rejected`, `platform_hold` thì đẩy lại được, không trả mã này (commerio-backend#219) |
 | `price_missing` | Chưa có giá chuẩn |
 | `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
 | `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
@@ -1150,13 +1152,130 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 | `marketplace_rejected` | Sàn từ chối; `message` là câu của sàn; listing `push_failed` |
 | `marketplace_unavailable` | Sàn lỗi tạm; listing `push_failed`, `pushAttempts + 1` |
 
-**Đồng bộ.** Đọc trạng thái sàn chỉ theo SellerSku của công ty: duyệt → `approve`, từ chối → `reject` kèm `rejectReason`, khoá → `hold`, gỡ khoá → `release`; listing kẹt `pushing` quá 30 phút → `fail`. Rồi đẩy giá chuẩn và số có thể bán của listing có `stockSync`/`priceSync` khác `synced`, theo lô 20; lỗi ghi vào `stockSyncError`/`priceSyncError` của đúng SKU. `inventory.stock_changed` đẩy ngay số có thể bán mới của SKU đó lên mọi listing đã có trên sàn (`under_review`, `live`, `hidden`, `platform_hold`) qua việc nền, đọc số mới nhất lúc chạy (`25-vong-doi-ly-tuong.md` mục 6.5, chốt 02/11/2026). Lỗi thì `stockSync = pending`, lần `sync` sau đẩy bù. `sync` chạy định kỳ 15 phút (mục 14.5) theo thứ tự của `25` mục 6.5: lấy đơn mới trước, rồi đọc tồn sàn; sàn cao hơn app đẩy giảm ngay, sàn thấp hơn app đợi lần sau, lệch lặp lại bật cờ Lệch tồn (`stockSync = error`).
+**Đồng bộ.** Đọc trạng thái sàn chỉ theo SellerSku của công ty: duyệt → `approve`, từ chối → `reject` kèm `rejectReason`, khoá → `hold`, gỡ khoá → `release`; listing kẹt `pushing` quá 30 phút → `fail`. Rồi đẩy giá chuẩn và số có thể bán của listing có `stockSync`/`priceSync` khác `synced`, theo lô 20; lỗi ghi vào `stockSyncError`/`priceSyncError` của đúng SKU. Sự kiện `fulfillment.allocation_done` (mục 11.2; thay `inventory.stock_changed` từ commerio-backend#223, để chia hàng xong mới đẩy) đẩy số có thể bán mới của các SKU trong sự kiện lên mọi listing đã có trên sàn (`under_review`, `live`, `hidden`, `platform_hold`) qua việc nền, đọc số mới nhất lúc chạy (`25-vong-doi-ly-tuong.md` mục 6.5, chốt 02/11/2026). Listing vừa sang `live` cũng đẩy ngay. Lỗi thì `stockSync = pending`, lần `sync` sau đẩy bù. `sync` chạy định kỳ 15 phút (mục 14.5) theo thứ tự của `25` mục 6.5: lấy đơn mới trước, rồi đọc tồn sàn; sàn cao hơn app đẩy giảm ngay, sàn thấp hơn app đợi lần sau, lệch lặp lại bật cờ Lệch tồn (`stockSync = error`).
 
 **Ngắt kèm `zeroStock`.** Cập nhật tồn lên sàn 0 cho listing còn trên sàn trước khi ngắt; không gọi được sàn: 422 `zero_stock_unavailable`, chưa ngắt (thay `marketplace_unsupported` ở 18.4).
 
 `ChannelListing` thêm `stockSyncError`, `priceSyncError` (`{ code, message, at } | null`), `qcAlert` (luôn `null`, chưa đọc QC), `lastPushedAt`, `lastPushedPrice`; `externalProductId`, `externalSkuId`, `sellerSku` null được (listing đang đẩy lần đầu).
 
 Lazada (gọi thật 28/10/2026, `tich-hop-san/lazada.md`): đổi giá, tồn phải gửi `ItemId` + `SkuId` (Lazada đã bỏ `SellerSku` ở API này); lỗi nghiệp vụ sản phẩm cũng mang `type: ISP`.
+
+### 18.6 Chốt hợp đồng chức năng sàn, đợt 1–5 (commerio-backend#198–#227, FE#135, FE#145; 05/11/2026)
+
+**Trạng thái:** Thành soạn, Khoa duyệt 05/11/2026 (Documents#69). Phần này bổ sung 18.1–18.5 cho các issue sàn đang mở; chỗ nào 18.1–18.5 viết khác thì theo 18.6. Mỗi tiểu mục ghi đợt mà BE trả được trên staging.
+
+**Luật chuyển tiếp.** Merge `main` là deploy staging, BE và FE không lên cùng lúc. Trong một đợt BE merge trước và chỉ **thêm** trường, route, mã lỗi; body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt đó merge, rồi BE mới bỏ. FE sửa `FE/src/types/shop.ts` và handler MSW theo 18.6 trước khi dựng màn, tên trường trùng schema Zod của BE.
+
+#### 18.6.1 Ngắt gian hàng (commerio-backend#207; đợt 1)
+
+`POST /channel/shops/:id/disconnect` `{ version, zeroStock }` kiểm theo thứ tự, dừng ở lỗi đầu tiên:
+
+1. 404 `not_found` (gian hàng công ty khác hoặc không có).
+2. 409 `invalid_transition` (gian hàng đã `disconnected`).
+3. 409 `version_conflict` kèm `current`.
+4. 409 `shop_has_open_orders`: còn đơn của gian hàng chưa `completed` hoặc `cancelled`. Problem body thêm `openOrders: number` (≥ 1). Kiểm trong giao dịch có khoá dòng gian hàng, nên đơn về giữa chừng không lọt.
+5. Qua hết mới đẩy tồn 0 khi `zeroStock: true`; không gọi được sàn: 422 `zero_stock_unavailable`, chưa ngắt.
+
+Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qua bước 4. FE: câu báo "Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt", kèm link tới trang Đơn bán lọc theo gian hàng: `/c/:companyId/sales/orders?shopId=<id>`. Trang Đơn bán đọc `shopId` từ query và gửi sang `GET /sales/orders` (FE làm trong đợt 1). Body chưa có `openOrders` (BE chưa lên commerio-backend#207) thì FE báo câu không có số: "Còn đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt".
+
+#### 18.6.2 Thiết lập lần đầu (commerio-backend#198, #200; đợt 2)
+
+`GET /channel/shops/:id/setup` → `{ suggestions, unmatchedRemote, proposedCutoffAt, firstShopOfCompany }`:
+
+- `proposedCutoffAt` (ISO): mốc BE sẽ đặt nếu xác nhận ngay với `push`. FE chỉ hiện, không cho sửa.
+- `firstShopOfCompany` (boolean): công ty chưa có phiếu kiểm kê đầu kỳ nào ghi sổ. `true` thì FE chỉ cho chọn `stocktake`.
+
+`POST /channel/shops/:id/setup` `{ externalSkuIds, openingStock: 'push' | 'stocktake', returnWindowDays?: number | null }` → `{ shop, matched, stocktakeNumber: string | null }`:
+
+- `orderCutoffAt` trong body: BE bỏ qua, không báo lỗi.
+- `firstShopOfCompany = true` mà gửi `push`: 422 `errors.openingStock` ("Gian hàng đầu tiên của công ty phải kiểm kê đầu kỳ").
+- `returnWindowDays`: số nguyên 1–60, **bắt buộc** khi `shop.capabilities.returnWindow = 'days'` (Lazada), thiếu hoặc ngoài khoảng thì 422 `errors.returnWindowDays`. Sàn `platform_status` (TikTok) thì BE bỏ qua trường này và lưu `null`. FE hiện ô này theo `capabilities`, không theo mã sàn.
+- Cả hai chế độ: gian hàng sang `active`, `orderCutoffAt` khác null. Với `push`, mốc là lúc gọi route. Với `stocktake`, mốc tạm là lúc gọi route, ghi sổ phiếu thì BE đặt lại bằng thời điểm đếm.
+- Thiết lập xong BE xếp một việc nền kéo **đơn còn mở** bất kể ngày đặt (18.2). Response không chờ việc này; đơn hiện dần ở trang Đơn bán.
+
+**Chờ kiểm kê lần đầu** (`25` mục 6.1 bước 3). `Shop` thêm `openingStocktake: { documentId, number, status } | null`, `status` theo máy trạng thái phiếu kho mục 15.3 (`draft`, `pending`, `rejected`). Khác null nghĩa là gian hàng `active` nhưng đang chờ phiếu kiểm kê đầu kỳ ghi sổ: không cập nhật tồn lên sàn, không đối chiếu tồn, không giữ hàng; đơn và kiện vẫn kéo về và lưu. Phiếu ghi sổ thì BE đặt `openingStocktake = null`, đổi `orderCutoffAt`, chạy phân hàng rồi bật cập nhật tồn. Trong lúc chờ, `POST …/listings/push` trả 409 `shop_awaiting_stocktake`. FE hiện thanh báo trên trang gian hàng, link tới phiếu `documentId`.
+
+#### 18.6.3 Kết nối và năng lực sàn (commerio-backend#200, #217; đợt 2 với Lazada, đợt 4 với TikTok)
+
+- Callback nhận `{ state, params }` như 18.4. Tới khi phần kết nối của FE#135 merge, BE vẫn nhận `{ code, state }` cũ và coi như `params = { code }`.
+- `capabilities` theo sàn:
+
+| Sàn | `listingReview` | `hideBy` | `splitLevel` | `returnWindow` |
+|---|---|---|---|---|
+| `lazada` | `true` | `deactivate` | `unit` | `days` |
+| `tiktok` | `true` | `deactivate` | `sku` | `platform_status` |
+
+- TikTok trong `GET /channel/shops/platforms`: `{ platform: 'tiktok', name: 'TikTok Shop', connectable: true, methods }`. Có `TIKTOK_APP_KEY`, `TIKTOK_APP_SECRET` thì có `token`; có thêm `TIKTOK_SERVICE_ID`, `TIKTOK_REDIRECT_URL` thì có cả `oauth`.
+- TikTok qua `token`: `POST /channel/shops/tiktok/token` `{ accessToken, refreshToken }`, dán token sinh ở Partner Center ("Generate test access token"). BE gọi Get Authorized Shops để lấy gian hàng và `cipher`, nên một token có thể ra nhiều gian hàng trong `shops[]`. Staging nối test seller bằng cách này.
+- TikTok qua `oauth`: trang FE `/channel/tiktok/callback` (trùng Redirect URL khai trong app), gửi nguyên query (`code`, `app_key`, `locale`, `shop_region`) vào `params`. Uỷ quyền bấm từ Partner Center không có `state` của Commerio: FE không gọi BE, báo "Hãy bấm Kết nối TikTok trong Commerio, không uỷ quyền từ Partner Center". Thiếu `state` mà vẫn gửi lên thì BE trả 422 `oauth_state_invalid`. Có `error=auth_denied` thì FE báo người dùng đã từ chối và không gọi BE.
+- `Shop.region` với TikTok là `shop_region` của sàn (`VN`).
+
+#### 18.6.4 Đẩy listing chạy nền (commerio-backend#219; đợt 3)
+
+`POST /channel/shops/:id/listings/push` không gọi sàn trong request nữa: kiểm, xếp việc `channel.listing_push`, trả ngay.
+
+Lỗi của cả request, trước mọi dòng: 409 `shop_not_active` (gian hàng chưa `active`), 409 `shop_awaiting_stocktake` (18.6.2), 409 `shop_not_connected` (hết token).
+
+`PushResult = { variantId, listingId: string | null, status: ListingStatus | null, code: string | null, message: string | null }`. Dòng được xếp việc: `status = 'pushing'`, `code = null`. Dòng bị chặn: `code` theo bảng 18.5 (`not_found`, `push_in_progress`, `already_listed`, `price_missing`, `category_unmapped`, `dimensions_missing`, `images_missing`) hoặc `sku_not_ready` (SKU chưa `ready`, mục 17.1); `status` là trạng thái listing hiện có, `null` nếu chưa có bản ghi. `push_in_progress`: đã có việc cho cùng (sản phẩm cha, gian hàng, phiên bản dữ liệu).
+
+Lỗi của sàn không còn nằm trong `PushResult`: việc nền thử lại lỗi tạm tối đa 5 lần, giãn cách tăng dần; lỗi vĩnh viễn hoặc quá 30 phút vẫn `pushing` thì listing sang `push_failed`. `ChannelListing.pushError: { code, message, at } | null` ghi lỗi lần cuối (`code` là `marketplace_rejected` hoặc `marketplace_unavailable`, `message` là câu của sàn), `pushAttempts` đếm số lần đã thử.
+
+**FE theo dõi** (R12): còn dòng `status = 'pushing'` trong `GET /channel/shops/:id/listings` thì gọi lại mỗi 5 giây; hết dòng `pushing`, hoặc đã gọi 30 phút, thì dừng. Tab trình duyệt bị ẩn thì tạm ngừng gọi, hiện lại thì gọi ngay một lần rồi tiếp tục chu kỳ. Khi SSE (commerio-backend#216) có sự kiện listing thì thay việc gọi lại bằng sự kiện.
+
+Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow` luôn trỏ tới listing chưa `delisted` mới nhất của SKU ở gian hàng đó. Gỡ listing đang `pushing`: 409 `invalid_transition`.
+
+#### 18.6.5 Ghép SKU tay (commerio-backend#220; đợt 4)
+
+- Quyền `channel.listing.match` (CEO, Admin, Sale) cho `remote-skus` và `listings/match`. FE ẩn hoặc hiện nút Ghép theo quyền này; nút Đẩy, Gỡ, đổi giá theo `channel.listing.manage`.
+- `ChannelListing` thêm `pendingMapping: { variantId: string | null, requestedBy: { id, name }, requestedAt } | null` (`variantId: null` là "không quản tồn").
+- `listings/match`: 200 khi ghép SKU sàn chưa ghép, hoặc CEO làm (áp luôn, `statusHistory` ghi `selfApproved: true`). 202 khi người làm không phải CEO mà ghép sang "không quản tồn" hoặc đổi ghép đã có đơn; body là `ChannelListing` có `pendingMapping`. Listing đang có `pendingMapping`: 409 `mapping_pending`.
+- `mapping/:action`: người gọi không phải CEO 403 `forbidden`; không có `pendingMapping` 409 `invalid_transition`; `version` lệch 409 `version_conflict`; `reject` thiếu `reason` 422 `errors.reason`.
+
+#### 18.6.6 Đồng bộ tồn, giá, ẩn hiện (commerio-backend#223, #224, #226; đợt 4, TikTok đợt 5)
+
+Nhãn FE trên trang listing, chỉ đọc trường BE trả:
+
+| Điều kiện | Nhãn |
+|---|---|
+| `stockSync = 'error'` | Lệch tồn (sàn lệch app hai lượt đối chiếu liền) |
+| `stockSyncError` khác null | Cập nhật tồn lên sàn lỗi, tooltip là `stockSyncError.message` |
+| `priceSyncError` khác null | Đẩy giá lỗi (thường do sàn đang khuyến mãi), tooltip là `priceSyncError.message` |
+| `priceSync = 'pending'` | Giá đã đổi, chưa đẩy |
+| `status = 'hidden'` và `hiddenBy = 'zero_stock'` | Đang ẩn bằng tồn 0 |
+
+Gian hàng `needs_reauth`: việc đẩy giữ lại, listing ở `stockSync = 'pending'`, `Shop.pendingJobs` đếm số việc đang giữ. `hide`, `unhide` là bước hệ thống theo trạng thái SKU, không có route cho người dùng.
+
+#### 18.6.7 Giá theo gian hàng (commerio-backend#225; đợt 5)
+
+`ListingRow` thêm:
+
+- `shopPrice: number | null`: giá niêm yết do bộ lọc giá tính cho gian hàng (`25` mục 6.2).
+- `priceSource: 'standard' | 'shop' | 'override' | null`: giá chuẩn, giá theo bộ lọc, giá ghi đè tay.
+- `pendingPrice: number | null`, `configVersionId: string | null`: giá mới chờ xác nhận và phiên bản cấu hình sinh ra nó.
+- `belowFloor: boolean | null`: giá đang bán dưới giá thấp nhất; `null` khi chưa có giá vốn. Người không có `inventory.cost.view` vẫn thấy cờ này nhưng không thấy giá vốn và giá thấp nhất (R4).
+
+Giá trên sàn là `lastPushedPrice` (18.5). Trang giá chờ xác nhận dùng `GET /channel/listings/pending-prices` và `POST /channel/listings/:id/confirm-price` (mục 21.4). Sàn từ chối giá thì giữ giá cũ, ghi `priceSyncError`.
+
+#### 18.6.8 Hạn mức gọi sàn theo công ty (commerio-backend#215; đợt 3)
+
+- Phần của công ty trong ngày (giờ Việt Nam) = `max(CHANNEL_COMPANY_MIN_CALLS, trần chung × số gian hàng active của công ty trên sàn đó / tổng gian hàng active trên sàn đó)`. `CHANNEL_COMPANY_MIN_CALLS` mặc định 500. Trần chung vẫn là `LAZADA_DAILY_CALL_LIMIT` (14.5).
+- Thao tác bấm tay dừng khi công ty đã dùng 90% phần của mình; việc nền chạy tới 100%, hết thì thử lại sau.
+- Thao tác bấm tay bị chặn trả 503 `marketplace_unavailable` kèm `platformCode`: `company_call_limit` (hết phần của công ty) hoặc `daily_call_limit` (hết trần chung). FE báo "Hôm nay đã hết lượt gọi sàn cho thao tác tay. Việc tự động vẫn chạy và sẽ đồng bộ sau".
+- TikTok giới hạn theo từng API chứ không theo ngày; luật đếm ghi ở `tich-hop-san/tiktok.md` khi làm commerio-backend#226. Mã trả về cho FE giống Lazada.
+
+#### 18.6.9 Uỷ quyền và kết nối lại (commerio-backend#201; đợt 3)
+
+Không thêm trường ngoài 18.4 (`authExpiresAt`, `refreshExpiresAt`, `tokenExpiringSoon`, `reconnect`). FE hiện nhãn "Sắp hết hạn" theo `tokenExpiringSoon` và nút Kết nối lại cho gian hàng `needs_reauth`, `disconnected`. Sale, Kho gọi `authorize-url` hoặc `callback`: 403 `forbidden`.
+
+#### 18.6.10 Mã lỗi mới của 18.6
+
+| HTTP | `code` | Khi nào | FE báo |
+|---|---|---|---|
+| 409 | `shop_has_open_orders` (thêm `openOrders`) | 18.6.1 | Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt |
+| 409 | `shop_awaiting_stocktake` | Đẩy listing khi gian hàng chờ kiểm kê đầu kỳ | Ghi sổ phiếu kiểm kê đầu kỳ trước khi đẩy sản phẩm |
+| 409 | `mapping_pending` | Ghép lại listing đang chờ CEO duyệt | Listing này đang chờ CEO duyệt ghép |
+| 503 | `marketplace_unavailable` + `platformCode: company_call_limit` | 18.6.8 | Như 18.6.8 |
+| (dòng) | `sku_not_ready` | `PushResult.code`, SKU chưa `ready` | SKU chưa đủ điều kiện bán (xem trạng thái sản phẩm) |
 
 ## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
 
