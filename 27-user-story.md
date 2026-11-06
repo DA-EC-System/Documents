@@ -300,7 +300,7 @@ Là **CEO**, tôi muốn xem ai làm gì, lúc nào, để truy được sai só
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Có thao tác ghi | Mở nhật ký | Thấy người làm, thời gian (giờ Việt Nam), đối tượng, trước/sau | `audit/logs.test.ts` |
-| 2 | CEO tự duyệt phiếu mình lập | Xem nhật ký | Dòng đó có nhãn tự duyệt | (chưa có ca) |
+| 2 | CEO tự duyệt phiếu mình lập | Xem nhật ký | Dòng đó có nhãn tự duyệt | `core/platform/self-approval.test.ts` (nhật ký) |
 | 3 | Sale | Mở trang | Không thấy menu; API 403 `forbidden` | `audit/logs.test.ts` (Sale 403 `forbidden`) |
 
 #### US-CT-11. Quản trị nền tảng xem và khoá công ty
@@ -1194,7 +1194,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối đề nghị nh�
 | 6 | Đề nghị Chờ duyệt | CEO từ chối kèm lý do | Sang Bị từ chối, kết thúc | [A1-06](kiem-thu/ca-theo-so-do.md#a1) |
 | 7 | Đề nghị Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [A1-05r](kiem-thu/ca-theo-so-do.md#a1), [A1-06r](kiem-thu/ca-theo-so-do.md#a1) |
 | 8 | Đề nghị do một người có quyền duyệt nhưng không phải CEO tự lập, công ty có hơn một người | Người đó duyệt, trả về hoặc từ chối | 409 `second_person_required` | [A1-04p](kiem-thu/ca-theo-so-do.md#a1), [A1-05p](kiem-thu/ca-theo-so-do.md#a1), [A1-06p](kiem-thu/ca-theo-so-do.md#a1) |
-| 9 | Đề nghị do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt, hiện trên báo cáo CEO | (chưa có ca) |
+| 9 | Đề nghị do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt, hiện trên báo cáo CEO | `core/platform/self-approval.test.ts` |
 | 10 | Đăng nhập Admin, Sale hoặc Kho | Duyệt, trả về hoặc từ chối | Không thấy nút; API 403 `forbidden` | [A1-04q](kiem-thu/ca-theo-so-do.md#a1), [A1-05q](kiem-thu/ca-theo-so-do.md#a1), [A1-06q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-04. Đánh dấu đã đặt NCC
