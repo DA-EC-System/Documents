@@ -613,7 +613,7 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng hoàn có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ thu chi (#116); yêu cầu trả đóng yêu cầu (#107) |
 | `purchasing.supplier_return_refunded` | purchasing (#113) | `{ supplierReturnId, supplierId, refundAmount, recordedAt }` | finance sổ thu chi: dòng `supplier_refund` chờ khớp ngân hàng (`25-vong-doi-ly-tuong.md` mục 10.1, US-NH-14) |
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
-| `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, lines: { variantId, countedQty, delta }[] }` | channel (#169): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` (mục 18.2 `firstShopOfCompany`). fulfillment: sau lượt phân hàng mà tồn thực vẫn nhỏ hơn đang giữ thì tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU (`25` mục 7.4) |
+| `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, countedAt, lines: { variantId, countedQty, delta }[] }` (thêm `countedAt` 06/11/2026: thời điểm đếm, khác `postedAt` là lúc ghi sổ) | channel (~~#169~~ commerio-backend#198 phần 2): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` = `countedAt`, bỏ chế độ chờ kiểm kê, bật đẩy tồn (mục 18.6.2). fulfillment: sau lượt phân hàng mà tồn thực vẫn nhỏ hơn đang giữ thì tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU (`25` mục 7.4) |
 | `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được. inventory xét lại cảnh báo dưới ngưỡng (V31; catalog ở dưới inventory nên không gọi thẳng) |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
@@ -636,7 +636,8 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 
 | Cổng | Bên cung cấp (issue) | Bên gọi | Ghi chú, bản tạm |
 |---|---|---|---|
-| `createOpeningStocktake(shopId, { actorId })` → `{ documentId, number, created: boolean }` | inventory (K4) | channel, thiết lập gian hàng đầu tiên của công ty (#169) | Lập phiếu kiểm kê nháp nguồn `shop_setup`. Gọi lại khi gian hàng đã có phiếu nháp nguồn này thì trả phiếu cũ, `created: false`. Ghi sổ xong phát `inventory.stocktake_posted` (mục 11.2). Bản tạm: ném 501 |
+| `createOpeningStocktake(shopId, { actorId })` → `{ documentId, number, created: boolean }` | inventory (K4, commerio-backend#245) | channel, thiết lập gian hàng đầu tiên của công ty (~~#169~~ commerio-backend#198) | Lập phiếu kiểm kê nháp nguồn `shop_setup`. Gọi lại khi gian hàng đã có phiếu nháp nguồn này thì trả phiếu cũ, `created: false`. Ghi sổ xong phát `inventory.stocktake_posted` (mục 11.2). Bản tạm: ném 501 |
+| `openingStocktakeStatusOf(documentIds)` → `Map<documentId, 'draft' \| 'pending' \| 'rejected' \| 'posted' \| 'cancelled'>` (thêm 06/11/2026) | inventory (commerio-backend#245) | channel, `Shop.openingStocktake.status` (commerio-backend#198, mục 18.6.2) | Đọc một lần cho cả danh sách gian hàng. Id không thuộc công ty thì không có trong Map. Bản tạm: `draft` cho mọi id |
 | `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
 | `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
 
@@ -1039,9 +1040,9 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 | GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio. Gian hàng không ở `connecting`: 409 `invalid_transition` |
 | POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake', returnWindowDays? }` (18.6.2) | `{ shop, matched, stocktakeNumber }` |
 
-Kiểm: `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy số có thể bán ngay. `stocktake`: SKU có số trên sàn khác có thể bán giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì cập nhật tồn lên sàn.
+Kiểm: `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: ~~đẩy số có thể bán ngay~~ đẩy giá ngay; số có thể bán đẩy sau lượt kéo đơn còn mở, để kiện chưa rời kho đã giữ hàng (đổi 06/11/2026, commerio-backend#198, 18.6.2). `stocktake`: SKU có số trên sàn khác có thể bán giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì cập nhật tồn lên sàn.
 
-**Thời điểm bắt đầu lấy đơn `orderCutoffAt`** (commerio-backend#169, theo `25` §6.1; chốt 02/11/2026). BE đặt, FE không gửi; FE cũ còn gửi thì BE bỏ qua. `GET /channel/shops/:id/setup` trả thêm `proposedCutoffAt` (mốc BE sẽ đặt nếu xác nhận ngay với `push`) và `firstShopOfCompany` (true thì bắt buộc kiểm kê đầu kỳ); FE chỉ hiện để người dùng xác nhận.
+**Thời điểm bắt đầu lấy đơn `orderCutoffAt`** (~~commerio-backend#169~~ commerio-backend#198, theo `25` §6.1; chốt 02/11/2026). BE đặt, FE không gửi; FE cũ còn gửi thì BE bỏ qua. `GET /channel/shops/:id/setup` trả thêm `proposedCutoffAt` (mốc BE sẽ đặt nếu xác nhận ngay với `push`) và `firstShopOfCompany` (true thì bắt buộc kiểm kê đầu kỳ); FE chỉ hiện để người dùng xác nhận.
 - `push`: mốc là lúc gọi route này.
 - `stocktake`: mốc là thời điểm đếm của phiếu kiểm kê đầu kỳ (`stocktakeNumber`). Tới khi phiếu ghi sổ, gian hàng ở chế độ chờ kiểm kê lần đầu (`25` §6.1 bước 3); ghi sổ xong BE đặt lại `orderCutoffAt` theo thời điểm đếm.
 - Thiết lập xong, BE kéo một lượt **đơn còn mở** (chưa bàn giao) bất kể ngày đặt, lọc theo trạng thái đơn của sàn chứ không theo mốc cập nhật. Kiện chưa bàn giao: giữ hàng. Kiện bàn giao trước mốc: chỉ lưu. Kiện bàn giao sau mốc: trừ tồn.
@@ -1183,15 +1184,18 @@ Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qu
 `GET /channel/shops/:id/setup` → `{ suggestions, unmatchedRemote, proposedCutoffAt, firstShopOfCompany }`:
 
 - `proposedCutoffAt` (ISO): mốc BE sẽ đặt nếu xác nhận ngay với `push`. FE chỉ hiện, không cho sửa.
-- `firstShopOfCompany` (boolean): công ty chưa có phiếu kiểm kê đầu kỳ nào ghi sổ. `true` thì FE chỉ cho chọn `stocktake`.
+- `firstShopOfCompany` (boolean): ~~công ty chưa có phiếu kiểm kê đầu kỳ nào ghi sổ~~ công ty chưa có gian hàng nào thiết lập xong, tức có `orderCutoffAt` mà không chờ kiểm kê (đổi 06/11/2026, Thành chốt khi làm commerio-backend#198: BE chỉ đọc `channel.shops`, không hỏi inventory). Gian hàng đã ngắt vẫn tính là đã thiết lập xong. `true` thì FE chỉ cho chọn `stocktake`.
 
 `POST /channel/shops/:id/setup` `{ externalSkuIds, openingStock: 'push' | 'stocktake', returnWindowDays?: number | null }` → `{ shop, matched, stocktakeNumber: string | null }`:
 
 - `orderCutoffAt` trong body: BE bỏ qua, không báo lỗi.
 - `firstShopOfCompany = true` mà gửi `push`: 422 `errors.openingStock` ("Gian hàng đầu tiên của công ty phải kiểm kê đầu kỳ").
+- Công ty đang chờ phiếu kiểm kê đầu kỳ của một gian hàng khác ghi sổ: cả `push` lẫn `stocktake` đều 422 `errors.openingStock` ("Công ty đang chờ phiếu kiểm kê đầu kỳ {number} ghi sổ"). Mỗi công ty chỉ một phiếu đầu kỳ chờ cùng lúc; hai lần thiết lập đua nhau thì lần sau nhận cùng lỗi (thêm 06/11/2026, commerio-backend#198).
+- `stocktake` khi inventory chưa có `createOpeningStocktake` (commerio-backend#245): 501 `not_implemented` kèm `issue`, `owner`; BE không ghi gì, gian hàng vẫn `connecting` (thêm 06/11/2026). Công ty mới vì thế chưa thiết lập được tới khi #245 xong.
 - `returnWindowDays`: số nguyên 1–60, **bắt buộc** khi `shop.capabilities.returnWindow = 'days'` (Lazada), thiếu hoặc ngoài khoảng thì 422 `errors.returnWindowDays`. Sàn `platform_status` (TikTok) thì BE bỏ qua trường này và lưu `null`. FE hiện ô này theo `capabilities`, không theo mã sàn.
 - Cả hai chế độ: gian hàng sang `active`, `orderCutoffAt` khác null. Với `push`, mốc là lúc gọi route. Với `stocktake`, mốc tạm là lúc gọi route, ghi sổ phiếu thì BE đặt lại bằng thời điểm đếm.
 - Thiết lập xong BE xếp một việc nền kéo **đơn còn mở** bất kể ngày đặt (18.2). Response không chờ việc này; đơn hiện dần ở trang Đơn bán.
+- Với `push`, lúc thiết lập BE chỉ đẩy giá; số có thể bán đẩy ở lượt đồng bộ ngay sau khi lượt kéo đơn còn mở xong, để kiện chưa rời kho đã giữ hàng trước (thêm 06/11/2026, commerio-backend#198). Chậm hơn "đẩy ngay" vài giây tới vài phút. Lượt đơn còn mở hỏng thì `Shop.lastError` bắt đầu bằng "Lượt kéo đơn còn mở chưa xong", pg-boss chạy lại; tới khi xong thì chưa đẩy tồn.
 
 **Chờ kiểm kê lần đầu** (`25` mục 6.1 bước 3). `Shop` thêm `openingStocktake: { documentId, number, status } | null`, `status` theo máy trạng thái phiếu kho mục 15.3 (`draft`, `pending`, `rejected`). Khác null nghĩa là gian hàng `active` nhưng đang chờ phiếu kiểm kê đầu kỳ ghi sổ: không cập nhật tồn lên sàn, không đối chiếu tồn, không giữ hàng; đơn và kiện vẫn kéo về và lưu. Phiếu ghi sổ thì BE đặt `openingStocktake = null`, đổi `orderCutoffAt`, chạy phân hàng rồi bật cập nhật tồn. Trong lúc chờ, `POST …/listings/push` trả 409 `shop_awaiting_stocktake`. FE hiện thanh báo trên trang gian hàng, link tới phiếu `documentId`.
 
