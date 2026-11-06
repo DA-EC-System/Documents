@@ -1011,7 +1011,7 @@ Mọi đường dẫn trong bảng tính từ `/api/v1`, theo quy ước chung. 
 | Method | Đường dẫn | Quyền | Response | Tình trạng |
 |---|---|---|---|---|
 | GET | `/channel/shops` | `channel.shop.view` | `{ items: Shop[] }`; toàn bộ gian hàng thuộc công ty trong token, gồm `connecting`, `active`, `needs_reauth`, `disconnected`; cũ trước | BE hiện có, schema `ShopList`. Không có `total`, `page`, `pageSize`; BE hiện không xử lý `search`, `platform`, `status` |
-| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[], capabilities: ShopCapabilities }` (`connectable`, `reason` theo 18.7.3; `ShopCapabilities` theo 18.4) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị. `capabilities` có từ commerio-backend#264 (#200). `connectable: false` và `reason` (18.7.3) chưa có trong BE: BE vẫn chỉ trả sàn `connectable: true`, không có trường `reason`; làm ở PR phần 18.7 của commerio-backend#200 (chưa mở) |
+| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[], capabilities: ShopCapabilities }` (`connectable`, `reason` theo 18.7.3; `ShopCapabilities` theo 18.4) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị. `capabilities` có từ commerio-backend#264 (#200). `connectable: false` và `reason` (18.7.3) có từ commerio-backend#284 (#200) |
 
 Quy tắc endpoint mới theo phạm vi #163:
 
