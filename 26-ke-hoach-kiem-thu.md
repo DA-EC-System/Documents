@@ -121,6 +121,9 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D43-01 | D4.3 | — | Chạy đối soát | `running` → `done` | CEO, Admin | 202; đang có lần chạy thì 409 `settlement_running`; mốc chỉ tiến khi cả lô ghi xong; chạy lại không ghi trùng, `duplicates` đếm đúng |
 | D43-02 | D4.3 | — | Khớp dòng với sao kê | — | CEO, Admin | Dòng đã khớp: 409 `already_matched` |
 | D43-Q | D4.3 | — | Xem đối soát (`/finance/settlements`) | — | CEO, Admin | Có ít nhất một quyền tiền (§21.0): Admin chỉ có `finance.settlement.resolve` vẫn 200; Sale 403 |
+| D43-04 | D4.3 | `running` | Việc nền lỗi giữa lô (E142), chạy lại | `running` → `done` | Hệ thống | Lượt lỗi không ghi dòng nào, mốc không tiến; lượt sau ghi đủ, không trùng; việc nhận lại sau khi xong không ghi thêm |
+| D43-05 | D4.3 | `running` | Mở lần mới khi lần cũ đứng quá 1 giờ (E142) | `running` → `failed` | CEO, Admin, hệ thống | Không 409; lần mới kéo từ mốc cũ |
+| D43-06 | D4.3 | `failed` | Admin chạy lại việc lỗi (§14.5) | `failed` → `running` → `done` | Admin | Chỉ khi là lần mới nhất và gian hàng không có lần đang chạy |
 | D43-03 | D4.3 | — | Chạy đối soát, có giao dịch của đơn không có trong app (E140) | `running` → `done` | Hệ thống | Ghi thành dòng của gian hàng, cờ Không rõ đơn; không lập đơn mới. Chạy lại không ghi trùng (khoá `(company_id, shop_id, external_transaction_id)`) |
 | D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
 | D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |
