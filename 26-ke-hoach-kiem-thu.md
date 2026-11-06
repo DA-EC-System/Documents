@@ -124,6 +124,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D43-04 | D4.3 | `running` | Việc nền lỗi giữa lô (E142), chạy lại | `running` → `done` | Hệ thống | Lượt lỗi không ghi dòng nào, mốc không tiến; lượt sau ghi đủ, không trùng; việc nhận lại sau khi xong không ghi thêm |
 | D43-05 | D4.3 | `running` | Mở lần mới khi lần cũ đứng quá 1 giờ (E142) | `running` → `failed` | CEO, Admin, hệ thống | Không 409; lần mới kéo từ mốc cũ |
 | D43-06 | D4.3 | `failed` | Admin chạy lại việc lỗi (§14.5) | `failed` → `running` → `done` | Admin | Chỉ khi là lần mới nhất và gian hàng không có lần đang chạy |
+| D43-07 | D4.3 | `none` | Quyết toán về trước khi kiện giao xong (E139), rồi kiện giao | `none` → `pending` → `settled`/`mismatch` | Hệ thống | Lô quyết toán ghi dòng thực tế, giữ `none` (không `cancelled_charged`); kiện giao xong xét khớp theo ngưỡng. Đơn đã huỷ thì vẫn `cancelled_charged` |
 | D43-03 | D4.3 | — | Chạy đối soát, có giao dịch của đơn không có trong app (E140) | `running` → `done` | Hệ thống | Ghi thành dòng của gian hàng, cờ Không rõ đơn; không lập đơn mới. Chạy lại không ghi trùng (khoá `(company_id, shop_id, external_transaction_id)`) |
 | D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
 | D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |

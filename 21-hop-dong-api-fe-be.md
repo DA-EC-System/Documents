@@ -1533,7 +1533,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | `first_delivered` | `none` | `pending` | hệ thống, kiện đầu tiên giao xong |
 | `settle` / `mismatch` | `pending` | `settled` / `mismatch` | hệ thống, sau lô quyết toán |
 | `late_adjust` | `settled` | `mismatch` | hệ thống, lệch luỹ kế vượt ngưỡng |
-| `cancelled_charged` | `none` | `mismatch` | hệ thống, sàn thu tiền đơn đã huỷ |
+| `cancelled_charged` | `none` | `mismatch` | hệ thống, sàn thu tiền đơn đã huỷ. Đơn chưa huỷ mà quyết toán về trước khi app thấy kiện giao (E139, commerio-backend#247): ghi dòng thực tế, giữ `none`; kiện đầu tiên giao xong (`first_delivered`) thì xét `settled`/`mismatch` ngay theo số đã quyết toán |
 | `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí đang áp dụng cho gian hàng (409 `second_person_required`), trừ ngoại lệ tự duyệt (mục 14.1: người soạn là CEO hoặc công ty một người thì tự chốt được, ghi `resolved.selfApproved` và `statusHistory[].selfApproved`; commerio-backend#249). Lệch vượt `resolveLimit`: người không có `finance.settlement.approve` cần CEO duyệt trước (409 `ceo_approval_required`); CEO tự chốt được, không cần bước duyệt |
 | `new_adjust` | `resolved` | `mismatch` | hệ thống |
 
