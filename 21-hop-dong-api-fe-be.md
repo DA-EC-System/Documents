@@ -1181,9 +1181,10 @@ Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qu
 
 #### 18.6.2 Thiết lập lần đầu (commerio-backend#198, #200; đợt 2)
 
-`GET /channel/shops/:id/setup` → `{ suggestions, unmatchedRemote, proposedCutoffAt, firstShopOfCompany }`:
+`GET /channel/shops/:id/setup` → `{ suggestions, unmatchedRemote, nameMatchSkipped, proposedCutoffAt, firstShopOfCompany }`:
 
 - `proposedCutoffAt` (ISO): mốc BE sẽ đặt nếu xác nhận ngay với `push`. FE chỉ hiện, không cho sửa.
+- `nameMatchSkipped` (boolean): `true` khi BE bỏ ghép theo tên vì gian hàng quá lớn (số SKU sàn chưa ghép × số biến thể còn lại vượt 1 000 000) hoặc so tên quá 10 giây. Khi đó dòng không trùng SKU đều `match: 'none'`. FE báo "Gian hàng nhiều SKU, Commerio chỉ gợi ý theo SKU; hãy chọn biến thể cho các dòng còn lại" (thêm 06/11/2026, commerio-backend#198: so tên là phép so từng cặp, không dùng được index, nên phải có trần).
 - `firstShopOfCompany` (boolean): ~~công ty chưa có phiếu kiểm kê đầu kỳ nào ghi sổ~~ công ty chưa có gian hàng nào thiết lập xong, tức có `orderCutoffAt` mà không chờ kiểm kê (đổi 06/11/2026, Thành chốt khi làm commerio-backend#198: BE chỉ đọc `channel.shops`, không hỏi inventory). Gian hàng đã ngắt vẫn tính là đã thiết lập xong. `true` thì FE chỉ cho chọn `stocktake`.
 
 `POST /channel/shops/:id/setup` `{ externalSkuIds, openingStock: 'push' | 'stocktake', returnWindowDays?: number | null }` → `{ shop, matched, stocktakeNumber: string | null }`:
@@ -1195,6 +1196,7 @@ Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qu
 - `returnWindowDays`: số nguyên 1–60, **bắt buộc** khi `shop.capabilities.returnWindow = 'days'` (Lazada), thiếu hoặc ngoài khoảng thì 422 `errors.returnWindowDays`. Sàn `platform_status` (TikTok) thì BE bỏ qua trường này và lưu `null`. FE hiện ô này theo `capabilities`, không theo mã sàn.
 - Cả hai chế độ: gian hàng sang `active`, `orderCutoffAt` khác null. Với `push`, mốc là lúc gọi route. Với `stocktake`, mốc tạm là lúc gọi route, ghi sổ phiếu thì BE đặt lại bằng thời điểm đếm.
 - Thiết lập xong BE xếp một việc nền kéo **đơn còn mở** bất kể ngày đặt (18.2). Response không chờ việc này; đơn hiện dần ở trang Đơn bán.
+- Trần đơn còn mở (thêm 06/11/2026, commerio-backend#198): biến môi trường `OPEN_ORDER_PULL_MAX` (số nguyên dương). Không đặt thì không giới hạn, đúng `25` mục 6.1. Có đặt thì BE vẫn đọc hết danh sách đơn mở của sàn, rồi chỉ kéo về N đơn **đặt mới nhất**; đơn cũ hơn không về app, kiện của chúng không giữ hàng. Số đơn bỏ qua trả ở `Shop.setup.openOrdersSkipped` (0 khi không cắt). FE hiện cạnh bước `open_orders`: "Bỏ qua {n} đơn còn mở cũ hơn; hàng của các đơn này chưa được giữ". Staging đặt 200 vì shop thử Lazada dùng chung có hơn 3700 đơn mở.
 - Với `push`, lúc thiết lập BE chỉ đẩy giá; số có thể bán đẩy ở lượt đồng bộ ngay sau khi lượt kéo đơn còn mở xong, để kiện chưa rời kho đã giữ hàng trước (thêm 06/11/2026, commerio-backend#198). Chậm hơn "đẩy ngay" vài giây tới vài phút. Lượt đơn còn mở hỏng thì `Shop.lastError` bắt đầu bằng "Lượt kéo đơn còn mở chưa xong", pg-boss chạy lại; tới khi xong thì chưa đẩy tồn.
 
 **Chờ kiểm kê lần đầu** (`25` mục 6.1 bước 3). `Shop` thêm `openingStocktake: { documentId, number, status } | null`, `status` theo máy trạng thái phiếu kho mục 15.3 (`draft`, `pending`, `rejected`). Khác null nghĩa là gian hàng `active` nhưng đang chờ phiếu kiểm kê đầu kỳ ghi sổ: không cập nhật tồn lên sàn, không đối chiếu tồn, không giữ hàng; đơn và kiện vẫn kéo về và lưu. Phiếu ghi sổ thì BE đặt `openingStocktake = null`, đổi `orderCutoffAt`, chạy phân hàng rồi bật cập nhật tồn. Trong lúc chờ, `POST …/listings/push` trả 409 `shop_awaiting_stocktake`. FE hiện thanh báo trên trang gian hàng, link tới phiếu `documentId`.
