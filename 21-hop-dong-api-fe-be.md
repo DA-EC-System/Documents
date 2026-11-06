@@ -1552,6 +1552,8 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 
 `SettlementRun` (bảng `settlement_batches`): `id, shopId, source (api, file), fileId, from, to, status (running, done, failed), lineCount, duplicates, walletDiff, error, createdBy, createdAt`. `walletDiff` = số dư cuối kỳ sàn báo trừ `platformBalance` của sổ (null khi sàn không trả kỳ quyết toán), khác 0 là lệch ví. Mốc kéo của gian hàng chỉ tiến khi lô `done`; chạy lại bỏ trùng theo `txnId` (unique `external_transaction_id`), `duplicates` đếm số dòng bỏ.
 
+Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `finance.settlement_run` (pg-boss, thử 3 lần, mỗi lần tối đa 10 phút). Lượt chưa cuối lỗi thì lần chạy giữ `running` và việc thử lại; lượt cuối lỗi thì lần chạy `failed` kèm `error`, việc hiện ở trang việc nền lỗi (mục 14.5); Admin chạy lại việc đó thì lần `failed` chạy tiếp nếu vẫn là lần mới nhất của gian hàng. Lần `running` không cập nhật quá 1 giờ (tiến trình chết qua mọi lượt) thì lần mở sau đánh nó `failed` và mở lần mới, không trả 409.
+
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/finance/settlement-runs` | xem | `shopId`, phân trang | `Page<SettlementRun>` |
