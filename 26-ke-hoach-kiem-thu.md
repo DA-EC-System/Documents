@@ -125,6 +125,9 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D43-05 | D4.3 | `running` | Mở lần mới khi lần cũ đứng quá 1 giờ (E142) | `running` → `failed` | CEO, Admin, hệ thống | Không 409; lần mới kéo từ mốc cũ |
 | D43-06 | D4.3 | `failed` | Admin chạy lại việc lỗi (§14.5) | `failed` → `running` → `done` | Admin | Chỉ khi là lần mới nhất và gian hàng không có lần đang chạy |
 | D43-07 | D4.3 | `none` | Quyết toán về trước khi kiện giao xong (E139), rồi kiện giao | `none` → `pending` → `settled`/`mismatch` | Hệ thống | Lô quyết toán ghi dòng thực tế, giữ `none` (không `cancelled_charged`); kiện giao xong xét khớp theo ngưỡng. Đơn đã huỷ thì vẫn `cancelled_charged` |
+| D43-08 | D4.3 | — | Chạy đối soát, có khoản adapter chưa ánh xạ | `running` → `done` | Hệ thống | Dòng `adjustment`, lý do là tên kèm mã phí gốc; tính vào lệch của đơn |
+| D43-09 | D4.3 | — | Điều chỉnh muộn sau `settled`; bồi thường thất lạc | — | Hệ thống | Lệch luỹ kế trong ngưỡng giữ `settled`; `lost_compensation` không vào lệch |
+| D43-10 | D4.3 | — | Khoản phạt không gắn đơn; Sale, Kho kéo bảng kê | — | Hệ thống; Sale, Kho | Dòng của gian hàng, không gắn đơn; Sale, Kho 403 `forbidden` |
 | D43-03 | D4.3 | — | Chạy đối soát, có giao dịch của đơn không có trong app (E140) | `running` → `done` | Hệ thống | Ghi thành dòng của gian hàng, cờ Không rõ đơn; không lập đơn mới. Chạy lại không ghi trùng (khoá `(company_id, shop_id, external_transaction_id)`) |
 | D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
 | D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |
