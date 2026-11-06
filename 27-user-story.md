@@ -1574,7 +1574,7 @@ Là **Nhân viên kho**, tôi muốn lập phiếu kiểm kê với số đếm 
 | 1 | Tồn sổ 20 lúc đếm, đếm được 18 | Kho gửi duyệt | Chờ duyệt; giữ lại chờ duyệt phiếu 2, số có thể bán giảm ngay và đẩy giảm lên sàn | [B3a-01](kiem-thu/ca-theo-so-do.md#b3a) |
 | 2 | Phiếu dòng 1; trong lúc chờ duyệt có kiện bàn giao 3 cái | CEO duyệt | `Δ = 18 − 20 = −2` theo tồn sổ lúc đếm; tồn thực chỉ giảm thêm 2 | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 3 | Kiểm kê giảm làm tồn thực nhỏ hơn đang giữ | CEO duyệt | Lấy lại phần giữ của kiện Đã giữ hàng: kiện của đơn chưa trả tiền trước, kiện giữ sau cùng trước; kiện về Thiếu hàng, Sale nhận báo | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a), [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
-| 4 | Lấy lại hết kiện Đã giữ hàng mà tồn thực vẫn nhỏ hơn đang giữ | CEO duyệt | Vẫn ghi sổ (ngoại lệ bất biến); SKU mang cờ Tồn âm; tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU | (chưa có ca) |
+| 4 | Lấy lại hết kiện Đã giữ hàng mà tồn thực vẫn nhỏ hơn đang giữ | CEO duyệt | Vẫn ghi sổ (ngoại lệ bất biến); SKU mang cờ Tồn âm; tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU | `product/inventory/documents.test.ts` (tồn âm, `inventory.stocktake_posted`); việc Dỡ kiện ở commerio-backend#238 |
 | 5 | Đếm được nhiều hơn sổ | CEO duyệt | Tồn thực tăng; phân hàng cho kiện Thiếu hàng trước rồi cập nhật tồn lên sàn; giá vốn không đổi | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 6 | Kho chọn khu vực đếm là chờ xử lý | CEO duyệt | Chỉ chờ xử lý đổi theo Δ, tồn thực giữ nguyên | (chưa có ca) |
 | 7 | Phiếu nhận đã ghi sổ nhầm số | Kho lập kiểm kê, ghi chú tham chiếu phiếu nhận | CEO duyệt thì tồn sửa theo Δ; còn chờ và giá vốn không đổi | (chưa có ca) |
@@ -1598,8 +1598,8 @@ Là **Nhân viên kho**, tôi muốn lập phiếu xuất huỷ cho hàng hỏng
 | 2 | Phiếu dòng 1 | CEO duyệt | Tồn thực −2 | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 3 | Nguồn là chờ xử lý, 2 cái | CEO duyệt | Chờ xử lý −2, tồn thực không đổi | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 4 | Nguồn là chờ xử lý | CEO từ chối kèm lý do | Phiếu Từ chối, hiện "Cần quyết định"; Kho bắt buộc chọn nhập lại tồn hoặc lập phiếu trả NCC | [B3a-03](kiem-thu/ca-theo-so-do.md#b3a) |
-| 5 | Phiếu đã chọn cách xử lý | Chọn lần hai | 409 `decision_made` | (chưa có ca) |
-| 6 | Có thể bán 3 | Gửi duyệt xuất huỷ 5 từ kệ | 422 `stock_insufficient` theo dòng | (chưa có ca) |
+| 5 | Phiếu đã chọn cách xử lý | Chọn lần hai | 409 `decision_made` | `product/inventory/documents.test.ts` |
+| 6 | Có thể bán 3 | Gửi duyệt xuất huỷ 5 từ kệ | 422 `stock_insufficient` theo dòng | `product/inventory/documents.test.ts` |
 | 7 | Đăng nhập Admin hoặc Sale | Lập hoặc gửi duyệt | 403 `forbidden` | [B3a-01q](kiem-thu/ca-theo-so-do.md#b3a) |
 
 #### US-TK-08. Chuyển hàng lỗi sang chờ xử lý
@@ -1637,7 +1637,7 @@ Là **CEO**, tôi muốn duyệt hoặc từ chối phiếu kiểm kê, xuất h
 | 3 | Phiếu Chờ duyệt | Từ chối không ghi lý do | 422 `reason_required` | [B3a-03r](kiem-thu/ca-theo-so-do.md#b3a) |
 | 4 | Phiếu Chờ duyệt | Kho huỷ hoặc gửi lại | 409 `invalid_transition` | [B3a-X02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 5 | Phiếu Đã ghi sổ | Duyệt, từ chối hoặc huỷ | 409 `invalid_transition`; sai thì lập phiếu kiểm kê mới | [B3a-X03](kiem-thu/ca-theo-so-do.md#b3a) |
-| 6 | Phiếu do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | (chưa có ca) |
+| 6 | Phiếu do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | `B3a-02s` (`product/inventory/documents.test.ts`) |
 | 7 | Đăng nhập Kho, Admin hoặc Sale | Duyệt hoặc từ chối | Không thấy nút; API 403 `forbidden` | [B3a-02q](kiem-thu/ca-theo-so-do.md#b3a), [B3a-03q](kiem-thu/ca-theo-so-do.md#b3a) |
 
 #### US-TK-10. Kiểm hàng hoàn
@@ -1655,14 +1655,14 @@ Là **Nhân viên kho**, tôi muốn quét từng món của kiện hoàn hoặc
 | 1 | Kiện dự kiến 3 món sang Đã hoàn về kho | Kho quét nhận kiện | Hệ thống sinh phiếu kiểm hàng hoàn nháp; chờ xử lý tăng theo số quét thực tế | (chưa có ca) |
 | 2 | Quét đủ 3: bán lại 2, hỏng 1 | Kho ghi sổ | Đã ghi sổ; chờ xử lý −2, tồn thực +2 theo giá vốn trên dòng kiện; sinh phiếu xuất huỷ nháp 1 cái | [B3b-01](kiem-thu/ca-theo-so-do.md#b3b) |
 | 3 | Dòng có bán lại + hỏng + trả NCC khác số quét | Ghi sổ | 422 theo dòng | (chưa có ca) |
-| 4 | Dòng có phần trả NCC | Ghi sổ | Sinh phiếu trả NCC nháp (US-NH-12) | (chưa có ca) |
+| 4 | Dòng có phần trả NCC | Ghi sổ | Sinh phiếu trả NCC nháp (US-NH-12) | `B3b-01` (`product/inventory/documents.test.ts`) |
 | 5 | Dự kiến 3, chỉ quét được 2 | Kho ghi sổ thẳng | 409 `shortage_needs_review` | [B3b-01g](kiem-thu/ca-theo-so-do.md#b3b) |
 | 6 | Dòng 5 | Kho gửi duyệt phần thiếu | Chờ duyệt; bật cờ khiếu nại ĐVVC hoặc sàn | [B3b-02](kiem-thu/ca-theo-so-do.md#b3b) |
 | 7 | Phiếu không thiếu | Gửi duyệt phần thiếu | 409 `no_shortage` | [B3b-02g](kiem-thu/ca-theo-so-do.md#b3b) |
 | 8 | Phiếu Chờ duyệt | Kho khác người quét hoặc CEO duyệt | Đã ghi sổ | [B3b-03](kiem-thu/ca-theo-so-do.md#b3b) |
 | 9 | Phiếu Chờ duyệt | Người quét tự duyệt hoặc tự yêu cầu kiểm lại | 409 `second_person_required` | [B3b-03p](kiem-thu/ca-theo-so-do.md#b3b), [B3b-04p](kiem-thu/ca-theo-so-do.md#b3b) |
 | 10 | Phiếu Chờ duyệt | Người duyệt khác yêu cầu kiểm lại kèm lý do | Về Nháp | [B3b-04](kiem-thu/ca-theo-so-do.md#b3b), [B3b-04r](kiem-thu/ca-theo-so-do.md#b3b) |
-| 11 | Quét được SKU khác SKU dự kiến | Ghi phiếu | Món đó ghi vào dòng của SKU thực nhận; dòng SKU dự kiến tính là thiếu; không rõ SKU thì vào phần hỏng | (chưa có ca) |
+| 11 | Quét được SKU khác SKU dự kiến | Ghi phiếu | Món đó ghi vào dòng của SKU thực nhận; dòng SKU dự kiến tính là thiếu; không rõ SKU thì vào phần hỏng | `product/inventory/documents.test.ts` (sai mẫu) |
 | 12 | Dòng nguồn chưa ghép SKU | Ghi sổ phần bán lại | Chưa ghi được tới khi ghép xong | (chưa có ca) |
 | 13 | Đăng nhập Admin hoặc Sale | Ghi sổ, gửi duyệt hoặc duyệt | 403 `forbidden` | [B3b-01q](kiem-thu/ca-theo-so-do.md#b3b), [B3b-02q](kiem-thu/ca-theo-so-do.md#b3b), [B3b-03q](kiem-thu/ca-theo-so-do.md#b3b) |
 
@@ -1682,7 +1682,7 @@ Là **Hệ thống**, tôi muốn chặn mọi thao tác làm tồn tệ hơn, t
 |---|---|---|---|---|
 | 1 | Thao tác thường làm tồn thực âm hoặc đang giữ vượt tồn thực | Ghi sổ | Bị từ chối trong cùng giao dịch, số không đổi | (chưa có ca) |
 | 2 | Lazada báo kiện đã giao ĐVVC khi app chưa giữ đủ | Bàn giao bắt buộc | Tồn thực có thể âm; SKU mang cờ Tồn âm; bắt buộc lập phiếu kiểm kê | (chưa có ca) |
-| 3 | Kiểm kê CEO đã duyệt có số đếm thấp hơn đang giữ | Ghi sổ | Ghi được; SKU mang cờ Tồn âm | (chưa có ca) |
+| 3 | Kiểm kê CEO đã duyệt có số đếm thấp hơn đang giữ | Ghi sổ | Ghi được; SKU mang cờ Tồn âm | `product/inventory/documents.test.ts` |
 | 4 | SKU đang Tồn âm −2 | Phiếu nhận ghi sổ đạt 1 | Được phép dù vẫn âm (−1); giá vốn bằng giá dòng đề nghị vì tồn trước đó ≤ 0 | (chưa có ca) |
 | 5 | | Lọc Tồn âm | Chỉ hiện SKU đang vỡ bất biến; ô tổng đếm đúng số SKU đó | (chưa có ca) |
 | 6 | Hai kiện Thiếu hàng: kiện đầu cần 5, kiện sau cần 2; số có thể bán tăng lên 3 | Hệ thống phân hàng cho kiện | Bỏ qua kiện đầu, giữ cho kiện sau; phần còn lại 1 mới đẩy lên sàn | [D2-01](kiem-thu/ca-theo-so-do.md#d2) |
