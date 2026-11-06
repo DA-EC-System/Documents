@@ -12,7 +12,8 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
 2. **Adapter** (`marketplaces/<sàn>.ts`) cài `MarketplaceAdapter`:
    - `name`, `connectMethods()` (OAuth hay dán token, `21` §18.1).
    - `capabilities`: sàn có duyệt listing trước khi bán không, ẩn listing bằng tắt hay bằng tồn 0, tách kiện tới mức nào (`splitLevel`), biết hết hạn trả bằng số ngày hay bằng trạng thái sàn (`returnWindow`) (`21` §18.4). FE chỉ đọc trường này.
-   - Uỷ quyền: `authorizeUrl`, `exchangeCode(params)` đọc đủ tham số sàn trả trên URL callback, trả **danh sách** gian hàng (một lần uỷ quyền có thể gắn nhiều shop). `TokenSet` điền `authExpiresAt` nếu sàn có hạn uỷ quyền.
+   - Uỷ quyền: `authorizeUrl`, `exchangeCode(params)` đọc đủ tham số sàn trả trên URL callback (thiếu thì `MarketplaceError` `rejected` `missing_parameter`), trả **danh sách** gian hàng (`ShopConnection[]`, một lần uỷ quyền có thể gắn nhiều shop, mỗi shop một `TokenSet`). Token dán tay đi qua `connectWithToken({ accessToken, refreshToken })`, trả cùng kiểu; adapter tự quyết có làm mới token không. `TokenSet` điền `authExpiresAt` nếu sàn có hạn uỷ quyền.
+   - Token là **chuỗi mờ do adapter tự định dạng**: app chỉ mã hoá, lưu, giải mã rồi trả nguyên cho adapter. Sàn cần bí mật theo gian hàng ngoài token (TikTok `cipher`) thì adapter gói vào chuỗi token, không thêm cột hay tham số (commerio-backend#200).
    - Ngưỡng làm mới token và refresh token có dùng lại được không (`21` §18.4).
    - Lấy đơn: adapter tự giữ con trỏ lật trang và tự chia cửa sổ thời gian nếu sàn giới hạn (`25` §8.1). Thêm hàm lấy đơn còn mở cho thiết lập lần đầu (`21` §18.2).
    - Chuẩn hoá trạng thái đơn, kiện, listing về mã chung (`25` §4, §8).
@@ -23,7 +24,7 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
 4. **DB**: thêm giá trị vào enum `channel.marketplace` và `order.channel_kind` (`19`), cần migration.
 5. **Env**: app key, secret, URL callback trong `backend/.env.example` (không commit secret thật).
 6. **Mock**: sàn giả lập hoặc WireMock cho test; MSW ở FE khai `capabilities` của sàn.
-7. **Test hợp đồng adapter**: chạy bộ ca dùng chung (chuẩn hoá trạng thái, lật trang khi danh sách đổi, lỗi `MarketplaceError`) với adapter mới.
+7. **Test hợp đồng adapter**: chạy bộ ca dùng chung (chuẩn hoá trạng thái, lật trang khi danh sách đổi, lỗi `MarketplaceError`) với adapter mới: viết một harness cho `describeAdapterContract` (`BE test/unit/modules/channel/channel/service/marketplaces/adapter-contract.ts`, mẫu ở `contract-lazada.test.ts`). Ca của năng lực tuỳ chọn (`listOrders`, `getOrder`) bỏ qua khi adapter chưa có hàm đó.
 8. **FE**: không cần sửa. Nhãn sàn lấy `name` từ `/channel/shops/platforms`; sàn chưa có nhãn hiện mã sàn.
 
 Các việc còn thiếu để checklist trên đúng hoàn toàn: commerio-backend#168–#172, FE#102, FE#103.
