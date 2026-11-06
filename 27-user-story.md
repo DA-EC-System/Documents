@@ -2042,10 +2042,10 @@ Là **Admin**, tôi muốn xem các đơn lệch, tìm nguyên nhân rồi chố
 | 1 | Đơn Lệch 5.000đ; mức lệch tối đa được tự chấp nhận 50.000đ | Admin chốt kèm lý do | Đã xử lý; lưu người, lúc, lý do | [D42-06](kiem-thu/ca-theo-so-do.md#d42) |
 | 2 | Đơn Lệch | Chốt không ghi lý do | 422 `reason_required` | [D42-06r](kiem-thu/ca-theo-so-do.md#d42) |
 | 3 | Admin là người soạn cấu hình phí đang áp dụng của gian hàng | Admin chốt | 409 `second_person_required` | [D42-06p](kiem-thu/ca-theo-so-do.md#d42) |
-| 4 | Lệch 80.000đ, vượt mức lệch tối đa được tự chấp nhận, CEO chưa duyệt | Admin chốt | 409 `ceo_approval_required` | (chưa có ca) |
-| 5 | Dòng 4 | CEO bấm duyệt, sau đó Admin chốt | Đã xử lý; lưu cả người duyệt | (chưa có ca) |
-| 6 | Lệch vượt hạn mức | CEO tự chốt | Được, không cần bước duyệt | (chưa có ca) |
-| 7 | Lệch trong hạn mức | CEO bấm duyệt | 409 `approval_not_needed` | (chưa có ca) |
+| 4 | Lệch 80.000đ, vượt mức lệch tối đa được tự chấp nhận, CEO chưa duyệt | Admin chốt | 409 `ceo_approval_required` | `finance/finance/settlement-runs.test.ts` (lệch quá ngưỡng) |
+| 5 | Dòng 4 | CEO bấm duyệt, sau đó Admin chốt | Đã xử lý; lưu cả người duyệt | `finance/finance/settlement-runs.test.ts` (lệch quá ngưỡng) |
+| 6 | Lệch vượt hạn mức | CEO tự chốt | Được, không cần bước duyệt; CEO là người soạn cấu hình phí thì ghi nhãn tự duyệt | `D42-06s` (`finance/finance/settlement-runs.test.ts`) |
+| 7 | Lệch trong hạn mức | CEO bấm duyệt | 409 `approval_not_needed` | `finance/finance/settlement-runs.test.ts` (lệch trong hạn mức) |
 | 8 | Đăng nhập Sale hoặc Kho | Chốt | 403 `forbidden` | [D42-06q](kiem-thu/ca-theo-so-do.md#d42) |
 
 **Ghi chú:** hai số khác nhau: **mức lệch cho phép** quyết định đơn sang Lệch hay Đã quyết toán; **mức lệch tối đa được tự chấp nhận** quyết định Admin tự chốt được hay cần CEO duyệt. Cả hai nằm trong phiên bản cấu hình mức lệch cho phép (US-TI-11).

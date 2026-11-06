@@ -1526,7 +1526,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 
 ### 21.2 Trạng thái tiền của đơn (D4.2)
 
-`OrderPayment`: `orderId, orderCode, shopId, status, estimatedTotal, settledTotal, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, resolved { by, at, reason } | null, feeConfigAuthor { id, name } | null, version, statusHistory`.
+`OrderPayment`: `orderId, orderCode, shopId, status, estimatedTotal, settledTotal, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, resolved { by, at, reason, selfApproved } | null, feeConfigAuthor { id, name } | null, version, statusHistory`.
 
 | Thao tác | Từ | Đến | Ai |
 |---|---|---|---|
@@ -1534,7 +1534,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | `settle` / `mismatch` | `pending` | `settled` / `mismatch` | hệ thống, sau lô quyết toán |
 | `late_adjust` | `settled` | `mismatch` | hệ thống, lệch luỹ kế vượt ngưỡng |
 | `cancelled_charged` | `none` | `mismatch` | hệ thống, sàn thu tiền đơn đã huỷ |
-| `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí đang áp dụng cho gian hàng (409 `second_person_required`). Lệch vượt `resolveLimit`: người không có `finance.settlement.approve` cần CEO duyệt trước (409 `ceo_approval_required`); CEO tự chốt được, không cần bước duyệt |
+| `resolve` | `mismatch` | `resolved` | `finance.settlement.resolve`, bắt buộc lý do, khác người soạn cấu hình phí đang áp dụng cho gian hàng (409 `second_person_required`), trừ ngoại lệ tự duyệt (mục 14.1: người soạn là CEO hoặc công ty một người thì tự chốt được, ghi `resolved.selfApproved` và `statusHistory[].selfApproved`; commerio-backend#249). Lệch vượt `resolveLimit`: người không có `finance.settlement.approve` cần CEO duyệt trước (409 `ceo_approval_required`); CEO tự chốt được, không cần bước duyệt |
 | `new_adjust` | `resolved` | `mismatch` | hệ thống |
 
 `ceo-approve` không đổi trạng thái (vẫn `mismatch`), chỉ ghi người duyệt; người duyệt khác người chốt sau đó (CHECK `order_settlements_approver`; người duyệt tự chốt thì bỏ dấu duyệt). Lệch chưa vượt `resolveLimit` thì `ceo-approve` trả 409 `approval_not_needed`; đơn không ở `mismatch` thì 409 `invalid_transition`.
