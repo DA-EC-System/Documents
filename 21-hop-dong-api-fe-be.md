@@ -811,7 +811,7 @@ Thay mục use case cũ IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con 
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/inventory/stock` | `inventory.stock.view` | `page, pageSize, search, categoryId, belowMin, quarantine` | `{ items: StockLevel[], total, page, pageSize, summary }`; `summary = { variantCount, belowMinCount, quarantineCount, negativeCount, totalValue | null }` tính trên mọi biến thể đang hiện (không theo lọc, không theo trang): `quarantineCount` đếm dòng có chờ xử lý > 0, `negativeCount` đếm dòng `negative` (commerio-backend#162) |
+| GET | `/inventory/stock` | `inventory.stock.view` | `page, pageSize, search, categoryId, belowMin, quarantine, negative` (`negative=true`: chỉ SKU Tồn âm; các lọc gộp AND) | `{ items: StockLevel[], total, page, pageSize, summary }`; `summary = { variantCount, belowMinCount, quarantineCount, negativeCount, totalValue | null }` tính trên mọi biến thể đang hiện (không theo lọc, không theo trang): `quarantineCount` đếm dòng có chờ xử lý > 0, `negativeCount` đếm dòng `negative` (commerio-backend#162) |
 | GET | `/inventory/stock/:variantId` | `inventory.stock.view` | — | `{ level: StockLevel, moves: StockMove[] }` (thẻ kho, mới nhất trước) |
 | PUT | `/inventory/stock/:variantId/reorder-rule` | `inventory.reorder.manage` | `{ minQty \| null, version }` | `StockLevel` |
 | GET | `/inventory/documents` | `inventory.stock.view` | `page, pageSize, type, status, search` | `{ items: StockDocSummary[], total, page, pageSize }` |
@@ -822,6 +822,12 @@ Thay mục use case cũ IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con 
 | POST | `/inventory/documents/:id/decide` | `inventory.receipt.create` | `{ decision: 'restock' \| 'supplier_return', version }` | `StockDoc` |
 
 Kiểu dữ liệu đầy đủ ở `FE/src/types/inventory.ts`. `StockLevel` thêm `locked, incoming, quarantine, shortage, state, negative, drift`; `StockMove` thêm `area` và `document.type`; `StockDoc` thêm `area, source: DocRef | null, claimFlag, statusHistory, followUps, rejectDecision, needsDecision`; dòng phiếu thêm `bookQty, counted` (kiểm kê), `expected, resell, damaged, toSupplier` (kiểm hàng hoàn), `locked`.
+
+Thẻ kho và `StockLevel` (commerio-backend#206 phần 2a):
+- `StockMove.area` là `'stock' | 'quarantine'` (ngăn tồn thực hoặc chờ xử lý); `onHandAfter` là số của ngăn đó sau biến động.
+- `document.type` là loại phiếu kho (`stocktake`, `write_off`, `to_quarantine`, `return_inspection`, `shipment`, `shipment_reversal`), `goods_receipt` hoặc `supplier_return`; `document.number` là số phiếu (`KK-`, `XK-`, `NH-`, `TN-`…).
+- `document.kind` suy ra, không lưu: `purchase` cho phiếu nhận, phiếu trả NCC; `order` cho `shipment`, `shipment_reversal`; `auto` cho `return_inspection`, kiểm kê đầu kỳ, phiếu kho sinh từ chứng từ khác (có `source_type`); còn lại (`stocktake`, `write_off`, `to_quarantine` do người lập) là `manual`.
+- `StockLevel.drift` luôn `false` tới commerio-backend#206 phần 2b (cần dữ liệu đẩy tồn của `channel`).
 
 ### 15.3 Máy trạng thái (`FE/src/lib/machines/stockDocument.ts`)
 
