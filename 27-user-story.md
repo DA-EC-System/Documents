@@ -2013,17 +2013,17 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada, gian hàng Hoạt động, có đơn đã giao | Admin bấm kéo bảng kê | 202, lần chạy ở Đang chạy; xong thì mỗi giao dịch thành dòng thực tế theo từng loại phí, dòng ước tính được đánh dấu Đã thay | (chưa có ca) |
-| 2 | Sàn trả một khoản có mã phí app chưa ánh xạ được | Lần chạy ghi | Ghi dòng `adjustment` kèm mã và tên khoản gốc của sàn, không bỏ khoản đó; khoản này tính vào lệch của đơn | (chưa có ca) |
-| 3 | Lần chạy trước đã ghi | Kéo lại cùng kỳ | Bỏ trùng theo (gian hàng, mã giao dịch sàn); lần chạy hiện số dòng bỏ | (chưa có ca) |
-| 4 | Gian hàng đang có lần chạy | Kéo tiếp | 409 `settlement_running` | (chưa có ca) |
-| 5 | Lần chạy lỗi giữa chừng | | Lần chạy Thất bại kèm lỗi; mốc kéo không tiến; chạy lại an toàn | (chưa có ca) |
+| 1 | Lazada, gian hàng Hoạt động, có đơn đã giao | Admin bấm kéo bảng kê | 202, lần chạy ở Đang chạy; xong thì mỗi giao dịch thành dòng thực tế theo từng loại phí, dòng ước tính được đánh dấu Đã thay | `D43-01`; `finance/finance/settlement-runs.test.ts` (khớp) |
+| 2 | Sàn trả một khoản có mã phí app chưa ánh xạ được | Lần chạy ghi | Ghi dòng `adjustment` kèm mã và tên khoản gốc của sàn, không bỏ khoản đó; khoản này tính vào lệch của đơn | `D43-08` (ca API, test BE) |
+| 3 | Lần chạy trước đã ghi | Kéo lại cùng kỳ | Bỏ trùng theo (gian hàng, mã giao dịch sàn); lần chạy hiện số dòng bỏ | `D43-03`; `finance/finance/settlement-runs.test.ts` (khoá chống trùng) |
+| 4 | Gian hàng đang có lần chạy | Kéo tiếp | 409 `settlement_running` | `D43-05`; `finance/finance/settlement-runs.test.ts` (gọi sàn lỗi) |
+| 5 | Lần chạy lỗi giữa chừng | | Lần chạy Thất bại kèm lỗi; mốc kéo không tiến; chạy lại an toàn | `D43-04`, `D43-05`, `D43-06` (ca API, test BE) |
 | 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | `D43-03` (ca API, test BE) |
-| 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | (chưa có ca) |
-| 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | (chưa có ca) |
-| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | (chưa có ca) |
+| 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | `D43-10` (ca API, test BE) |
+| 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | `finance/finance/settlement-runs.test.ts` (E135) |
+| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | `finance/finance/settlement-runs.test.ts` (rút tiền, số dư ví lệch); cờ trên gian hàng MVP chưa làm |
 | 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | `D43-01` (ca API, test BE) |
-| 11 | Đăng nhập Sale hoặc Kho | Kéo bảng kê | 403 `forbidden` | (chưa có ca) |
+| 11 | Đăng nhập Sale hoặc Kho | Kéo bảng kê | 403 `forbidden` | `D43-10` (ca API, test BE) |
 
 **Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) MVP chưa làm; FE đọc lệch ví của lần chạy gần nhất ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
 
@@ -2062,11 +2062,11 @@ Là **Hệ thống**, tôi muốn ghi khoản sàn điều chỉnh sau khi đơn
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Đã quyết toán | Sàn điều chỉnh, lệch luỹ kế vẫn trong ngưỡng | Ghi dòng điều chỉnh; giữ Đã quyết toán | (chưa có ca) |
+| 1 | Đơn Đã quyết toán | Sàn điều chỉnh, lệch luỹ kế vẫn trong ngưỡng | Ghi dòng điều chỉnh; giữ Đã quyết toán | `D43-09` (ca API, test BE) |
 | 2 | Đơn Đã quyết toán | Lệch luỹ kế vượt ngưỡng | Sang Lệch | [D42-04](kiem-thu/ca-theo-so-do.md#d42) |
 | 3 | Đơn Đã xử lý | Điều chỉnh mới, lệch tính từ lần chốt vượt ngưỡng | Sang Lệch | [D42-07](kiem-thu/ca-theo-so-do.md#d42) |
-| 4 | Đơn Đã quyết toán, kiện thất lạc | Bồi thường về | Ghi dòng thực tế, không tính là lệch | (chưa có ca) |
-| 5 | | Mọi điều chỉnh | Dòng cũ giữ nguyên, chỉ thêm dòng mới | (chưa có ca) |
+| 4 | Đơn Đã quyết toán, kiện thất lạc | Bồi thường về | Ghi dòng thực tế, không tính là lệch | `D43-09` (ca API, test BE) |
+| 5 | | Mọi điều chỉnh | Dòng cũ giữ nguyên, chỉ thêm dòng mới | `shared/rls-coverage.test.ts` (`ledger_entries` không UPDATE, DELETE) |
 
 #### US-TI-09. Khớp tiền về ngân hàng
 
