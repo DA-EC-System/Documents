@@ -1011,7 +1011,7 @@ Mọi đường dẫn trong bảng tính từ `/api/v1`, theo quy ước chung. 
 | Method | Đường dẫn | Quyền | Response | Tình trạng |
 |---|---|---|---|---|
 | GET | `/channel/shops` | `channel.shop.view` | `{ items: Shop[] }`; toàn bộ gian hàng thuộc công ty trong token, gồm `connecting`, `active`, `needs_reauth`, `disconnected`; cũ trước | BE hiện có, schema `ShopList`. Không có `total`, `page`, `pageSize`; BE hiện không xử lý `search`, `platform`, `status` |
-| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[], capabilities: ShopCapabilities }` (`connectable`, `reason` theo 18.7.3; `ShopCapabilities` theo 18.4) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị. `capabilities` có từ commerio-backend#264 (#200). `connectable: false` và `reason` (18.7.3) chưa có trong BE: BE vẫn chỉ trả sàn `connectable: true`, không có trường `reason`; làm ở PR phần 18.7 của commerio-backend#200 (chưa mở) |
+| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[], capabilities: ShopCapabilities }` (`connectable`, `reason` theo 18.7.3; `ShopCapabilities` theo 18.4) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị. `capabilities` có từ commerio-backend#264 (#200). `connectable: false` và `reason` (18.7.3) có từ commerio-backend#284 (#200) |
 
 Quy tắc endpoint mới theo phạm vi #163:
 
@@ -1299,7 +1299,7 @@ Không thêm trường ngoài 18.4 (`authExpiresAt`, `refreshExpiresAt`, `tokenE
 
 **Trạng thái:** Thành chốt 06/11/2026. Phần này thêm vào 18.1–18.6 những trường, mã lỗi và luật mà màn gian hàng của Test_UI cần. Chỗ nào 18.1–18.6 viết khác thì theo 18.7; mỗi chỗ đổi ghi rõ câu cũ. Luật chuyển tiếp của 18.6 vẫn áp: BE chỉ thêm, body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt 2 merge. Đường dẫn giữ `/channel/shops`, không đổi sang `/marketplace/shops` như Test_UI.
 
-#### 18.7.1 Số liệu trên bảng gian hàng (PR phần 18.7 của commerio-backend#200, chưa mở)
+#### 18.7.1 Số liệu trên bảng gian hàng (PR phần 18.7 của commerio-backend#200: PR #284)
 
 `Shop` thêm bốn trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
 
@@ -1329,7 +1329,7 @@ Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`.
 | Cần kết nối lại (`deauth`) | `needs_reauth` | bỏ qua |
 | Đã ngắt (`off`) | `disconnected` | bỏ qua |
 
-#### 18.7.3 Sàn chưa mở được (PR phần 18.7 của commerio-backend#200, chưa mở)
+#### 18.7.3 Sàn chưa mở được (PR phần 18.7 của commerio-backend#200: PR #284)
 
 `GET /channel/shops/platforms` trả thêm sàn chưa kết nối được, để FE hiện sàn đó ở trạng thái mờ kèm lý do.
 
@@ -1348,11 +1348,11 @@ Luật:
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
 
-#### 18.7.4 Màn kết quả uỷ quyền (`company_mismatch`: commerio-backend#264; `previousStatus`, `remoteSkuCount`: PR phần 18.7 của commerio-backend#200, chưa mở)
+#### 18.7.4 Màn kết quả uỷ quyền (`company_mismatch`: commerio-backend#264; `previousStatus`, `remoteSkuCount`: PR phần 18.7 của commerio-backend#200: PR #284)
 
 Mỗi phần tử `{ shop, created, reconnect }` trong `shops[]` của `POST /channel/shops/:platform/callback` và `POST /channel/shops/:platform/token` thêm:
 - `previousStatus: ShopStatus | null`: trạng thái gian hàng ngay trước lần nối này. `null` khi `created: true`.
-- `remoteSkuCount: number`: số SKU người bán tìm thấy trên sàn lúc nối.
+- `remoteSkuCount: number | null`: số SKU người bán tìm thấy trên sàn lúc nối. `null` khi BE chưa đọc được: sàn chưa hỗ trợ đọc danh sách SKU, sàn báo lỗi (hết hạn mức gọi, gian hàng quá nhiều sản phẩm, sàn không trả lời) hoặc đọc quá 10 giây. BE không trả 0 thay cho lỗi, vì 0 trông như gian hàng rỗng thật; việc đếm lỗi không chặn việc nối. FE hiện "—" khi `null` (đổi 07/11/2026, review commerio-backend#284).
 
 `shop`, `created`, `reconnect` ở gốc response vẫn là của `shops[0]` (18.4). Gốc response không thêm hai trường này; FE đọc từ `shops[]`.
 
@@ -1434,13 +1434,13 @@ FE gọi lại `GET /channel/shops/:id` mỗi 3 giây khi còn bước `running`
 
 Tên khớp plan commerio-backend#198: cột `open_orders_pulled_at` (đẩy tồn chỉ chạy sau lượt kéo đơn còn mở), trường `openingStocktake` (18.6.2). Bước kiểm kê đặt là `opening_stock` cho khớp tên lựa chọn `openingStock`. Cột BE dùng để biết `push_stock` xong thuộc BE, không thuộc hợp đồng.
 
-#### 18.7.8 Ngắt gian hàng còn đơn (PR phần 18.7 của commerio-backend#200, chưa mở)
+#### 18.7.8 Ngắt gian hàng còn đơn (PR phần 18.7 của commerio-backend#200: PR #284)
 
 Problem body 409 `shop_has_open_orders` (18.6.1) thêm `orders: { id, code, externalOrderId }[]`: tối đa 20 đơn chưa xong, cũ nhất trước. Vẫn giữ `openOrders` (tổng số, có thể lớn hơn 20). FE liệt kê `orders`, mỗi dòng link tới chi tiết đơn, và giữ link "xem tất cả" của 18.6.1.
 
 `hideListings` (ẩn listing trên sàn khi ngắt) để đợt 4 (commerio-backend#224). Body `POST /channel/shops/:id/disconnect` chưa nhận trường này.
 
-#### 18.7.9 Chức năng chưa làm vì chờ issue khác (`issue`, `owner` của 501: PR phần 18.7 của commerio-backend#200, chưa mở; 501 của `stocktake` và `notices` trên kiện: commerio-backend#198)
+#### 18.7.9 Chức năng chưa làm vì chờ issue khác (`issue`, `owner` của 501: commerio-backend#198; 501 của `stocktake` và `notices` trên kiện: commerio-backend#198)
 
 **Có người bấm.** BE trả 501 `not_implemented`, problem body thêm `issue` (mã issue đầy đủ, ví dụ `commerio-backend#245`) và `owner` (tên người phụ trách, ví dụ `Bình`). FE bắt chung mọi 501, hiện "Chức năng này chưa làm xong: thuộc <issue> (<owner>)". Body thiếu `issue` hoặc `owner` thì FE hiện "Chức năng này chưa làm xong".
 
