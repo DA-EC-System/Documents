@@ -1503,7 +1503,7 @@ Xem sổ thu chi, lãi theo đơn, trạng thái tiền, lần đối soát, c�
 
 ### 21.1 Sổ thu chi (D4.1)
 
-`LedgerLine`: `id, kind, amount, estimated, replacesId, replacedBy, occurredOn, shopId, orderId, orderCode, packageId, returnRequestId, configVersionId, txnId, source: { type, id } | null, reason, createdAt, bankMatch: { bankRef, by, at } | null`.
+`LedgerLine`: `id, kind, amount, estimated, replacesId, replacedBy, occurredOn, shopId, orderId, orderCode, packageId, returnRequestId, configVersionId, txnId, externalOrderId, flags, source: { type, id } | null, reason, createdAt, bankMatch: { bankRef, by, at } | null`. `externalOrderId` là mã đơn sàn của khoản quyết toán; `flags` có `unknown_order` khi có mã đơn sàn mà đơn không có trong app (E140: dòng của gian hàng, không lập đơn mới; commerio-backend#250).
 
 - `amount` có dấu: tiền vào dương, ra âm. `occurredOn` là ngày (`YYYY-MM-DD`), không phải thời điểm.
 - `replacesId`: dòng thực tế trỏ về dòng ước tính nó thay; `replacedBy`: id dòng thực tế đã thay dòng ước tính này (null nếu chưa). `txnId`: mã giao dịch sàn của dòng quyết toán, chỉ có ở dòng thực tế.
@@ -1526,7 +1526,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 
 ### 21.2 Trạng thái tiền của đơn (D4.2)
 
-`OrderPayment`: `orderId, orderCode, shopId, status, estimatedTotal, settledTotal, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, resolved { by, at, reason, selfApproved } | null, feeConfigAuthor { id, name } | null, version, statusHistory`.
+`OrderPayment`: `orderId, orderCode, shopId, status, estimatedTotal, settledTotal, diff (lệch tính từ lần chốt gần nhất), threshold { abs, pct, resolveLimit }, needsCeoApproval: boolean, ceoApproval { by, at } | null, resolved { by, at, reason, selfApproved } | null, feeConfigAuthor { id, name } | null, flags, version, statusHistory`. `flags` có `tax_mismatch` khi tổng thuế khấu trừ sàn trừ trong quyết toán khác tổng app ước tính từ 1 đồng (E135; số sàn trừ là số thật; commerio-backend#250).
 
 | Thao tác | Từ | Đến | Ai |
 |---|---|---|---|
