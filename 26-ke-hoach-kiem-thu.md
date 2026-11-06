@@ -115,11 +115,12 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D42-03 | D4.2 | `pending` | `mismatch` | `mismatch` | Hệ thống | Lệch quá ngưỡng; đơn có cờ `payment_mismatch` |
 | D42-04 | D4.2 | `settled` | `late_adjust` | `mismatch` | Hệ thống | Lệch luỹ kế vượt ngưỡng |
 | D42-05 | D4.2 | `none` | `cancelled_charged` | `mismatch` | Hệ thống | Sàn thu tiền đơn đã huỷ |
-| D42-06 | D4.2 | `mismatch` | `resolve` | `resolved` | CEO, Admin | Bắt buộc lý do; khác người soạn cấu hình phí (409 `second_person_required`); vượt `resolveLimit` thì Admin cần CEO duyệt trước (409 `ceo_approval_required`), CEO tự chốt được |
+| D42-06 | D4.2 | `mismatch` | `resolve` | `resolved` | CEO, Admin | Bắt buộc lý do; khác người soạn cấu hình phí (409 `second_person_required`); vượt `resolveLimit` thì Admin cần CEO duyệt trước (409 `ceo_approval_required`), CEO tự chốt được. `D42-06s`: người soạn phí là CEO tự chốt, ghi `selfApproved` |
 | D42-07 | D4.2 | `resolved` | `new_adjust` | `mismatch` | Hệ thống | |
 | D42-08 | D4.2 | `mismatch` | `ceo-approve` | `mismatch` | CEO | Trạng thái không đổi; người duyệt khác người chốt sau đó |
 | D43-01 | D4.3 | — | Chạy đối soát | `running` → `done` | CEO, Admin | 202; đang có lần chạy thì 409 `settlement_running`; mốc chỉ tiến khi cả lô ghi xong; chạy lại không ghi trùng, `duplicates` đếm đúng |
 | D43-02 | D4.3 | — | Khớp dòng với sao kê | — | CEO, Admin | Dòng đã khớp: 409 `already_matched` |
+| D43-Q | D4.3 | — | Xem đối soát (`/finance/settlements`) | — | CEO, Admin | Có ít nhất một quyền tiền (§21.0): Admin chỉ có `finance.settlement.resolve` vẫn 200; Sale 403 |
 | D43-03 | D4.3 | — | Chạy đối soát, có giao dịch của đơn không có trong app (E140) | `running` → `done` | Hệ thống | Ghi thành dòng của gian hàng, cờ Không rõ đơn; không lập đơn mới. Chạy lại không ghi trùng (khoá `(company_id, shop_id, external_transaction_id)`) |
 | D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
 | D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |
