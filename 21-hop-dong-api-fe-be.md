@@ -1498,7 +1498,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }` |
+| GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }`; `committedPurchase` là `null` khi BE chưa tính, FE hiện "Chưa tính" thay vì 0 ₫ |
 | GET | `/finance/orders/profits` | xem | `from`, `to` (ngày giao), `shopId?`, `costMissing?`, `belowFloor?`, phân trang | `{ items: { orderId, code, shopId, deliveredAt, net, cogs, gross, marginPct, estimated, costMissing }[], totals: { net, cogs, gross }, total, page, pageSize }`. `totals` tính trên toàn bộ kết quả lọc, không chỉ trang (`25-vong-doi-ly-tuong.md` mục 10.2: lãi theo đơn) |
 | GET | `/finance/skus/profits` | xem | `from`, `to`, `shopId?`, phân trang | `{ items: { variantId, sku, productName, soldQty, net, cogs, gross, marginPct, costMissing }[], totals, total, page, pageSize }` (lãi theo SKU, `25` mục 10.2) |
 | GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước thời điểm bắt đầu lấy đơn, §11.2), `cogs` và `gross` thiếu phần đó |
