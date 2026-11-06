@@ -999,7 +999,7 @@ Mọi đường dẫn trong bảng tính từ `/api/v1`, theo quy ước chung. 
 | Method | Đường dẫn | Quyền | Response | Tình trạng |
 |---|---|---|---|---|
 | GET | `/channel/shops` | `channel.shop.view` | `{ items: Shop[] }`; toàn bộ gian hàng thuộc công ty trong token, gồm `connecting`, `active`, `needs_reauth`, `disconnected`; cũ trước | BE hiện có, schema `ShopList`. Không có `total`, `page`, `pageSize`; BE hiện không xử lý `search`, `platform`, `status` |
-| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[] }` (`connectable`, `reason` theo 18.7.3) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị |
+| GET | `/channel/shops/platforms` | `channel.shop.view` | `{ items: ShopPlatform[] }`, với `ShopPlatform = { platform: string, name: string, connectable: boolean, reason: string \| null, methods: ('oauth' \| 'token')[], capabilities: ShopCapabilities }` (`connectable`, `reason` theo 18.7.3; `ShopCapabilities` theo 18.4) | Có từ commerio-backend#163; `platform` là mã sàn BE hỗ trợ, không phải nhãn hiển thị. `capabilities` có từ commerio-backend#264 (#200). `connectable: false` và `reason` (18.7.3) chưa có trong BE: BE vẫn chỉ trả sàn `connectable: true`, không có trường `reason`; làm ở PR phần 18.7 của commerio-backend#200 (chưa mở) |
 
 Quy tắc endpoint mới theo phạm vi #163:
 
@@ -1037,10 +1037,10 @@ Kiểm thử cần có trước khi đóng FE#99: response thật không có `to
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio. Gian hàng không ở `connecting`: 409 `invalid_transition` |
-| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ externalSkuIds, openingStock: 'push' \| 'stocktake', returnWindowDays? }` (18.6.2) | `{ shop, matched, stocktakeNumber }` |
+| GET | `/channel/shops/:id/setup` | `shop.connect` | | `{ suggestions: { externalSkuId, title, variantId, sku, available, platformStock }[], unmatchedRemote }`. ~~Gợi ý là SKU sàn có SKU người bán trùng SKU Commerio.~~ (đổi 06/11/2026, 18.7.5: gợi ý gồm mọi SKU người bán trên sàn, mỗi dòng có `match: 'sku' \| 'name' \| 'none'` và `score`). Gian hàng không ở `connecting`: 409 `invalid_transition` |
+| POST | `/channel/shops/:id/setup` | `shop.connect` | `{ ~~externalSkuIds~~ decisions, openingStock: 'push' \| 'stocktake', returnWindowDays? }` (18.6.2; đổi 06/11/2026, 18.7.5: `decisions` thay `externalSkuIds`, `externalSkuIds` còn nhận tới hết đợt 2) | `{ shop, matched, stocktakeNumber }` |
 
-Kiểm: `openingStock` hợp lệ; mọi `externalSkuIds` còn trong gợi ý. Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy số có thể bán ngay. `stocktake`: SKU có số trên sàn khác có thể bán giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì cập nhật tồn lên sàn.
+Kiểm: `openingStock` hợp lệ; mọi ~~`externalSkuIds`~~ `decisions[].externalSkuId` còn trong gợi ý (đổi 06/11/2026, 18.7.5). Sai thì 422 với `errors` theo trường. Mỗi SKU chọn tạo listing `live` (listing có sẵn trên sàn). `push`: đẩy số có thể bán ngay. `stocktake`: SKU có số trên sàn khác có thể bán giữ `stockSync = pending` và sinh một phiếu kiểm kê nháp (mục 15) gồm các SKU đó, số đếm điền sẵn bằng tồn thực; phiếu ghi sổ thì cập nhật tồn lên sàn.
 
 **Thời điểm bắt đầu lấy đơn `orderCutoffAt`** (commerio-backend#169, theo `25` §6.1; chốt 02/11/2026). BE đặt, FE không gửi; FE cũ còn gửi thì BE bỏ qua. `GET /channel/shops/:id/setup` trả thêm `proposedCutoffAt` (mốc BE sẽ đặt nếu xác nhận ngay với `push`) và `firstShopOfCompany` (true thì bắt buộc kiểm kê đầu kỳ); FE chỉ hiện để người dùng xác nhận.
 - `push`: mốc là lúc gọi route này.
@@ -1085,7 +1085,7 @@ Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage
 | GET | `/channel/shops` | `shop.view` | | `{ items: Shop[] }` (R6), cũ trước. Thay `Page<Shop>` của mock cũ |
 | GET | `/channel/shops/:id` | `shop.view` | | `Shop` kèm `statusHistory` (R7). Công ty khác: 404 |
 | GET | `/channel/shops/:platform/authorize-url` | `shop.connect` | | `{ url }`. `state` là token ký, hết hạn sau 10 phút, gắn công ty, người bấm và sàn (không lưu DB, không cần Redis). Query `shopId` (tuỳ chọn): FE gửi khi bấm Kết nối lại một gian hàng có sẵn, `state` mang theo `shopId` đó; không gửi khi Thêm gian hàng. Gian hàng công ty khác: 404. Không có `shopId` thì gian hàng nhận ra theo mã seller sàn trả về: seller đã có thì nối lại, chưa có thì tạo mới. FE chuyển trang sang `url` |
-| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ state, params: Record<string, string> }` | 201 khi có gian hàng tạo mới, 200 khi chỉ nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null, shops: { shop, created, reconnect }[] }` như 18.1. `params` là mọi query trên URL callback trừ `state` (Lazada: `code`; Shopee: `code` kèm `shop_id` hoặc `main_account_id`), adapter tự đọc (commerio-backend#170). Một lần uỷ quyền có thể gắn nhiều gian hàng (tài khoản chính Shopee): `shops` đủ cả, `shop`/`created`/`reconnect` là của phần tử đầu. FE mở wizard khi chỉ một gian hàng và `shop.status = connecting`; nhiều gian hàng thì về danh sách |
+| POST | `/channel/shops/:platform/callback` | `shop.connect` | `{ state, params: Record<string, string> }` | 201 khi có gian hàng tạo mới, 200 khi chỉ nối lại: `{ shop: Shop, created: boolean, reconnect: { pulledFrom, relisted, jobsRun } \| null, shops: { shop, created, reconnect }[] }` như 18.1. `params` là mọi query trên URL callback trừ `state` (Lazada: `code`; Shopee: `code` kèm `shop_id` hoặc `main_account_id`), adapter tự đọc (commerio-backend#170). Một lần uỷ quyền có thể gắn nhiều gian hàng (tài khoản chính Shopee): `shops` đủ cả, `shop`/`created`/`reconnect` là của phần tử đầu. ~~FE mở wizard khi chỉ một gian hàng và `shop.status = connecting`; nhiều gian hàng thì về danh sách~~ (đổi 06/11/2026, 18.7.4: FE hiện màn kết quả, nhiều gian hàng là màn `multiple_shops`; người dùng bấm từ màn đó sang wizard hoặc về danh sách) |
 | POST | `/channel/shops/:platform/token` | `shop.connect` | `{ accessToken, refreshToken? }` | Như `callback`. Nối bằng token lấy trên console của sàn: shop thử Lazada không có mật khẩu nên không đi OAuth được (`tich-hop-san/lazada.md` §2). Có `refreshToken` thì BE làm mới một lần để biết hạn; không có thì `accessExpiresAt`, `refreshExpiresAt` là null, hết hạn thì dán token mới (commerio-backend#103) |
 
 Trang FE `/channel/:platform/callback` là URL cố định sàn trả về, phải trùng Callback URL khai ở App Console (`LAZADA_REDIRECT_URL`). Trang này chuyển tiếp sang `/c/:companyId/channel/shops/oauth-callback/:platform` kèm nguyên query, và trang đó đọc `state`, `error` trên URL và gửi mọi query còn lại vào `params`, không tự chọn tham số theo sàn (FE#103). Có `error` (người dùng bấm từ chối trên sàn) thì FE báo và không gọi BE. Từ 06/11/2026 trang này hiện màn kết quả thay vì toast rồi chuyển trang (18.7.4). Seller ngoài whitelist của app (app in-house đang thử) bị Lazada chặn ngay trên trang uỷ quyền, không có `code`: BE không nhận được lỗi này nên không có mã `seller_not_whitelisted` (tài liệu Lazada "Seller authorization" FAQ Q2; `/auth/token/create` chỉ có lỗi `MissingParameter`, `IncompleteSignature`, `InvalidCode`).
@@ -1133,7 +1133,7 @@ Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên s
 | POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
 | POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | `{ checked, changed, pushed, errors }`. Xem dưới |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Tắt sản phẩm trên sàn rồi `delisted` |
-| GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2 và 18.6.2. `openingStock: 'stocktake'` được hỗ trợ từ commerio-backend#198 (bỏ 422 `errors.openingStock` cũ). `unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung) |
+| GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2 và 18.6.2. `openingStock: 'stocktake'` được hỗ trợ từ commerio-backend#198 (bỏ 422 `errors.openingStock` cũ). ~~`unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung)~~ (đổi 06/11/2026, 18.7.5: BE đọc hết SKU của gian hàng, `unmatchedRemote` = số dòng `match = 'none'`) |
 
 Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_not_connected`.
 
@@ -1186,7 +1186,7 @@ Gian hàng `connecting` chưa có `orderCutoffAt` không có đơn nên luôn qu
 - `proposedCutoffAt` (ISO): mốc BE sẽ đặt nếu xác nhận ngay với `push`. FE chỉ hiện, không cho sửa.
 - `firstShopOfCompany` (boolean): công ty chưa có phiếu kiểm kê đầu kỳ nào ghi sổ. `true` thì FE chỉ cho chọn `stocktake`.
 
-`POST /channel/shops/:id/setup` `{ externalSkuIds, openingStock: 'push' | 'stocktake', returnWindowDays?: number | null }` → `{ shop, matched, stocktakeNumber: string | null }`:
+`POST /channel/shops/:id/setup` `{ ~~externalSkuIds~~ decisions, openingStock: 'push' | 'stocktake', returnWindowDays?: number | null }` → `{ shop, matched, stocktakeNumber: string | null }` (đổi 06/11/2026, 18.7.5: `decisions` thay `externalSkuIds`, `externalSkuIds` còn nhận tới hết đợt 2):
 
 - `orderCutoffAt` trong body: BE bỏ qua, không báo lỗi.
 - `firstShopOfCompany = true` mà gửi `push`: 422 `errors.openingStock` ("Gian hàng đầu tiên của công ty phải kiểm kê đầu kỳ").
@@ -1272,7 +1272,7 @@ Không thêm trường ngoài 18.4 (`authExpiresAt`, `refreshExpiresAt`, `tokenE
 
 | HTTP | `code` | Khi nào | FE báo |
 |---|---|---|---|
-| 409 | `shop_has_open_orders` (thêm `openOrders`) | 18.6.1 | Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt |
+| 409 | `shop_has_open_orders` (thêm `openOrders`; thêm `orders` ở 18.7.8) | 18.6.1 | Còn {openOrders} đơn chưa xong. Đợi các đơn hoàn tất hoặc huỷ rồi ngắt |
 | 409 | `shop_awaiting_stocktake` | Đẩy listing khi gian hàng chờ kiểm kê đầu kỳ | Ghi sổ phiếu kiểm kê đầu kỳ trước khi đẩy sản phẩm |
 | 409 | `mapping_pending` | Ghép lại listing đang chờ CEO duyệt | Listing này đang chờ CEO duyệt ghép |
 | 503 | `marketplace_unavailable` + `platformCode: company_call_limit` | 18.6.8 | Như 18.6.8 |
@@ -1282,18 +1282,18 @@ Không thêm trường ngoài 18.4 (`authExpiresAt`, `refreshExpiresAt`, `tokenE
 
 **Trạng thái:** Thành chốt 06/11/2026. Phần này thêm vào 18.1–18.6 những trường, mã lỗi và luật mà màn gian hàng của Test_UI cần. Chỗ nào 18.1–18.6 viết khác thì theo 18.7; mỗi chỗ đổi ghi rõ câu cũ. Luật chuyển tiếp của 18.6 vẫn áp: BE chỉ thêm, body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt 2 merge. Đường dẫn giữ `/channel/shops`, không đổi sang `/marketplace/shops` như Test_UI.
 
-#### 18.7.1 Số liệu trên bảng gian hàng
+#### 18.7.1 Số liệu trên bảng gian hàng (PR phần 18.7 của commerio-backend#200, chưa mở)
 
 `Shop` thêm bốn trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
 
 | Trường | Kiểu | Nghĩa |
 |---|---|---|
 | `pendingOrderCount` | `number` | Số đơn của gian hàng chưa `completed` hoặc `cancelled`. Cùng cách đếm với `openOrders` của 18.6.1 |
-| `orders7d` | `number` | Số đơn tạo trong 7 ngày gần nhất (tính lùi 7 × 24 giờ từ lúc gọi) |
+| `orders7d` | `number` | Số đơn khách đặt trong 7 ngày gần nhất, theo `placedAt` của đơn (lúc đặt trên sàn, không phải lúc app nhận đơn), tính lùi 7 × 24 giờ từ lúc gọi |
 | `statusChangedAt` | `string` (ISO) | Lần đổi `status` gần nhất. Gian hàng chưa đổi lần nào thì bằng `createdAt` |
 | `feeConfigVersion` | `number \| null` | Số phiên bản cấu hình phí đang áp cho gian hàng (mục 21.4). `null` tới khi có commerio-backend#230 |
 
-#### 18.7.2 Tìm, lọc và "Cần xử lý"
+#### 18.7.2 Tìm, lọc và "Cần xử lý" (chỉ FE, BE không đổi)
 
 FE tự tìm, lọc trạng thái và đếm trên `{ items }`, như đề xuất 1 của 18.1. Một công ty có ít gian hàng nên BE không thêm query.
 
@@ -1312,7 +1312,7 @@ Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`.
 | Cần kết nối lại (`deauth`) | `needs_reauth` | bỏ qua |
 | Đã ngắt (`off`) | `disconnected` | bỏ qua |
 
-#### 18.7.3 Sàn chưa mở được
+#### 18.7.3 Sàn chưa mở được (PR phần 18.7 của commerio-backend#200, chưa mở)
 
 `GET /channel/shops/platforms` trả thêm sàn chưa kết nối được, để FE hiện sàn đó ở trạng thái mờ kèm lý do.
 
@@ -1329,7 +1329,7 @@ Luật:
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
 
-#### 18.7.4 Màn kết quả uỷ quyền
+#### 18.7.4 Màn kết quả uỷ quyền (`company_mismatch`: commerio-backend#264; `previousStatus`, `remoteSkuCount`: PR phần 18.7 của commerio-backend#200, chưa mở)
 
 Mỗi phần tử `{ shop, created, reconnect }` trong `shops[]` của `POST /channel/shops/:platform/callback` và `POST /channel/shops/:platform/token` thêm:
 - `previousStatus: ShopStatus | null`: trạng thái gian hàng ngay trước lần nối này. `null` khi `created: true`.
@@ -1342,18 +1342,18 @@ FE chọn màn kết quả theo bảng:
 | Màn Test_UI | Điều kiện | Ghi chú |
 |---|---|---|
 | `connected` | `created: true` | Một gian hàng mới, mở wizard thiết lập khi `shop.status = 'connecting'` |
-| `already_connected` | `created: false`, `previousStatus` khác null | Hạn mới ở `shop.refreshExpiresAt`, `shop.authExpiresAt` |
+| `already_connected` | `created: false` (khi đó `previousStatus` luôn khác null) | Hạn mới ở `shop.refreshExpiresAt`, `shop.authExpiresAt`. `previousStatus` phân biệt: `active`, `connecting` là gian hàng đang nối sẵn; `needs_reauth`, `disconnected` là nối lại (`reconnect` khác null khi gian hàng đã thiết lập) |
 | `multiple_shops` | `shops.length > 1` | Kiểm trước hai dòng trên. Liệt kê từng phần tử theo hai dòng trên |
 | `wrong_account` | 409 `shop_mismatch` (18.4, đã có) | Hiện `expected`, `actual` |
 | `wrong_company` | 409 `company_mismatch` (mới) | Hiện `expected`, `actual` |
 | `expired` | 422 `oauth_state_invalid` | |
 | `denied` | URL callback có `error` | FE không gọi BE (18.4) |
 
-**`company_mismatch`.** `state` ký hợp lệ nhưng công ty trong `state` khác công ty đang mở trong access token (người dùng đổi công ty ở tab khác giữa lúc bấm Kết nối và lúc sàn trả về). Problem body kèm `expected`, `actual`, mỗi cái là `{ id, name }`: `expected` là công ty trong `state`, `actual` là công ty trong token. BE bỏ token vừa nhận, không ghi gian hàng nào. Trước đây trường hợp này trả 422 `oauth_state_invalid`; `state` sai chữ ký, quá 10 phút, khác người bấm hoặc khác sàn vẫn là 422 `oauth_state_invalid`.
+**`company_mismatch`.** `state` ký hợp lệ nhưng công ty trong `state` khác công ty đang mở trong access token (người dùng đổi công ty ở tab khác giữa lúc bấm Kết nối và lúc sàn trả về). Problem body kèm `expected`, `actual`, mỗi cái là `{ id, name }`: `expected` là công ty trong `state`, `actual` là công ty trong token. BE trả 409 trước khi đổi mã lấy token, không nhận token nào, không ghi gian hàng nào. Trước đây trường hợp này trả 422 `oauth_state_invalid`; `state` sai chữ ký, quá 10 phút, khác người bấm hoặc khác sàn vẫn là 422 `oauth_state_invalid`.
 
 **Đổi ở 18.4:** FE không còn toast rồi chuyển trang sau callback. Trang `/c/:companyId/channel/shops/oauth-callback/:platform` hiện màn kết quả theo bảng trên; từ màn đó người dùng bấm sang wizard hoặc về danh sách.
 
-#### 18.7.5 Thiết lập: gợi ý ghép và quyết định từng SKU
+#### 18.7.5 Thiết lập: gợi ý ghép và quyết định từng SKU (commerio-backend#198)
 
 `GET /channel/shops/:id/setup`: mỗi phần tử `suggestions` thêm:
 
@@ -1373,18 +1373,18 @@ Cách ghép:
 `POST /channel/shops/:id/setup` nhận thêm `decisions: { externalSkuId: string, variantId: string | null }[]`:
 - `variantId` là biến thể người dùng chọn cho SKU sàn đó (có thể khác gợi ý); `null` là bỏ qua, không tạo listing.
 - SKU có trong `suggestions` mà không có trong `decisions` coi như bỏ qua.
-- Giữ `externalSkuIds` cũ tới hết đợt 2 (luật 3 của `docs/24-ke-hoach-san-thanh-khoa.md` mục 1). Gửi cả `externalSkuIds` và `decisions`: 422 `errors.decisions`.
+- Giữ `externalSkuIds` cũ tới hết đợt 2, theo luật chuyển tiếp của 18.6: BE chỉ thêm trường, body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt 2 merge, rồi BE mới bỏ. Gửi cả `externalSkuIds` và `decisions`: 422 `errors.decisions`.
 - Mỗi dòng kiểm: `externalSkuId` có trong `suggestions`; `variantId` thuộc công ty, chưa ghép listing khác của gian hàng này và không lặp trong cùng `decisions`. Sai thì 422 với `errors["decisions.<i>"]` (`<i>` là vị trí trong mảng, theo cách nối khoá của C1).
 
 **Xem trước tồn.** Dùng `platformStock` và `available` đã có. Số "sau khi đẩy" là `available`. FE tự đếm SKU lệch (`platformStock ≠ available`) trên các dòng có `variantId`.
 
-#### 18.7.6 Mốc kéo đơn: không cho chọn
+#### 18.7.6 Mốc kéo đơn: không cho chọn (`push`: commerio-backend#264; `stocktake`: commerio-backend#198)
 
-Wizard **không** có lựa chọn "Từ bây giờ / Từ 7 ngày trước / Từ 30 ngày trước". FE chỉ hiện `proposedCutoffAt` để người dùng xác nhận, như đã chốt ở 18.6.2. Test_UI sửa theo.
+Wizard **không** có lựa chọn "Từ bây giờ / Từ 7 ngày trước / Từ 30 ngày trước". FE chỉ hiện `proposedCutoffAt` để người dùng xác nhận, như đã chốt ở 18.6.2. Test_UI sửa theo. Từ commerio-backend#264, `POST /setup` không nhận `orderCutoffAt` (gửi thì bỏ qua) và đặt mốc là lúc gọi; `proposedCutoffAt` và mốc theo thời điểm đếm của `stocktake` làm ở commerio-backend#198.
 
 Lý do: mốc đúng chỉ có một, là lúc chốt tồn (lúc thiết lập với `push`, thời điểm đếm với `stocktake`). Ví dụ: kho đếm lúc 10:00 ngày 06/11. Kiện K bàn giao cho đơn vị vận chuyển ngày 03/11, nên hàng của K đã rời kho và không có trong số đếm. Nếu mốc lùi 7 ngày về 30/10, K thành "kiện bàn giao sau mốc" và theo `25-vong-doi-ly-tuong.md` mục 8.1 bị trừ tồn thêm lần nữa: tồn app thấp hơn kho thật. Đơn còn mở đặt trước mốc vẫn về nhờ lượt kéo đơn còn mở (18.2), không cần lùi mốc.
 
-#### 18.7.7 Tiến độ thiết lập
+#### 18.7.7 Tiến độ thiết lập (commerio-backend#198)
 
 `Shop` thêm `setup`:
 
@@ -1415,17 +1415,17 @@ FE gọi lại `GET /channel/shops/:id` mỗi 3 giây khi còn bước `running`
 
 Tên khớp plan commerio-backend#198: cột `open_orders_pulled_at` (đẩy tồn chỉ chạy sau lượt kéo đơn còn mở), trường `openingStocktake` (18.6.2). Bước kiểm kê đặt là `opening_stock` cho khớp tên lựa chọn `openingStock`. Cột BE dùng để biết `push_stock` xong thuộc BE, không thuộc hợp đồng.
 
-#### 18.7.8 Ngắt gian hàng còn đơn
+#### 18.7.8 Ngắt gian hàng còn đơn (PR phần 18.7 của commerio-backend#200, chưa mở)
 
 Problem body 409 `shop_has_open_orders` (18.6.1) thêm `orders: { id, code, externalOrderId }[]`: tối đa 20 đơn chưa xong, cũ nhất trước. Vẫn giữ `openOrders` (tổng số, có thể lớn hơn 20). FE liệt kê `orders`, mỗi dòng link tới chi tiết đơn, và giữ link "xem tất cả" của 18.6.1.
 
 `hideListings` (ẩn listing trên sàn khi ngắt) để đợt 4 (commerio-backend#224). Body `POST /channel/shops/:id/disconnect` chưa nhận trường này.
 
-#### 18.7.9 Chức năng chưa làm vì chờ issue khác
+#### 18.7.9 Chức năng chưa làm vì chờ issue khác (`issue`, `owner` của 501: PR phần 18.7 của commerio-backend#200, chưa mở; 501 của `stocktake` và `notices` trên kiện: commerio-backend#198)
 
 **Có người bấm.** BE trả 501 `not_implemented`, problem body thêm `issue` (mã issue đầy đủ, ví dụ `commerio-backend#245`) và `owner` (tên người phụ trách, ví dụ `Bình`). FE bắt chung mọi 501, hiện "Chức năng này chưa làm xong: thuộc <issue> (<owner>)". Body thiếu `issue` hoặc `owner` thì FE hiện "Chức năng này chưa làm xong".
 
-BE: `notImplemented(fn, issue)` ở `backend/src/shared/errors/app-error.ts` hiện chỉ ghi issue vào `detail`. Đổi thành `notImplemented(fn, issue, owner)` và đưa `issue`, `owner` vào phần mở rộng của Problem Details. Chỗ gọi cũ (`#111`, `UC-PF-09`) sửa theo khi đụng tới.
+BE: `notImplemented(fn, issue)` ở BE `src/shared/errors/app-error.ts` hiện chỉ ghi issue vào `detail`. Đổi thành `notImplemented(fn, issue, owner)` và đưa `issue`, `owner` vào phần mở rộng của Problem Details. Chỗ gọi cũ (`#111`, và `UC-PF-09` là mã use case chứ không phải mã issue) sửa theo khi đụng tới. `owner` là tên thành viên nhóm, chỉ dùng trong giai đoạn phát triển; khách thuê không cần thấy, bỏ trước khi phát hành.
 
 Ví dụ: `POST /channel/shops/:id/setup` với `openingStock: 'stocktake'` khi commerio-backend#245 chưa có cổng `createOpeningStocktake`: 501 `{ code: 'not_implemented', issue: 'commerio-backend#245', owner: 'Bình' }`, gian hàng vẫn `connecting`.
 
