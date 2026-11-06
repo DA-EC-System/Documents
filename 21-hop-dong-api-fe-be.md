@@ -1324,7 +1324,9 @@ Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`.
 Luật:
 - Sàn có adapter đủ cấu hình cho ít nhất một cách nối: `connectable: true`, như cũ.
 - Sàn có adapter mà thiếu cấu hình trên môi trường này: `connectable: false`, `reason` nói môi trường chưa cấu hình kết nối sàn đó.
-- Sàn chưa có adapter mà BE vẫn muốn hiện (hiện là `shopee`): `connectable: false`, `reason` do BE khai. Sàn `mock` không trả.
+- Sàn chưa có adapter mà BE vẫn muốn hiện: `connectable: false`, `reason` do BE khai. Sàn `mock` không trả. Hiện có hai sàn:
+  - `shopee`: "Shopee chưa cấp quyền API cho ứng dụng sinh viên".
+  - `tiktok`: "Đang làm, thuộc commerio-backend#217 (đợt 4)". Khi adapter TikTok có ở #217 thì theo hai luật trên (Thành chốt 06/11/2026: MVP gồm TikTok, staging phải báo chức năng nào chưa có và thuộc issue nào).
 - Vẫn không trả khoá, token, secret, URL nội bộ, tên biến môi trường.
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
