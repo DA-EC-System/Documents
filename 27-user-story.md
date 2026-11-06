@@ -569,8 +569,8 @@ Là **Admin**, tôi muốn ghép các sản phẩm shop đã bán sẵn trên s�
 | 8 | Đăng nhập Sale hoặc Kho | Hoàn tất thiết lập | 403 `forbidden` | [C1-01q](kiem-thu/ca-theo-so-do.md#c1) |
 
 **Ghi chú:**
-- Thời điểm bắt đầu lấy đơn: BE quyết, người dùng xác nhận (chốt 30/10/2026). BE trả mốc đề xuất ở `GET /channel/shops/:id/setup`, FE hiện để Admin xác nhận, không cho sửa ([commerio-backend#169](https://github.com/DA-EC-System/commerio-backend/issues/169)). FE hiện còn ô "Lấy đơn từ ngày" cho chọn tự do, phải đổi thành bước xem và xác nhận.
-- `stocktake` chờ phiếu kiểm kê ([commerio-backend#112](https://github.com/DA-EC-System/commerio-backend/issues/112)); trước đó BE trả 422 `errors.openingStock`.
+- Thời điểm bắt đầu lấy đơn: BE quyết, người dùng xác nhận (chốt 30/10/2026). BE trả mốc đề xuất ở `GET /channel/shops/:id/setup`, FE hiện để Admin xác nhận, không cho sửa (~~commerio-backend#169~~ [commerio-backend#198](https://github.com/DA-EC-System/commerio-backend/issues/198)). FE hiện còn ô "Lấy đơn từ ngày" cho chọn tự do, phải đổi thành bước xem và xác nhận.
+- ~~`stocktake` chờ phiếu kiểm kê ([commerio-backend#112](https://github.com/DA-EC-System/commerio-backend/issues/112)); trước đó BE trả 422 `errors.openingStock`.~~ `stocktake` lập phiếu qua cổng của [commerio-backend#245](https://github.com/DA-EC-System/commerio-backend/issues/245); trước khi #245 xong BE trả 501 `not_implemented` (đổi 06/11/2026, commerio-backend#198).
 
 #### US-GH-04. Ghép SKU sàn với biến thể
 
