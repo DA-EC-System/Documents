@@ -193,6 +193,14 @@ npm run smoke:lazada -- call GET /category/attributes/get primary_category_id=11
 | `/orders/get` | GET | `created_after` **bắt buộc** (hoặc `update_after`), dạng `2026-10-01T00:00:00+07:00`; `status`; `limit` (≤ 100); `offset` | `countTotal`, `orders[]`: `order_id`, `statuses[]`, `price`, `payment_method`, `items_count`, `created_at`, `updated_at`, `warehouse_code`, `address_shipping` (bị che) |
 | `/order/get` | GET | `order_id` | Một đơn, cùng trường như trên |
 | `/order/items/get` | GET | `order_id` | Món trong đơn: `order_item_id`, `sku`, `name`, `status`, `item_price`, `shipping_type`, `shipment_provider`, `package_id`, `tracking_code` |
+| `/orders/items/get` | GET | `order_ids` dạng `[id1,id2]`, **tối đa 50 đơn** mỗi lần ([GetMultipleOrderItems](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fitems%2Fget): "No more than 50 at a time"; quá thì lỗi `E038`) | `data[]`: `{ order_id, order_number, order_items[] }`, món cùng trường như `/order/items/get` **trừ `product_id`** |
+
+**Kéo đơn theo lô** (commerio-backend#267, đo trên shop thử 06/11/2026). Thông tin đơn lấy luôn từ phần tử `orders[]` của `/orders/get`, món lấy bằng `/orders/items/get`. Với 120 đơn còn mở: gọi từng đơn hết 278 lần (`/order/get` + `/order/items/get`, cộng các lần thử lại do `SellerCallLimit`), mất 70 giây; theo lô hết 3–4 lần, mất 2–4 giây. Cả hai cách đều cần 3 lần gọi `/orders/get` để liệt kê. So hai cách trên cùng 118 đơn (2 đơn đổi giữa hai lần gọi), chỗ khác nhau:
+- `/orders/items/get` không có `product_id`. Phần trước dấu `_` của `shop_sku` bằng `product_id` ở cả 204/204 món, nên adapter lấy mã sản phẩm từ đó.
+- `/orders/get` có lọc `status` thì `statuses` chỉ còn đúng trạng thái đã lọc. Ví dụ đơn `511502000380318`: `/order/get` trả `["canceled","pending"]`, `/orders/get?status=pending` trả `["pending"]`, không lọc thì trả đủ. Lượt đơn còn mở (luôn lọc `status`) vì vậy lấy trạng thái đơn từ trạng thái các món, bỏ trùng. 118/120 đơn ra đúng tập trạng thái của `/order/get`. Thứ tự có thể khác: 2 đơn `/order/get` trả `pending,packed` trong khi món theo thứ tự `packed, pending`.
+- Địa chỉ, tên, số điện thoại bị che theo cách khác nhau ở 17/118 đơn. Ví dụ `/order/get` trả `V**v`, `/orders/get` trả `V***v`; điện thoại `84********88` so với `8**8`. Cả hai đều đã che, không cách nào lộ thêm dữ liệu.
+- Mọi trường khác giống hệt, gồm số món: 204 món ở cả hai cách.
+- Tài liệu không nêu giới hạn tần suất riêng của hai API này; chỉ có hạn mức theo ngày của app (mục 11.6).
 
 `status` của đơn gặp trong shop thử: `pending`, `confirmed`, `packed`, `ready_to_ship`, `delivered`, `canceled`, `shipped_back_success`.
 
@@ -344,3 +352,6 @@ Truy cập 27/10/2026:
 Truy cập 28/10/2026:
 - [Lazada Push Mechanism](https://open.lazada.com/apps/doc/doc?nodeId=29524&docId=120168)
 - [OrderCancelValidate](https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Fcancel%2Fvalidate), [InitReverseOrderCancel](https://open.lazada.com/apps/doc/api?path=%2Forder%2Freverse%2Fcancel%2Fcreate)
+
+Truy cập 06/11/2026:
+- [GetOrders](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fget), [GetMultipleOrderItems](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fitems%2Fget)
