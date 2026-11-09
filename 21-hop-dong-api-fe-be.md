@@ -601,14 +601,14 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
 | `inventory.stock_changed` | inventory (#111) | đã có | fulfillment phân hàng cho kiện (#106). Channel không nghe (mục 11.1) |
-| `fulfillment.allocation_done` | fulfillment (#106; phần phiếu đầu kỳ ở commerio-backend#199 phần b), sau mỗi lượt phân hàng. Sau lượt phân hàng do phiếu kiểm kê đầu kỳ ghi sổ thì **luôn** phát một lần, kể cả khi không có kiện nào cần phân (`variantIds` rỗng) | `{ variantIds: string[], cause?: { type: 'stocktake', documentId } }` (thêm `cause` 09/11/2026: chỉ có ở lượt phân hàng do `inventory.stocktake_posted` nguồn `shop_setup`, `documentId` là id phiếu; các lượt khác không có trường này) | channel đọc `availableOf` rồi đẩy tồn lên sàn (Lazada, TikTok). Có `cause` trùng phiếu đầu kỳ của một gian hàng đang chờ phân hàng thì gian hàng thoát chờ, bật đẩy tồn (mục 18.6.11) |
+| `fulfillment.allocation_done` | fulfillment (commerio-backend#199; phần phiếu đầu kỳ ở #199 phần b), sau mỗi lượt phân hàng. Sau lượt phân hàng do phiếu kiểm kê đầu kỳ ghi sổ thì **luôn** phát một lần, kể cả khi không có kiện nào cần phân (`variantIds` rỗng) | `{ variantIds: string[], cause?: { type: 'stocktake', documentId } }` (thêm `cause` 09/11/2026: chỉ có ở lượt phân hàng do `inventory.stocktake_posted` nguồn `shop_setup`, `documentId` là id phiếu; các lượt khác không có trường này) | channel đọc `availableOf` rồi đẩy tồn lên sàn (Lazada, TikTok). Có `cause` trùng phiếu đầu kỳ của một gian hàng đang chờ phân hàng thì gian hàng thoát chờ, bật đẩy tồn (mục 18.6.11) |
 | `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
-| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
-| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ thu chi (#116) |
-| `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
-| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
-| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
+| `fulfillment.package_shipped` | fulfillment (commerio-backend#199) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
+| `fulfillment.package_delivered` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ thu chi (#116) |
+| `fulfillment.package_delivery_failed` | fulfillment (commerio-backend#199) | `{ packageId, orderId, reason }` | thông báo |
+| `fulfillment.package_returned` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
+| `fulfillment.package_lost` | fulfillment (commerio-backend#238) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
 | `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ thu chi (#116) |
 | `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng hoàn có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ thu chi (#116); yêu cầu trả đóng yêu cầu (#107) |
@@ -1370,9 +1370,9 @@ Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`.
 Luật:
 - Sàn có adapter đủ cấu hình cho ít nhất một cách nối: `connectable: true`, như cũ.
 - Sàn có adapter mà thiếu cấu hình trên môi trường này: `connectable: false`, `reason` nói môi trường chưa cấu hình kết nối sàn đó.
-- Sàn chưa có adapter mà BE vẫn muốn hiện: `connectable: false`, `reason` do BE khai. Sàn `mock` không trả. Hiện có hai sàn:
+- Sàn chưa có adapter mà BE vẫn muốn hiện: `connectable: false`, `reason` do BE khai. Sàn `mock` không trả. Hiện có một sàn:
   - `shopee`: "Shopee chưa cấp quyền API cho ứng dụng sinh viên".
-  - `tiktok`: "Đang làm, thuộc commerio-backend#217 (đợt 4)". Khi adapter TikTok có ở #217 thì theo hai luật trên (Thành chốt 06/11/2026: MVP gồm TikTok, staging phải báo chức năng nào chưa có và thuộc issue nào).
+- TikTok có adapter từ commerio-backend#285 (#217, 07/11/2026), nên theo hai luật đầu (Thành chốt 06/11/2026: MVP gồm TikTok). Thứ tự trả về: sàn có adapter theo thứ tự đăng ký (`lazada`, `tiktok`), rồi sàn chưa có adapter.
 - Vẫn không trả khoá, token, secret, URL nội bộ, tên biến môi trường.
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
@@ -1412,6 +1412,22 @@ FE chọn màn kết quả theo bảng:
 | `variantId` | `string \| null` | Biến thể gợi ý. `null` khi `match = 'none'` |
 
 `sku`, `available` cũng `null` khi `match = 'none'` (không có biến thể để đọc). `title`, `platformStock` luôn có.
+
+`title` (thêm 09/11/2026, commerio-backend#282; kiểu không đổi): sản phẩm một SKU là tên sản phẩm. Sản phẩm nhiều SKU là `<tên sản phẩm> - <giá trị thuộc tính bán hàng>` (vd "Áo thun - Trắng, M") khi sàn cho đọc thuộc tính, không thì `<tên sản phẩm> - <SKU người bán>` (SKU người bán trống thì mã SKU sàn). FE hiện nguyên chuỗi, không tách. Dòng dùng SKU người bán làm nhãn không được gợi ý theo tên; dòng có thuộc tính chỉ được gợi ý theo tên khi các giá trị thuộc tính trùng nhãn biến thể Commerio.
+
+Thêm 09/11/2026 (commerio-backend#282; BE chỉ thêm trường):
+
+| Trường | Kiểu | Nghĩa |
+|---|---|---|
+| `imageUrl` | `string \| null` | URL ảnh đầu tiên của sản phẩm trên sàn (Lazada: sản phẩm không có ảnh thì ảnh của SKU). Chỉ để hiện, FE không lưu (URL ảnh TikTok có tham số ký, có thể hết hạn) |
+| `status` | `'live' \| 'review' \| 'rejected' \| 'hold' \| 'inactive'` | Trạng thái sản phẩm trên sàn đã chuẩn hoá, cùng cách adapter chuẩn hoá khi đồng bộ listing. `live` đang bán, `review` chờ sàn duyệt, `rejected` sàn từ chối, `hold` sàn khoá, `inactive` người bán tắt hoặc nháp. SKU đã xoá không có trong `suggestions` nên không có `deleted` |
+
+Nguồn theo sàn:
+- TikTok: `imageUrl` là `main_images[0].urls[0]` của `GET /product/202309/products/{product_id}` (Search Products 202502 không trả ảnh). BE đọc tối đa 50 sản phẩm mỗi lần mở thiết lập, sản phẩm nhiều SKU trước (cần nhãn biến thể), rồi sản phẩm một SKU theo thứ tự sàn trả. `null` khi: sản phẩm thứ 51 trở đi, sản phẩm `FREEZE` (Get Product không trả), sàn từ chối đọc hay lỗi tạm, sản phẩm không có ảnh. `status` từ `products[].status` của Search Products 202502 (`ACTIVATE`, `PENDING`, `FAILED`, `FREEZE`, `PLATFORM_DEACTIVATED`, `SELLER_DEACTIVATED`, `DRAFT`) kèm `skus[].status_info` (SKU `DEACTIVATED` của sản phẩm `ACTIVATE`: người bán tắt là `inactive`, sàn tắt là `hold`); bảng đổi ở `tich-hop-san/tiktok.md` mục 2.5.
+- Lazada: `imageUrl` là URL khác rỗng đầu tiên của `products[].images` trong `GET /products/get` BE đang gọi (không thêm lời gọi); sản phẩm không có ảnh thì ảnh đầu của `skus[].Images` của SKU đó; không có thì `null`. `status` từ `products[].status`, `subStatus`, `rejectReason`: `Active` → `live`, `Pending QC` → `review`, có `rejectReason` mà chưa `Active` → `rejected`, `Suspended` hoặc `subStatus` có `Lock` → `hold`, còn lại (`InActive`…) → `inactive`.
+- Hoàn tất bằng `decisions` (POST) không đọc ảnh; ảnh chỉ có ở `GET`.
+
+FE: hiện `imageUrl` là ảnh nhỏ đầu dòng, `null` hay ảnh lỗi tải thì ô trống; `status` khác `live` thì hiện nhãn trạng thái để người dùng biết SKU chưa bán được.
 
 Cách ghép:
 - `sku` thắng `name`. SKU nào không trùng thì so tên sản phẩm trên sàn với tên sản phẩm kèm nhãn biến thể của Commerio bằng `similarity()` của `pg_trgm`, lấy biến thể giống nhất, chỉ nhận khi `score ≥ 0.4`. Chưa có extension `pg_trgm` trong DB: BE thêm bằng migration.
@@ -1556,7 +1572,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 ### 19.2 Kiện
 
-`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, shipmentProvider, shippingProviderType, promisedShippingAt (trường vận chuyển sàn trả, mục 19.1, commerio-backend#260), handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
+`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao; `pickup_unconfirmed` suy từ `pickup_confirmed_at` null, không lưu), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, shipmentProvider, shippingProviderType, promisedShippingAt (trường vận chuyển sàn trả, mục 19.1, commerio-backend#260), handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
 
 | Thao tác | Từ | Đến | Ai | Ghi chú |
 |---|---|---|---|---|
@@ -1582,12 +1598,12 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo hạn bàn giao |
+| GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo `ship_by` tăng dần, null cuối, rồi mã kiện; `counts` theo `search`, `source`, `shopId`, không theo `tab` |
 | GET | `/fulfillment/packages/:id` | `fulfillment.order.process` | | `Package` |
 | GET | `/fulfillment/pick-list` | `fulfillment.order.process` | `ids` (phẩy), bỏ trống là mọi kiện Cần đóng gói | danh sách nhặt gộp theo biến thể, kèm số kiện |
 | POST | `/fulfillment/packages/:id/pack` | `fulfillment.order.process` | `{ version, lines: { variantId, quantity }[] }` | `Package`; lệch thì 422 `scan_mismatch`, `errors["lines.<variantId>"]` |
 | POST | `/fulfillment/packages/:id/ready` | `fulfillment.order.process` | `{ version }` | `Package` |
-| POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác |
+| POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } \| null }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác. `issue` là phiếu `XK`; null khi kiện chưa có dòng nào ghép SKU (trừ khi ghép muộn). `failed[].code`: `not_found, version_conflict, already_handed_over, invalid_transition, internal_error` |
 | POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
 | POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
