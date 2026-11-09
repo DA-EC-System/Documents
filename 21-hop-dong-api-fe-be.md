@@ -605,9 +605,9 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
 | `fulfillment.package_shipped` | fulfillment (commerio-backend#199) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
-| `fulfillment.package_delivered` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ thu chi (#116) |
-| `fulfillment.package_delivery_failed` | fulfillment (commerio-backend#199) | `{ packageId, orderId, reason }` | thông báo |
-| `fulfillment.package_returned` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
+| `fulfillment.package_delivered` | fulfillment (commerio-backend#199 phần c), một lần mỗi kiện khi kiện vào `delivered` (chặn bằng `packages.delivery_posted_at`); kiện hoãn trừ (gian hàng chờ kiểm kê) phát sau khi phiếu đầu kỳ ghi sổ | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId: string \| null, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` (`variantId` null được từ 10/11/2026: dòng chưa ghép SKU) | finance sổ thu chi (#116) |
+| `fulfillment.package_delivery_failed` | fulfillment (commerio-backend#199 phần c), mỗi lần kiện đổi sang `delivery_failed` (sàn báo lại cùng trạng thái không phát) | `{ packageId, orderId, reason }`: `reason` lấy từ hành trình của sàn khi có (Lazada `/logistic/order/trace`, mô tả của mốc giao không thành muộn nhất), không thì "Sàn báo giao không thành công" | thông báo |
+| `fulfillment.package_returned` | fulfillment (commerio-backend#199 phần c), khi kho quét nhận hàng hoàn (`receive-return`, mục 19.2). Sàn báo hoàn xong không phát (kiện ở `returning` chờ quét); kiện lần đầu thấy đã hoàn về của đơn đặt trước mốc bắt đầu lấy đơn vào thẳng `returned`, không phát (kiểm kê đầu kỳ đã đếm hàng đó) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
 | `fulfillment.package_lost` | fulfillment (commerio-backend#238) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
 | `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ thu chi (#116) |
@@ -619,6 +619,13 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
 - `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (ship shop chịu) là số của kiện, không có thì `"0"`. `package_shipped` vì vậy finance không cần nghe.
+- Cách tính số của `package_delivered` (commerio-backend#199 phần c, 10/11/2026):
+  - `unitPrice` mỗi dòng = `order_lines.unit_price − seller_discount ÷ quantity` của dòng đơn (giá một món sau voucher shop; `seller_discount`, `platform_discount` là tổng cả dòng đơn). Dòng kiện chỉ là một phần dòng đơn thì voucher chia theo tỉ lệ số lượng.
+  - `platformSubsidy` = Σ `platform_discount × quantity ÷ quantity dòng đơn` của các dòng kiện, cộng `shipping_fee_discount_platform` (trợ ship sàn) khi kiện là kiện giao xong đầu tiên của đơn.
+  - Ship cấp đơn ghi trọn vào kiện giao xong **đầu tiên** của đơn: `shippingIncome = shipping_fee` (ship khách trả), `shippingCost = shipping_fee_original` (phí đầy đủ; đơn trước #260 không có thì `shipping_fee`). Kiện sau: cả hai `"0.00"`. Ship thực nhận = khách trả + sàn trợ − phí đầy đủ = phần shop chịu. **Cách tính ship (D10) chờ Bình xác nhận.**
+  - Làm tròn 2 chữ số `ROUND_HALF_UP`, chuỗi thập phân.
+  - Phát một lần mỗi kiện (`packages.delivery_posted_at`), kể cả khi kiện vào `delivered` lần hai. Kiện còn dòng đã ghép chưa trừ tồn (gian hàng chờ kiểm kê đầu kỳ) hoãn tới khi phiếu đầu kỳ ghi sổ và chốt giá vốn rồi mới phát.
+  - Dòng chưa ghép SKU (hay ghép "không quản tồn") vẫn có trong `lines` với `variantId: null`, `unitCost: null`, `unitPrice` đủ: bỏ dòng thì finance mất doanh thu của dòng đó (D6). Ghép muộn sau khi đã phát thì không phát bù.
 - `package_returned` bỏ `returnFee`: phí khi hoàn ước tính theo cấu hình phí của gian hàng (#118), số thật lấy từ quyết toán.
 - `package_lost` finance không nghe: bồi thường không ước tính, chỉ ghi khi có quyết toán (#117).
 - `sales.return_received` tách hai: `sales.return_refunded` (khi tiền hoàn cho khách: `refund_only` duyệt, hoặc đã nhận hàng trả) ghi hoàn tiền khách; `inventory.return_inspected` (phiếu kiểm hàng hoàn ghi sổ) ghi giảm giá vốn phần bán lại được (`resellable`).
@@ -1595,7 +1602,13 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 | `platform_revive` | `lost`, `returning` | `in_transit` / `delivered` | sàn | Chỉ khi trạng thái hiện tại do **người chuyển tay**; bật cờ `needs_attention`. Đơn đã `completed` giữ nguyên, bật cờ Cần xử lý |
 | `found` | `lost` | `returned` | `fulfillment.order.process` | Sinh phiếu kiểm hàng hoàn |
 
-Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần (`stock_deducted`). Sàn báo đã giao cho ĐVVC mà kiện chưa giữ đủ (`backordered`): thử giữ trước; không đủ thì **bàn giao bắt buộc** (trừ tồn, tồn thực có thể âm, cờ Tồn âm, `25` mục 8.4). Lý do huỷ của sàn là "giao không thành công" hoặc "trả về người gửi" thì kiện sang `returning`, không `cancelled` (`25` mục 8.4; mã lý do theo sàn: cần tra tài liệu Lazada). Còn lại gắn cờ `needs_attention`.
+Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần (`stock_deducted`). Sàn báo đã giao cho ĐVVC mà kiện chưa giữ đủ (`backordered`): thử giữ trước; không đủ thì **bàn giao bắt buộc** (trừ tồn, tồn thực có thể âm, cờ Tồn âm, `25` mục 8.4). Lý do huỷ của sàn là "giao không thành công" hoặc "trả về người gửi" thì kiện sang `returning`, không `cancelled` (`25` mục 8.4). Còn lại gắn cờ `needs_attention`.
+
+Bổ sung ở commerio-backend#199 phần c (10/11/2026):
+- Kiện trước bàn giao (`backordered` … `awaiting_pickup`) mà sàn báo `delivery_failed` hoặc `returning`: bù bàn giao (trừ tồn một lần, không đủ hàng thì bàn giao bắt buộc) rồi áp, phát `package_shipped` và (nếu `delivery_failed`) `package_delivery_failed`. Sàn báo `lost` từ trước bàn giao vẫn gắn cờ.
+- Sàn báo hoàn xong (Lazada `shipped_back_success`, `returned`) thì kiện ở `returning` chờ kho quét (`receive-return`); không tự sang `returned`, không phiếu kiểm hàng hoàn. Kiện đã `returned` (kho quét trước) thì bỏ qua sàn báo hoàn trễ, không cờ.
+- Lazada nhận biết giao không thành qua `cancel_return_initiator = cancellation-failed Delivery` của món (`cancelKind = 'failed_delivery'`): kiện đã rời kho sang `returning`; mọi món của đơn như vậy thì đơn giữ trạng thái, bật cờ `platform_cancelled`, không huỷ.
+- Mốc `handed_over_at`, `pickup_confirmed_at`, `delivered_at` và lý do giao thất bại lấy theo hành trình của sàn khi có (Lazada `/logistic/order/trace`), không thì là giờ đồng bộ.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
@@ -1610,7 +1623,7 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
-| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code }` | `Package` |
+| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code }` (`code` 1..100: mã kiện hoặc mã vận đơn, không phân biệt hoa thường) | `Package`; kiện sang `returned`, phiếu kiểm hàng hoàn `KT` nháp cho các dòng đã ghép SKU, phát `package_returned`. Mã không khớp: 422 `package_mismatch` (`errors.code`); kiện không ở `returning` (kể cả quét lần hai): 409 `invalid_transition` |
 | POST | `/fulfillment/packages/:id/report-lost` | `fulfillment.order.process` | `{ version, claimCode }` (≤ 100) | `Package` (trạng thái giữ nguyên, cờ `lost_reported`). Đã báo: 409 `already_reported` |
 | POST | `/fulfillment/packages/:id/confirm-lost` | `fulfillment.order.process` | `{ version }` | `Package`. Chưa báo: 409 `not_reported`; cùng người báo: 409 `second_person_required` |
 | POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version }` | `Package` |
