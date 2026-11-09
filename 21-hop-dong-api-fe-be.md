@@ -1341,9 +1341,9 @@ Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`.
 Luật:
 - Sàn có adapter đủ cấu hình cho ít nhất một cách nối: `connectable: true`, như cũ.
 - Sàn có adapter mà thiếu cấu hình trên môi trường này: `connectable: false`, `reason` nói môi trường chưa cấu hình kết nối sàn đó.
-- Sàn chưa có adapter mà BE vẫn muốn hiện: `connectable: false`, `reason` do BE khai. Sàn `mock` không trả. Hiện có hai sàn:
+- Sàn chưa có adapter mà BE vẫn muốn hiện: `connectable: false`, `reason` do BE khai. Sàn `mock` không trả. Hiện có một sàn:
   - `shopee`: "Shopee chưa cấp quyền API cho ứng dụng sinh viên".
-  - `tiktok`: "Đang làm, thuộc commerio-backend#217 (đợt 4)". Khi adapter TikTok có ở #217 thì theo hai luật trên (Thành chốt 06/11/2026: MVP gồm TikTok, staging phải báo chức năng nào chưa có và thuộc issue nào).
+- TikTok có adapter từ commerio-backend#285 (#217, 07/11/2026), nên theo hai luật đầu (Thành chốt 06/11/2026: MVP gồm TikTok). Thứ tự trả về: sàn có adapter theo thứ tự đăng ký (`lazada`, `tiktok`), rồi sàn chưa có adapter.
 - Vẫn không trả khoá, token, secret, URL nội bộ, tên biến môi trường.
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
@@ -1394,7 +1394,7 @@ Thêm 09/11/2026 (commerio-backend#282; BE chỉ thêm trường):
 | `status` | `'live' \| 'review' \| 'rejected' \| 'hold' \| 'inactive'` | Trạng thái sản phẩm trên sàn đã chuẩn hoá, cùng cách adapter chuẩn hoá khi đồng bộ listing. `live` đang bán, `review` chờ sàn duyệt, `rejected` sàn từ chối, `hold` sàn khoá, `inactive` người bán tắt hoặc nháp. SKU đã xoá không có trong `suggestions` nên không có `deleted` |
 
 Nguồn theo sàn:
-- TikTok: `imageUrl` là `main_images[0].urls[0]` của `GET /product/202309/products/{product_id}` (Search Products 202502 không trả ảnh). BE đọc tối đa 50 sản phẩm mỗi lần mở thiết lập, sản phẩm nhiều SKU trước (cần nhãn biến thể), rồi sản phẩm một SKU theo thứ tự sàn trả. `null` khi: sản phẩm thứ 51 trở đi, sản phẩm `FREEZE` (Get Product không trả), sàn từ chối đọc hay lỗi tạm, sản phẩm không có ảnh. `status` từ `products[].status` của Search Products 202502 (`ACTIVATE`, `PENDING`, `FAILED`, `FREEZE`, `PLATFORM_DEACTIVATED`, `SELLER_DEACTIVATED`, `DRAFT`) kèm `skus[].status_info` (SKU `DEACTIVATED` của sản phẩm `ACTIVATE`: người bán tắt là `inactive`, sàn tắt là `hold`); bảng đổi ở `tich-hop-san/tiktok.md` mục 2.3.
+- TikTok: `imageUrl` là `main_images[0].urls[0]` của `GET /product/202309/products/{product_id}` (Search Products 202502 không trả ảnh). BE đọc tối đa 50 sản phẩm mỗi lần mở thiết lập, sản phẩm nhiều SKU trước (cần nhãn biến thể), rồi sản phẩm một SKU theo thứ tự sàn trả. `null` khi: sản phẩm thứ 51 trở đi, sản phẩm `FREEZE` (Get Product không trả), sàn từ chối đọc hay lỗi tạm, sản phẩm không có ảnh. `status` từ `products[].status` của Search Products 202502 (`ACTIVATE`, `PENDING`, `FAILED`, `FREEZE`, `PLATFORM_DEACTIVATED`, `SELLER_DEACTIVATED`, `DRAFT`) kèm `skus[].status_info` (SKU `DEACTIVATED` của sản phẩm `ACTIVATE`: người bán tắt là `inactive`, sàn tắt là `hold`); bảng đổi ở `tich-hop-san/tiktok.md` mục 2.5.
 - Lazada: `imageUrl` là URL khác rỗng đầu tiên của `products[].images` trong `GET /products/get` BE đang gọi (không thêm lời gọi); sản phẩm không có ảnh thì ảnh đầu của `skus[].Images` của SKU đó; không có thì `null`. `status` từ `products[].status`, `subStatus`, `rejectReason`: `Active` → `live`, `Pending QC` → `review`, có `rejectReason` mà chưa `Active` → `rejected`, `Suspended` hoặc `subStatus` có `Lock` → `hold`, còn lại (`InActive`…) → `inactive`.
 - Hoàn tất bằng `decisions` (POST) không đọc ảnh; ảnh chỉ có ở `GET`.
 
