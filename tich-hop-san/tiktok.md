@@ -153,7 +153,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 
 **11. Gỡ.** `POST /product/202309/products/deactivate` `{ "product_ids": [...] }` → `code` 0, `data` rỗng, sản phẩm sang `SELLER_DEACTIVATED`. Rồi `DELETE /product/202309/products` cùng body → `code` 0, Get Product trả `status: DELETED`, `audit.status: NONE`. request_id `202611091631267AB485C6374C3E029A91`, `202611091631277AB485C6374C3E029AA5`. Docv2 có `POST /product/202309/products/recover` khôi phục sản phẩm đã xoá, chưa thử.
 
-**Sản phẩm test đã gỡ**: `1738459195227407889` (3 SKU `CM-TEST-202611090830-*`) đã tắt rồi xoá ngày 09/11/2026. Sản phẩm `1738417412913137169` (SKU `CM-TEST-202611061719`) tạo lúc thử #219 ngày 07/11/2026 vẫn còn trên shop thử, không thuộc lần thử này.
+**Sản phẩm test đã gỡ**: `1738459195227407889` (3 SKU `CM-TEST-202611090830-*`) đã tắt rồi xoá ngày 09/11/2026. Sản phẩm `1738417412913137169` (SKU `CM-TEST-202611061719`) tạo lúc thử #219 ngày 07/11/2026 cũng đã tắt rồi xoá ngày 09/11/2026 (Thành duyệt), Get Product trả `status: DELETED`; request_id `20261109172526D4B26DF527DA8E00BE21`, `2026110917252795D0CD1A5FE05400B7B2`.
 
 ### 4.3 Lỗi gặp
 
@@ -198,20 +198,20 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
    | Đồng bộ, từ `live`, `hidden` | `PLATFORM_DEACTIVATED`, `FREEZE` | `hold` |
    | Đồng bộ, từ `platform_hold` | về `ACTIVATE` | `release` |
    | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì 18.3 chưa có chuyển, ghi lệch để người dùng xử lý |
-   | Đồng bộ | `DELETED` | Adapter ra `deleted`. 18.3 chưa có chuyển cho sản phẩm bị xoá ngoài app (`delist` chỉ do người dùng); cần bổ sung vào hợp đồng |
+   | Đồng bộ | `DELETED` | Adapter ra `deleted`. `25` mục 6.4 cho `delisted` khi "gỡ trên sàn (sàn báo về)", nhưng `21` mục 18.3 chỉ cho `delist` do người dùng; cần sửa 21 (#294) |
 
 3. **Sửa nội dung: ĐỀ XUẤT đổi hợp đồng, chưa chốt.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đề xuất:
    - Listing giữ `live` khi sửa nội dung; thêm trường `ChannelListing.pendingRevision: { status: 'auditing' | 'failed', rejectReason: string | null, at: string } | null`.
    - Đồng bộ đọc bản đang duyệt bằng `GET /product/202309/products/{id}?return_under_review_version=true`; qua duyệt thì xoá `pendingRevision`, trượt thì `status: 'failed'` kèm lý do.
    - Chỗ phải sửa nếu chốt: `Documents/25-vong-doi-ly-tuong.md` mục 6.4 (sửa trước, file 25 thắng), `Documents/21-hop-dong-api-fe-be.md` mục 18.3 (dòng `update_content`) và 18.5 (dòng "sửa nội dung chưa làm").
 4. **Giá, tồn (#226) không đổi.** `partial_edit` giá, tồn không vào duyệt; #226 vẫn dùng `inventory/update`, `prices/update` 202309 như bảng mục 3.
-5. **Mỗi SKU một sản phẩm hay gom biến thể.** Thiết kế hiện tại (một SKU Commerio = một sản phẩm sàn) vẫn chạy trên TikTok. Muốn gom biến thể thì phải lưu `product_id` chung và mã `sales_attributes` sàn sinh ra, mỗi lần thêm SKU gửi lại toàn bộ SKU kèm ảnh; ẩn, hiện cũng theo cả sản phẩm (gọi 07/11/2026). Đề xuất giữ một SKU một sản phẩm cho MVP.
+5. **Gom biến thể.** `25-vong-doi-ly-tuong.md` mục 5.4 đã chốt: "Trên sàn, một sản phẩm cha là **một sản phẩm có nhiều phân loại**; mỗi SKU là một phân loại", thêm biến thể là "thêm phân loại vào sản phẩm sẵn có trên sàn". Adapter hiện đẩy mỗi SKU thành một sản phẩm, lệch 25 (file 25 thắng). TikTok làm được: lưu `product_id` chung và mã `sales_attributes` sàn sinh ra, mỗi lần thêm SKU gửi lại toàn bộ SKU kèm ảnh; ẩn, hiện theo cả sản phẩm (gọi 07/11/2026). Việc này ở #295, sau #204.
 6. **Kiểm trước khi đẩy**: Check Listing Prerequisites (`GET /product/202312/prerequisites`) theo gian hàng, `rules` theo danh mục đích, và ứng viên `POST /product/202309/products/listing_check` (kiểm cả body tạo, chưa gọi thử). Thiếu chứng nhận, bảng size thì báo lỗi theo dòng trước khi gọi tạo.
 7. Shop thử duyệt ngay nên không đo được thời gian duyệt thật; đồng bộ 15 phút phải chịu được sản phẩm nằm `PENDING`/`AUDITING` nhiều giờ.
 
 ### 4.6 Đề xuất phần làm thật
 
-Chưa tạo issue mới; cột Issue ghi issue đang có để gắn việc vào, "mới" là cần tạo.
+Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `DA-EC-System/FE`). Issue tạo ngày 09/11/2026; việc gắn vào issue có sẵn đã ghi ở comment của [#219](https://github.com/DA-EC-System/commerio-backend/issues/219#issuecomment-6736662119), [#204](https://github.com/DA-EC-System/commerio-backend/issues/204#issuecomment-6736662912).
 
 | Việc | Phía | Cỡ | Issue | Người |
 |---|---|---|---|---|
@@ -219,12 +219,12 @@ Chưa tạo issue mới; cột Issue ghi issue đang có để gắn việc vào
 | Đọc `status`, `audit.status`, `audit_failed_reasons` khi tạo và khi đồng bộ, ánh xạ theo bảng 4.5 mục 2 | BE | M | #219 | Thành |
 | Kiểm `prerequisites` của gian hàng, `rules` của danh mục, thử `listing_check` trước khi đẩy; lọc danh mục theo `permission_statuses` từng gian hàng | BE | S | #219 | Thành |
 | Thuộc tính bắt buộc theo điều kiện (`requirement_conditions`) ở màn ghép danh mục | BE + FE | M | #219 (FE trang gian hàng: FE#135, Khoa) | Thành, Khoa |
-| Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | mới (core) | Chưa phân |
+| Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | #292 | Chưa phân |
 | Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #204 (catalog), phần ánh xạ ở #219 | Khang, Thành |
 | Trục biến thể (Màu sắc, Cỡ) và ảnh theo biến thể ở catalog | BE + FE | M | #204 | Khang |
-| Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (chỉ làm nếu đề xuất 4.5 mục 3 được chốt) | BE + FE | M | mới | Thành |
-| Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo đề xuất 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 | Tài liệu | S | mới | Thành |
-| (Làm sau MVP) Gom biến thể thành một sản phẩm sàn qua `sales_attributes` | BE + FE | L | mới, sau #204 | Khang, Thành |
+| Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (chỉ làm nếu đề xuất 4.5 mục 3 được chốt) | BE + FE | M | #293 (chờ chốt 4.5 mục 3) | Thành |
+| Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo đề xuất 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 | Tài liệu | S | #294 | Thành |
+| Gom biến thể thành một sản phẩm sàn qua `sales_attributes` (theo 25 mục 5.4) | BE + FE | L | #295, sau #204 | Chưa phân |
 
 ## Nguồn
 
