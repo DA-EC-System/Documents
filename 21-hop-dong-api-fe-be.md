@@ -1381,7 +1381,7 @@ Luật:
 
 Mỗi phần tử `{ shop, created, reconnect }` trong `shops[]` của `POST /channel/shops/:platform/callback` và `POST /channel/shops/:platform/token` thêm:
 - `previousStatus: ShopStatus | null`: trạng thái gian hàng ngay trước lần nối này. `null` khi `created: true`.
-- `remoteSkuCount: number | null`: số SKU người bán tìm thấy trên sàn lúc nối. `null` khi BE chưa đọc được: sàn chưa hỗ trợ đọc danh sách SKU, sàn báo lỗi (hết hạn mức gọi, gian hàng quá nhiều sản phẩm, sàn không trả lời) hoặc đọc quá 10 giây. BE không trả 0 thay cho lỗi, vì 0 trông như gian hàng rỗng thật; việc đếm lỗi không chặn việc nối. FE hiện "—" khi `null` (đổi 07/11/2026, review commerio-backend#284).
+- `remoteSkuCount: number | null`: số hàng người bán có trên sàn lúc nối, không tính hàng đã xoá trên sàn. Sàn cho đọc tổng thì BE dùng tổng đó với một lời gọi, và đếm theo đơn vị của sàn: Lazada là số sản phẩm (`total_products` của GetProducts, `filter=all`), không phải số SKU. Sàn không có tổng thì BE đọc hết danh sách và đếm SKU (TikTok). `null` khi BE chưa đọc được: sàn chưa hỗ trợ đọc danh sách hay tổng, sàn báo lỗi (hết hạn mức gọi, gian hàng quá nhiều sản phẩm, sàn không trả lời) hoặc đọc quá 10 giây. BE không trả 0 thay cho lỗi, vì 0 trông như gian hàng rỗng thật; việc đếm lỗi không chặn việc nối. FE hiện "—" khi `null` (đổi 07/11/2026, review commerio-backend#284; đổi 10/11/2026, commerio-backend#297: Lazada đếm theo sản phẩm).
 
 `shop`, `created`, `reconnect` ở gốc response vẫn là của `shops[0]` (18.4). Gốc response không thêm hai trường này; FE đọc từ `shops[]`.
 
