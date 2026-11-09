@@ -601,14 +601,14 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | Sự kiện | Ai phát (issue) | Payload | Ai nghe |
 |---|---|---|---|
 | `inventory.stock_changed` | inventory (#111) | đã có | fulfillment phân hàng cho kiện (#106). Channel không nghe (mục 11.1) |
-| `fulfillment.allocation_done` | fulfillment (#106), sau mỗi lượt phân hàng | `{ variantIds: string[] }` | channel đọc `availableOf` rồi đẩy tồn lên sàn (Lazada, TikTok) |
+| `fulfillment.allocation_done` | fulfillment (commerio-backend#199), sau mỗi lượt phân hàng | `{ variantIds: string[] }` | channel đọc `availableOf` rồi đẩy tồn lên sàn (Lazada, TikTok) |
 | `purchasing.request_submitted` | purchasing (#108, đã làm 29/10/2026; thay `purchasing.order_submitted`) | `{ requestId, number }` | thông báo người có `purchasing.request.approve` |
 | `purchasing.goods_receipt_posted` | purchasing (#109) | `{ receiptId, requestId, lines: { variantId, accepted, defective }[] }` | báo cáo |
-| `fulfillment.package_shipped` | fulfillment (#106) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
-| `fulfillment.package_delivered` | fulfillment (#106) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ thu chi (#116) |
-| `fulfillment.package_delivery_failed` | fulfillment (#106) | `{ packageId, orderId, reason }` | thông báo |
-| `fulfillment.package_returned` | fulfillment (#106) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
-| `fulfillment.package_lost` | fulfillment (#106) | `{ packageId, orderId, claimCode }` | thông báo |
+| `fulfillment.package_shipped` | fulfillment (commerio-backend#199) | `{ packageId, orderId, lines: { variantId, quantity, unitCost }[] }` | báo cáo |
+| `fulfillment.package_delivered` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, deliveredAt, lines: { variantId, quantity, unitPrice, unitCost: string \| null }[], platformSubsidy, shippingIncome, shippingCost }` | finance sổ thu chi (#116) |
+| `fulfillment.package_delivery_failed` | fulfillment (commerio-backend#199) | `{ packageId, orderId, reason }` | thông báo |
+| `fulfillment.package_returned` | fulfillment (commerio-backend#199) | `{ packageId, orderId, shopId, returnedAt }` | finance sổ thu chi (#116) |
+| `fulfillment.package_lost` | fulfillment (commerio-backend#238) | `{ packageId, orderId, claimCode }` | thông báo |
 | `sales.order_cancelled` | sales (#105) | `{ orderId, by: 'shop' \| 'marketplace' }` | finance (#117) |
 | `sales.return_refunded` | sales (#107) | `{ returnRequestId, orderId, shopId, refundAmount, refundedAt }` | finance sổ thu chi (#116) |
 | `inventory.return_inspected` | inventory (#112), chỉ phiếu kiểm hàng hoàn có nguồn `return_request` | `{ inspectionId, orderId, shopId, inspectedAt, lines: { variantId, resellable, unitCost: string \| null }[] }` | finance sổ thu chi (#116); yêu cầu trả đóng yêu cầu (#107) |
@@ -1526,7 +1526,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 ### 19.2 Kiện
 
-`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, shipmentProvider, shippingProviderType, promisedShippingAt (trường vận chuyển sàn trả, mục 19.1, commerio-backend#260), handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
+`Package`: `id, code (KH-000001), order { id, code, status }, source, shop, customerName, status, flags[] (needs_open, needs_attention, lost_reported, label_error, cod_unconfirmed, pickup_unconfirmed; ba cờ sau theo `25-vong-doi-ly-tuong.md` mục 8.2: Lỗi lấy vận đơn, Chờ xác nhận COD, Chưa thấy sàn xác nhận lấy sau 24 giờ kể từ lúc kho quét bàn giao; `pickup_unconfirmed` suy từ `pickup_confirmed_at` null, không lưu), flagNote, openPurpose, selfDelivery, paymentMethod, paymentStatus, trackingCode, platformPackageCode, shipBy, lines[] { variantId, sku, productName, attributesLabel, quantity }, totalQty, shipmentProvider, shippingProviderType, promisedShippingAt (trường vận chuyển sàn trả, mục 19.1, commerio-backend#260), handedOverAt, deliveredAt, deliveredBy, lostReport { by, at, claimCode }, createdAt, version`, chi tiết thêm `statusHistory` (mục 14).
 
 | Thao tác | Từ | Đến | Ai | Ghi chú |
 |---|---|---|---|---|
@@ -1552,12 +1552,12 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo hạn bàn giao |
+| GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo `ship_by` tăng dần, null cuối, rồi mã kiện; `counts` theo `search`, `source`, `shopId`, không theo `tab` |
 | GET | `/fulfillment/packages/:id` | `fulfillment.order.process` | | `Package` |
 | GET | `/fulfillment/pick-list` | `fulfillment.order.process` | `ids` (phẩy), bỏ trống là mọi kiện Cần đóng gói | danh sách nhặt gộp theo biến thể, kèm số kiện |
 | POST | `/fulfillment/packages/:id/pack` | `fulfillment.order.process` | `{ version, lines: { variantId, quantity }[] }` | `Package`; lệch thì 422 `scan_mismatch`, `errors["lines.<variantId>"]` |
 | POST | `/fulfillment/packages/:id/ready` | `fulfillment.order.process` | `{ version }` | `Package` |
-| POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác |
+| POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác. `failed[].code`: `not_found, version_conflict, already_handed_over, invalid_transition, internal_error` |
 | POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
 | POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
