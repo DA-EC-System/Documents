@@ -71,7 +71,7 @@ Trạng thái app theo `25-vong-doi-ly-tuong.md` §9 và `21-hop-dong-api-fe-be.
 Lưu ý cho máy trạng thái (#202):
 - Trạng thái app cao nhất từ sàn là `received`; `closed` sau kiểm hàng hoàn (D3-08) do app quyết. Sàn báo `received` (hoặc `SUCCESS`) mà app còn `awaiting_return` nghĩa là hàng được xử lý ngoài app: bật Cần xử lý, không tự nhận hàng (nhận phải qua quét, sinh phiếu kiểm hàng hoàn).
 - `REFUND_OR_RETURN_REQUEST_REJECT` → `RETURN_OR_REFUND_REQUEST_CANCEL` (người bán thắng khiếu nại hoặc khách không khiếu nại): máy trạng thái không có `rejected` → `closed`, giữ `rejected`.
-- `RECEIVE_REJECTED` → `REQUEST_SUCCESS` (sàn xử cho khách sau khi người bán từ chối hàng về): app đã `received`, giữ nguyên.
+- `REJECT_RECEIVE_PACKAGE` → `RETURN_OR_REFUND_REQUEST_SUCCESS` (sàn xử cho khách sau khi người bán từ chối hàng về): app đã `received`, giữ nguyên.
 - `arbitration_status = IN_PROGRESS` → `disputeInProgress` (`ReturnRequest.platform.disputeInProgress`, 21 §20.1).
 - `role`: `BUYER` → buyer, `SELLER` → seller, `SYSTEM`, `OPERATOR` → platform.
 - Tiền: `refund_amount.refund_total` (VND, chuỗi, theo đồng như gọi thật); theo món ở `return_line_items[].refund_amount.refund_total`; món gắn dòng đơn qua `order_line_item_id`.
@@ -119,7 +119,6 @@ Truy cập 03/11/2026:
 - [Get Order Detail 202507](https://partner.tiktokshop.com/docv2/page/get-order-detail-202507)
 - [Confirm Order Split 202309](https://partner.tiktokshop.com/docv2/page/confirm-order-split-202309)
 
-Truy cập 07/11/2026:
 Truy cập 07/11/2026:
 - [Return, refund, and cancel API overview](https://partner.tiktokshop.com/docv2/page/return-refund-and-cancel-api-overview)
 - [Cancel reasons](https://partner.tiktokshop.com/docv2/page/cancel-reasons)
