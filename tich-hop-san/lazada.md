@@ -163,7 +163,7 @@ npm run smoke:lazada -- call GET /seller/get
 
 | API | Method | Tham số | Trả về |
 |---|---|---|---|
-| `/products/get` | GET | `filter` (`all`, `live`, `inactive`…), `limit` (≤ 50), `offset` | `total_products`, `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `skus[]` |
+| `/products/get` | GET | `filter` (`all`, `live`, `inactive`…), `limit` (≤ 50), `offset` | `total_products`, `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `images` (mảng URL; gọi thật 09/11/2026, request_id 2141336017942314784832689; ví dụ trên open.lazada.com ghi chuỗi JSON của mảng), `status`, `skus[]` (có `Images`, thường rỗng) |
 | `/product/item/get` | GET | `item_id` | Một sản phẩm, cùng cấu trúc như trên. `item_id` sai trả `E207 SKU not exist` |
 | `/category/tree/get` | GET | `language_code=vi_VN` | Cây danh mục: `category_id`, `name`, `leaf`, `children` |
 | `/category/attributes/get` | GET | `primary_category_id`, `language_code` | Thuộc tính của danh mục: `name`, `label`, `input_type`, `is_mandatory`, `is_sale_prop` (thuộc tính phân loại) |
