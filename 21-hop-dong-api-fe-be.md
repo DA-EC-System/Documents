@@ -1384,6 +1384,8 @@ FE chọn màn kết quả theo bảng:
 
 `sku`, `available` cũng `null` khi `match = 'none'` (không có biến thể để đọc). `title`, `platformStock` luôn có.
 
+`title` (thêm 09/11/2026, commerio-backend#282; kiểu không đổi): sản phẩm một SKU là tên sản phẩm. Sản phẩm nhiều SKU là `<tên sản phẩm> - <giá trị thuộc tính bán hàng>` (vd "Áo thun - Trắng, M") khi sàn cho đọc thuộc tính, không thì `<tên sản phẩm> - <SKU người bán>` (SKU người bán trống thì mã SKU sàn). FE hiện nguyên chuỗi, không tách. Dòng dùng SKU người bán làm nhãn không được gợi ý theo tên; dòng có thuộc tính chỉ được gợi ý theo tên khi các giá trị thuộc tính trùng nhãn biến thể Commerio.
+
 Cách ghép:
 - `sku` thắng `name`. SKU nào không trùng thì so tên sản phẩm trên sàn với tên sản phẩm kèm nhãn biến thể của Commerio bằng `similarity()` của `pg_trgm`, lấy biến thể giống nhất, chỉ nhận khi `score ≥ 0.4`. Chưa có extension `pg_trgm` trong DB: BE thêm bằng migration.
 - Biến thể đã ghép listing khác của gian hàng này không được gợi ý.
