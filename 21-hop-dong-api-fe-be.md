@@ -1306,7 +1306,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 
 **Chạy lại lượt đơn còn mở.** Cùng giao dịch thoát chờ kiểm kê, BE đặt `orderCutoffAt` bằng thời điểm đếm, đặt lại `open_orders_pulled_at = null` và xếp lại lượt kéo đơn còn mở (18.2) theo mốc mới; gian hàng không `active` thì xếp khi nối lại. Lý do: mốc dời từ lúc thiết lập lên thời điểm đếm, mà vòng kéo định kỳ bỏ đơn đặt trước mốc chưa có trong DB, nên đơn đặt giữa lúc thiết lập và lúc đếm chưa kéo về (hết hạn mức gọi sàn, gian hàng `needs_reauth`) sẽ mất nếu không chạy lại. Đơn đã có thì bỏ qua. Bước `open_orders` của 18.7.7 quay về `running`. Đẩy tồn lần đầu cần cả hai: lượt kéo đơn còn mở theo mốc mới đã xong, và đã thoát chờ phân hàng (bước `allocate` của 18.7.7 `done`).
 
-**Đẩy listing tay khi đang giữ tồn.** `POST /channel/shops/:id/listings/push` khi gian hàng đang chờ phân hàng, hoặc lượt kéo đơn còn mở chưa xong (cả chế độ `push`, 18.6.2): 409 `shop_awaiting_allocation`, problem body thêm `waitingFor: 'open_orders' | 'allocation'` (lượt đơn mở chưa xong thì `open_orders`, dù đang chờ phân hàng). BE không đẩy sản phẩm với tồn 0, không xếp việc. Thứ tự kiểm: `shop_not_active`, `shop_awaiting_stocktake`, `shop_awaiting_allocation`, `shop_not_connected`.
+**Đẩy listing tay khi đang giữ tồn.** `POST /channel/shops/:id/listings/push` khi gian hàng đang chờ phân hàng, hoặc lượt kéo đơn còn mở chưa xong (cả chế độ `push`, 18.6.2): 409 `shop_awaiting_allocation`, problem body thêm `waitingFor: 'open_orders' | 'allocation'` (lượt đơn mở chưa xong thì `open_orders`, dù đang chờ phân hàng). BE không đẩy sản phẩm với tồn 0, không xếp việc. Thứ tự kiểm: `shop_not_active`, `shop_awaiting_stocktake`, `shop_awaiting_allocation`, `shop_not_connected`. `listings/push` không dùng `shop_not_active`: gian hàng không ở `connecting` hoặc `active`, hoặc hết token (`disconnected`, `needs_reauth`), trả 409 `shop_not_connected`. `shop_not_active` chỉ dùng cho `POST /shops/:id/opening-stocktake`.
 
 **Lập lại phiếu kiểm kê đầu kỳ.** Phiếu đầu kỳ bị từ chối (`rejected`) hoặc huỷ (`cancelled`) thì gian hàng vẫn chờ kiểm kê, vì hai trạng thái này là trạng thái cuối và không phát sự kiện (mục 15.3). Máy trạng thái phiếu kho không đổi; channel lập phiếu mới qua cổng `createOpeningStocktake` (mục 11.3).
 
@@ -1319,7 +1319,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 - Phiếu mới cũng mỗi SKU đang bán một dòng, không giới hạn số dòng (mục 11.3).
 - Lỗi:
   - Gian hàng không `active`: 409 `shop_not_active`.
-  - `openingStocktake = null` (chưa từng chờ kiểm kê, hoặc phiếu đã ghi sổ): 409 `shop_not_awaiting_stocktake`.
+  - `openingStocktake = null` (chưa từng chờ kiểm kê, hoặc phiếu đã ghi sổ), hoặc phiếu hiện tại đã `posted` mà BE chưa xử lý `inventory.stocktake_posted`: 409 `shop_not_awaiting_stocktake`.
   - Phiếu hiện tại còn `draft` hoặc `pending`: 409 `opening_stocktake_open`, problem body thêm `number`, `status`.
   - Hai lần gọi đua: lần sau thấy phiếu mới ở `draft` nên nhận 409 `opening_stocktake_open`.
 - FE: thanh báo chờ kiểm kê (18.6.2) có nút "Lập lại phiếu kiểm kê" khi `openingStocktake.status` là `rejected` hoặc `cancelled`, chỉ hiện cho người có `shop.connect`. Thành công thì cập nhật gian hàng theo `shop` trả về và link tới phiếu mới. Bước `opening_stock` của 18.7.7 vẫn `pending`.
