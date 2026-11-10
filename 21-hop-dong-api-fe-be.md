@@ -274,6 +274,8 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | `version_conflict` | 409 | Như C3 |
 | `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG, WebP |
 | `file_too_large` | 422 | Ảnh lớn hơn 5 MB |
+| `storage_unavailable` | 503 | Máy chủ chưa cấu hình kho tệp (commerio-backend#212) |
+| `storage_quota_exceeded` | 507 | Tổng dung lượng tệp của hệ thống chạm trần (gói miễn phí của kho, commerio-backend#212) |
 | (lỗi theo ô) | 422 | `errors.name`, `errors.categoryId`, `errors.images`, `errors.variants`, `errors.skuPattern`, `errors.values`, `errors["values.<i>.code"]`, `errors["values.<i>.value"]`, `errors.description`, `errors.attributeValueIds` (thêm biến thể, V23), `errors.version` (V8), `errors.search`, `errors.status`, `errors.page`, `errors.pageSize` |
 
 ### 5.4 Ngữ nghĩa
@@ -770,7 +772,7 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 
 Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); issue đó chốt lại khi làm, đổi thì sửa bảng này trước. Bỏ "đơn chờ xác nhận 24h" (`order.pending` ở mock FE, đơn COD tự lập): đơn bán tại chỗ ngoài MVP (25 §13); hạn của đơn sàn tính theo kiện ở `package.ship_by`.
 
-### 14.3 Tệp đính kèm (commerio-backend#114; cập nhật 30/10/2026)
+### 14.3 Tệp đính kèm (commerio-backend#212, thay #114; cập nhật 11/11/2026)
 
 `POST /files/uploads` (mục 5.2) thêm `purpose: 'attachment'`. Kiểu và cỡ kiểm theo `purpose`; sai trả `file_type_not_allowed`, `file_too_large` (mục 5.3).
 
@@ -780,6 +782,9 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 | `attachment` | Mọi thành viên | JPG, PNG, WebP, PDF | 10 MB |
 
 - MVP không nhận video (25 §13).
+- Kho là Cloudflare R2 (`17` §5). Máy chủ chưa cấu hình kho: 503 `storage_unavailable`. Tổng dung lượng tệp của mọi công ty chạm trần (giữ trong gói miễn phí của kho): 507 `storage_quota_exceeded`; FE báo "Kho tệp đã đầy, hãy báo quản trị hệ thống". Hai mã này áp cho mọi `purpose` (mục 5.3).
+- `uploadUrl` ở tên miền khác FE (kho R2): bucket đã bật CORS cho origin FE (staging và `http://localhost:5173`). Trình duyệt tự đặt `Content-Length` theo thân tệp và bỏ qua header này nếu FE gửi kèm, nên gửi nguyên `headers` của vé là được.
+- Ảnh sản phẩm có link cố định (bucket công khai, có cache); đính kèm chỉ có link ký sẵn như dưới.
 - Vé `{ fileId, uploadUrl, headers }` có hạn 15 phút. `headers` gồm `Content-Type` và `Content-Length` đã ký theo `contentType`, `sizeBytes` lúc xin vé: FE gửi đúng các header này, PUT khác đi thì kho từ chối.
 - Gắn vào chứng từ: chứng từ nhận `attachmentIds: string[]` trong body thao tác của nó (vd `PUT /purchasing/goods-receipts/:id`), **thay toàn bộ** danh sách, tối đa 10 tệp. Tệp phải cùng công ty, xin vé với `purpose: 'attachment'` và đã PUT xong; sai thì 422 `validation_failed`, lỗi ghi ở ô tệp của chứng từ đó (`errors.attachments` ở phiếu nhận, `errors.attachmentIds` ở yêu cầu trả, như mock FE). Gỡ tệp khỏi chứng từ không xoá tệp.
 - Chi tiết chứng từ trả `attachments: Attachment[]`, `Attachment = { fileId, name, url, contentType }`. `url` là link ký sẵn để xem hoặc tải, hết hạn sau 15 phút: FE không lưu, cần thì tải lại chi tiết. Ảnh mở thẳng; PDF tải về dạng tệp (`Content-Disposition: attachment`).
