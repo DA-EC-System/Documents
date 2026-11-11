@@ -872,6 +872,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 2. **Nhảy cóc**, ví dụ kiện từ `reserved` tới `in_transit` khi shop thao tác trên app của sàn:
    - Cho phép nếu là đi tới trên luồng chính của kiện.
    - Bù tác động tồn của các bước bị bỏ qua, đúng một lần.
+   - Kiện chưa bàn giao (`backordered` … `awaiting_pickup`) mà sàn báo luôn nhánh giao lỗi (`delivery_failed`, `returning`) cũng xử lý như nhảy cóc: bù bàn giao (trừ tồn một lần, không đủ thì bàn giao bắt buộc theo quy tắc 3) rồi áp. Hàng chắc chắn đã rời kho; giữ cờ thì kiện kẹt, không tới được quét nhận hàng hoàn (commerio-backend#199 phần c).
 3. **Bàn giao bắt buộc**: sàn báo một kiện đã giao cho ĐVVC trong khi kiện đó chưa giữ đủ (kiện `backordered`, hoặc kiện vừa lập từ dữ liệu sàn đã qua bàn giao).
    - Trước hết thử giữ hàng cho kiện (7.4), chỉ xét các dòng đã ghép. Các dòng đã ghép giữ đủ thì đi như nhảy cóc (quy tắc 2) cho phần đó, không bật "Tồn âm" hay bắt kiểm kê; dòng chưa ghép xử lý như dòng cuối dưới đây.
    - Không đủ thì ghi nhận theo sàn.
@@ -883,7 +884,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
    - Không trả tồn ngay.
    - Kiện đã bàn giao giữ trạng thái, chạy tiếp theo cập nhật của sàn; hàng chỉ cộng lại khi kiện tới `returned`.
    - Kiện mang cờ "Chưa thấy sàn xác nhận lấy" mà đơn bị sàn huỷ: bắt buộc xử lý cờ trước (huỷ bàn giao nhầm nếu hàng còn ở kho, hoặc khiếu nại), không được đánh dấu `lost` khi chưa xử lý.
-   - Ngoại lệ: lý do huỷ của sàn là **giao không thành công** hoặc **trả về người gửi** thì kiện đã bàn giao (chưa `delivered`) sang `returning` ngay, vì sàn thường không báo thêm bước hoàn riêng. Bảng ánh xạ đọc lý do huỷ để phân biệt.
+   - Ngoại lệ: lý do huỷ của sàn là **giao không thành công** hoặc **trả về người gửi** thì kiện đã bàn giao (chưa `delivered`) sang `returning` ngay, vì sàn thường không báo thêm bước hoàn riêng. Bảng ánh xạ đọc lý do huỷ để phân biệt. Lazada: món có `cancel_return_initiator = cancellation-failed Delivery` (không có mã lý do riêng; `tich-hop-san/lazada.md` 11.5).
 5. **Cập nhật không áp được** (trạng thái không ánh xạ được, hoặc ánh xạ được nhưng không có trong bảng chuyển và không phải nhảy cóc): giữ trạng thái cũ, bật cờ Cần xử lý kèm dữ liệu gốc. Không có cập nhật nào bị bỏ qua mà không báo, trừ bản cũ tới muộn.
 6. **Mỗi kiện về chỉ gắn một luồng:**
    - Hoàn **trước** khi khách nhận: luồng `returning` của **chính kiện đó**.
@@ -980,7 +981,7 @@ Tiền đi theo một chiều:
 |---|---|---|---|
 | Doanh thu hàng: giá bán sau voucher shop | vào | Dòng đơn | Kiện `delivered` |
 | Sàn trợ giá: voucher sàn, freeship sàn | vào | Dữ liệu đơn | Kiện `delivered` |
-| Ship khách trả; ship shop chịu | vào; ra | Dữ liệu đơn | Kiện `delivered` |
+| Ship khách trả; phí ship đầy đủ | vào; ra | Dữ liệu đơn | Kiện `delivered` |
 | Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
@@ -988,6 +989,8 @@ Tiền đi theo một chiều:
 | Phí khi hoàn, trả: phí không được hoàn, ship chiều về | ra | Cấu hình "phí khi hoàn" của gian hàng | Kiện `returned`, yêu cầu trả đóng |
 | Bồi thường thất lạc, hư hỏng | vào | Không ước tính | Sàn báo duyệt bồi thường |
 | Phạt, điều chỉnh khác của sàn | ra | Không ước tính | Chỉ có từ quyết toán (10.3) |
+
+- Ship: dòng ra là phí ship đầy đủ, freeship sàn nằm ở "Sàn trợ giá", nên ship khách trả + freeship sàn − phí ship đầy đủ = −(phần shop chịu). Đơn nhiều kiện: ship cấp đơn ghi một lần vào kiện đầu tiên báo giao xong.
 
 **Khoản không gắn đơn**, ghi theo gian hàng hoặc công ty:
 - Theo gian hàng: quảng cáo (nạp ví ads hoặc trừ vào số dư), phí dịch vụ theo tháng, phạt không gắn đơn.
@@ -1019,7 +1022,7 @@ Tính cho **phần đã giao** của đơn, khớp kết quả đơn (8.2):
 ```
 Doanh thu thuần = Σ doanh thu hàng của phần đã giao − hoàn tiền khách
                   (doanh nghiệp: chia cho 1 + v để bỏ GTGT đầu ra, 10.4)
-Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − ship shop chịu
+Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − phí ship đầy đủ
                   − phí bắt buộc − phí tuỳ chọn − phí khi hoàn − thuế sàn khấu trừ + bồi thường
 Giá vốn         = Σ giá vốn trên dòng kiện đã giao (7.1) − giá vốn phần trả bán lại được
 Lãi gộp         = thực nhận − giá vốn
