@@ -25,7 +25,7 @@ Mọi đường dẫn trong file tính từ **`/api/v1`**. Đồng ý toàn bộ
 
 **BE sửa:**
 - [x] Lỗi kiểm dữ liệu trả 422, `errors` dạng `{ "ceo.email": "…" }`; thêm trường `code`; mã lỗi viết gạch dưới (C1, C2): commerio-backend#41
-- [x] ERD: `attribute_values.code`, `stock_issues.kind`, `note` và `created_by` cho phiếu, `pricelists.shop_id` unique (D27–D29 trong `docs/19`): Report#31
+- [x] ERD: `attribute_values.code`, `stock_issues.kind`, `note` và `created_by` cho phiếu, `pricelists.shop_id` unique (D27–D29 trong `docs/19`; bảng giá bỏ theo D9, mục 6): Report#31
 - [x] Báo cáo Phần 3: sửa đoạn lưu token và đăng nhập Google theo A1, A6: Report#32
 - [x] Danh mục mã quyền đầy đủ và quyền vai trò có sẵn (I4): mục 8
 - [x] Bộ ví dụ SKU (P1): mục 9
@@ -461,7 +461,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V10 | API còn gọi được khi `password_change_required` | `/identity/me`, `/identity/change-password`, `/identity/refresh`, `/identity/logout`. | #4, #7 |
 | V11 | Đăng nhập Google khi `google_sub` đã lưu khác `sub` mới | Từ chối 401 `google_account_not_found`; ~~tài khoản còn mật khẩu thư mời~~ tài khoản còn cờ phải đổi mật khẩu (V10) thì vẫn phải đổi mật khẩu. Sửa 21/10 (#7): không còn mật khẩu thư mời (I2) | #7 |
 | V12 | Nhật ký đổi mật khẩu mang `company_id` nào | Để trống, như nhật ký cấp nền tảng (D4) | #4 |
-| V13 | Đăng ký: giao dịch, bảng giá chuẩn | Tạo công ty, tài khoản, phân hệ, nhật ký trong một giao dịch, lỗi thì không còn gì. Bảng giá chuẩn: #14 thêm hàm trong `pricing/index.ts`, luồng đăng ký gọi khi pricing đã có; migration tạo cho công ty có sẵn | #4, #14 |
+| V13 | Đăng ký: giao dịch, bảng giá chuẩn | Tạo công ty, tài khoản, phân hệ, nhật ký trong một giao dịch, lỗi thì không còn gì. ~~Bảng giá chuẩn: #14 thêm hàm trong `pricing/index.ts`, luồng đăng ký gọi khi pricing đã có; migration tạo cho công ty có sẵn~~ Bỏ theo D9 (mục 6): đăng ký không tạo bảng giá, giá chuẩn là cột của SKU | #4 |
 | V14 | Quy tắc mã số thuế, độ dài tên | Theo `FE/src/**/schemas.ts` | #4 |
 | V15 | Mời email của tài khoản quản trị nền tảng | 422 `errors.email`. Thêm 21/10 (#7, V47): báo ở `/identity/join/verify`, sau khi qua OTP | #7 |
 
@@ -480,7 +480,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | # | Điểm | Đã chốt | Kéo theo |
 |---|---|---|---|
 | V21 | D27 `attribute_values.code` chưa có trong API | `values: [{ id?, value, code? }]`; bỏ trống thì sinh từ `value` (bảng 9.2); trùng `code` trong một thuộc tính thì 422 `errors["values.<i>.code"]`; SKU dùng `code` | #12, FE#5, `sku.ts` |
-| V22 | use case cũ CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`; catalog không import pricing (A12, chiều pricing → catalog), lấy qua `ctx.standardPrices` do `src/wiring.ts` tiêm; trả `null` tới khi #14 làm giá | #14, #19 |
+| V22 | use case cũ CP-04 lọc theo kênh, xem giá chuẩn | Lọc theo gian hàng làm ở P3 (#19). Chi tiết sản phẩm: mỗi biến thể có `standardPrice`; đọc thẳng từ cột giá chuẩn của SKU (mục 17; module con `pricing` bỏ theo D9, mục 6) | #19 |
 | V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
 | V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
 | V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
@@ -1551,7 +1551,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 | Thao tác | Từ | Đến | Ai | Điều kiện |
 |---|---|---|---|---|
-| `confirm` | `unpaid` | `processing` | `sales.order.create` | Chỉ đơn COD không phải đơn sàn: sai thì 409 `not_allowed_for_source` / `payment_required`. Thiếu hàng vẫn xác nhận, kiện ở `backordered` |
+| ~~`confirm`~~ | ~~`unpaid`~~ | ~~`processing`~~ | ~~`sales.order.create`~~ | ~~Chỉ đơn COD không phải đơn sàn: sai thì 409 `not_allowed_for_source` / `payment_required`. Thiếu hàng vẫn xác nhận, kiện ở `backordered`~~ Bỏ 11/11/2026: đơn tạo tay ngoài MVP (`27-user-story.md` US-DH-17) |
 | `pay` | `unpaid` | `processing` | hệ thống | Sàn báo đã trả |
 | `complete` | `processing` | `completed` | hệ thống | Xem `completionBlocker` dưới đây |
 | `cancel` | `unpaid`, `processing` | `cancelled` | `sales.order.cancel`, bắt buộc `reason` | Không phải đơn sàn (`not_allowed_for_source`); chưa kiện nào rời kho (`already_handed_over`) |
@@ -1590,8 +1590,8 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/sales/orders` | `sales.order.view` | thêm `stage`, `flag`; `status` nhận 4 giá trị mới | `Page<OrderSummary>` |
-| POST | `/sales/orders` | `sales.order.create` | giữ như hiện tại | `Order`; tạo một kiện mặc định, giữ hàng ngay nếu đủ, không thì `backordered` (không còn 409 `insufficient_stock`) |
-| POST | `/sales/orders/:id/confirm` | `sales.order.create` | `{ version }` | `Order` |
+| ~~POST~~ | ~~`/sales/orders`~~ | ~~`sales.order.create`~~ | ~~giữ như hiện tại~~ | ~~`Order`; tạo một kiện mặc định, giữ hàng ngay nếu đủ, không thì `backordered` (không còn 409 `insufficient_stock`)~~ Bỏ 11/11/2026: đơn tạo tay ngoài MVP (`27-user-story.md` US-DH-17) |
+| ~~POST~~ | ~~`/sales/orders/:id/confirm`~~ | ~~`sales.order.create`~~ | ~~`{ version }`~~ | ~~`Order`~~ Bỏ 11/11/2026: đơn tạo tay ngoài MVP (`27-user-story.md` US-DH-17) |
 | POST | `/sales/orders/:id/cancel` | `sales.order.cancel` | `{ version, reason }` (≤ 500 ký tự) | `{ order, pendingOpen }` (số kiện chờ mở). Đơn đang huỷ: 409 `invalid_transition` |
 
 ### 19.2 Kiện
