@@ -1340,7 +1340,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 
 #### 18.7.1 Số liệu trên bảng gian hàng (PR phần 18.7 của commerio-backend#200: PR #284)
 
-`Shop` thêm bốn trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
+`Shop` thêm sáu trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
 
 | Trường | Kiểu | Nghĩa |
 |---|---|---|
@@ -1351,7 +1351,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 | `walletMismatch` | `boolean` | Thêm 11/11/2026 (commerio-backend#251). Lần đối soát xong gần nhất có số của gian hàng ra lệch ví. Cách suy ở mục 21.3 |
 | `walletDiff` | `string \| null` | Thêm 11/11/2026. Số lệch ví của lần đó; `null` khi gian hàng chưa có lần đối soát xong nào có số (mục 21.3) |
 
-#### 18.7.2 Tìm, lọc và "Cần xử lý" (chỉ FE, BE không đổi)
+#### 18.7.2 Tìm, lọc và "Cần xử lý" (FE tự lọc; BE chỉ thêm `walletMismatch`)
 
 FE tự tìm, lọc trạng thái và đếm trên `{ items }`, như đề xuất 1 của 18.1. Một công ty có ít gian hàng nên BE không thêm query.
 
