@@ -11,13 +11,13 @@
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
 | [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
-| [C2](#c2) | Listing | 9 | 12 | 22 | 31 |
+| [C2](#c2) | Listing | 9 | 12 | 21 | 30 |
 | [D1](#d1) | Đơn bán | 4 | 7 | 10 | 32 |
 | [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 86 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
-| | **Tổng** | | | **151** | **342** |
+| | **Tổng** | | | **150** | **341** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -339,8 +339,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-18 | `platform_hold` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
 | C2-19 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
 | C2-20 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-21 | `not_listed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-22 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
+| C2-21 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
 
 **Ca bị chặn**
 
@@ -366,9 +365,8 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-18q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
 | C2-19q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
 | C2-20q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-21q | `not_listed` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-22x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-21x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |

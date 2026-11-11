@@ -724,10 +724,10 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-21](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-20](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-21q](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-20q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 

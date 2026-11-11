@@ -274,18 +274,18 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 
    | Thời điểm | Trạng thái sàn | Chuyển listing |
    |---|---|---|
-   | Ngay sau khi tạo (từ `pushing`) | `ACTIVATE` + `audit.status` ∈ {`APPROVED`, `NONE`} | `go_live` (21 mục 18.5 cho `go_live` khi sàn bán ngay; bảng 18.3 đang ghi cứng TikTok → `under_review`, cần sửa một trong hai cho khớp) |
+   | Ngay sau khi tạo (từ `pushing`) | `ACTIVATE` + `audit.status` ∈ {`APPROVED`, `NONE`} | `go_live` (21 mục 18.3, sửa 11/11/2026 theo commerio-backend#294) |
    | | `PENDING`, `audit.status` ∈ {`AUDITING`, `PRE_APPROVED`} | `send_review` |
-   | | `FAILED` | `send_review` rồi `reject` trong cùng lượt (18.3 không có chuyển `pushing → rejected`; `fail` là lỗi gọi sàn, không phải duyệt trượt) |
+   | | `FAILED` | `send_review`; lượt đồng bộ sau `reject` (21 mục 18.3 dòng `approve` / `reject`; `fail` là lỗi gọi sàn, không phải duyệt trượt) |
    | | Đọc lại lỗi | Giữ `pushing`, lượt đồng bộ xử lý |
    | Đồng bộ 15 phút, từ `under_review` | `ACTIVATE` | `approve` |
    | | `FAILED` | `reject`, `rejectReason` ghép từ `audit_failed_reasons[].reasons` và `suggestions` |
    | Đồng bộ, từ `live`, `hidden` | `PLATFORM_DEACTIVATED`, `FREEZE` | `hold` |
    | Đồng bộ, từ `platform_hold` | về `ACTIVATE` | `release` |
-   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì 18.3 chưa có chuyển, ghi lệch để người dùng xử lý |
-   | Đồng bộ | `DELETED` | Adapter ra `deleted`. `25` mục 6.4 cho `delisted` khi "gỡ trên sàn (sàn báo về)", nhưng `21` mục 18.3 chỉ cho `delist` do người dùng; cần sửa 21 (#294) |
+   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì không đổi trạng thái (21 mục 18.3); cờ lệch làm ở commerio-backend#293 |
+   | Đồng bộ | `DELETED` | Adapter ra `deleted` → `delist` (21 mục 18.3, commerio-backend#219, #294) |
 
-3. **Sửa nội dung: ĐỀ XUẤT đổi hợp đồng, chưa chốt.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đề xuất:
+3. **Sửa nội dung: đã chốt 11/11/2026 (commerio-backend#294), làm ở #293.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đề xuất:
    - Listing giữ `live` khi sửa nội dung; thêm trường `ChannelListing.pendingRevision: { status: 'auditing' | 'failed', rejectReason: string | null, at: string } | null`.
    - Đồng bộ đọc bản đang duyệt bằng `GET /product/202309/products/{id}?return_under_review_version=true`; qua duyệt thì xoá `pendingRevision`, trượt thì `status: 'failed'` kèm lý do.
    - Chỗ phải sửa nếu chốt: `Documents/25-vong-doi-ly-tuong.md` mục 6.4 (sửa trước, file 25 thắng), `Documents/21-hop-dong-api-fe-be.md` mục 18.3 (dòng `update_content`) và 18.5 (dòng "sửa nội dung chưa làm").
