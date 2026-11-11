@@ -1255,11 +1255,11 @@ Lỗi của cả request, trước mọi dòng: 409 `shop_not_active` (gian hàn
 
 `PushResult = { variantId, listingId: string | null, status: ListingStatus | null, code: string | null, message: string | null }`. Dòng được xếp việc: `status = 'pushing'`, `code = null`. Dòng bị chặn: `code` theo bảng 18.5 (`not_found`, `push_in_progress`, `already_listed`, `price_missing`, `category_unmapped`, `dimensions_missing`, `images_missing`) hoặc `sku_not_ready` (SKU chưa `ready`, mục 17.1); `status` là trạng thái listing hiện có, `null` nếu chưa có bản ghi. `push_in_progress`: đã có việc cho cùng (sản phẩm cha, gian hàng, phiên bản dữ liệu).
 
-Lỗi của sàn không còn nằm trong `PushResult`: việc nền thử lại lỗi tạm tối đa 5 lần, giãn cách tăng dần; lỗi vĩnh viễn hoặc quá 30 phút vẫn `pushing` thì listing sang `push_failed`. `ChannelListing.pushError: { code, message, at } | null` ghi lỗi lần cuối (`code` là `marketplace_rejected` hoặc `marketplace_unavailable`, `message` là câu của sàn), `pushAttempts` đếm số lần đã thử.
+Lỗi của sàn không còn nằm trong `PushResult`: việc nền thử lại lỗi tạm tối đa 5 lần, giãn cách tăng dần; lỗi vĩnh viễn hoặc quá 30 phút vẫn `pushing` thì listing sang `push_failed`. `ChannelListing.pushError: { code, message, at } | null` ghi lỗi lần cuối (`code` là `marketplace_rejected` hoặc `marketplace_unavailable`, `message` là câu của sàn; `shop_not_connected` khi gian hàng ngắt trước hoặc trong lúc việc chạy; mã chặn của 18.5 (`not_found`, `sku_not_ready`, `price_missing`, `category_unmapped`, `dimensions_missing`, `images_missing`) khi dữ liệu đổi giữa lúc xếp việc và lúc chạy, vì việc nền kiểm lại), `pushAttempts` đếm số lần đã thử.
 
 **FE theo dõi** (R12): còn dòng `status = 'pushing'` trong `GET /channel/shops/:id/listings` thì gọi lại mỗi 5 giây; hết dòng `pushing`, hoặc đã gọi 30 phút, thì dừng. Tab trình duyệt bị ẩn thì tạm ngừng gọi, hiện lại thì gọi ngay một lần rồi tiếp tục chu kỳ. Khi SSE (commerio-backend#216) có sự kiện listing thì thay việc gọi lại bằng sự kiện.
 
-Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow` luôn trỏ tới listing chưa `delisted` mới nhất của SKU ở gian hàng đó. Gỡ listing đang `pushing`: 409 `invalid_transition`.
+Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow` luôn trỏ tới listing chưa `delisted` mới nhất của SKU ở gian hàng đó; SKU chỉ còn listing đã gỡ thì trỏ listing gỡ mới nhất (FE hiện nút Đẩy lại, BE giữ được mã sàn để đẩy lại đúng sản phẩm cũ). Gỡ listing đang `pushing`: 409 `invalid_transition`.
 
 #### 18.6.5 Ghép SKU tay (commerio-backend#220; đợt 4)
 
