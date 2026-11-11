@@ -344,7 +344,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Kết nối lần đầu:**
 1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4).
 2. **Gian hàng đầu tiên của công ty** (chưa có phiếu kiểm kê đầu kỳ nào ghi sổ): lập **phiếu kiểm kê đầu kỳ** cho tồn thực. **Thời điểm đếm** của phiếu này là **thời điểm bắt đầu lấy đơn** dùng ở mọi chỗ khác (8.1). Gian hàng thứ hai trở đi không kiểm kê lại; mốc là thời điểm kết nối, giữ hàng ngay như bình thường.
-3. Với gian hàng đầu tiên, tới khi phiếu kiểm kê đầu kỳ ghi sổ, gian hàng ở chế độ **chờ kiểm kê lần đầu**: không cập nhật tồn lên sàn, không đối chiếu tồn (6.5), không giữ hàng, không bàn giao bắt buộc; cập nhật trạng thái kiện từ sàn được lưu nhưng hoãn áp. Kiện trong chế độ này không tính vào Còn thiếu cho đơn. Đơn và kiện vẫn được kéo về và lưu. Ghi sổ xong thì chạy phân hàng cho mọi kiện chưa bàn giao (7.4), áp các cập nhật đã hoãn (kiện bàn giao sau mốc thì trừ tồn theo 8.1), rồi mới bật cập nhật tồn lên sàn. Nhờ vậy shop không bị cập nhật tồn lên sàn 0 lên sàn lúc mới kết nối.
+3. Với gian hàng đầu tiên, tới khi phiếu kiểm kê đầu kỳ ghi sổ, gian hàng ở chế độ **chờ kiểm kê lần đầu**: không cập nhật tồn lên sàn, không đối chiếu tồn (6.5), không giữ hàng, không bàn giao bắt buộc; cập nhật trạng thái kiện từ sàn được lưu nhưng hoãn áp. Kiện trong chế độ này không tính vào Còn thiếu cho đơn. Đơn và kiện vẫn được kéo về và lưu. Ghi sổ xong thì áp các cập nhật đã hoãn trước (kiện bàn giao sau mốc thì trừ tồn theo 8.1), rồi chạy phân hàng cho mọi kiện chưa bàn giao (7.4), rồi mới bật cập nhật tồn lên sàn. Áp trước vì kiện rời kho sau lúc đếm đã thật sự lấy hàng; phân hàng trước thì kiện chưa đi giữ mất phần đó và kiện đã đi thành bàn giao bắt buộc dù không có gì sai (đổi thứ tự 09/11/2026, commerio-backend#199 phần b). Nhờ vậy shop không bị cập nhật tồn lên sàn 0 lên sàn lúc mới kết nối.
 4. Lấy đơn còn mở, xét từng kiện:
    - Kiện chưa bàn giao: giữ hàng như kiện mới.
    - Kiện bàn giao **trước mốc**: chỉ lưu để theo dõi, không tác động tồn (hàng đã rời kho trước lúc đếm).
@@ -611,8 +611,9 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Đơn một kiện (mặc định MVP) nên giữ nguyên kiện cũng là giữ nguyên đơn. Đơn sàn đã chia nhiều kiện thì kiện nào đủ hàng giữ được kiện đó, để shop gửi phần có hàng trước.
 - Kiện có dòng chưa ghép SKU thì chưa giữ.
 
-**Phân hàng cho kiện `backordered`** mỗi khi số có thể bán tăng: hàng về, kiện khác huỷ, huỷ dòng, kiểm kê tăng, kiểm hàng hoàn phần bán lại, huỷ phiếu trả NCC chọn nhập lại tồn, phiếu chờ duyệt bị từ chối (hết giữ lại chờ duyệt phiếu), ghép xong SKU:
+**Phân hàng cho kiện `backordered`**, và cho kiện đã đóng (`packed`, `awaiting_pickup`) mà chưa giữ hàng (sàn báo đã đóng gói khi chưa đủ hàng; giữ được thì trạng thái không đổi), mỗi khi số có thể bán tăng: hàng về, kiện khác huỷ, huỷ dòng, kiểm kê tăng, kiểm hàng hoàn phần bán lại, huỷ phiếu trả NCC chọn nhập lại tồn, phiếu chờ duyệt bị từ chối (hết giữ lại chờ duyệt phiếu), ghép xong SKU:
 - Duyệt kiện theo thứ tự:
+  0. Kiện đã đóng mà chưa giữ hàng trước, vì hàng đã nằm trong hộp (thêm 09/11/2026, commerio-backend#199 phần b).
   1. Hạn chuẩn bị hàng của sàn sớm hơn trước.
   2. Cùng hạn thì đơn kéo về trước.
 - Kiện nào đủ thì giữ; kiện không đủ thì **bỏ qua, xét tiếp kiện sau**.
