@@ -1089,7 +1089,7 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 | GET | `/channel/shops/:id/remote-skus` | `listing.match` | `unmatched?` | `{ items: { externalProductId, externalSkuId, sellerSku, title, matchedVariantId \| null, mode }[] }`: SKU đang có trên sàn, đọc từ lần đồng bộ gần nhất |
 | POST | `/channel/shops/:id/listings/match` | `listing.match` | `{ externalSkuId, variantId \| null }` (`null` = "không quản tồn") | `ChannelListing`. SKU sàn chưa ghép: tạo listing `live`, không đẩy lại. Ghép sang "không quản tồn" hoặc đổi ghép đã có đơn dùng: người làm không phải CEO thì lưu `pendingMapping` và trả 202, chờ CEO duyệt (`25-vong-doi-ly-tuong.md` mục 11, US-GH-04); CEO làm thì áp luôn, ghi `selfApproved`. `channel.listing.match` là quyền riêng chỉ để ghép (CEO, Admin, Sale; Thành chốt 05/11/2026): không đẩy, gỡ hay đổi giá trên sàn, việc đó vẫn cần `listing.manage` |
 | POST | `/channel/shops/:id/listings/:listingId/mapping/:action` | `listing.manage` + vai trò CEO | `action` = `approve` \| `reject`; `{ version, reason? }` (`reject` bắt buộc lý do) | `ChannelListing`. Duyệt: áp ghép mới; đơn mở đã giữ hàng theo ghép cũ giữ nguyên, chỉ kiện mới theo ghép mới |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds, imageUrls? }` (18.5) | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` và các mã ở 18.5 |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds }` (18.5) | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `price_missing` và các mã ở 18.5. Listing `platform_hold` đẩy lại được, không phải mã chặn (đổi 11/11/2026) |
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
 
@@ -1146,8 +1146,8 @@ Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên s
 | GET | `/channel/shops/:id/categories/:externalId/attributes` | `listing.manage` | | `{ items: { name, label, options[] }[] }`: thuộc tính bắt buộc cấp sản phẩm; tên, mô tả, giá, kích thước gói BE tự điền |
 | GET | `/channel/shops/:id/category-maps` | `shop.view` | | `{ items: CategoryMap[] }` |
 | PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, version, updatedAt`). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
-| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl: null`. Trường thêm cho giá theo gian hàng: 18.6.7 |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
+| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl` là ảnh đầu của sản phẩm như `GET /catalog/products` (mục 5.2), `null` khi sản phẩm chưa có ảnh. Trường thêm cho giá theo gian hàng: 18.6.7 |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20) }` | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
 | POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | `{ checked, changed, pushed, errors }`. Xem dưới |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Tắt sản phẩm trên sàn rồi `delisted` |
 | GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2 và 18.6.2. `openingStock: 'stocktake'` được hỗ trợ từ commerio-backend#198 (bỏ 422 `errors.openingStock` cũ). ~~`unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung)~~ (đổi 06/11/2026, 18.7.5: BE đọc hết SKU của gian hàng, `unmatchedRemote` = số dòng `match = 'none'`) |
@@ -1156,17 +1156,17 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 
 **Ghép danh mục.** Lazada cần danh mục lá và thuộc tính bắt buộc của danh mục. Ghép theo danh mục Commerio, lưu ở `channel.category_maps`. `product.product_channel_specs` (theo từng sản phẩm, `Documents/19`) chưa dùng: làm khi cần đặt danh mục riêng cho một sản phẩm.
 
-**Đẩy.** Ảnh: catalog chưa lưu ảnh nên lần đầu đẩy một sản phẩm phải gửi `imageUrls` (URL công khai, JPG/PNG ≥ 330×330, ≤ 1MB); BE đưa lên sàn và giữ URL trên sàn cho lần sau. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
+**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). FE cũ còn gửi `imageUrls` thì BE bỏ qua, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
 
 | `code` | Khi nào |
 |---|---|
 | `not_found` | Biến thể không có hoặc ngừng bán |
-| `push_in_progress`, `platform_hold` | Như 18.3 |
+| `push_in_progress` | Như 18.3 |
 | `already_listed` | Listing của SKU ở gian hàng này đang `under_review`, `live` hoặc `hidden`: giá, tồn cập nhật bằng `sync`; sửa nội dung chưa làm. Listing `push_failed`, `rejected`, `platform_hold` thì đẩy lại được, không trả mã này (commerio-backend#219) |
 | `price_missing` | Chưa có giá chuẩn |
 | `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
 | `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
-| `images_missing` | Chưa có ảnh trên sàn và không gửi `imageUrls` |
+| `images_missing` | Listing chưa có ảnh trên sàn và sản phẩm chưa có ảnh nào đã tải lên (mục 5.2) |
 | `marketplace_rejected` | Sàn từ chối; `message` là câu của sàn; listing `push_failed` |
 | `marketplace_unavailable` | Sàn lỗi tạm; listing `push_failed`, `pushAttempts + 1` |
 

@@ -632,7 +632,7 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
-- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3 và backend còn chặn `platform_hold`, sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
+- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, 18.5 đã bỏ mã chặn `platform_hold` (11/11/2026); backend còn mã này trong mô tả `PushResult` (`src/modules/channel/channel/api/schemas.ts`), gỡ ở [commerio-backend#219](https://github.com/DA-EC-System/commerio-backend/issues/219).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 

@@ -256,7 +256,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 | Thông tin tổ chức chịu trách nhiệm | Hai thuộc tính tự nhập, giống nhau cho mọi sản phẩm của công ty | Không | **Thiếu**: nên lấy từ hồ sơ công ty, điền tự động |
 | Thương hiệu | `brand_id` tuỳ chọn | `brand` (thường "No Brand") | **Thiếu** trường thương hiệu ở sản phẩm |
 | Biến thể | Một sản phẩm nhiều SKU qua `sales_attributes` (tên thuộc tính + giá trị) | Một sản phẩm nhiều SKU qua thuộc tính SKU | Đẩy mỗi SKU thành một sản phẩm riêng; **thiếu** tên trục biến thể (Màu sắc, Cỡ) và giá trị theo trục |
-| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh theo biến thể (catalog chưa lưu ảnh) |
+| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh theo biến thể (catalog mới lưu ảnh theo sản phẩm, `21` mục 5.2) |
 | Kích thước, cân nặng gói | `package_weight` kg, `package_dimensions` cm (số nguyên). VN: kích thước tuỳ chọn, cân nặng bắt buộc | Bắt buộc | Có |
 | Chứng nhận, bảng size | Theo `rules` của danh mục | Ít gặp | **Thiếu**; MVP có thể chặn đẩy danh mục đòi chứng nhận và báo người dùng |
 
