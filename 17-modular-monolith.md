@@ -29,7 +29,7 @@ Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identi
 | | `staff` | Tài khoản nhân viên, thư mời, công ty nhân viên làm việc, khoá tài khoản |
 | | `access` | Vai trò có sẵn và tuỳ biến, quyền chi tiết, vai trò của nhân viên. Mọi module kiểm quyền qua đây |
 | | `audit` | Nhật ký thao tác |
-| | `files` | Thông tin tệp, tệp đính kèm chứng từ; nội dung ở SeaweedFS/S3 |
+| | `files` | Thông tin tệp, tệp đính kèm chứng từ; nội dung ở Cloudflare R2 (API S3) |
 | | `notification` | Không có bảng |
 | `product` | `catalog` | Danh mục, thuộc tính, sản phẩm, SKU và trạng thái kinh doanh, quy tắc SKU |
 | | `inventory` | Tồn theo SKU, thẻ kho, phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý, kiểm hàng hoàn, xuất theo kiện), giá vốn, ngưỡng tồn. Nơi duy nhất đổi số tồn |
@@ -82,7 +82,8 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 - **KT-13 đổi nghĩa**: không còn "nhất quán giữa các dịch vụ" mà là "nhất quán giữa giao dịch và xử lý bất đồng bộ" (sự kiện sang `worker`, `realtime` có thể mất, lặp, sai thứ tự). Saga không còn.
 - **Bỏ** Spring Cloud Gateway, Resilience4j giữa dịch vụ, mỗi dịch vụ một database.
 - **Join trong module lớn được phép** (sửa 28/10/2026): module con cùng module lớn chung một schema, nên nghiệp vụ trải nhiều bảng của một module lớn (đề nghị nhập + phiếu nhận + tồn, đơn + kiện) viết bằng một truy vấn. Ranh giới cứng chỉ còn giữa các module lớn.
-- **Giữ**: SeaweedFS/S3, SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101).
+- **Giữ**: SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101).
+- **Kho tệp là Cloudflare R2, thay SeaweedFS** (sửa 11/11/2026, commerio-backend#212): gọi qua API S3, chỉ dùng gói miễn phí (10 GB lưu trữ, 1 triệu thao tác ghi, 10 triệu thao tác đọc mỗi tháng, không tính băng thông ra). Không tự chạy kho trên VPS: máy staging 4 GB đã chật RAM, tệp nằm chung ổ với k3s (ổ dùng quá 85% thì k3s xoá image), một máy là một bản sao duy nhất; MinIO bản cộng đồng đã bị archive (25/4/2026). Ảnh sản phẩm ở bucket công khai gắn tên miền riêng (có cache của Cloudflare); đính kèm chứng từ ở bucket riêng, chỉ xem qua link ký sẵn. Máy dev và staging dùng chung bucket, tách bằng tiền tố tên tệp (`dev/`, `staging/`). R2 không có trần chi phí cứng (cảnh báo ngân sách chỉ gửi email, trễ khoảng một ngày), nên backend tự chặn: trần tổng dung lượng `STORAGE_QUOTA_BYTES` (mặc định 8 GiB), cỡ tệp ký vào URL, không gọi `ListObjects`.
 - **Thêm pg-boss cho việc nền** (commerio-backend#102, `19-mo-hinh-du-lieu.md` mục 3.8, `21-hop-dong-api-fe-be.md` mục 14.5): việc gọi sàn theo lịch (lấy đơn, đồng bộ listing, làm mới token) cần lịch chạy, thử lại giãn cách, hàng việc lỗi giữ 30 ngày cho Admin chạy lại và khoá chống chạy đôi. Kafka không sẵn có các thứ đó; pg-boss nằm trong PostgreSQL nên gửi việc được trong cùng giao dịch ghi dữ liệu. Kafka vẫn chở sự kiện (mục 4).
 - **Hoãn Redis** tới khi cần bộ đệm (`21` V35). Các việc từng định cho Redis làm bằng PostgreSQL: hạn mức gọi sàn ở `channel.api_usage`; khoá cập nhật tồn lên sàn và khoá relay bằng `pg_try_advisory_xact_lock` (`21` D6); `state` OAuth là token có chữ ký (`21` mục 18.4). Bớt một dịch vụ phải chạy và giám sát trên VPS.
 
@@ -96,6 +97,7 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 | Lỗi tập trung | `@RestControllerAdvice` | middleware lỗi Express, Problem Details (RFC 9457) |
 | JWT, OAuth2 Google | Spring Security | `jose` (kiểm ID token Google bằng JWKS của Google). Bỏ thư viện OpenID client vì không làm luồng chuyển hướng OAuth2 (`Documents/21` A6). Sửa 21/10/2026 (#7) |
 | Email | JavaMailSender | `nodemailer` (SMTP: Gmail ở staging, Mailpit ở máy dev). Thêm 21/10/2026 (#7) |
+| Kho tệp | (SeaweedFS) | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` gọi Cloudflare R2 (URL PUT ký sẵn). Thêm 11/11/2026 (commerio-backend#212) |
 | Gọi API ngoài: timeout, retry, circuit breaker | Resilience4j | `cockatiel` |
 | AI | Spring AI | AI SDK (`ai`, `@ai-sdk/openai`) |
 | Unit test | JUnit 6, Mockito | Vitest |
