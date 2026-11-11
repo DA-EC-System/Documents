@@ -643,6 +643,7 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `openingStocktakeStatusOf(documentIds)` → `Map<documentId, 'draft' \| 'pending' \| 'rejected' \| 'posted' \| 'cancelled'>` (thêm 06/11/2026) | inventory (commerio-backend#245) | channel, `Shop.openingStocktake.status` (commerio-backend#198, mục 18.6.2) | Đọc một lần cho cả danh sách gian hàng. Id không thuộc công ty thì không có trong Map. Bản thật ở commerio-backend#245: đọc trạng thái phiếu kho theo id |
 | `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
 | `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
+| `walletDiffOf(shopIds)` → `Map<shopId, string>` (thêm 11/11/2026) | finance (đối soát, commerio-backend#251) | channel, `Shop.walletMismatch`, `Shop.walletDiff` (mục 21.3) | `walletDiff` của lần chạy `done` gần nhất có `walletDiff` khác null của từng gian hàng; lần `done` sàn không trả kỳ quyết toán (`walletDiff = null`) bỏ qua. Đọc một lần cho cả danh sách gian hàng. Gian hàng chưa có lần nào như vậy, hoặc id không thuộc công ty, thì không có trong Map. Bản tạm: Map rỗng (cờ `false`) |
 
 ## 12. (bỏ) Thanh toán và tài chính cũ
 
@@ -1350,10 +1351,11 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 
 FE tự tìm, lọc trạng thái và đếm trên `{ items }`, như đề xuất 1 của 18.1. Một công ty có ít gian hàng nên BE không thêm query.
 
-"Cần xử lý" là gian hàng thoả một trong ba điều kiện:
+"Cần xử lý" là gian hàng thoả một trong bốn điều kiện:
 - `status = 'needs_reauth'`;
 - `status = 'active'` và `tokenExpiringSoon = true`;
-- `status = 'connecting'`.
+- `status = 'connecting'`;
+- `walletMismatch = true` (mục 21.3; thêm 11/11/2026).
 
 Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`. "Sắp hết hạn" vẫn không phải trạng thái (18.1):
 
@@ -1795,7 +1797,7 @@ Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `f
 | GET | `/finance/bank-matching` | xem | `kind` (`withdrawal, supplier_refund, lost_compensation`), `matched` | `Page<LedgerLine>` |
 | POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine`. Đã khớp: 409 `already_matched`; dòng ước tính hoặc loại khác ba loại trên: 422 `not_bank_matchable` |
 
-`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ (**MVP chưa làm**; FE đọc `walletDiff` của lần chạy gần nhất).
+`Shop` thêm `walletMismatch: boolean` và `walletDiff: string | null`, trả ở `GET /channel/shops`, `GET /channel/shops/:id` và mọi chỗ trả `Shop` (làm trong MVP, đổi 11/11/2026). Cả hai suy từ lần chạy `done` gần nhất của gian hàng có `walletDiff` khác null, không lưu ở gian hàng: `walletDiff` là `walletDiff` của lần đó (`null` khi gian hàng chưa có lần nào như vậy); `walletMismatch = true` khi `walletDiff` khác null và khác 0. Cờ bật khi một lần chạy `done` ra lệch, tắt khi một lần `done` sau có `walletDiff = 0`; lần `running`, `failed` và lần `done` có `walletDiff = null` (sàn không trả kỳ quyết toán) không đổi cờ, gian hàng giữ giá trị của lần `done` gần nhất có số. Channel đọc qua cổng `walletDiffOf` (mục 11.3). FE hiện nhãn "Lệch ví" trên dòng gian hàng, link tới `/finance/settlements` của gian hàng đó; gian hàng có `walletMismatch = true` vào nhóm "Cần xử lý" (18.7.2).
 
 ### 21.4 Phiên bản cấu hình (D4.4)
 
