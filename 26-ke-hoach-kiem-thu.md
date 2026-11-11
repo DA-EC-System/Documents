@@ -91,6 +91,14 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phải trùng bảng FE. Lệch thì sửa một chỗ theo sơ đồ, rồi chạy lại script.
 
+**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay; tới khi bảng chuyển của FE (`src/lib/machines/channel.ts`, dòng `delist`) bỏ `not_listed` và script chạy lại, người test áp các điều sau:
+
+| Ca | Cách xử lý | Lý do |
+|---|---|---|
+| C2-21, C2-21q | Bỏ | `not_listed` chưa có bản ghi listing nên không gỡ được (BE trả 404); `25-vong-doi-ly-tuong.md` mục 6.4 chỉ gỡ listing còn trên sàn |
+| C2-X05, C2-X06, C2-X09, thao tác `push` | Kiểm bằng mã theo dòng trong `PushResult` (HTTP 200), không phải 409: `pushing` → `push_in_progress`; `live` → `already_listed`; `delisted` → tạo listing mới (`21-hop-dong-api-fe-be.md` mục 18.5, 18.6.4). Các thao tác còn lại của ba ca giữ 409 `invalid_transition`, kiểm bằng unit test máy trạng thái | Route `push` trả kết quả theo từng SKU |
+| C2-22, C2-22x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219 |
+
 ### 3.3 Sơ đồ chưa có bảng chuyển trong code
 
 **B2 Tồn kho (`ton-kho.html`).** Không phải máy trạng thái; kiểm bất biến của `25` §7.1 sau mỗi chứng từ:

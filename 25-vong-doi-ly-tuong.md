@@ -352,7 +352,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 **Kết nối lại** (về `active` sau khi đứt):
 1. Lấy đơn từ lần lấy đơn thành công cuối cùng.
-2. Với listing đã `delisted` lúc ngắt mà sản phẩm trên sàn vẫn còn: tự tạo **listing mới** ở `live`, liên kết listing cũ (`delisted` vẫn là trạng thái kết thúc).
+2. Với listing đã `delisted` lúc ngắt mà sản phẩm trên sàn vẫn còn: tự tạo **listing mới** theo trạng thái trên sàn (`live`, `under_review`, `platform_hold`, `hidden` do sàn, `rejected` kèm lý do; sàn đã xoá thì không tạo), liên kết listing cũ, chờ đẩy giá và tồn (`delisted` vẫn là trạng thái kết thúc). Sản phẩm đang khoá hay chờ duyệt mà ghi `live` thì đồng bộ sẽ đẩy sai (commerio-backend#219, chốt 11/11/2026).
 3. Đối chiếu tồn và giá (6.5).
 
 **Ngắt gian hàng:**
@@ -419,7 +419,7 @@ Công thức ở bước 5:
    - Dòng thiếu thông tin sàn hoặc bị chặn giá thấp nhất tô đỏ, không được đẩy.
 3. **Xác nhận:**
    - Mỗi cặp (sản phẩm cha, gian hàng) có dòng hợp lệ thành một **việc nền**, đẩy mọi phân loại hợp lệ trong một lần gọi sàn.
-   - Khoá chống trùng: (sản phẩm cha, gian hàng, phiên bản dữ liệu).
+   - Khoá chống trùng: theo listing; listing đang `pushing` (đã có việc đẩy) thì dòng báo `push_in_progress` (`21-hop-dong-api-fe-be.md` mục 18.3). Hiện mỗi listing là một SKU, một sản phẩm trên sàn, nên mỗi listing một việc nền; gom các phân loại của một sản phẩm cha vào một việc và khoá theo (sản phẩm cha, gian hàng, phiên bản dữ liệu) làm ở commerio-backend#295 (chốt 11/11/2026, commerio-backend#219).
 4. **Chạy nền:** kết quả hiện trên từng listing.
 
 ### 6.4 Listing
@@ -445,7 +445,7 @@ Công thức ở bước 5:
 | `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm |
 | `live`, `hidden` → `platform_hold` | Sàn báo khoá |
 | `platform_hold` → `live` | Sàn gỡ khoá, không cần đẩy lại |
-| Mọi trạng thái trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm |
+| Mọi trạng thái còn trên sàn trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm. `not_listed` chưa có bản ghi nên không gỡ. "Gỡ trên sàn" áp cho mọi listing còn mã sàn, kể cả `rejected`, `push_failed`. Sàn xoá sản phẩm thì bỏ mã sàn và ảnh, giữ SellerSku; đẩy lại tạo sản phẩm mới (Lazada nhận lại cùng SellerSku, gọi thật 11/11/2026, commerio-backend#219) |
 
 ```
  not_listed ─▶ pushing ─▶ under_review ─▶ live ⇄ hidden
