@@ -864,6 +864,8 @@ Kiểm hàng hoàn (hệ thống sinh khi kiện hoặc yêu cầu trả quay v�
 
 Chờ xử lý tăng lúc quét nhận, không đợi ghi sổ (đổi 11/11/2026; `25-vong-doi-ly-tuong.md` mục 7.3): route nhận hàng về (mục 19.2, mục 20) truyền số kho quét từng món vào `receiveBack` (mục 11.1), phiếu nháp sinh ra có sẵn `scanned` bằng số đó. Sửa `scanned` trên phiếu nháp (`PUT /inventory/documents/:id`) thì chờ xử lý đổi đúng phần chênh. Món chưa xác định được SKU (dòng nguồn chưa ghép SKU, kiện không khớp yêu cầu nào) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong.
 
+Đọc `lines` của route nhận (thêm 11/11/2026, theo bảng "Cách xử lý từng phần" của `25-vong-doi-ly-tuong.md` mục 7.3): món của kiện hoặc của yêu cầu trả không có trong `lines` thì số quét là 0, dòng đó tính là thiếu; `variantId` không thuộc kiện hoặc yêu cầu trả là sai mẫu, vẫn nhận, cộng chờ xử lý và thành dòng `expected = 0` trên phiếu; `variantId` không phải SKU của công ty thì 422 `validation_failed`, `errors["lines.<i>.variantId"]`, không ghi gì. `lines` là mảng rỗng thì hợp lệ (kho không quét được món nào, mọi dòng tính là thiếu).
+
 Ghi sổ kiểm hàng hoàn: phần bán lại chuyển từ chờ xử lý sang tồn thực (chờ xử lý −, tồn thực +); hỏng và trả NCC ở lại chờ xử lý, đã cộng lúc quét nhận nên không cộng lần nữa; phần hỏng sinh phiếu xuất huỷ nháp `area = 'quarantine'`, phần trả NCC sinh phiếu trả NCC nháp (`source = customer_return`, mục 16; `25-vong-doi-ly-tuong.md` mục 7.3); cả hai ghi ở `followUps`. Dòng phải có `resell + damaged + toSupplier = scanned`; dòng `expected = 0` là sai mẫu.
 
 ### 15.4 Mã lỗi mới
@@ -1346,6 +1348,8 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 | `orders7d` | `number` | Số đơn khách đặt trong 7 ngày gần nhất, theo `placedAt` của đơn (lúc đặt trên sàn, không phải lúc app nhận đơn), tính lùi 7 × 24 giờ từ lúc gọi |
 | `statusChangedAt` | `string` (ISO) | Lần đổi `status` gần nhất. Gian hàng chưa đổi lần nào thì bằng `createdAt` |
 | `feeConfigVersion` | `number \| null` | Số phiên bản cấu hình phí đang áp cho gian hàng (mục 21.4). `null` tới khi có commerio-backend#230 |
+| `walletMismatch` | `boolean` | Thêm 11/11/2026 (commerio-backend#251). Lần đối soát xong gần nhất có số của gian hàng ra lệch ví. Cách suy ở mục 21.3 |
+| `walletDiff` | `string \| null` | Thêm 11/11/2026. Số lệch ví của lần đó; `null` khi gian hàng chưa có lần đối soát xong nào có số (mục 21.3) |
 
 #### 18.7.2 Tìm, lọc và "Cần xử lý" (chỉ FE, BE không đổi)
 
@@ -1618,7 +1622,7 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
-| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code, lines: { variantId, quantity }[] }`; `lines` là số kho quét từng món lúc nhận (đổi 11/11/2026) | `Package`. BE truyền `lines` vào `receiveBack` (mục 11.1): chờ xử lý tăng ngay theo số quét, phiếu kiểm hàng hoàn nháp có sẵn số quét. Thiếu `lines`, số lượng âm hoặc không nguyên, trùng `variantId`: 422 `validation_failed`, `errors.lines` hoặc `errors["lines.<i>.quantity"]` |
+| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code, lines: { variantId, quantity }[] }`; `lines` là số kho quét từng món lúc nhận; món vắng, món ngoài kiện xử lý theo mục 15.3 (đổi 11/11/2026) | `Package`. BE truyền `lines` vào `receiveBack` (mục 11.1): chờ xử lý tăng ngay theo số quét, phiếu kiểm hàng hoàn nháp có sẵn số quét. Thiếu `lines`, số lượng âm hoặc không nguyên, trùng `variantId`: 422 `validation_failed`, `errors.lines` hoặc `errors["lines.<i>.quantity"]` |
 | POST | `/fulfillment/packages/:id/report-lost` | `fulfillment.order.process` | `{ version, claimCode }` (≤ 100) | `Package` (trạng thái giữ nguyên, cờ `lost_reported`). Đã báo: 409 `already_reported` |
 | POST | `/fulfillment/packages/:id/confirm-lost` | `fulfillment.order.process` | `{ version }` | `Package`. Chưa báo: 409 `not_reported`; cùng người báo: 409 `second_person_required` |
 | POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version, lines: { variantId, quantity }[] }`; `lines` như `receive-return` (đổi 11/11/2026) | `Package`. Lỗi `lines` như `receive-return` |
