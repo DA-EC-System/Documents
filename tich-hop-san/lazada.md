@@ -163,11 +163,13 @@ npm run smoke:lazada -- call GET /seller/get
 
 | API | Method | Tham số | Trả về |
 |---|---|---|---|
-| `/products/get` | GET | `filter` (`all`, `live`, `inactive`…), `limit` (≤ 50), `offset` | `total_products`, `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `images` (mảng URL; gọi thật 09/11/2026, request_id 2141336017942314784832689; ví dụ trên open.lazada.com ghi chuỗi JSON của mảng), `status`, `skus[]` (có `Images`, thường rỗng) |
+| `/products/get` | GET | `filter` (`all`, `live`, `inactive`, `deleted`, `pending`, `rejected`, `sold-out`), `limit` (≤ 50), `offset` | `total_products` (số **sản phẩm** khớp `filter`, không phải số SKU; `all` không gồm sản phẩm đã xoá; tài liệu chỉ có ở response mẫu, dạng chuỗi, gọi thật trả số; không có sản phẩm thì sàn bỏ trường; gọi thật 10/11/2026: `all` 305 = live 7 + inactive 236 + rejected 59 + sold-out 3, deleted 96), `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `images` (mảng URL; gọi thật 09/11/2026, request_id 2141336017942314784832689; ví dụ trên open.lazada.com ghi chuỗi JSON của mảng), `status`, `skus[]` (có `Images`, thường rỗng) |
 | `/product/item/get` | GET | `item_id` | Một sản phẩm, cùng cấu trúc như trên. `item_id` sai trả `E207 SKU not exist` |
 | `/category/tree/get` | GET | `language_code=vi_VN` | Cây danh mục: `category_id`, `name`, `leaf`, `children` |
 | `/category/attributes/get` | GET | `primary_category_id`, `language_code` | Thuộc tính của danh mục: `name`, `label`, `input_type`, `is_mandatory`, `is_sale_prop` (thuộc tính phân loại) |
 | `/category/brands/query` | GET | `startRow`, `pageSize` | Thương hiệu: `brand_id`, `name`, `global_identifier` |
+
+Lazada không trả tổng số SKU của gian hàng: SKU chỉ có trong `products[].skus[]`, muốn đếm phải đọc hết các trang (50 sản phẩm mỗi trang; 50 sản phẩm đầu của shop thử có 125 SKU). Vì vậy lúc nối BE trả `remoteProductCount` = `total_products` (một lời gọi, `limit=1`) và `remoteSkuCount: null` (`21` mục 18.7.4).
 
 Trường của một SKU trong `skus[]`, dùng để ghép SKU và đồng bộ tồn, giá:
 
@@ -356,3 +358,6 @@ Truy cập 28/10/2026:
 
 Truy cập 06/11/2026:
 - [GetOrders](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fget), [GetMultipleOrderItems](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fitems%2Fget)
+
+Truy cập 10/11/2026 và 11/11/2026:
+- [GetProducts](https://open.lazada.com/apps/doc/api?path=%2Fproducts%2Fget)
