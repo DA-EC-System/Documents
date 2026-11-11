@@ -1087,7 +1087,7 @@ Kiểm: `openingStock` hợp lệ; mọi ~~`externalSkuIds`~~ `decisions[].exter
 |---|---|---|---|
 | `push` | `not_listed` (tạo bản ghi mới), `push_failed`, `rejected`, `platform_hold` | `pushing` | `listing.manage`; gian hàng `active`; SKU `ready` (mục 17.1) và đủ trường của sàn. Chạy nền (pg-boss, mục 14.5) với khoá chống trùng theo listing |
 | `update_content` | `live` | `under_review` hoặc giữ `live` | `listing.manage`; theo trạng thái sàn trả về: sàn duyệt lại và ngừng bán bản cũ thì `under_review`; sàn vẫn bán bản cũ (TikTok) thì giữ `live`, ghi `pendingRevision.status = 'auditing'`, đồng bộ thấy qua duyệt thì xoá `pendingRevision`, trượt thì `status = 'failed'` kèm `rejectReason`. Đổi tồn, giá không đổi trạng thái (`25-vong-doi-ly-tuong.md` mục 6.4). Làm ở commerio-backend#293 |
-| `go_live` / `send_review` | `pushing` | `live` / `under_review` | sàn; theo trạng thái sàn trả về sau khi tạo, không gắn cứng theo sàn: sàn báo đang bán thì `live`, đang duyệt thì `under_review` (`25-vong-doi-ly-tuong.md` mục 6.4). Đọc lại lỗi thì giữ `pushing` cho lượt đồng bộ |
+| `go_live` / `send_review` | `pushing` | `live` / `under_review` | sàn; theo trạng thái sàn trả về sau khi tạo, không gắn cứng theo sàn: sàn báo đang bán thì `live`, đang duyệt thì `under_review` (`25-vong-doi-ly-tuong.md` mục 6.4). Tạo mới mà bước đọc lại trạng thái lỗi thì coi như đang duyệt (`send_review`), lượt đồng bộ sau `approve` hoặc `reject`; không giữ `pushing`, vì sản phẩm đã tạo trên sàn. Đẩy lại (sản phẩm đã có trên sàn) mà đọc lại lỗi tạm thì giữ `pushing`, việc nền thử lại theo 18.6.4 |
 | `fail` | `pushing` | `push_failed` | sàn: lỗi vĩnh viễn, hoặc lỗi tạm thử 5 lần trong 30 phút vẫn hỏng |
 | `approve` / `reject` | `under_review` | `live` / `rejected` (kèm `rejectReason`) | sàn; duyệt theo sản phẩm nên mọi SKU cùng `externalProductId` đi cùng. Sàn trả trượt ngay sau khi tạo (TikTok `FAILED`) thì vẫn `send_review`, lượt đồng bộ sau `reject`; `fail` chỉ dành cho lỗi gọi sàn, không phải duyệt trượt |
 | `hide` / `unhide` | `live` ↔ `hidden` | | hệ thống, theo trạng thái SKU (mục 17). Sàn không ẩn riêng phân loại (Shopee) thì cập nhật tồn lên sàn 0, `hiddenBy = zero_stock` |
@@ -1178,7 +1178,7 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 |---|---|
 | `not_found` | Biến thể không có hoặc ngừng bán |
 | `push_in_progress` | Như 18.3 |
-| `already_listed` | Listing của SKU ở gian hàng này đang `under_review`, `live` hoặc `hidden`: giá, tồn cập nhật bằng `sync`; sửa nội dung bằng `update_content` (18.3, commerio-backend#293). Listing `push_failed`, `rejected`, `platform_hold` thì đẩy lại được, không trả mã này (commerio-backend#219) |
+| `already_listed` | Listing của SKU ở gian hàng này đang `under_review`, `live` hoặc `hidden`: giá, tồn cập nhật bằng `sync`. Listing `live` sửa nội dung bằng `update_content` (18.3, commerio-backend#293); `under_review`, `hidden` chưa sửa được nội dung. Listing `push_failed`, `rejected`, `platform_hold` thì đẩy lại được, không trả mã này (commerio-backend#219) |
 | `price_missing` | Chưa có giá chuẩn |
 | `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
 | `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
