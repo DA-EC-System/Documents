@@ -559,7 +559,7 @@ Công thức ở bước 5:
 **Phiếu kiểm hàng hoàn:**
 - Sinh tự động khi kiện tới `returned` (8.3) hoặc khi yêu cầu trả tới `received` (9).
 - Chờ xử lý tăng theo **số quét thực tế** khi nhận, không theo số trên đơn.
-- Món **chưa xác định được SKU** (dòng nguồn chưa ghép SKU, món kho chưa nhận ra) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong (chốt 11/11/2026). Kiện trả về không khớp yêu cầu nào thì món đã rõ SKU cộng chờ xử lý ngay lúc nhận theo số quét (mục 9) (đổi 11/11/2026).
+- Món **chưa xác định được SKU** (dòng nguồn chưa ghép SKU, món kho chưa nhận ra) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong (chốt 11/11/2026). Kiện trả về không khớp yêu cầu nào thì món đã rõ SKU cộng chờ xử lý ngay lúc nhận theo số quét (mục 9) (đổi 11/11/2026). Phiếu kiểm hàng hoàn của kiện này đặt số dự kiến bằng số quét cho mọi dòng: kiện lạ không có số dự kiến để so, phiếu không có phần thiếu nên không cần người duyệt khác, kho ghi sổ được ngay; khi gắn kiện vào yêu cầu thì số dự kiến đặt lại theo dòng yêu cầu (đổi 11/11/2026).
 - Phần **thiếu** khác 0 thì phiếu cần **người duyệt khác** (CEO, hoặc kho khác người quét) duyệt trước khi ghi sổ.
 - Dòng nguồn **chưa ghép SKU** (hàng chưa từng bị trừ tồn) thì phần bán lại chưa ghi sổ được; ghép xong mới ghi.
 - Cách xử lý từng phần:
@@ -944,7 +944,7 @@ Khách trả sau khi đã nhận. Sàn quyết định phần lớn; app ghi nh�
 
 **Trường hợp đặc biệt:**
 - **Hàng về sai hoặc thiếu so với yêu cầu:** ghi phần "thiếu/sai" trên phiếu kiểm hàng hoàn, bật cờ **Khiếu nại sàn**.
-- **Kiện trả về không khớp yêu cầu nào** (ví dụ yêu cầu đã đóng): kho nhận vào chờ xử lý kèm cờ Cần xử lý, lập phiếu kiểm hàng hoàn thủ công. Nếu sau đó sàn mới mở yêu cầu cho kiện này, người dùng **gắn kiện đã nhận** vào yêu cầu; yêu cầu sang `received` mà không quét và không cộng chờ xử lý lần nữa.
+- **Kiện trả về không khớp yêu cầu nào** (ví dụ yêu cầu đã đóng): kho nhận vào chờ xử lý kèm cờ Cần xử lý, phiếu kiểm hàng hoàn nháp sinh tự động lúc nhận, số dự kiến bằng số quét (đổi 11/11/2026; trước đây ghi lập phiếu thủ công). Nếu sau đó sàn mới mở yêu cầu cho kiện này, người dùng **gắn kiện đã nhận** vào yêu cầu; yêu cầu sang `received` mà không quét và không cộng chờ xử lý lần nữa.
 - **Trả một phần đơn:** yêu cầu có dòng và số lượng riêng.
 - **Khách gửi trả thành nhiều kiện:** kiện về đầu tiên đưa yêu cầu sang `received`. Kiện về sau: phiếu kiểm hàng hoàn của yêu cầu còn nháp thì quét thêm vào phiếu đó; đã ghi sổ thì đi như kiện không khớp ở trên.
 
@@ -1338,7 +1338,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E85 | Đã đánh dấu tay `lost`, sau đó sàn báo đã giao | Áp theo sàn, bật cờ (8.3) |
 | E86 | Tự giao: báo thất bại rồi tự đánh dấu mất | Chuyển tay phải do người khác (8.3, 11) |
 | E87 | Ngắt gian hàng khi còn kiện đang giao | Không cho ngắt tới khi mọi đơn xong (6.1) |
-| E88 | Kiện nhận thủ công, sau đó sàn mới mở yêu cầu trả | Gắn kiện vào yêu cầu, không cộng lại (9) |
+| E88 | Kiện trả không khớp đã nhận, sau đó sàn mới mở yêu cầu trả | Gắn kiện vào yêu cầu, không cộng lại (9) |
 
 ### Đơn nhiều kiện
 
