@@ -632,7 +632,7 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
-- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3 và backend còn chặn `platform_hold`, sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
+- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, 18.5 đã bỏ mã chặn `platform_hold` (11/11/2026); backend còn mã này trong mô tả `PushResult` (`src/modules/channel/channel/api/schemas.ts`), gỡ ở [commerio-backend#219](https://github.com/DA-EC-System/commerio-backend/issues/219).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 
@@ -1720,8 +1720,8 @@ Hiện trạng chung:
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
 - Làm việc với API sàn thật ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20.1, còn là đề xuất 28/10/2026): từ chối yêu cầu sàn theo danh mục lý do và ảnh bắt buộc (`PlatformRejectDialog`), lịch sử trạng thái sàn, báo sàn đã nhận hàng khi quét khớp (`confirmDelivery`).
-- Khách gửi trả thành nhiều kiện: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9 cho kiện sau quét thêm vào phiếu nháp, nhưng [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 trả 409 `return_not_awaiting` khi yêu cầu đã `received`.
-- Lập phiếu kiểm hàng hoàn thủ công cho kiện lạ đã bỏ qua ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9): FE chỉ cho lập tay kiểm kê, xuất huỷ, chuyển chờ xử lý; hợp đồng chưa có API.
+- ~~Khách gửi trả thành nhiều kiện: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9 cho kiện sau quét thêm vào phiếu nháp, nhưng [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 trả 409 `return_not_awaiting` khi yêu cầu đã `received`.~~ Đã rõ (đổi 11/11/2026): kiện sau kho tăng `scanned` trên phiếu nháp bằng `PUT /inventory/documents/:id` ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20, thao tác `receive`).
+- ~~Lập phiếu kiểm hàng hoàn thủ công cho kiện lạ đã bỏ qua ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9): FE chỉ cho lập tay kiểm kê, xuất huỷ, chuyển chờ xử lý; hợp đồng chưa có API.~~ Đã có (đổi 11/11/2026): nhận kiện không khớp sinh phiếu kiểm hàng hoàn nháp ngay (`receiveBack` nguồn `unmatched_parcel`); bỏ qua kiện thì phiếu vẫn mở để kho xử lý ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20).
 - Dòng phiếu kiểm hàng hoàn chưa ghép SKU: phần bán lại chỉ ghi sổ được sau khi ghép ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 7.3).
 - Phí khi hoàn, trả (phí không được hoàn, ship chiều về) lúc yêu cầu trả đóng ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.1); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 để phí trả hàng ở sổ thu chi (mục 21).
 - Khiếu nại ĐVVC hoặc sàn khi hàng về thiếu, sai: story chỉ bật cờ, chưa có luồng khiếu nại.
@@ -2021,11 +2021,11 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 | 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | `D43-03` (ca API, test BE) |
 | 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | `D43-10` (ca API, test BE) |
 | 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | `finance/finance/settlement-runs.test.ts` (E135) |
-| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | `finance/finance/settlement-runs.test.ts` (rút tiền, số dư ví lệch); cờ trên gian hàng MVP chưa làm |
+| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | `finance/finance/settlement-runs.test.ts` (rút tiền, số dư ví lệch); cờ trên gian hàng: `D43-11` |
 | 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | `D43-01` (ca API, test BE) |
 | 11 | Đăng nhập Sale hoặc Kho | Kéo bảng kê | 403 `forbidden` | `D43-10` (ca API, test BE) |
 
-**Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) MVP chưa làm; FE đọc lệch ví của lần chạy gần nhất ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
+**Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) theo lần chạy xong gần nhất có số dư sàn báo: bật khi lần đó lệch ví, tắt khi một lần chạy xong sau hết lệch; lần sàn không trả kỳ quyết toán không đổi cờ ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
 
 #### US-TI-07. Chấp nhận khoản lệch quyết toán
 

@@ -128,6 +128,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D43-08 | D4.3 | — | Chạy đối soát, có khoản adapter chưa ánh xạ | `running` → `done` | Hệ thống | Dòng `adjustment`, lý do là tên kèm mã phí gốc; tính vào lệch của đơn |
 | D43-09 | D4.3 | — | Điều chỉnh muộn sau `settled`; bồi thường thất lạc | — | Hệ thống | Lệch luỹ kế trong ngưỡng giữ `settled`; `lost_compensation` không vào lệch |
 | D43-10 | D4.3 | — | Khoản phạt không gắn đơn; Sale, Kho kéo bảng kê | — | Hệ thống; Sale, Kho | Dòng của gian hàng, không gắn đơn; Sale, Kho 403 `forbidden` |
+| D43-11 | D4.3 | — | Chạy đối soát, số dư sàn báo khác sổ; rồi chạy lại khi hết lệch | `running` → `done` | Hệ thống | Lần chạy có `walletDiff` khác 0; `GET /channel/shops` trả `walletMismatch: true` cho gian hàng đó. Lần `done` sau có `walletDiff = 0` thì `false`. Lần `failed` và lần `done` có `walletDiff = null` không đổi cờ |
 | D43-03 | D4.3 | — | Chạy đối soát, có giao dịch của đơn không có trong app (E140) | `running` → `done` | Hệ thống | Ghi thành dòng của gian hàng, cờ Không rõ đơn; không lập đơn mới. Chạy lại không ghi trùng (khoá `(company_id, shop_id, external_transaction_id)`) |
 | D44-01 | D4.4 | `draft` | `submit` | `pending_approval` | CEO, Admin | Chưa chạy thử thì 422 `dry_run_required` |
 | D44-02 | D4.4 | `pending_approval` | `request_changes` | `draft` | CEO | Khác người soạn; bắt buộc lý do |

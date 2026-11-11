@@ -559,6 +559,7 @@ Công thức ở bước 5:
 **Phiếu kiểm hàng hoàn:**
 - Sinh tự động khi kiện tới `returned` (8.3) hoặc khi yêu cầu trả tới `received` (9).
 - Chờ xử lý tăng theo **số quét thực tế** khi nhận, không theo số trên đơn.
+- Món **chưa xác định được SKU** (dòng nguồn chưa ghép SKU, món kho chưa nhận ra) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong (chốt 11/11/2026). Kiện trả về không khớp yêu cầu nào thì món đã rõ SKU cộng chờ xử lý ngay lúc nhận theo số quét (mục 9) (đổi 11/11/2026).
 - Phần **thiếu** khác 0 thì phiếu cần **người duyệt khác** (CEO, hoặc kho khác người quét) duyệt trước khi ghi sổ.
 - Dòng nguồn **chưa ghép SKU** (hàng chưa từng bị trừ tồn) thì phần bán lại chưa ghi sổ được; ghép xong mới ghi.
 - Cách xử lý từng phần:

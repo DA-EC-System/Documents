@@ -288,7 +288,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P12 | Thứ tự thuộc tính trong `{VAL}` (commerio-backend#12, Thành duyệt 18/10/2026) | — | Theo thứ tự giá trị trong biến thể đầu lúc tạo sản phẩm (lưu `position`, D8); biến thể sau, kể cả thêm sau, được BE sắp lại theo thứ tự đó |
 | P13 | Ngừng bán biến thể (#12 B3) | — | `DELETE …/variants/:variantId` không nhận `version` (ngoại lệ của V8). Biến thể không có hoặc đã ngừng: 404 |
 | P14 | Tên sản phẩm đã lưu trữ (#12 B1) | — | Dùng lại được: chỉ so với sản phẩm đang bán (index unique một phần, migration CB-4) |
-| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null` |
+| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null`. Hết hiệu lực khi commerio-backend#303 merge (catalog lưu ảnh, đổi 11/11/2026) |
 | P16 | Thêm biến thể vào sản phẩm không có thuộc tính (#12 B11) | — | 422 `errors.attributeValueIds` |
 | P17 | Nhật ký biến thể (#12 B8) | — | `catalog.product_variants`: thêm mới `create`, bán lại `update`, ngừng bán `delete`. Lưu trữ sản phẩm ghi `delete` |
 | P8 | Giới hạn | Tối đa 100 biến thể mỗi lần tạo, 9 ảnh mỗi sản phẩm; mọi biến thể của một sản phẩm cùng bộ thuộc tính | Đồng ý |
@@ -591,7 +591,7 @@ Mọi hàm ghi nhận `tx` của giao dịch hiện tại qua `inTransaction()` 
 | `release(packageId, lines)` | Trả phần đang giữ | Huỷ kiện, dỡ kiện về kệ, đơn huỷ. Chống lặp ở `fulfillment`: khoá kiện, đổi `reserved_qty` có điều kiện trong cùng giao dịch; `inventory` cộng trừ đúng số được truyền |
 | `ship(packageId, lines: { variantId, quantity, packageLineId }[], { actorId, forced? })` → phiếu `shipment` `{ documentId, number }` | Bàn giao: trừ tồn thực đúng một lần | `actorId` trống khi sàn báo bàn giao. `forced: true` là bàn giao bắt buộc (`25` §8.4 quy tắc 3): trừ đủ tồn thực, không trừ đang giữ, được vỡ bất biến, bật Tồn âm. `fulfillment` gọi đúng một lần theo `stock_deducted`; trong lượt bàn giao chưa đảo, gọi lại đúng tập `packageLineId` của một phiếu thì `inventory` trả phiếu cũ, lẫn dòng kiện đã trừ với dòng mới thì lỗi; dòng ghép SKU sau trừ bằng một lần `ship` riêng (phiếu mới, kể cả khi trùng SKU, số với lần trước). Nghĩa vụ bên gọi: truyền `forced: true` khi và chỉ khi có dòng kiện `reserved_qty < quantity`; `ship` thường chỉ kiểm tổng đang giữ của SKU, không biết kiện nào giữ, nên gọi `ship` thường cho kiện chưa giữ sẽ lấy mất phần giữ của kiện khác. Giá vốn dòng kiện: đọc `stockOf(...).avgCost` sau `ship` trong cùng giao dịch |
 | `reverseShipment(packageId, lines, { actorId, reason })` → phiếu `shipment_reversal` `{ documentId, number }` | Huỷ bàn giao nhầm (CEO duyệt ở #106) | Đảo lượt bàn giao gần nhất chưa đảo; mỗi SKU không quá số đã xuất trong lượt; cộng lại tồn thực và đang giữ, kể cả khi lượt đó là bàn giao bắt buộc, nên `fulfillment` đặt lại `reserved_qty = quantity`, `stock_deducted = false` cho dòng được đảo. Một lần đảo đóng cả lượt: SKU không có trong `lines` không đảo được nữa, nên `fulfillment` truyền đủ mọi dòng của lượt |
-| `receiveBack(source: { type: 'package' \| 'return_request', id }, lines, meta?)` → phiếu `return_inspection` `{ documentId, number }` | Kiện hoàn hoặc hàng trả về kho | Tồn chưa đổi tới khi phiếu kiểm hàng hoàn ghi sổ (mục 15.3). Gọi lại cùng nguồn trả phiếu cũ. `meta` tuỳ chọn (thêm ở commerio-backend#208, tương thích chữ ký cũ): `{ number?, orderId?, shopId?, unitCosts?: Record<variantId, string \| null>, note? }`: mã chứng từ nguồn để hiện, đơn và gian hàng cho `inventory.return_inspected`, giá vốn của dòng kiện gốc (mục 11.2) |
+| `receiveBack(source: { type: 'package' \| 'return_request' \| 'unmatched_parcel', id }, lines: { variantId, expected, scanned }[], meta?)` → phiếu `return_inspection` `{ documentId, number }` | Kiện hoàn, hàng trả, kiện trả không khớp yêu cầu nào về kho | Đổi 11/11/2026. **Bên gọi** (route kiện của fulfillment, route trả hàng) gộp dòng nguồn với số quét từ `lines` của route rồi mới gọi: món nguồn vắng trong `lines` thì `scanned = 0`; `variantId` ngoài nguồn thì `expected = 0`. Kho không đọc dòng kiện hay dòng yêu cầu trả, chỉ ghi: chờ xử lý tăng ngay trong lời gọi theo `scanned` (thẻ kho ngăn `quarantine`, nguồn là phiếu vừa sinh); tồn thực chưa đổi tới khi phiếu kiểm hàng hoàn ghi sổ (mục 15.3). Nguồn `'unmatched_parcel'` là kiện trả không khớp yêu cầu nào (mục 20): mọi dòng `expected = 0`. Gọi lại cùng nguồn trả phiếu cũ, không cộng lần nữa. `meta` tuỳ chọn (thêm ở commerio-backend#208, tương thích chữ ký cũ): `{ actorId?, number?, orderId?, shopId?, unitCosts?: Record<variantId, string \| null>, note?, fromUnmatchedParcelId? }`: `actorId` là người quét (thêm 11/11/2026; ghi vào thẻ kho và phiếu, dùng cho luật người duyệt khác người quét ở mục 15.3; route mới luôn truyền); mã chứng từ nguồn để hiện, đơn và gian hàng cho `inventory.return_inspected`, giá vốn của dòng kiện gốc (mục 11.2); `fromUnmatchedParcelId` dùng khi gắn kiện không khớp vào yêu cầu (mục 20): kho chuyển phiếu sẵn có của kiện sang nguồn là yêu cầu, đặt lại `expected` theo `lines`, không đổi chờ xử lý |
 | `availableOf(variantIds)` → `Map<variantId, number>` | Số có thể bán `max(0, tồn thực − đang giữ − tạm khoá)` | Cho cập nhật tồn lên sàn và phân hàng cho kiện. Có mọi biến thể của công ty trong `variantIds` (chưa có tồn thì 0); id của công ty khác, không tồn tại hoặc không phải uuid thì không có trong Map. Đã làm (#111) |
 
 Chiều ngược: `inventory` phát `inventory.stock_changed { variantId, onHand, reserved, available }` mỗi lần **tồn thực hoặc phần tạm khoá** của SKU đổi: ghi sổ phiếu, giữ lại hoặc nhả phần chờ duyệt phiếu (một sự kiện cho mỗi SKU trong mỗi lần ghi; chỉ đổi chờ xử lý thì không phát). Giữ và nhả cho kiện (`reserve`, `release`) **không phát**: số đang giữ do `fulfillment` ghi nên `fulfillment` tự biết (chốt 04/11/2026, thay câu cũ ở K13 mục 7). Payload là số tuyệt đối sau khi ghi, nên bên nghe đọc lại `availableOf` khi nhận, không cộng dồn theo payload; `fulfillment` nghe, tự quyết kiện nào mất phần giữ hay được giữ (25 §7.4), rồi gọi `reserve`/`release`. Xong mỗi lượt phân hàng (do `stock_changed`, kiện mới, kiện huỷ hoặc dỡ về kệ), `fulfillment` phát `fulfillment.allocation_done { variantIds }`; `channel` đẩy tồn lên sàn khi nhận sự kiện này, **không nghe thẳng `stock_changed`**, để số đẩy lên đã trừ phần vừa giữ cho kiện (chia hàng trước, đẩy sàn sau; Thành chốt 03/11/2026). Phiếu kiểm kê đầu kỳ ghi sổ (`inventory.stocktake_posted` nguồn `shop_setup`) thì `fulfillment` phân hàng cho mọi kiện chưa bàn giao rồi **luôn** phát `allocation_done` có `cause: { type: 'stocktake', documentId }`, kể cả khi không có kiện nào cần phân (`variantIds` rỗng); `channel` thoát chờ phân hàng khi nhận sự kiện có `cause` trùng phiếu (mục 18.6.11; Thành chốt 09/11/2026). Giữ lại chờ duyệt phiếu và chuyển chờ xử lý xảy ra bên trong `inventory` khi phiếu kho chuyển trạng thái, không nằm trong cổng.
@@ -643,6 +643,7 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `openingStocktakeStatusOf(documentIds)` → `Map<documentId, 'draft' \| 'pending' \| 'rejected' \| 'posted' \| 'cancelled'>` (thêm 06/11/2026) | inventory (commerio-backend#245) | channel, `Shop.openingStocktake.status` (commerio-backend#198, mục 18.6.2) | Đọc một lần cho cả danh sách gian hàng. Id không thuộc công ty thì không có trong Map. Bản thật ở commerio-backend#245: đọc trạng thái phiếu kho theo id |
 | `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
 | `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
+| `walletDiffOf(shopIds)` → `Map<shopId, string>` (thêm 11/11/2026) | finance (đối soát, commerio-backend#251) | channel, `Shop.walletMismatch`, `Shop.walletDiff` (mục 21.3) | `walletDiff` của lần chạy `done` gần nhất có `walletDiff` khác null của từng gian hàng; "gần nhất" xếp theo ngày cuối kỳ quyết toán (`to`) giảm dần, bằng nhau thì theo `createdAt`, nên chạy lại một kỳ cũ không đổi cờ của kỳ mới hơn (đổi 11/11/2026); lần `done` sàn không trả kỳ quyết toán (`walletDiff = null`) bỏ qua. Đọc một lần cho cả danh sách gian hàng. Gian hàng chưa có lần nào như vậy, hoặc id không thuộc công ty, thì không có trong Map. Bản tạm: Map rỗng (cờ `false`) |
 
 ## 12. (bỏ) Thanh toán và tài chính cũ
 
@@ -861,7 +862,20 @@ Kiểm hàng hoàn (hệ thống sinh khi kiện hoặc yêu cầu trả quay v�
 | pending | approve | posted | `inventory.receipt.create` | Người duyệt khác: khác người quét (`second_person_required`) |
 | pending | reject | draft | `inventory.receipt.create` | Yêu cầu kiểm lại, bắt buộc lý do |
 
-Ghi sổ kiểm hàng hoàn: bán lại vào tồn thực, hỏng và trả NCC vào chờ xử lý; phần hỏng sinh phiếu xuất huỷ nháp `area = 'quarantine'`, phần trả NCC sinh phiếu trả NCC nháp (`source = customer_return`, mục 16; `25-vong-doi-ly-tuong.md` mục 7.3); cả hai ghi ở `followUps`. Dòng phải có `resell + damaged + toSupplier = scanned`; dòng `expected = 0` là sai mẫu.
+Chờ xử lý tăng lúc quét nhận, không đợi ghi sổ (đổi 11/11/2026; `25-vong-doi-ly-tuong.md` mục 7.3): route nhận hàng về (mục 19.2, mục 20) gộp `lines` với dòng nguồn rồi gọi `receiveBack` (mục 11.1), phiếu nháp sinh ra có sẵn `scanned` bằng số quét. Sửa `scanned` trên phiếu nháp (`PUT /inventory/documents/:id`) thì chờ xử lý đổi đúng phần chênh. Món chưa xác định được SKU (dòng nguồn chưa ghép SKU, món kho chưa nhận ra) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong. Kiện trả không khớp yêu cầu nào thì món đã rõ SKU cộng chờ xử lý ngay lúc nhận như trên (mục 20).
+
+`lines` của route nhận (thêm 11/11/2026, theo bảng "Cách xử lý từng phần" của `25-vong-doi-ly-tuong.md` mục 7.3; dùng chung cho `POST /fulfillment/packages/:id/receive-return`, `POST /fulfillment/packages/:id/found` ở mục 19.2 và `POST /returns/receive` ở mục 20): `lines: { variantId, quantity }[]` là số kho quét từng món lúc nhận. BE của route gộp `lines` với dòng nguồn (dòng kiện, dòng yêu cầu trả) rồi gọi `receiveBack` (mục 11.1) kèm `meta.actorId` là người quét: món của kiện hoặc của yêu cầu trả không có trong `lines` thì `scanned = 0`, dòng đó tính là thiếu; `variantId` không thuộc kiện hoặc yêu cầu trả là sai mẫu, vẫn nhận, cộng chờ xử lý và thành dòng `expected = 0` trên phiếu. `lines` là mảng rỗng thì hợp lệ (kho không quét được món nào, mọi dòng tính là thiếu).
+
+Giai đoạn chuyển tiếp (11/11/2026): `lines` là tuỳ chọn ở cả ba route. FE cũ không gửi `lines` thì BE coi như kho quét đủ số dự kiến của mọi dòng nguồn (`scanned = expected`); có gửi thì theo số gửi. Sau khi DA-EC-System/FE#212 xong (ba màn quét nhận gửi `lines`), `lines` thành bắt buộc: thiếu thì 422 `validation_failed`, `errors.lines`.
+
+Lỗi của `lines` (ba route dùng chung, không ghi gì khi lỗi):
+
+| Sai | Khoá lỗi (422 `validation_failed`) |
+|---|---|
+| `lines` không phải mảng | `errors.lines` |
+| `quantity` âm hoặc không nguyên (`quantity = 0` hợp lệ) | `errors["lines.<i>.quantity"]` |
+| Trùng `variantId` | `errors["lines.<i>.variantId"]`, câu "Biến thể bị lặp" |
+| `variantId` không phải SKU của công ty | `errors["lines.<i>.variantId"]` |
 
 ### 15.4 Mã lỗi mới
 
@@ -1089,7 +1103,7 @@ Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push
 | GET | `/channel/shops/:id/remote-skus` | `listing.match` | `unmatched?` | `{ items: { externalProductId, externalSkuId, sellerSku, title, matchedVariantId \| null, mode }[] }`: SKU đang có trên sàn, đọc từ lần đồng bộ gần nhất |
 | POST | `/channel/shops/:id/listings/match` | `listing.match` | `{ externalSkuId, variantId \| null }` (`null` = "không quản tồn") | `ChannelListing`. SKU sàn chưa ghép: tạo listing `live`, không đẩy lại. Ghép sang "không quản tồn" hoặc đổi ghép đã có đơn dùng: người làm không phải CEO thì lưu `pendingMapping` và trả 202, chờ CEO duyệt (`25-vong-doi-ly-tuong.md` mục 11, US-GH-04); CEO làm thì áp luôn, ghi `selfApproved`. `channel.listing.match` là quyền riêng chỉ để ghép (CEO, Admin, Sale; Thành chốt 05/11/2026): không đẩy, gỡ hay đổi giá trên sàn, việc đó vẫn cần `listing.manage` |
 | POST | `/channel/shops/:id/listings/:listingId/mapping/:action` | `listing.manage` + vai trò CEO | `action` = `approve` \| `reject`; `{ version, reason? }` (`reject` bắt buộc lý do) | `ChannelListing`. Duyệt: áp ghép mới; đơn mở đã giữ hàng theo ghép cũ giữ nguyên, chỉ kiện mới theo ghép mới |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds, imageUrls? }` (18.5) | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `platform_hold`, `price_missing` và các mã ở 18.5 |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds }` (18.5) | thêm `status` vào từng kết quả. Thất bại theo dòng: `push_in_progress`, `price_missing` và các mã ở 18.5. Listing `platform_hold` đẩy lại được, không phải mã chặn (đổi 11/11/2026) |
 
 Sàn giả lập (mục 14) thêm sự kiện: `shop.deauthorized`, `shop.outage` (bật/tắt lỗi tạm), `listing.push_timeout`, `listing.approved`, `listing.rejected` (chỉ Lazada, TikTok), `listing.hold`, `listing.release`. Sự kiện listing nhận `params.sku` (SKU Commerio hoặc SKU người bán), bỏ trống thì áp cho mọi listing hợp lệ.
 
@@ -1146,8 +1160,8 @@ Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên s
 | GET | `/channel/shops/:id/categories/:externalId/attributes` | `listing.manage` | | `{ items: { name, label, options[] }[] }`: thuộc tính bắt buộc cấp sản phẩm; tên, mô tả, giá, kích thước gói BE tự điền |
 | GET | `/channel/shops/:id/category-maps` | `shop.view` | | `{ items: CategoryMap[] }` |
 | PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, version, updatedAt`). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
-| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl: null`. Trường thêm cho giá theo gian hàng: 18.6.7 |
-| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }` | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
+| GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl` là ảnh đầu của sản phẩm như `GET /catalog/products` (mục 5.2), `null` khi sản phẩm chưa có ảnh. Trường thêm cho giá theo gian hàng: 18.6.7 |
+| POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }`; `imageUrls` chỉ dùng tới khi commerio-backend#303 merge, sau đó BE bỏ qua (xem dưới) | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
 | POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | `{ checked, changed, pushed, errors }`. Xem dưới |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Tắt sản phẩm trên sàn rồi `delisted` |
 | GET, POST | `/channel/shops/:id/setup` | `shop.connect` | như 18.2 | như 18.2 và 18.6.2. `openingStock: 'stocktake'` được hỗ trợ từ commerio-backend#198 (bỏ 422 `errors.openingStock` cũ). ~~`unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung)~~ (đổi 06/11/2026, 18.7.5: BE đọc hết SKU của gian hàng, `unmatchedRemote` = số dòng `match = 'none'`) |
@@ -1156,17 +1170,17 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 
 **Ghép danh mục.** Lazada cần danh mục lá và thuộc tính bắt buộc của danh mục. Ghép theo danh mục Commerio, lưu ở `channel.category_maps`. `product.product_channel_specs` (theo từng sản phẩm, `Documents/19`) chưa dùng: làm khi cần đặt danh mục riêng cho một sản phẩm.
 
-**Đẩy.** Ảnh: catalog chưa lưu ảnh nên lần đầu đẩy một sản phẩm phải gửi `imageUrls` (URL công khai, JPG/PNG ≥ 330×330, ≤ 1MB); BE đưa lên sàn và giữ URL trên sàn cho lần sau. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
+**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không phải gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). Phần BE tự lấy ảnh cần commerio-backend#303 (catalog lưu ảnh): tới khi #303 merge, BE vẫn nhận `imageUrls` như cũ (`{ [productId]: url[] }`, lần đầu đẩy phải gửi); từ khi #303 merge, BE lấy ảnh của sản phẩm (tối đa 8 ảnh đầu) và bỏ qua `imageUrls` FE cũ còn gửi, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Điều kiện ảnh của sàn: JPG hoặc PNG, tối thiểu 330×330, tối đa 1 MB, tối đa 8 ảnh. Giới hạn ảnh sản phẩm ở danh mục (mục 5.3: JPG, PNG, WebP, 5 MB; P8: 9 ảnh) đổi theo commerio-backend#303 thành JPG, PNG, tối đa 1 MB; ảnh không đạt điều kiện sàn thì dòng đẩy báo `marketplace_rejected` kèm câu của sàn. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
 
 | `code` | Khi nào |
 |---|---|
 | `not_found` | Biến thể không có hoặc ngừng bán |
-| `push_in_progress`, `platform_hold` | Như 18.3 |
+| `push_in_progress` | Như 18.3 |
 | `already_listed` | Listing của SKU ở gian hàng này đang `under_review`, `live` hoặc `hidden`: giá, tồn cập nhật bằng `sync`; sửa nội dung chưa làm. Listing `push_failed`, `rejected`, `platform_hold` thì đẩy lại được, không trả mã này (commerio-backend#219) |
 | `price_missing` | Chưa có giá chuẩn |
 | `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
 | `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
-| `images_missing` | Chưa có ảnh trên sàn và không gửi `imageUrls` |
+| `images_missing` | Listing chưa có ảnh trên sàn và sản phẩm chưa có ảnh nào đã tải lên (mục 5.2); trước khi commerio-backend#303 merge: chưa có ảnh trên sàn và không gửi `imageUrls` |
 | `marketplace_rejected` | Sàn từ chối; `message` là câu của sàn; listing `push_failed` |
 | `marketplace_unavailable` | Sàn lỗi tạm; listing `push_failed`, `pushAttempts + 1` |
 
@@ -1335,7 +1349,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 
 #### 18.7.1 Số liệu trên bảng gian hàng (PR phần 18.7 của commerio-backend#200: PR #284)
 
-`Shop` thêm bốn trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
+`Shop` thêm sáu trường, trả ở cả `GET /channel/shops` và `GET /channel/shops/:id` (và mọi chỗ trả `Shop`):
 
 | Trường | Kiểu | Nghĩa |
 |---|---|---|
@@ -1343,15 +1357,18 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 | `orders7d` | `number` | Số đơn khách đặt trong 7 ngày gần nhất, theo `placedAt` của đơn (lúc đặt trên sàn, không phải lúc app nhận đơn), tính lùi 7 × 24 giờ từ lúc gọi |
 | `statusChangedAt` | `string` (ISO) | Lần đổi `status` gần nhất. Gian hàng chưa đổi lần nào thì bằng `createdAt` |
 | `feeConfigVersion` | `number \| null` | Số phiên bản cấu hình phí đang áp cho gian hàng (mục 21.4). `null` tới khi có commerio-backend#230 |
+| `walletMismatch` | `boolean` | Thêm 11/11/2026 (commerio-backend#251). Lần đối soát xong gần nhất có số của gian hàng ra lệch ví. Cách suy ở mục 21.3 |
+| `walletDiff` | `string \| null` | Thêm 11/11/2026. Số lệch ví của lần đó; `null` khi gian hàng chưa có lần đối soát xong nào có số (mục 21.3) |
 
-#### 18.7.2 Tìm, lọc và "Cần xử lý" (chỉ FE, BE không đổi)
+#### 18.7.2 Tìm, lọc và "Cần xử lý" (FE tự lọc; BE chỉ thêm `walletMismatch`)
 
 FE tự tìm, lọc trạng thái và đếm trên `{ items }`, như đề xuất 1 của 18.1. Một công ty có ít gian hàng nên BE không thêm query.
 
-"Cần xử lý" là gian hàng thoả một trong ba điều kiện:
+"Cần xử lý" là gian hàng thoả một trong bốn điều kiện:
 - `status = 'needs_reauth'`;
 - `status = 'active'` và `tokenExpiringSoon = true`;
-- `status = 'connecting'`.
+- `status = 'connecting'`;
+- `walletMismatch = true` (mục 21.3; thêm 11/11/2026).
 
 Năm nhóm hiển thị của Test_UI suy từ `status` và `tokenExpiringSoon`. "Sắp hết hạn" vẫn không phải trạng thái (18.1):
 
@@ -1594,12 +1611,12 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 | `fail` | `in_transit`, `self_delivering` | `delivery_failed` | `fulfillment.delivery.update`, bắt buộc lý do | như trên |
 | `redeliver` | `delivery_failed` | `in_transit` / `self_delivering` | `fulfillment.delivery.update` | Chọn nhánh theo `selfDelivery` |
 | `return` | `in_transit`, `delivery_failed`, `self_delivering` | `returning` | `fulfillment.delivery.update` | như trên |
-| `receive_return` | `returning` | `returned` | `fulfillment.order.process` | Mã quét là mã kiện hoặc mã vận đơn (`package_mismatch`); sinh phiếu kiểm hàng hoàn (mục 15) |
+| `receive_return` | `returning` | `returned` | `fulfillment.order.process` | Mã quét là mã kiện hoặc mã vận đơn (`package_mismatch`); chờ xử lý tăng theo số quét, sinh phiếu kiểm hàng hoàn (mục 15) |
 | `lose` | `in_transit`, `delivery_failed`, `returning`, `self_delivering` | `lost` | `fulfillment.order.process`, người duyệt khác (ngoại lệ tự duyệt mục 14.1) | Hai bước: báo (mã khiếu nại) rồi người khác xác nhận; kiện tự giao còn phải khác người đi giao |
 | `lose_unfound` | `packed`, `awaiting_pickup` | `lost` | `fulfillment.order.process`, người duyệt khác | Chỉ khi Dỡ kiện về kệ mà không tìm thấy kiện và sàn không báo đã lấy: ghi **bàn giao kiện** trước (trừ tồn một lần), rồi `lost` (`25` mục 8.3) |
 | `platform_lost` | `in_transit`, `self_delivering`, `delivery_failed`, `returning` | `lost` | sàn | Sàn xác nhận thất lạc: không cần người duyệt khác (`source = marketplace`) |
 | `platform_revive` | `lost`, `returning` | `in_transit` / `delivered` | sàn | Chỉ khi trạng thái hiện tại do **người chuyển tay**; bật cờ `needs_attention`. Đơn đã `completed` giữ nguyên, bật cờ Cần xử lý |
-| `found` | `lost` | `returned` | `fulfillment.order.process` | Sinh phiếu kiểm hàng hoàn |
+| `found` | `lost` | `returned` | `fulfillment.order.process` | Như `receive_return`: chờ xử lý tăng theo số quét, sinh phiếu kiểm hàng hoàn |
 
 Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần (`stock_deducted`). Sàn báo đã giao cho ĐVVC mà kiện chưa giữ đủ (`backordered`): thử giữ trước; không đủ thì **bàn giao bắt buộc** (trừ tồn, tồn thực có thể âm, cờ Tồn âm, `25` mục 8.4). Lý do huỷ của sàn là "giao không thành công" hoặc "trả về người gửi" thì kiện sang `returning`, không `cancelled` (`25` mục 8.4; mã lý do theo sàn: cần tra tài liệu Lazada). Còn lại gắn cờ `needs_attention`.
 
@@ -1616,10 +1633,10 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
-| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code }` | `Package` |
+| POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code, lines?: { variantId, quantity }[] }`; `lines` là số kho quét từng món lúc nhận, tuỳ chọn trong giai đoạn chuyển tiếp (mục 15.3; đổi 11/11/2026) | `Package`. BE gộp `lines` với dòng kiện (món vắng: `scanned = 0`; món ngoài kiện: `expected = 0`) rồi gọi `receiveBack` (mục 11.1) kèm người quét: chờ xử lý tăng ngay theo số quét, phiếu kiểm hàng hoàn nháp có sẵn số quét. Lỗi `lines` theo bảng ở mục 15.3 |
 | POST | `/fulfillment/packages/:id/report-lost` | `fulfillment.order.process` | `{ version, claimCode }` (≤ 100) | `Package` (trạng thái giữ nguyên, cờ `lost_reported`). Đã báo: 409 `already_reported` |
 | POST | `/fulfillment/packages/:id/confirm-lost` | `fulfillment.order.process` | `{ version }` | `Package`. Chưa báo: 409 `not_reported`; cùng người báo: 409 `second_person_required` |
-| POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version }` | `Package` |
+| POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version, lines?: { variantId, quantity }[] }`; `lines` như `receive-return` (đổi 11/11/2026) | `Package`. BE gộp `lines` với dòng kiện rồi gọi `receiveBack` như `receive-return`. Lỗi `lines` theo bảng ở mục 15.3 |
 
 Mọi route kiện kiểm `version` (409 `version_conflict` kèm `current`) và trả 409 `invalid_transition` khi sai trạng thái, như mục 14. Mã lỗi mới FE đã có câu báo: `already_handed_over, order_not_processing, self_delivery, carrier_delivery, scan_mismatch, package_mismatch, package_sealed, already_reported, not_reported`. Mới (02/11/2026): `handover_confirmed_by_platform` (409, huỷ bàn giao nhầm khi sàn đã xác nhận lấy hoặc kiện không vào `in_transit` do kho quét).
 
@@ -1672,7 +1689,7 @@ Quyền mới: `sales.return.view` (Sale, Kho), `sales.return.process` (Sale). Q
 | `refund_only` | `requested` | `refund_only` | `sales.return.process` | Hoàn tiền, khách giữ hàng |
 | `platform_reopen` | `rejected` | `awaiting_return` | `sales.return.process`, chỉ yêu cầu từ sàn (`not_marketplace`) | Ghi nhận sàn xử cho khách (JUDGING) |
 | `platform_refund` | `rejected` | `refund_only` | như trên | |
-| `receive` | `awaiting_return` | `received` | `fulfillment.order.process` | Qua quét nhận; sinh phiếu kiểm hàng hoàn (mục 15) với `source = { type: 'return_request' }`. Khách gửi trả **nhiều kiện**: kiện đầu đưa yêu cầu sang `received`; kiện sau quét thêm vào phiếu kiểm hàng hoàn còn nháp của yêu cầu, phiếu đã ghi sổ thì đi như kiện không khớp (`25-vong-doi-ly-tuong.md` mục 9) |
+| `receive` | `awaiting_return` | `received` | `fulfillment.order.process` | Qua quét nhận; chờ xử lý tăng theo số quét, sinh phiếu kiểm hàng hoàn (mục 15) với `source = { type: 'return_request' }`. Khách gửi trả **nhiều kiện**: kiện đầu đưa yêu cầu sang `received`; kiện sau quét thêm vào phiếu kiểm hàng hoàn còn nháp của yêu cầu, phiếu đã ghi sổ thì đi như kiện không khớp (`25-vong-doi-ly-tuong.md` mục 9). Kiện sau không gọi `POST /returns/receive` (yêu cầu đã `received`: 409 `return_not_awaiting`): kho tăng `scanned` trên phiếu nháp bằng `PUT /inventory/documents/:id`, chờ xử lý đổi đúng phần chênh (đổi 11/11/2026) |
 | `no_show` | `awaiting_return` | `closed` (`closeResult = no_show`) | `sales.return.process`, bắt buộc lý do | Không hoàn tiền |
 | `close` | `received` | `closed` (`closeResult = inspected`) | hệ thống | Khi phiếu kiểm hàng hoàn ghi sổ; ghi `resellQty` |
 | `buyer_cancel` | `requested`, `awaiting_return` | `closed` (`closeResult = buyer_cancelled`) | hệ thống (sàn) | Khách rút hoặc sàn tự đóng; không đổi tồn |
@@ -1686,12 +1703,14 @@ Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `ref
 | GET | `/returns/returnable` | `sales.return.process` | `orderId` | `ReturnableLine[]`: đã giao trừ phần đã nằm ở yêu cầu khác (bị từ chối, khách rút thì không tính) |
 | POST | `/returns` | `sales.return.process` | `{ orderId, reason, lines: { variantId, quantity }[] }` | `ReturnRequest` (201). Đơn sàn: 422 `marketplace_return`; vượt: 422 `return_exceeds_delivered`, `errors["lines.<i>.quantity"]` |
 | POST | `/returns/:id/:action` | theo bảng | `{ version, reason? }`; `action` ∈ `accept, reject, refund-only, platform-reopen, platform-refund, no-show` | `ReturnRequest`; sai trạng thái 409 `invalid_transition`; lệch `version` 409 `version_conflict` kèm `current` |
-| POST | `/returns/receive` | `fulfillment.order.process` | `{ code, note? }`: mã yêu cầu, mã vận đơn chiều về hoặc mã đơn | `{ kind: 'matched', request }` hoặc `{ kind: 'unmatched', parcel }`. Khớp yêu cầu chưa ở `awaiting_return`: 409 `return_not_awaiting` |
+| POST | `/returns/receive` | `fulfillment.order.process` | `{ code, note?, lines?: { variantId, quantity }[] }`: `code` là mã yêu cầu, mã vận đơn chiều về hoặc mã đơn; `lines` là số kho quét từng món lúc nhận, món chưa xác định được SKU thì không đưa vào; tuỳ chọn trong giai đoạn chuyển tiếp (mục 15.3; đổi 11/11/2026) | `{ kind: 'matched', request }` hoặc `{ kind: 'unmatched', parcel }`. Khớp yêu cầu: BE gộp `lines` với dòng yêu cầu (món vắng: `scanned = 0`; món ngoài yêu cầu: `expected = 0`) rồi gọi `receiveBack` (mục 11.1) kèm người quét: chờ xử lý tăng ngay theo số quét, phiếu kiểm hàng hoàn nháp có sẵn số quét. Không khớp: lưu kiện và dòng của nó, gọi `receiveBack` nguồn `unmatched_parcel` (đoạn dưới bảng). Khớp yêu cầu chưa ở `awaiting_return`: 409 `return_not_awaiting`. Lỗi `lines` theo bảng ở mục 15.3 |
 | GET | `/returns/unmatched` | `sales.return.view` | `status` (`open, attached, dismissed`) | `UnmatchedParcel[]` |
-| POST | `/returns/unmatched/:id/attach` | `fulfillment.order.process` | `{ version, returnRequestId }` | `UnmatchedParcel`; yêu cầu được nhận như quét khớp. Kiện đã xử lý: 409 `parcel_resolved` |
-| POST | `/returns/unmatched/:id/dismiss` | `fulfillment.order.process` | `{ version, reason }` | `UnmatchedParcel` |
+| POST | `/returns/unmatched/:id/attach` | `fulfillment.order.process` | `{ version, returnRequestId }` | `UnmatchedParcel`; yêu cầu sang `received` không quét lại; phiếu kiểm hàng hoàn của kiện chuyển sang nguồn là yêu cầu (`receiveBack` nguồn `return_request` kèm `meta.fromUnmatchedParcelId`, `expected` theo dòng yêu cầu, `scanned` theo dòng của kiện), không cộng chờ xử lý lần hai (đã cộng lúc nhận kiện; đổi 11/11/2026). Yêu cầu chưa ở `awaiting_return`: 409 `return_not_awaiting`. Kiện đã xử lý: 409 `parcel_resolved` |
+| POST | `/returns/unmatched/:id/dismiss` | `fulfillment.order.process` | `{ version, reason }` | `UnmatchedParcel`. Hàng đã cộng lúc nhận vẫn ở chờ xử lý; phiếu kiểm hàng hoàn của kiện vẫn mở để kho xử lý (bán lại, hỏng, trả NCC) (đổi 11/11/2026) |
 
 Kiện không khớp nằm ở khu chờ xử lý và sinh việc `return.unmatched` (hạn 24 giờ, nhóm Giao vận). Yêu cầu mới sinh việc `return.requested` (hạn 2 ngày).
+
+Nhận kiện không khớp (đổi 11/11/2026; `25-vong-doi-ly-tuong.md` mục 9): kho nhận vào chờ xử lý kèm cờ Cần xử lý. Món đã rõ SKU (có trong `lines`) cộng chờ xử lý ngay lúc nhận theo số quét: BE lưu dòng vào `unmatched_return_parcel_lines` (`19-mo-hinh-du-lieu.md`) và gọi `receiveBack` nguồn `{ type: 'unmatched_parcel', id }`, mọi dòng `expected = 0`, sinh phiếu kiểm hàng hoàn nháp. Món chưa rõ SKU không đưa vào `lines`, chưa cộng; cộng khi kho ghi SKU thực nhận trên phiếu. `UnmatchedParcel` thêm `lines: { variantId, quantity }[]` và `inspection: { documentId, number } | null`. Gắn vào yêu cầu (`attach`) và bỏ qua (`dismiss`) theo bảng trên.
 
 Sàn giả lập (mục 14) thêm sự kiện:
 
@@ -1795,7 +1814,7 @@ Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `f
 | GET | `/finance/bank-matching` | xem | `kind` (`withdrawal, supplier_refund, lost_compensation`), `matched` | `Page<LedgerLine>` |
 | POST | `/finance/ledger/:id/bank-match` | `finance.settlement.resolve` | `{ bankRef }` | `LedgerLine`. Đã khớp: 409 `already_matched`; dòng ước tính hoặc loại khác ba loại trên: 422 `not_bank_matchable` |
 
-`Shop` thêm cờ `wallet_mismatch` khi số dư sàn báo khác sổ (**MVP chưa làm**; FE đọc `walletDiff` của lần chạy gần nhất).
+`Shop` thêm `walletMismatch: boolean` và `walletDiff: string | null`, trả ở `GET /channel/shops`, `GET /channel/shops/:id` và mọi chỗ trả `Shop` (làm trong MVP, đổi 11/11/2026). Cả hai suy từ lần chạy `done` gần nhất của gian hàng có `walletDiff` khác null, không lưu ở gian hàng: `walletDiff` là `walletDiff` của lần đó (`null` khi gian hàng chưa có lần nào như vậy); `walletMismatch = true` khi `walletDiff` khác null và khác 0. Cờ bật khi một lần chạy `done` ra lệch, tắt khi một lần `done` sau có `walletDiff = 0`; lần `running`, `failed` và lần `done` có `walletDiff = null` (sàn không trả kỳ quyết toán) không đổi cờ, gian hàng giữ giá trị của lần `done` gần nhất có số. "Gần nhất" xếp theo ngày cuối kỳ quyết toán (`to`) giảm dần, bằng nhau thì theo `createdAt`: chạy lại một kỳ cũ sau kỳ mới không đổi cờ của kỳ mới hơn (đổi 11/11/2026). Channel đọc qua cổng `walletDiffOf` (mục 11.3). FE hiện nhãn "Lệch ví" trên dòng gian hàng, link tới `/finance/settlements` của gian hàng đó; gian hàng có `walletMismatch = true` vào nhóm "Cần xử lý" (18.7.2).
 
 ### 21.4 Phiên bản cấu hình (D4.4)
 
