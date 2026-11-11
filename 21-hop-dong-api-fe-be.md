@@ -1382,13 +1382,15 @@ Luật:
 
 **Đổi ở 18.1:** câu "Chỉ trả sàn có adapter đã đăng ký **và** đủ cấu hình cho ít nhất một cách nối. Các mục trả về có `connectable: true`" thay bằng: trả cả sàn chưa kết nối được, với `connectable: false`. Câu "Không có adapter đủ cấu hình thì trả 200 `{ items: [] }`" thay bằng: danh sách có thể không rỗng mà không mục nào `connectable: true`. Câu báo rỗng của đề xuất 3 ở 18.1 hiện khi không mục nào `connectable: true`.
 
-#### 18.7.4 Màn kết quả uỷ quyền (`company_mismatch`: commerio-backend#264; `previousStatus`, `remoteSkuCount`: PR phần 18.7 của commerio-backend#200: PR #284)
+#### 18.7.4 Màn kết quả uỷ quyền (`company_mismatch`: commerio-backend#264; `previousStatus`, `remoteSkuCount`: PR phần 18.7 của commerio-backend#200: PR #284; `remoteProductCount`: commerio-backend#297)
 
 Mỗi phần tử `{ shop, created, reconnect }` trong `shops[]` của `POST /channel/shops/:platform/callback` và `POST /channel/shops/:platform/token` thêm:
 - `previousStatus: ShopStatus | null`: trạng thái gian hàng ngay trước lần nối này. `null` khi `created: true`.
-- `remoteSkuCount: number | null`: số SKU người bán tìm thấy trên sàn lúc nối. `null` khi BE chưa đọc được: sàn chưa hỗ trợ đọc danh sách SKU, sàn báo lỗi (hết hạn mức gọi, gian hàng quá nhiều sản phẩm, sàn không trả lời) hoặc đọc quá 10 giây. BE không trả 0 thay cho lỗi, vì 0 trông như gian hàng rỗng thật; việc đếm lỗi không chặn việc nối. FE hiện "—" khi `null` (đổi 07/11/2026, review commerio-backend#284).
+- `remoteProductCount: number | null`: số sản phẩm người bán có trên sàn lúc nối, không tính sản phẩm đã xoá trên sàn. Nghĩa cố định cho mọi sàn, sàn nào cũng trả. BE lấy bằng tổng sàn trả sẵn, không đọc hết danh sách (Lazada: `total_products` của GetProducts, `filter=all`; TikTok: `total_count` của Search Products `status: ALL` trừ `total_count` của `status: DELETED`, vì `ALL` có tính sản phẩm đã xoá, `tich-hop-san/tiktok.md`). Sàn trả thành công mà không có trường tổng vì gian hàng không có sản phẩm (Lazada bỏ `total_products`) thì là 0. `null` chỉ khi BE chưa đọc được: adapter của sàn chưa có cách đếm, sàn báo lỗi (hết hạn mức gọi, sàn không trả lời) hoặc đọc quá 10 giây. BE không trả 0 thay cho lỗi, vì 0 trông như gian hàng rỗng thật; việc đếm lỗi không chặn việc nối.
+- `remoteSkuCount: number | null`: số phân loại người bán có trên sàn lúc nối. Phân loại là SKU của sàn; sản phẩm không chia phân loại tính là 1. Không tính phân loại của sản phẩm đã xoá. Nghĩa cố định cho mọi sàn. `null` khi BE chưa biết: sàn không trả tổng số phân loại và BE chưa đọc hết danh sách (Lazada lúc nối luôn `null`; TikTok `null` khi tổng sản phẩm của gian hàng, kể cả sản phẩm đã xoá, vượt một trang (100)), hoặc khi `remoteProductCount` là `null`. BE không suy số phân loại từ số sản phẩm. Số phân loại đầy đủ có ở bước ghép của thiết lập (18.7.5), khi BE đọc hết danh sách.
+- FE hiện hai số bằng một cụm, không rẽ nhánh theo sàn: có cả hai thì "305 sản phẩm · 812 phân loại"; `remoteSkuCount` là `null` thì "305 sản phẩm"; `remoteProductCount` là `null` thì "—" (màn nhiều gian hàng thì bỏ cả cụm). (Đổi 07/11/2026, review commerio-backend#284; đổi 11/11/2026, commerio-backend#297: tách thành hai số có nghĩa cố định, thay cho một số có nghĩa tuỳ sàn.)
 
-`shop`, `created`, `reconnect` ở gốc response vẫn là của `shops[0]` (18.4). Gốc response không thêm hai trường này; FE đọc từ `shops[]`.
+`shop`, `created`, `reconnect` ở gốc response vẫn là của `shops[0]` (18.4). Gốc response không thêm ba trường này (`previousStatus`, `remoteProductCount`, `remoteSkuCount`); FE đọc từ `shops[]`.
 
 FE chọn màn kết quả theo bảng:
 
