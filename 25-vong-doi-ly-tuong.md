@@ -981,7 +981,7 @@ Tiền đi theo một chiều:
 |---|---|---|---|
 | Doanh thu hàng: giá bán sau voucher shop | vào | Dòng đơn | Kiện `delivered` |
 | Sàn trợ giá: voucher sàn, freeship sàn | vào | Dữ liệu đơn | Kiện `delivered` |
-| Ship khách trả; ship shop chịu | vào; ra | Dữ liệu đơn | Kiện `delivered` |
+| Ship khách trả; phí ship đầy đủ | vào; ra | Dữ liệu đơn | Kiện `delivered` |
 | Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
@@ -989,6 +989,8 @@ Tiền đi theo một chiều:
 | Phí khi hoàn, trả: phí không được hoàn, ship chiều về | ra | Cấu hình "phí khi hoàn" của gian hàng | Kiện `returned`, yêu cầu trả đóng |
 | Bồi thường thất lạc, hư hỏng | vào | Không ước tính | Sàn báo duyệt bồi thường |
 | Phạt, điều chỉnh khác của sàn | ra | Không ước tính | Chỉ có từ quyết toán (10.3) |
+
+- Ship: dòng ra là phí ship đầy đủ, freeship sàn nằm ở "Sàn trợ giá", nên ship khách trả + freeship sàn − phí ship đầy đủ = −(phần shop chịu). Đơn nhiều kiện: ship cấp đơn ghi một lần vào kiện đầu tiên báo giao xong.
 
 **Khoản không gắn đơn**, ghi theo gian hàng hoặc công ty:
 - Theo gian hàng: quảng cáo (nạp ví ads hoặc trừ vào số dư), phí dịch vụ theo tháng, phạt không gắn đơn.
@@ -1020,7 +1022,7 @@ Tính cho **phần đã giao** của đơn, khớp kết quả đơn (8.2):
 ```
 Doanh thu thuần = Σ doanh thu hàng của phần đã giao − hoàn tiền khách
                   (doanh nghiệp: chia cho 1 + v để bỏ GTGT đầu ra, 10.4)
-Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − ship shop chịu
+Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − phí ship đầy đủ
                   − phí bắt buộc − phí tuỳ chọn − phí khi hoàn − thuế sàn khấu trừ + bồi thường
 Giá vốn         = Σ giá vốn trên dòng kiện đã giao (7.1) − giá vốn phần trả bán lại được
 Lãi gộp         = thực nhận − giá vốn
