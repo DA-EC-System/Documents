@@ -429,7 +429,7 @@ Công thức ở bước 5:
 | `not_listed` | Chưa đăng | Có trong app, chưa đẩy |
 | `pushing` | Đang đẩy | Việc nền đang chạy |
 | `push_failed` | Lỗi đẩy | Lỗi kỹ thuật hoặc lỗi dữ liệu |
-| `under_review` | Chờ sàn duyệt | Sàn đang duyệt: lần đầu, hoặc sau khi sửa nội dung |
+| `under_review` | Chờ sàn duyệt | Sàn đang duyệt và chưa bán: lần đầu, hoặc sau khi sửa nội dung mà sàn ngừng bán bản cũ |
 | `rejected` | Sàn từ chối | Kèm lý do |
 | `live` | Đang hiển thị | Khách mua được |
 | `hidden` | Đã ẩn | Mình ẩn (sản phẩm tạm ngừng) |
@@ -439,9 +439,9 @@ Công thức ở bước 5:
 | Từ → Tới | Khi |
 |---|---|
 | `not_listed`, `push_failed`, `rejected`, `platform_hold` → `pushing` | Người dùng đẩy hoặc đẩy lại |
-| `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee; TikTok Shop luôn duyệt). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
+| `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
 | `under_review` → `live` hoặc `rejected` | Sàn duyệt xong |
-| `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại. Đổi tồn hoặc giá **không** đổi trạng thái |
+| `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại **và ngừng bán bản cũ** trong lúc duyệt. Sàn vẫn bán bản cũ trong lúc duyệt bản sửa (TikTok Shop, gọi thật 09/11/2026) thì listing giữ `live` và ghi bản sửa đang chờ (`pendingRevision`): duyệt qua thì xoá, trượt thì giữ bản cũ kèm lý do. Theo trạng thái sàn trả về, không gắn cứng theo sàn. Đổi tồn hoặc giá **không** đổi trạng thái |
 | `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm |
 | `live`, `hidden` → `platform_hold` | Sàn báo khoá |
 | `platform_hold` → `live` | Sàn gỡ khoá, không cần đẩy lại |
