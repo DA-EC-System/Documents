@@ -107,6 +107,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 | `raw_orders` | giữ | Dữ liệu gốc của sàn mỗi lần cập nhật |
 | `webhook_events` | giữ | Unique theo mã thông báo của sàn. Không dùng từ 31/10/2026 (không nhận push của sàn), xoá ở migration sau |
 | `api_usage` | **mới** (#102) | Số lời gọi sàn trong một ngày (giờ Việt Nam) của cả app: khoá chính `(platform, day)`, `calls`. Hạn mức gọi do sàn đặt cho app, mọi công ty cộng chung, nên không có `company_id`, không RLS. Tăng bằng một câu upsert có điều kiện trước mỗi request |
+| `shop_reauth_mails` | **mới** (commerio-backend#312, 12/11/2026) | Thư báo CEO, Admin khi gian hàng sắp hết hoặc đã mất uỷ quyền đã xếp (`21` mục 14.2): `shop_id` (FK `shops`), `stage` (expiring_3d / expiring_1d / lost, text + CHECK), `deadline` (hạn đang tính: hạn uỷ quyền với hai thư trước hạn, lúc chuyển sang `needs_reauth` với `lost`), `seq` (nhịp 6 giờ thứ mấy của `lost`; CHECK `seq >= 0` và chỉ `lost` có `seq > 0`), `created_at`. Unique `(shop_id, deadline, stage, seq)`: mỗi mốc một thư dù việc nền chạy lại hay chạy trùng. Chỉ thêm (`commerio_app` không UPDATE, DELETE). RLS `company_isolation` |
 
 **inbox**: `message_channels`, `conversations`, `messages`, `tags`, `conversation_tags`, `conversation_notes` giữ.
 
@@ -159,11 +160,11 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 |---|---|
 | core | 16 |
 | product | 20 |
-| channel | 13 |
+| channel | 14 |
 | order | 10 |
 | finance | 19 |
 | insight | 4 |
-| **Tổng** | **82** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104), `finance.bank_matches` (#117), `channel.api_usage` (#102)) |
+| **Tổng** | **83** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104), `finance.bank_matches` (#117), `channel.api_usage` (#102), `channel.shop_reauth_mails` (#312)) |
 
 ### 3.8 Schema `pgboss` (hàng việc nền, #102)
 
