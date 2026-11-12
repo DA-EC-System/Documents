@@ -1286,7 +1286,7 @@ Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow
 - `listings/match` kiểm SKU sàn trên bản sao (`remote-skus`): mã SKU sàn không có trong lần đồng bộ gần nhất thì 422 `errors.externalSkuId` ("bấm Tải lại rồi ghép"). Đơn về cùng lúc với lần ghép không lọt bước CEO duyệt (BE khoá gian hàng trước khi kiểm đơn).
 - Gỡ listing (tay, sàn xoá, ngắt gian hàng) bỏ luôn `pendingMapping`, ghi lần từ chối lý do "Listing đã gỡ"; dòng chỉ chờ duyệt "không quản tồn" thì xoá. Nối lại gian hàng đưa lên lại cả ghép "không quản tồn" đã duyệt, giữ người duyệt cũ.
 - Bản sao SKU sàn làm mới: đọc trọn khi mở trang lần đầu, nút Tải lại, bước gợi ý của thiết lập, mỗi ngày một lần; sau lượt Đồng bộ listing, tối đa mỗi giờ một lần, đọc sản phẩm sửa từ lần trước (Lazada `update_after`, TikTok `update_time_ge`). SKU vừa thêm trên sàn hiện trong vòng một giờ, cần ngay thì bấm Tải lại; SKU xoá trên sàn ở Lazada rời bản sao ở lần đọc trọn. Mọi lời gọi tính vào hạn mức gọi sàn trong ngày.
-- Lần đọc trọn chỉ thay bản sao khi sàn trả đủ danh sách (đọc ít hơn tổng sàn báo thì lỗi, thử lại sau). Sàn trả rỗng trong khi bản sao còn SKU thì giữ bản sao tới lần đọc trọn sau. Tiêu đề có nhãn biến thể đã lưu không bị thay bằng tiêu đề thiếu nhãn.
+- Lần đọc trọn chỉ thay bản sao khi sàn trả đủ danh sách (đọc ít hơn tổng sàn báo thì lỗi). Lượt định kỳ lỗi thì thử lại sau 1 giờ, rồi 2, 4, … tối đa 24 giờ; nút Tải lại vẫn đọc ngay. Sàn trả rỗng trong khi bản sao còn SKU thì giữ bản sao tới lần đọc trọn sau. Tiêu đề có nhãn biến thể đã lưu không bị thay bằng tiêu đề thiếu nhãn.
 
 #### 18.6.6 Đồng bộ tồn, giá, ẩn hiện (commerio-backend#223, #224, #226; đợt 4, TikTok đợt 5)
 
