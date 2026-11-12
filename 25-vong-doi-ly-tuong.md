@@ -486,7 +486,7 @@ Công thức ở bước 5:
 1. Lấy đơn mới của gian hàng (8.1), kể cả đơn chưa thanh toán.
 2. Đọc tồn trên sàn và so với số có thể bán:
    - **Sàn cao hơn app:** đẩy giảm ngay.
-   - **Sàn thấp hơn app:** chưa đẩy tăng. Đợi lần đối chiếu sau (đã lấy đơn thêm một lần); vẫn lệch mới đẩy tăng. Lệch lặp lại thì bật cờ "Lệch tồn".
+   - **Sàn thấp hơn app:** chưa đẩy tăng. Đợi lần đối chiếu sau (đã lấy đơn thêm một lần); vẫn lệch mới đẩy tăng, và bật cờ "Lệch tồn" ngay ở lần thứ hai đó (`21` mục 18.6.6: hai lượt đối chiếu liền).
 3. Listing đang trong khuyến mãi mà sàn tạm ẩn tồn hoặc giá: không ghi đè, chỉ báo.
 
 **Giá:**
