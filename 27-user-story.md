@@ -668,7 +668,7 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 | 1 | Có thể bán của SKU đổi (nhận hàng, giữ hàng cho đơn) | Lượt đồng bộ chạy | Đẩy số có thể bán mới nhất cho mọi listing còn trên sàn; đồng bộ tồn về Đã đồng bộ | (chưa có ca) |
 | 2 | Lazada, đẩy theo lô có một SKU bị sàn từ chối | Đồng bộ | Chỉ SKU đó báo lỗi, kèm câu của sàn; SKU khác vẫn Đã đồng bộ | (chưa có ca) |
 | 3 | Đối chiếu 15 phút: tồn trên sàn cao hơn số có thể bán | Đối chiếu | Đẩy giảm ngay | (chưa có ca) |
-| 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai mới đẩy tăng; lệch lặp lại thì bật cờ "Lệch tồn" | (chưa có ca) |
+| 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai liền nhau vẫn thấp hơn thì đẩy tăng và bật cờ "Lệch tồn" ngay ở lần đó | (chưa có ca) |
 | 5 | Gian hàng Cần kết nối lại | Có thể bán đổi | Việc đẩy vào hàng chờ, chạy khi kết nối lại | (chưa có ca) |
 
 **Ghi chú:** đồng bộ định kỳ chờ việc nền [commerio-backend#102](https://github.com/DA-EC-System/commerio-backend/issues/102); trước đó chạy bằng nút đồng bộ tay.
