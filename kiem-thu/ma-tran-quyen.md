@@ -2,7 +2,7 @@
 
 > File sinh tự động bằng `sinh-ca-kiem-thu.ts` từ `BUILTIN_ROLES` của backend. Không sửa tay. Cách kiểm ở `26-ke-hoach-kiem-thu.md` §4.
 
-53 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
+54 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
 
 | Phân hệ | Quyền | Việc | CEO | Admin | Sale | Kho |
 |---|---|---|:-:|:-:|:-:|:-:|
@@ -51,7 +51,8 @@
 |  | `channel.shop.update` | Sửa gian hàng | ✓ | ✓ |  |  |
 |  | `channel.shop.disconnect` | Ngắt gian hàng | ✓ | ✓ |  |  |
 |  | `channel.shop.sync` | Đồng bộ gian hàng | ✓ | ✓ |  |  |
-|  | `channel.listing.manage` | Ghép SKU, đẩy sản phẩm và giá lên sàn | ✓ | ✓ |  |  |
+|  | `channel.listing.manage` | Đẩy sản phẩm và giá lên sàn | ✓ | ✓ |  |  |
+|  | `channel.listing.match` | Ghép SKU sàn với biến thể | ✓ | ✓ | ✓ |  |
 | inbox | `inbox.conversation.view` | Xem hội thoại | ✓ | ✓ | ✓ |  |
 |  | `inbox.conversation.reply` | Trả lời khách, tạo đơn từ hội thoại | ✓ | ✓ | ✓ |  |
 |  | `inbox.conversation.assign` | Phân công hội thoại | ✓ | ✓ |  |  |
@@ -59,4 +60,4 @@
 |  | `assistant.document.manage` | Quản lý tài liệu nội bộ | ✓ | ✓ |  |  |
 | report | `report.dashboard.view` | Xem báo cáo | ✓ | ✓ |  |  |
 |  | `report.dashboard.export` | Xuất báo cáo ra tệp | ✓ | ✓ |  |  |
-| | | **Số quyền** | **53** | **36** | **14** | **10** |
+| | | **Số quyền** | **54** | **37** | **15** | **10** |
