@@ -344,7 +344,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Kết nối lần đầu:**
 1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4).
 2. **Gian hàng đầu tiên của công ty** (chưa có phiếu kiểm kê đầu kỳ nào ghi sổ): lập **phiếu kiểm kê đầu kỳ** cho tồn thực. **Thời điểm đếm** của phiếu này là **thời điểm bắt đầu lấy đơn** dùng ở mọi chỗ khác (8.1). Gian hàng thứ hai trở đi không kiểm kê lại; mốc là thời điểm kết nối, giữ hàng ngay như bình thường.
-3. Với gian hàng đầu tiên, tới khi phiếu kiểm kê đầu kỳ ghi sổ, gian hàng ở chế độ **chờ kiểm kê lần đầu**: không cập nhật tồn lên sàn, không đối chiếu tồn (6.5), không giữ hàng, không bàn giao bắt buộc; cập nhật trạng thái kiện từ sàn được lưu nhưng hoãn áp. Kiện trong chế độ này không tính vào Còn thiếu cho đơn. Đơn và kiện vẫn được kéo về và lưu. Ghi sổ xong thì chạy phân hàng cho mọi kiện chưa bàn giao (7.4), áp các cập nhật đã hoãn (kiện bàn giao sau mốc thì trừ tồn theo 8.1), rồi mới bật cập nhật tồn lên sàn. Nhờ vậy shop không bị cập nhật tồn lên sàn 0 lên sàn lúc mới kết nối.
+3. Với gian hàng đầu tiên, tới khi phiếu kiểm kê đầu kỳ ghi sổ, gian hàng ở chế độ **chờ kiểm kê lần đầu**: không cập nhật tồn lên sàn, không đối chiếu tồn (6.5), không giữ hàng, không bàn giao bắt buộc; cập nhật trạng thái kiện từ sàn được lưu nhưng hoãn áp. Kiện trong chế độ này không tính vào Còn thiếu cho đơn. Đơn và kiện vẫn được kéo về và lưu. Ghi sổ xong thì áp các cập nhật đã hoãn trước (kiện bàn giao sau mốc thì trừ tồn theo 8.1), rồi chạy phân hàng cho mọi kiện chưa bàn giao (7.4), rồi mới bật cập nhật tồn lên sàn. Áp trước vì kiện rời kho sau lúc đếm đã thật sự lấy hàng; phân hàng trước thì kiện chưa đi giữ mất phần đó và kiện đã đi thành bàn giao bắt buộc dù không có gì sai (đổi thứ tự 09/11/2026, commerio-backend#199 phần b). Nhờ vậy shop không bị cập nhật tồn lên sàn 0 lên sàn lúc mới kết nối.
 4. Lấy đơn còn mở, xét từng kiện:
    - Kiện chưa bàn giao: giữ hàng như kiện mới.
    - Kiện bàn giao **trước mốc**: chỉ lưu để theo dõi, không tác động tồn (hàng đã rời kho trước lúc đếm).
@@ -352,7 +352,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 **Kết nối lại** (về `active` sau khi đứt):
 1. Lấy đơn từ lần lấy đơn thành công cuối cùng.
-2. Với listing đã `delisted` lúc ngắt mà sản phẩm trên sàn vẫn còn: tự tạo **listing mới** ở `live`, liên kết listing cũ (`delisted` vẫn là trạng thái kết thúc).
+2. Với listing đã `delisted` lúc ngắt mà sản phẩm trên sàn vẫn còn: tự tạo **listing mới** theo trạng thái trên sàn (`live`, `under_review`, `platform_hold`, `hidden` do sàn, `rejected` kèm lý do; sàn đã xoá thì không tạo), liên kết listing cũ, chờ đẩy giá và tồn (`delisted` vẫn là trạng thái kết thúc). Sản phẩm đang khoá hay chờ duyệt mà ghi `live` thì đồng bộ sẽ đẩy sai (commerio-backend#219, chốt 11/11/2026).
 3. Đối chiếu tồn và giá (6.5).
 
 **Ngắt gian hàng:**
@@ -419,7 +419,7 @@ Công thức ở bước 5:
    - Dòng thiếu thông tin sàn hoặc bị chặn giá thấp nhất tô đỏ, không được đẩy.
 3. **Xác nhận:**
    - Mỗi cặp (sản phẩm cha, gian hàng) có dòng hợp lệ thành một **việc nền**, đẩy mọi phân loại hợp lệ trong một lần gọi sàn.
-   - Khoá chống trùng: (sản phẩm cha, gian hàng, phiên bản dữ liệu).
+   - Khoá chống trùng: theo listing; listing đang `pushing` (đã có việc đẩy) thì dòng báo `push_in_progress` (`21-hop-dong-api-fe-be.md` mục 18.3). Hiện mỗi listing là một SKU, một sản phẩm trên sàn, nên mỗi listing một việc nền; gom các phân loại của một sản phẩm cha vào một việc và khoá theo (sản phẩm cha, gian hàng, phiên bản dữ liệu) làm ở commerio-backend#295 (chốt 11/11/2026, commerio-backend#219).
 4. **Chạy nền:** kết quả hiện trên từng listing.
 
 ### 6.4 Listing
@@ -429,7 +429,7 @@ Công thức ở bước 5:
 | `not_listed` | Chưa đăng | Có trong app, chưa đẩy |
 | `pushing` | Đang đẩy | Việc nền đang chạy |
 | `push_failed` | Lỗi đẩy | Lỗi kỹ thuật hoặc lỗi dữ liệu |
-| `under_review` | Chờ sàn duyệt | Sàn đang duyệt: lần đầu, hoặc sau khi sửa nội dung |
+| `under_review` | Chờ sàn duyệt | Sàn đang duyệt và chưa bán: lần đầu, hoặc sau khi sửa nội dung mà sàn ngừng bán bản cũ |
 | `rejected` | Sàn từ chối | Kèm lý do |
 | `live` | Đang hiển thị | Khách mua được |
 | `hidden` | Đã ẩn | Mình ẩn (sản phẩm tạm ngừng) |
@@ -439,13 +439,13 @@ Công thức ở bước 5:
 | Từ → Tới | Khi |
 |---|---|
 | `not_listed`, `push_failed`, `rejected`, `platform_hold` → `pushing` | Người dùng đẩy hoặc đẩy lại |
-| `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee; TikTok Shop luôn duyệt). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
+| `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
 | `under_review` → `live` hoặc `rejected` | Sàn duyệt xong |
-| `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại. Đổi tồn hoặc giá **không** đổi trạng thái |
+| `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại **và ngừng bán bản cũ** trong lúc duyệt. Sàn vẫn bán bản cũ trong lúc duyệt bản sửa (TikTok Shop, gọi thật 09/11/2026) thì listing giữ `live` và ghi bản sửa đang chờ (`pendingRevision`): duyệt qua thì xoá, trượt thì giữ bản cũ kèm lý do. Theo trạng thái sàn trả về, không gắn cứng theo sàn. Đổi tồn hoặc giá **không** đổi trạng thái |
 | `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm |
 | `live`, `hidden` → `platform_hold` | Sàn báo khoá |
 | `platform_hold` → `live` | Sàn gỡ khoá, không cần đẩy lại |
-| Mọi trạng thái trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm |
+| Mọi trạng thái còn trên sàn trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm. `not_listed` chưa có bản ghi nên không gỡ. "Gỡ trên sàn" áp cho mọi listing còn mã sàn, kể cả `rejected`, `push_failed`. Sàn xoá sản phẩm thì bỏ mã sàn và ảnh, giữ SellerSku; đẩy lại tạo sản phẩm mới (Lazada nhận lại cùng SellerSku, gọi thật 11/11/2026, commerio-backend#219) |
 
 ```
  not_listed ─▶ pushing ─▶ under_review ─▶ live ⇄ hidden
@@ -559,6 +559,7 @@ Công thức ở bước 5:
 **Phiếu kiểm hàng hoàn:**
 - Sinh tự động khi kiện tới `returned` (8.3) hoặc khi yêu cầu trả tới `received` (9).
 - Chờ xử lý tăng theo **số quét thực tế** khi nhận, không theo số trên đơn.
+- Món **chưa xác định được SKU** (dòng nguồn chưa ghép SKU, món kho chưa nhận ra) thì chưa cộng chờ xử lý; cộng khi kho ghi SKU thực nhận trên phiếu, hoặc khi ghép xong (chốt 11/11/2026). Kiện trả về không khớp yêu cầu nào thì món đã rõ SKU cộng chờ xử lý ngay lúc nhận theo số quét (mục 9) (đổi 11/11/2026). Phiếu kiểm hàng hoàn của kiện này đặt số dự kiến bằng số quét cho mọi dòng: kiện lạ không có số dự kiến để so, phiếu không có phần thiếu nên không cần người duyệt khác, kho ghi sổ được ngay; khi gắn kiện vào yêu cầu thì số dự kiến đặt lại theo dòng yêu cầu (đổi 11/11/2026).
 - Phần **thiếu** khác 0 thì phiếu cần **người duyệt khác** (CEO, hoặc kho khác người quét) duyệt trước khi ghi sổ.
 - Dòng nguồn **chưa ghép SKU** (hàng chưa từng bị trừ tồn) thì phần bán lại chưa ghi sổ được; ghép xong mới ghi.
 - Cách xử lý từng phần:
@@ -610,8 +611,9 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Đơn một kiện (mặc định MVP) nên giữ nguyên kiện cũng là giữ nguyên đơn. Đơn sàn đã chia nhiều kiện thì kiện nào đủ hàng giữ được kiện đó, để shop gửi phần có hàng trước.
 - Kiện có dòng chưa ghép SKU thì chưa giữ.
 
-**Phân hàng cho kiện `backordered`** mỗi khi số có thể bán tăng: hàng về, kiện khác huỷ, huỷ dòng, kiểm kê tăng, kiểm hàng hoàn phần bán lại, huỷ phiếu trả NCC chọn nhập lại tồn, phiếu chờ duyệt bị từ chối (hết giữ lại chờ duyệt phiếu), ghép xong SKU:
+**Phân hàng cho kiện `backordered`**, và cho kiện đã đóng (`packed`, `awaiting_pickup`) mà chưa giữ hàng (sàn báo đã đóng gói khi chưa đủ hàng; giữ được thì trạng thái không đổi), mỗi khi số có thể bán tăng: hàng về, kiện khác huỷ, huỷ dòng, kiểm kê tăng, kiểm hàng hoàn phần bán lại, huỷ phiếu trả NCC chọn nhập lại tồn, phiếu chờ duyệt bị từ chối (hết giữ lại chờ duyệt phiếu), ghép xong SKU:
 - Duyệt kiện theo thứ tự:
+  0. Kiện đã đóng mà chưa giữ hàng trước, vì hàng đã nằm trong hộp (thêm 09/11/2026, commerio-backend#199 phần b).
   1. Hạn chuẩn bị hàng của sàn sớm hơn trước.
   2. Cùng hạn thì đơn kéo về trước.
 - Kiện nào đủ thì giữ; kiện không đủ thì **bỏ qua, xét tiếp kiện sau**.
@@ -870,6 +872,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 2. **Nhảy cóc**, ví dụ kiện từ `reserved` tới `in_transit` khi shop thao tác trên app của sàn:
    - Cho phép nếu là đi tới trên luồng chính của kiện.
    - Bù tác động tồn của các bước bị bỏ qua, đúng một lần.
+   - Kiện chưa bàn giao (`backordered` … `awaiting_pickup`) mà sàn báo luôn nhánh giao lỗi (`delivery_failed`, `returning`) cũng xử lý như nhảy cóc: bù bàn giao (trừ tồn một lần, không đủ thì bàn giao bắt buộc theo quy tắc 3) rồi áp. Hàng chắc chắn đã rời kho; giữ cờ thì kiện kẹt, không tới được quét nhận hàng hoàn (commerio-backend#199 phần c).
 3. **Bàn giao bắt buộc**: sàn báo một kiện đã giao cho ĐVVC trong khi kiện đó chưa giữ đủ (kiện `backordered`, hoặc kiện vừa lập từ dữ liệu sàn đã qua bàn giao).
    - Trước hết thử giữ hàng cho kiện (7.4), chỉ xét các dòng đã ghép. Các dòng đã ghép giữ đủ thì đi như nhảy cóc (quy tắc 2) cho phần đó, không bật "Tồn âm" hay bắt kiểm kê; dòng chưa ghép xử lý như dòng cuối dưới đây.
    - Không đủ thì ghi nhận theo sàn.
@@ -881,7 +884,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
    - Không trả tồn ngay.
    - Kiện đã bàn giao giữ trạng thái, chạy tiếp theo cập nhật của sàn; hàng chỉ cộng lại khi kiện tới `returned`.
    - Kiện mang cờ "Chưa thấy sàn xác nhận lấy" mà đơn bị sàn huỷ: bắt buộc xử lý cờ trước (huỷ bàn giao nhầm nếu hàng còn ở kho, hoặc khiếu nại), không được đánh dấu `lost` khi chưa xử lý.
-   - Ngoại lệ: lý do huỷ của sàn là **giao không thành công** hoặc **trả về người gửi** thì kiện đã bàn giao (chưa `delivered`) sang `returning` ngay, vì sàn thường không báo thêm bước hoàn riêng. Bảng ánh xạ đọc lý do huỷ để phân biệt.
+   - Ngoại lệ: lý do huỷ của sàn là **giao không thành công** hoặc **trả về người gửi** thì kiện đã bàn giao (chưa `delivered`) sang `returning` ngay, vì sàn thường không báo thêm bước hoàn riêng. Bảng ánh xạ đọc lý do huỷ để phân biệt. Lazada: món có `cancel_return_initiator = cancellation-failed Delivery` (không có mã lý do riêng; `tich-hop-san/lazada.md` 11.5).
 5. **Cập nhật không áp được** (trạng thái không ánh xạ được, hoặc ánh xạ được nhưng không có trong bảng chuyển và không phải nhảy cóc): giữ trạng thái cũ, bật cờ Cần xử lý kèm dữ liệu gốc. Không có cập nhật nào bị bỏ qua mà không báo, trừ bản cũ tới muộn.
 6. **Mỗi kiện về chỉ gắn một luồng:**
    - Hoàn **trước** khi khách nhận: luồng `returning` của **chính kiện đó**.
@@ -943,7 +946,7 @@ Khách trả sau khi đã nhận. Sàn quyết định phần lớn; app ghi nh�
 
 **Trường hợp đặc biệt:**
 - **Hàng về sai hoặc thiếu so với yêu cầu:** ghi phần "thiếu/sai" trên phiếu kiểm hàng hoàn, bật cờ **Khiếu nại sàn**.
-- **Kiện trả về không khớp yêu cầu nào** (ví dụ yêu cầu đã đóng): kho nhận vào chờ xử lý kèm cờ Cần xử lý, lập phiếu kiểm hàng hoàn thủ công. Nếu sau đó sàn mới mở yêu cầu cho kiện này, người dùng **gắn kiện đã nhận** vào yêu cầu; yêu cầu sang `received` mà không quét và không cộng chờ xử lý lần nữa.
+- **Kiện trả về không khớp yêu cầu nào** (ví dụ yêu cầu đã đóng): kho nhận vào chờ xử lý kèm cờ Cần xử lý, phiếu kiểm hàng hoàn nháp sinh tự động lúc nhận, số dự kiến bằng số quét (đổi 11/11/2026; trước đây ghi lập phiếu thủ công). Nếu sau đó sàn mới mở yêu cầu cho kiện này, người dùng **gắn kiện đã nhận** vào yêu cầu; yêu cầu sang `received` mà không quét và không cộng chờ xử lý lần nữa.
 - **Trả một phần đơn:** yêu cầu có dòng và số lượng riêng.
 - **Khách gửi trả thành nhiều kiện:** kiện về đầu tiên đưa yêu cầu sang `received`. Kiện về sau: phiếu kiểm hàng hoàn của yêu cầu còn nháp thì quét thêm vào phiếu đó; đã ghi sổ thì đi như kiện không khớp ở trên.
 
@@ -978,7 +981,7 @@ Tiền đi theo một chiều:
 |---|---|---|---|
 | Doanh thu hàng: giá bán sau voucher shop | vào | Dòng đơn | Kiện `delivered` |
 | Sàn trợ giá: voucher sàn, freeship sàn | vào | Dữ liệu đơn | Kiện `delivered` |
-| Ship khách trả; ship shop chịu | vào; ra | Dữ liệu đơn | Kiện `delivered` |
+| Ship khách trả; phí ship đầy đủ | vào; ra | Dữ liệu đơn | Kiện `delivered` |
 | Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
@@ -986,6 +989,8 @@ Tiền đi theo một chiều:
 | Phí khi hoàn, trả: phí không được hoàn, ship chiều về | ra | Cấu hình "phí khi hoàn" của gian hàng | Kiện `returned`, yêu cầu trả đóng |
 | Bồi thường thất lạc, hư hỏng | vào | Không ước tính | Sàn báo duyệt bồi thường |
 | Phạt, điều chỉnh khác của sàn | ra | Không ước tính | Chỉ có từ quyết toán (10.3) |
+
+- Ship: dòng ra là phí ship đầy đủ, freeship sàn nằm ở "Sàn trợ giá", nên ship khách trả + freeship sàn − phí ship đầy đủ = −(phần shop chịu). Đơn nhiều kiện: ship cấp đơn ghi một lần vào kiện đầu tiên báo giao xong.
 
 **Khoản không gắn đơn**, ghi theo gian hàng hoặc công ty:
 - Theo gian hàng: quảng cáo (nạp ví ads hoặc trừ vào số dư), phí dịch vụ theo tháng, phạt không gắn đơn.
@@ -1017,7 +1022,7 @@ Tính cho **phần đã giao** của đơn, khớp kết quả đơn (8.2):
 ```
 Doanh thu thuần = Σ doanh thu hàng của phần đã giao − hoàn tiền khách
                   (doanh nghiệp: chia cho 1 + v để bỏ GTGT đầu ra, 10.4)
-Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − ship shop chịu
+Thực nhận       = doanh thu thuần + sàn trợ giá + ship khách trả − phí ship đầy đủ
                   − phí bắt buộc − phí tuỳ chọn − phí khi hoàn − thuế sàn khấu trừ + bồi thường
 Giá vốn         = Σ giá vốn trên dòng kiện đã giao (7.1) − giá vốn phần trả bán lại được
 Lãi gộp         = thực nhận − giá vốn
@@ -1337,7 +1342,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E85 | Đã đánh dấu tay `lost`, sau đó sàn báo đã giao | Áp theo sàn, bật cờ (8.3) |
 | E86 | Tự giao: báo thất bại rồi tự đánh dấu mất | Chuyển tay phải do người khác (8.3, 11) |
 | E87 | Ngắt gian hàng khi còn kiện đang giao | Không cho ngắt tới khi mọi đơn xong (6.1) |
-| E88 | Kiện nhận thủ công, sau đó sàn mới mở yêu cầu trả | Gắn kiện vào yêu cầu, không cộng lại (9) |
+| E88 | Kiện trả không khớp đã nhận, sau đó sàn mới mở yêu cầu trả | Gắn kiện vào yêu cầu, không cộng lại (9) |
 
 ### Đơn nhiều kiện
 

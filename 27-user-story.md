@@ -632,7 +632,7 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
-- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3 và backend còn chặn `platform_hold`, sửa ở [commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104).
+- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, 18.5 đã bỏ mã chặn `platform_hold` (11/11/2026); backend còn mã này trong mô tả `PushResult` (`src/modules/channel/channel/api/schemas.ts`), gỡ ở [commerio-backend#219](https://github.com/DA-EC-System/commerio-backend/issues/219).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 
@@ -724,10 +724,10 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-21](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-20](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-21q](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-20q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 
@@ -1411,7 +1411,7 @@ Là **Nhân viên kho**, tôi muốn ghi NCC đã hoàn tiền, bù hàng hay kh
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu Đã gửi trả | Kho chọn "NCC hoàn tiền", nhập 300.000đ | Sang NCC hoàn tiền; sổ thu chi có dòng NCC hoàn 300.000đ chờ khớp ngân hàng (US-TI-09) | [B4-04](kiem-thu/ca-theo-so-do.md#b4) |
+| 1 | Phiếu Đã gửi trả | Kho chọn "NCC hoàn tiền", nhập 300.000đ | Sang NCC hoàn tiền; sổ thu chi có dòng NCC hoàn 300.000đ chờ khớp ngân hàng (US-TI-09) | [B4-04](kiem-thu/ca-theo-so-do.md#b4), `D41-08` (ca tích hợp, test BE) |
 | 2 | Phiếu Đã gửi trả | Chọn hoàn tiền không nhập số tiền | 422 `refund_required` | (chưa có ca) |
 | 3 | Phiếu Đã gửi trả | Chọn "NCC bù hàng" | Sang NCC bù hàng; mở lập đề nghị nhập điền sẵn NCC, dòng, giá bằng giá dòng gốc, có liên kết phiếu trả; đi lại luồng duyệt | [B4-05](kiem-thu/ca-theo-so-do.md#b4) |
 | 4 | Phiếu Đã gửi trả | Chọn "NCC không nhận" | Sang NCC không nhận, kết thúc; hàng hoàn chờ xử lý, Kho lập phiếu xuất huỷ (US-TK-07); CEO từ chối xuất huỷ thì nhập lại tồn | [B4-06](kiem-thu/ca-theo-so-do.md#b4) |
@@ -1720,8 +1720,8 @@ Hiện trạng chung:
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
 - Làm việc với API sàn thật ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20.1, còn là đề xuất 28/10/2026): từ chối yêu cầu sàn theo danh mục lý do và ảnh bắt buộc (`PlatformRejectDialog`), lịch sử trạng thái sàn, báo sàn đã nhận hàng khi quét khớp (`confirmDelivery`).
-- Khách gửi trả thành nhiều kiện: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9 cho kiện sau quét thêm vào phiếu nháp, nhưng [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 trả 409 `return_not_awaiting` khi yêu cầu đã `received`.
-- Lập phiếu kiểm hàng hoàn thủ công cho kiện lạ đã bỏ qua ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9): FE chỉ cho lập tay kiểm kê, xuất huỷ, chuyển chờ xử lý; hợp đồng chưa có API.
+- ~~Khách gửi trả thành nhiều kiện: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9 cho kiện sau quét thêm vào phiếu nháp, nhưng [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 trả 409 `return_not_awaiting` khi yêu cầu đã `received`.~~ Đã rõ (đổi 11/11/2026): kiện sau kho tăng `scanned` trên phiếu nháp bằng `PUT /inventory/documents/:id` ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20, thao tác `receive`).
+- ~~Lập phiếu kiểm hàng hoàn thủ công cho kiện lạ đã bỏ qua ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 9): FE chỉ cho lập tay kiểm kê, xuất huỷ, chuyển chờ xử lý; hợp đồng chưa có API.~~ Đã có (đổi 11/11/2026): nhận kiện không khớp sinh phiếu kiểm hàng hoàn nháp ngay (`receiveBack` nguồn `unmatched_parcel`); bỏ qua kiện thì phiếu vẫn mở để kho xử lý ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20).
 - Dòng phiếu kiểm hàng hoàn chưa ghép SKU: phần bán lại chỉ ghi sổ được sau khi ghép ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 7.3).
 - Phí khi hoàn, trả (phí không được hoàn, ship chiều về) lúc yêu cầu trả đóng ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.1); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 20 để phí trả hàng ở sổ thu chi (mục 21).
 - Khiếu nại ĐVVC hoặc sàn khi hàng về thiếu, sai: story chỉ bật cờ, chưa có luồng khiếu nại.
@@ -1884,8 +1884,8 @@ Là **CEO**, tôi muốn lãi của đơn tự tính lại khi có hoàn tiền 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Yêu cầu trả 1 áo giá 200.000 | Sang `refund_only`, hoặc đóng sau kiểm hàng hoàn | Ghi dòng "hoàn tiền khách" −200.000, nhãn Ước tính | (chưa có ca) |
-| 2 | Kiểm hàng hoàn: bán lại 1 | Ghi sổ | Giá vốn của đơn giảm `min(bán lại, số trả) × giá vốn trên dòng kiện đã giao` (dòng đơn ở nhiều kiện thì bình quân gia quyền) | (chưa có ca) |
+| 1 | Yêu cầu trả 1 áo giá 200.000 | Sang `refund_only`, hoặc đóng sau kiểm hàng hoàn | Ghi dòng "hoàn tiền khách" −200.000, nhãn Ước tính | `D41-07` (ca tích hợp, test BE) |
+| 2 | Kiểm hàng hoàn: bán lại 1 | Ghi sổ | Giá vốn của đơn giảm `min(bán lại, số trả) × giá vốn trên dòng kiện đã giao` (dòng đơn ở nhiều kiện thì bình quân gia quyền) | `D41-07` (ca tích hợp, test BE) |
 | 3 | Kiểm hàng hoàn: hỏng 1 | Ghi sổ | Giá vốn của phần hỏng vẫn tính vào đơn | (chưa có ca) |
 | 4 | Yêu cầu đóng do khách không gửi hoặc rút |  | Không ghi hoàn tiền | (chưa có ca) |
 | 5 | Dòng tiền đã ghi | Có sai | Không sửa dòng cũ; ghi dòng điều chỉnh (T1) | (chưa có ca) |
@@ -1916,10 +1916,10 @@ Là **Hệ thống**, tôi muốn ghi các khoản tiền ước tính của đ�
 | 1 | Lazada; gian hàng có cấu hình phí đang áp dụng; dòng đơn 200.000đ sau voucher shop | Kiện sang Đã giao | Ghi các dòng ước tính: doanh thu 200.000đ, sàn trợ giá, ship, từng loại phí bắt buộc và tuỳ chọn; mỗi dòng lưu mã phiên bản cấu hình đã dùng | (chưa có ca) |
 | 2 | Dòng 1 | Mở sổ | Không có dòng "thực nhận"; thực nhận là tổng các dòng | (chưa có ca) |
 | 3 | Công ty là hộ kinh doanh | Kiện sang Đã giao | Thêm dòng thuế sàn khấu trừ ước tính theo loại hình thuế đang áp dụng tại ngày giao | (chưa có ca) |
-| 4 | Kiện đã bàn giao, giá vốn lưu trên dòng kiện | Kiện sang Đã giao | Ghi dòng giá vốn theo giá vốn trên dòng kiện; dòng này không cộng vào thực nhận | (chưa có ca) |
+| 4 | Kiện đã bàn giao, giá vốn lưu trên dòng kiện | Kiện sang Đã giao | Ghi dòng giá vốn theo giá vốn trên dòng kiện; dòng này không cộng vào thực nhận | `D41-04` (ca tích hợp, test BE) |
 | 5 | Đơn huỷ khi chưa kiện nào bàn giao | Huỷ | Không có dòng nào | (chưa có ca) |
-| 6 | Sàn báo kiện giao xong hai lần | Áp cập nhật | Chỉ một bộ dòng | (chưa có ca) |
-| 7 | Kiện bàn giao trước thời điểm bắt đầu lấy đơn, không có giá vốn | Xem lãi của đơn | Báo thiếu giá vốn; lãi gộp thiếu phần đó | (chưa có ca) |
+| 6 | Sàn báo kiện giao xong hai lần | Áp cập nhật | Chỉ một bộ dòng | `D41-04` (ca tích hợp, test BE) |
+| 7 | Kiện bàn giao trước thời điểm bắt đầu lấy đơn, không có giá vốn | Xem lãi của đơn | Báo thiếu giá vốn; lãi gộp thiếu phần đó | `D41-05` (ca tích hợp, test BE), `D41-05b` (ca tích hợp, test BE) |
 | 8 | Cấu hình phí đổi sau khi đơn đã ghi | Mở đơn cũ | Dòng cũ giữ phiên bản cũ, không tính lại | (chưa có ca) |
 
 #### US-TI-02. Ghi sổ khi hoàn, trả, thất lạc
@@ -1934,9 +1934,9 @@ Là **Hệ thống**, tôi muốn ghi đúng các khoản khi kiện hoàn, khá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện sang Đã hoàn về kho | Hệ thống ghi | Không có doanh thu cho kiện đó; ghi phí khi hoàn ước tính theo cấu hình "phí khi hoàn" của gian hàng | (chưa có ca) |
-| 2 | Yêu cầu trả sang hoàn tiền khách | Hệ thống ghi | Dòng hoàn tiền khách | (chưa có ca) |
-| 3 | Hàng trả kiểm xong, phần bán lại 1 | Phiếu kiểm hàng hoàn ghi sổ | Dòng giảm giá vốn cho 1 món đó | (chưa có ca) |
+| 1 | Kiện sang Đã hoàn về kho | Hệ thống ghi | Không có doanh thu cho kiện đó; ghi phí khi hoàn ước tính theo cấu hình "phí khi hoàn" của gian hàng | `D41-06` (ca tích hợp, test BE) |
+| 2 | Yêu cầu trả sang hoàn tiền khách | Hệ thống ghi | Dòng hoàn tiền khách | `D41-07` (ca tích hợp, test BE) |
+| 3 | Hàng trả kiểm xong, phần bán lại 1 | Phiếu kiểm hàng hoàn ghi sổ | Dòng giảm giá vốn cho 1 món đó | `D41-07` (ca tích hợp, test BE) |
 | 4 | Hàng trả về hỏng, đi xuất huỷ | Ghi sổ | Giá vốn vẫn tính vào đơn; đơn lỗ hiện trên báo cáo | (chưa có ca) |
 | 5 | Sàn duyệt bồi thường kiện Thất lạc | Hệ thống ghi | Dòng bồi thường thực tế gắn kiện; không có dòng ước tính trước nên không tính là lệch | (chưa có ca) |
 
@@ -2021,11 +2021,11 @@ Là **Admin**, tôi muốn kéo bảng kê quyết toán của gian hàng (ngoà
 | 6 | Giao dịch của đơn không có trong app (đơn trước khi kết nối) | Lần chạy ghi | Dòng của gian hàng, cờ Không rõ đơn | `D43-03` (ca API, test BE) |
 | 7 | Sàn phạt hoặc trừ khoản không gắn đơn vào số dư | Lần chạy ghi | Dòng của gian hàng, không gắn đơn | `D43-10` (ca API, test BE) |
 | 8 | Sàn trừ thuế khác số app ước tính | Lần chạy ghi | Số sàn trừ là số thật; đơn mang cờ Lệch thuế | `finance/finance/settlement-runs.test.ts` (E135) |
-| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | `finance/finance/settlement-runs.test.ts` (rút tiền, số dư ví lệch); cờ trên gian hàng MVP chưa làm |
+| 9 | Số dư sàn báo khác số dư trong sổ | Lần chạy xong | Lần chạy hiện lệch ví; gian hàng mang cờ lệch ví | `finance/finance/settlement-runs.test.ts` (rút tiền, số dư ví lệch); cờ trên gian hàng: `D43-11` |
 | 10 | Gian hàng đã ngắt, còn đơn chờ quyết toán | Admin nhập tệp báo cáo của sàn | MVP chưa làm: 422 `file_import_unsupported` | `D43-01` (ca API, test BE) |
 | 11 | Đăng nhập Sale hoặc Kho | Kéo bảng kê | 403 `forbidden` | `D43-10` (ca API, test BE) |
 
-**Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) MVP chưa làm; FE đọc lệch ví của lần chạy gần nhất ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
+**Ghi chú:** ánh xạ mã phí của Lazada sang loại khoản phải tra tài liệu chính thức, nhóm Finance của [Lazada API Reference](https://open.lazada.com/apps/doc/api); Shopee ở nhóm [v2.payment](https://open.shopee.com/documents/v2/v2.payment.get_escrow_detail), TikTok Shop ở [12-tiktok-shop-api-theo-feature.md](12-tiktok-shop-api-theo-feature.md) mục 7. Cờ lệch ví trên gian hàng (dòng 9) theo lần chạy xong gần nhất có số dư sàn báo: bật khi lần đó lệch ví, tắt khi một lần chạy xong sau hết lệch; lần sàn không trả kỳ quyết toán không đổi cờ ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.3).
 
 #### US-TI-07. Chấp nhận khoản lệch quyết toán
 
@@ -2307,16 +2307,16 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | Gọi sàn qua adapter: uỷ quyền, token, lý do huỷ, vận đơn, tách kiện, từ chối giá | GH-01 dòng 2–6; GH-02 dòng 1–3; GH-03 dòng 1, 2, 4; GH-06 dòng 4, 8; GH-09 dòng 5; GH-13 dòng 2; DH-07 dòng 2–4; DH-08 dòng 2, 3; DH-13 dòng 1, 4; DH-19 dòng 1, 2 | Ca tích hợp với sàn giả lập ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.2); Lazada thật kiểm tay |
 | Bật, gỡ cờ trên đơn, kiện, yêu cầu; trạng thái giữ nguyên | SP-06 dòng 2; SP-07 dòng 4; DH-04 dòng 1; DH-05 dòng 1–3; DH-10 dòng 3, 4; DH-12 dòng 1; DH-13 dòng 3; DH-14 dòng 1–4, 6; DH-15 dòng 1, 4; DH-16 dòng 3; TK-08 dòng 3; TK-10 dòng 1; TK-11 dòng 2–4; TH-01 dòng 1–7; TH-03 dòng 10; TH-04 dòng 4; TH-06 dòng 3; TH-07 dòng 1 | Ca API kiểm cờ và trạng thái không đổi |
 | Nhật ký gắn nhãn tự duyệt | CT-10 dòng 2; NH-03 dòng 9; TK-09 dòng 6 | Ca API, mã chữ theo máy; chờ [commerio-backend#183](https://github.com/DA-EC-System/commerio-backend/issues/183) chốt mã |
-| Ghi sổ thu chi khi trả hàng (D4.1, không có máy trạng thái) | TH-09 dòng 1–6 | Như TI ở mục 8.5, mã `D41-nn` |
+| Ghi sổ thu chi khi trả hàng (D4.1, không có máy trạng thái) | TH-09 dòng 3–6 | Như TI ở mục 8.5, mã `D41-nn` |
 | Máy trạng thái thiếu mũi tên (xem mục 8.7) | GH-14 dòng 2; DH-10 dòng 1, 2; NH-09 dòng 1, 3 | Sửa máy theo [FE#110](https://github.com/DA-EC-System/FE/issues/110), chạy lại `kiem-thu/sinh-ca-kiem-thu.ts` rồi gắn ca |
 
 ### 8.5 Tiêu chí TI chưa có ca
 
-Đối chiếu ngày 31/10/2026 với `kiem-thu/ca-theo-so-do.md` và backend `main` (`src/modules/finance`). Một tiêu chí chỉ có mã ca khi nó là một mũi tên của máy D4.2 (`settlement.ts`) hoặc D4.4 (`config-version.ts`), hoặc đã có ca API mang mã trong `test/blackbox/d4-tien.test.ts`. Các tiêu chí dưới đây không thuộc hai loại đó.
+Đối chiếu ngày 31/10/2026 với `kiem-thu/ca-theo-so-do.md` và backend `main` (`src/modules/finance`). Một tiêu chí chỉ có mã ca khi nó là một mũi tên của máy D4.2 (`settlement.ts`) hoặc D4.4 (`config-version.ts`), hoặc đã có ca API mang mã trong `test/blackbox/d4-tien.test.ts`, hoặc ca tích hợp mang mã trong `test/integration/finance/finance/ledger-consumer.test.ts` (sự kiện vòng đời mà hộp đen không phát được; thêm 12/11/2026, commerio-backend#308). Các tiêu chí dưới đây không thuộc hai loại đó.
 
 | Lý do | Tiêu chí | Cách kiểm |
 |---|---|---|
-| Ghi sổ (D4.1) không có máy trạng thái: dòng sổ chỉ thêm, không chuyển trạng thái | TI-01 dòng 1–8; TI-02 dòng 1–5; TI-08 dòng 1, 4, 5; TI-13 dòng 3, 4; TI-14 dòng 1, 2 | Ca API, thêm mã `D41-nn` vào test BE khi viết (backend#116) |
+| Ghi sổ (D4.1) không có máy trạng thái: dòng sổ chỉ thêm, không chuyển trạng thái | TI-01 dòng 1–3, 5, 8; TI-02 dòng 4, 5; TI-08 dòng 1, 4, 5; TI-13 dòng 3, 4; TI-14 dòng 1, 2 | Ca API, thêm mã `D41-nn` vào test BE khi viết (backend#116) |
 | Đối soát (D4.3) không có máy trạng thái: lần chạy kéo bảng kê có trạng thái (Đang chạy, Thất bại) nhưng backend chưa khai bằng `defineMachine`; khớp ngân hàng là một thao tác | TI-06 dòng 1–9, 11; TI-09 dòng 1, 2, 3, 5 | Ca API, mã `D43-nn` (backend#117) |
 | Luật nằm ở service, không phải điều kiện của máy: `ceo_approval_required`, `approval_not_needed` (`service/payments.ts`), `config_overlap` (`service/config-versions.ts`), chạy thử, duyệt khi ngày hiệu lực đã qua, tính lại giá chờ xác nhận | TI-07 dòng 4–7; TI-11 dòng 1, 2, 5, 6; TI-12 dòng 2, 5; TI-13 dòng 2; TI-14 dòng 4 (áp loại hình thuế theo ngày hiệu lực) | Ca API, mã chữ theo máy (`D42-…`, `D44-…`) như `D44-V`; nếu đưa luật vào `guard` của máy thì bộ sinh tự tạo ca `g` |
 | Không phải chuyển trạng thái của đơn: không phát sinh, trạng thái đơn giữ nguyên, hoặc nối sang module khác | TI-05 dòng 1, 5, 7 | Ca API cùng nhóm D4.2 |

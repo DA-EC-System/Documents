@@ -104,6 +104,7 @@ Huỷ không vào bảng yêu cầu trả (21 §20.1): khách xin huỷ là cờ
 Shop thử `7495013067939481105`, chỉ gọi API đọc, lệnh `npm run smoke:tiktok -- products` của backend.
 
 - Danh sách: `POST /product/202502/products/search` (bản mới nhất trên docv2 ngày 09/11/2026), body `{"status":"ALL"}`, `page_size` tối đa 100, lật bằng `page_token` = `next_page_token` của trang trước. Shop thử 3 sản phẩm, 4 SKU: trang 1 trả cả 4 SKU kèm `next_page_token` khác rỗng, trang 2 rỗng. Tổng quá 10 000 sản phẩm sàn không cho đọc tiếp (mã 12052180), adapter báo lỗi thay vì trả thiếu.
+- Tổng: `data` của response chỉ có `total_count`, `products`, `next_page_token` (docv2 và OAS, tra 11/11/2026). `total_count` là số **sản phẩm** khớp điều kiện lọc, không phải số SKU; sàn không trả tổng số SKU, muốn đếm SKU phải đọc hết các trang. Lúc nối BE trả `remoteProductCount` từ `total_count`; `remoteSkuCount` chỉ có khi trang đầu đã chứa hết sản phẩm (`total_count` ≤ số sản phẩm của trang), không thì `null` (`21` mục 18.7.4). Gọi thật 11/11/2026 trên shop thử: `status: ALL` **có tính** sản phẩm `DELETED` vào `total_count` (`ALL` 5 = `ACTIVATE` 2 + `DELETED` 3; `status: DELETED` trả 3), `total_count` không đổi theo `page_size`. Vì vậy số sản phẩm = `total_count` của `ALL` trừ `total_count` của `DELETED`: gian hàng không quá 100 sản phẩm thì đếm ngay trên trang đầu (một lời gọi), nhiều hơn thì thêm một lời gọi `status: DELETED`, `page_size` 1.
 - Trường dùng: `products[].id` (mã sản phẩm), `products[].title`, `products[].status`, `skus[].id` (`externalSkuId`), `skus[].seller_sku`, `skus[].inventory[].quantity` (tổng các kho), `skus[].status_info`. Search **không** trả ảnh, thuộc tính biến thể.
 - Mọi SKU của một sản phẩm có chung `title`: cốc `1738338487553328657` có `CM-TEST-MUG-TRANG` và `CM-TEST-MUG-DEN` cùng một tên, bảng ghép không phân biệt được. Adapter đọc `GET /product/202309/products/{product_id}` cho sản phẩm nhiều SKU (tối đa 50 sản phẩm mỗi lần mở thiết lập; hoàn tất bằng `decisions` thì không đọc; Get Product không trả sản phẩm `FREEZE`, `DELETED` nên không gọi) và lấy `skus[].sales_attributes[].value_name`: tiêu đề thành "… - Trắng", "… - Đen". Thiếu thuộc tính, sàn từ chối đọc hoặc sản phẩm thứ 51 trở đi thì nhãn là SKU người bán, và các SKU đó không được gợi ý ghép theo tên (tiêu đề không nói màu, cỡ). Sàn lỗi tạm, lỗi chung (105005 thiếu scope, 106001, 36009004) hay cùng một mã hai lần liền thì dừng đọc nhãn và ghi một dòng log, bước ghép vẫn chạy. Dòng có thuộc tính chỉ ghép theo tên khi giá trị thuộc tính trùng nhãn biến thể Commerio (nhãn cỡ một ký tự gần như không đổi điểm trigram). Get Product cũng là nguồn ảnh (thêm 09/11/2026, `21` §18.7.5 `imageUrl`): adapter đọc tối đa 50 sản phẩm mỗi lần mở thiết lập, sản phẩm nhiều SKU trước rồi sản phẩm một SKU, lấy `main_images[0].urls[0]` (OAS get-product-202309: `main_images[]` có `uri`, `urls[]`, `thumb_urls[]`, `width`, `height`; ảnh theo giá trị thuộc tính ở `skus[].sales_attributes[].sku_img` chưa dùng). Ảnh đầu không có URL, sản phẩm thứ 51 trở đi, `FREEZE` hay sàn từ chối đọc thì `imageUrl` null. URL trả về là CDN `p16-oec-sg.ibyteimg.com` kèm tham số ký (`t`, `ps`, `shcp`…), chỉ hiện, không lưu.
 - Trạng thái (`21` §18.7.5 `status`): `products[].status` của Search Products 202502 (OAS, giá trị: `DRAFT`, `PENDING`, `FAILED`, `ACTIVATE`, `SELLER_DEACTIVATED`, `PLATFORM_DEACTIVATED`, `FREEZE`, `DELETED`) và `skus[].status_info.status` (`NORMAL`, `DEACTIVATED`) kèm `deactivation_source` (`SELLER`, `PLATFORM`, `COMBO_RELATION`). Bảng đổi: `ACTIVATE` → `live` (SKU `DEACTIVATED` do `SELLER` → `inactive`, nguồn khác → `hold`); `PENDING` → `review`; `FAILED` → `rejected`; `FREEZE`, `PLATFORM_DEACTIVATED` → `hold`; `DRAFT`, `SELLER_DEACTIVATED`, giá trị lạ → `inactive`; `DELETED` bỏ khỏi danh sách.
@@ -256,7 +257,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 | Thông tin tổ chức chịu trách nhiệm | Hai thuộc tính tự nhập, giống nhau cho mọi sản phẩm của công ty | Không | **Thiếu**: nên lấy từ hồ sơ công ty, điền tự động |
 | Thương hiệu | `brand_id` tuỳ chọn | `brand` (thường "No Brand") | **Thiếu** trường thương hiệu ở sản phẩm |
 | Biến thể | Một sản phẩm nhiều SKU qua `sales_attributes` (tên thuộc tính + giá trị) | Một sản phẩm nhiều SKU qua thuộc tính SKU | Đẩy mỗi SKU thành một sản phẩm riêng; **thiếu** tên trục biến thể (Màu sắc, Cỡ) và giá trị theo trục |
-| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh theo biến thể (catalog chưa lưu ảnh) |
+| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh theo biến thể (catalog mới lưu ảnh theo sản phẩm, `21` mục 5.2) |
 | Kích thước, cân nặng gói | `package_weight` kg, `package_dimensions` cm (số nguyên). VN: kích thước tuỳ chọn, cân nặng bắt buộc | Bắt buộc | Có |
 | Chứng nhận, bảng size | Theo `rules` của danh mục | Ít gặp | **Thiếu**; MVP có thể chặn đẩy danh mục đòi chứng nhận và báo người dùng |
 
@@ -273,21 +274,21 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 
    | Thời điểm | Trạng thái sàn | Chuyển listing |
    |---|---|---|
-   | Ngay sau khi tạo (từ `pushing`) | `ACTIVATE` + `audit.status` ∈ {`APPROVED`, `NONE`} | `go_live` (21 mục 18.5 cho `go_live` khi sàn bán ngay; bảng 18.3 đang ghi cứng TikTok → `under_review`, cần sửa một trong hai cho khớp) |
+   | Ngay sau khi tạo (từ `pushing`) | `ACTIVATE` + `audit.status` ∈ {`APPROVED`, `NONE`} | `go_live` (21 mục 18.3, sửa 11/11/2026 theo commerio-backend#294) |
    | | `PENDING`, `audit.status` ∈ {`AUDITING`, `PRE_APPROVED`} | `send_review` |
-   | | `FAILED` | `send_review` rồi `reject` trong cùng lượt (18.3 không có chuyển `pushing → rejected`; `fail` là lỗi gọi sàn, không phải duyệt trượt) |
-   | | Đọc lại lỗi | Giữ `pushing`, lượt đồng bộ xử lý |
+   | | `FAILED` | `send_review`; lượt đồng bộ sau `reject` (21 mục 18.3 dòng `approve` / `reject`; `fail` là lỗi gọi sàn, không phải duyệt trượt) |
+   | | Đọc lại lỗi | Tạo mới: coi như đang duyệt, `send_review`; lượt đồng bộ sau `approve` hoặc `reject`. Đẩy lại sản phẩm đã có: lỗi tạm thì giữ `pushing`, việc nền thử lại (21 mục 18.6.4) |
    | Đồng bộ 15 phút, từ `under_review` | `ACTIVATE` | `approve` |
    | | `FAILED` | `reject`, `rejectReason` ghép từ `audit_failed_reasons[].reasons` và `suggestions` |
    | Đồng bộ, từ `live`, `hidden` | `PLATFORM_DEACTIVATED`, `FREEZE` | `hold` |
    | Đồng bộ, từ `platform_hold` | về `ACTIVATE` | `release` |
-   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì 18.3 chưa có chuyển, ghi lệch để người dùng xử lý |
-   | Đồng bộ | `DELETED` | Adapter ra `deleted`. `25` mục 6.4 cho `delisted` khi "gỡ trên sàn (sàn báo về)", nhưng `21` mục 18.3 chỉ cho `delist` do người dùng; cần sửa 21 (#294) |
+   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì không đổi trạng thái (21 mục 18.3); cờ lệch làm ở commerio-backend#293 |
+   | Đồng bộ | `DELETED` | Adapter ra `deleted` → `delist` (21 mục 18.3, commerio-backend#219, #294) |
 
-3. **Sửa nội dung: ĐỀ XUẤT đổi hợp đồng, chưa chốt.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đề xuất:
+3. **Sửa nội dung: đã chốt 11/11/2026 (commerio-backend#294), làm ở #293.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đã chốt:
    - Listing giữ `live` khi sửa nội dung; thêm trường `ChannelListing.pendingRevision: { status: 'auditing' | 'failed', rejectReason: string | null, at: string } | null`.
    - Đồng bộ đọc bản đang duyệt bằng `GET /product/202309/products/{id}?return_under_review_version=true`; qua duyệt thì xoá `pendingRevision`, trượt thì `status: 'failed'` kèm lý do.
-   - Chỗ phải sửa nếu chốt: `Documents/25-vong-doi-ly-tuong.md` mục 6.4 (sửa trước, file 25 thắng), `Documents/21-hop-dong-api-fe-be.md` mục 18.3 (dòng `update_content`) và 18.5 (dòng "sửa nội dung chưa làm").
+   - Đã sửa theo (commerio-backend#294): `Documents/25-vong-doi-ly-tuong.md` mục 6.4, `Documents/21-hop-dong-api-fe-be.md` mục 18.3 (dòng `update_content`) và 18.5 (dòng `already_listed`).
 4. **Giá, tồn (#226) không đổi.** `partial_edit` giá, tồn không vào duyệt; #226 vẫn dùng `inventory/update`, `prices/update` 202309 như bảng mục 3.
 5. **Gom biến thể.** `25-vong-doi-ly-tuong.md` mục 5.4 đã chốt: "Trên sàn, một sản phẩm cha là **một sản phẩm có nhiều phân loại**; mỗi SKU là một phân loại", thêm biến thể là "thêm phân loại vào sản phẩm sẵn có trên sàn". Adapter hiện đẩy mỗi SKU thành một sản phẩm, lệch 25 (file 25 thắng). TikTok làm được: lưu `product_id` chung và mã `sales_attributes` sàn sinh ra, mỗi lần thêm SKU gửi lại toàn bộ SKU kèm ảnh; ẩn, hiện theo cả sản phẩm (gọi 07/11/2026). Việc này ở #295, sau #204.
 6. **Kiểm trước khi đẩy**: Check Listing Prerequisites (`GET /product/202312/prerequisites`) theo gian hàng, `rules` theo danh mục đích, và ứng viên `POST /product/202309/products/listing_check` (kiểm cả body tạo, chưa gọi thử). Thiếu chứng nhận, bảng size thì báo lỗi theo dòng trước khi gọi tạo.
@@ -306,8 +307,8 @@ Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `D
 | Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | #292 | Chưa phân |
 | Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #204 (catalog), phần ánh xạ ở #219 | Khang, Thành |
 | Trục biến thể (Màu sắc, Cỡ) và ảnh theo biến thể ở catalog | BE + FE | M | #204 | Khang |
-| Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (chỉ làm nếu đề xuất 4.5 mục 3 được chốt) | BE + FE | M | #293 (chờ chốt 4.5 mục 3) | Thành |
-| Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo đề xuất 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 | Tài liệu | S | #294 | Thành |
+| Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (theo 4.5 mục 3, đã chốt 11/11/2026) | BE + FE | M | #293 | Thành |
+| Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 (xong 11/11/2026) | Tài liệu | S | #294 | Thành |
 | Gom biến thể thành một sản phẩm sàn qua `sales_attributes` (theo 25 mục 5.4) | BE + FE | L | #295, sau #204 | Chưa phân |
 
 ## Nguồn
@@ -347,3 +348,6 @@ Truy cập 09/11/2026 (mục 4):
 - [Search Products 202502](https://partner.tiktokshop.com/docv2/page/search-products-202502)
 - [Check Product Listing 202309](https://partner.tiktokshop.com/docv2/page/check-product-listing-202309)
 - OAS cục bộ của skill `tts-openapi-guide` (`.claude/skills/tts-openapi-guide/references/oas/paths/product.json`)
+
+Truy cập 11/11/2026 (tổng sản phẩm, mục 2.5):
+- [Search Products 202502](https://partner.tiktokshop.com/docv2/page/search-products-202502)

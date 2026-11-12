@@ -163,11 +163,13 @@ npm run smoke:lazada -- call GET /seller/get
 
 | API | Method | Tham số | Trả về |
 |---|---|---|---|
-| `/products/get` | GET | `filter` (`all`, `live`, `inactive`…), `limit` (≤ 50), `offset` | `total_products`, `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `images` (mảng URL; gọi thật 09/11/2026, request_id 2141336017942314784832689; ví dụ trên open.lazada.com ghi chuỗi JSON của mảng), `status`, `skus[]` (có `Images`, thường rỗng) |
+| `/products/get` | GET | `filter` (`all`, `live`, `inactive`, `deleted`, `pending`, `rejected`, `sold-out`), `limit` (≤ 50), `offset` | `total_products` (số **sản phẩm** khớp `filter`, không phải số SKU; `all` không gồm sản phẩm đã xoá; tài liệu chỉ có ở response mẫu, dạng chuỗi, gọi thật trả số; không có sản phẩm thì sàn bỏ trường; gọi thật 10/11/2026: `all` 305 = live 7 + inactive 236 + rejected 59 + sold-out 3, deleted 96), `products[]`: `item_id`, `primary_category`, `attributes` (tên, mô tả, thương hiệu…), `images` (mảng URL; gọi thật 09/11/2026, request_id 2141336017942314784832689; ví dụ trên open.lazada.com ghi chuỗi JSON của mảng), `status`, `skus[]` (có `Images`, thường rỗng) |
 | `/product/item/get` | GET | `item_id` | Một sản phẩm, cùng cấu trúc như trên. `item_id` sai trả `E207 SKU not exist` |
 | `/category/tree/get` | GET | `language_code=vi_VN` | Cây danh mục: `category_id`, `name`, `leaf`, `children` |
 | `/category/attributes/get` | GET | `primary_category_id`, `language_code` | Thuộc tính của danh mục: `name`, `label`, `input_type`, `is_mandatory`, `is_sale_prop` (thuộc tính phân loại) |
 | `/category/brands/query` | GET | `startRow`, `pageSize` | Thương hiệu: `brand_id`, `name`, `global_identifier` |
+
+Lazada không trả tổng số SKU của gian hàng: SKU chỉ có trong `products[].skus[]`, muốn đếm phải đọc hết các trang (50 sản phẩm mỗi trang; 50 sản phẩm đầu của shop thử có 125 SKU). Vì vậy lúc nối BE trả `remoteProductCount` = `total_products` (một lời gọi, `limit=1`) và `remoteSkuCount: null` (`21` mục 18.7.4).
 
 Trường của một SKU trong `skus[]`, dùng để ghép SKU và đồng bộ tồn, giá:
 
@@ -214,7 +216,7 @@ npm run smoke:lazada -- call GET /order/items/get order_id=533667506980318
 | API | Method | Tham số | Trả về |
 |---|---|---|---|
 | `/order/shipment/providers/get` | GET | `getShipmentProvidersReq`: `{"orders":[{"order_id":"...","order_item_ids":["..."]}]}` | `shipping_allocate_type` (`TFS`: sàn tự chọn đơn vị vận chuyển), `shipment_providers[]` (rỗng với shop thử), `platform_default` |
-| `/logistic/order/trace` | GET | `order_id` | Hành trình theo kiện: `ofc_package_id`, `tracking_number`, `logistic_detail_info_list[]` (`status_code`, `detail_type`, `description`) |
+| `/logistic/order/trace` | GET | `order_id` | Hành trình theo kiện: `ofc_package_id`, `tracking_number`, `logistic_detail_info_list[]` (`status_code`, `detail_type`, `description`, `event_time` mili giây). App dùng để lấy mốc (rời kho, giao xong) và lý do giao không thành (`description`), không lấy trạng thái (`status_code` chưa có tài liệu); `detail_type` đọc theo bảng trạng thái món. Khớp kiện theo `ofc_package_id` rồi `tracking_number`. Kéo đơn gọi ngoài giao dịch, chỉ cho đơn có món sau bàn giao; lỗi chỉ ghi log (commerio-backend#199 phần c) |
 
 ```powershell
 npm run smoke:lazada -- call GET /logistic/order/trace order_id=520211210580318
@@ -334,7 +336,8 @@ Sản phẩm 13501614866, SKU 117545122341:
 ### 11.5 Đơn còn mở, giao không thành công
 
 - Đơn còn mở cho `listOpenOrders` (`21` §18.2): theo enum trạng thái của `/orders/get` (`unpaid`, `pending`, `packed`, `topack`, `toship`, `ready_to_ship`, `shipped`). Lazada không có tín hiệu "hết thời gian khách được huỷ"; `cancel_trigger_time` là hạn người bán trả lời yêu cầu huỷ.
-- Giao không thành công: không có mã lý do riêng. Nhận biết theo trạng thái `failed_delivery`, `shipped_back*` và `cancel_return_initiator`. Chưa thử trên shop thử.
+- Giao không thành công: không có mã lý do riêng. App nhận biết theo trạng thái món (`failed_delivery`/`failed` → `delivery_failed`, `shipped_back` → `returning`, `shipped_back_success`/`returned` → kiện vẫn `returning` chờ kho quét) và `cancel_return_initiator = cancellation-failed Delivery` của món huỷ (→ `returning`; commerio-backend#199 phần c). Chưa thử trên shop thử.
+- Còn phải thử trên shop thử: `ofc_package_id` của trace có trùng `package_id` (`FP…`) của món không (không trùng thì app khớp theo `tracking_number`, không được nữa thì kiện dùng giờ đồng bộ); các `detail_type` ngoài `delivered` (`status_code` `1400`).
 
 ### 11.6 Token và hạn mức
 
@@ -355,3 +358,6 @@ Truy cập 28/10/2026:
 
 Truy cập 06/11/2026:
 - [GetOrders](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fget), [GetMultipleOrderItems](https://open.lazada.com/apps/doc/api?path=%2Forders%2Fitems%2Fget)
+
+Truy cập 10/11/2026 và 11/11/2026:
+- [GetProducts](https://open.lazada.com/apps/doc/api?path=%2Fproducts%2Fget)
