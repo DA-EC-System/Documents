@@ -161,11 +161,11 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 |---|---|
 | core | 16 |
 | product | 20 |
-| channel | 14 |
+| channel | 15 |
 | order | 10 |
 | finance | 19 |
 | insight | 4 |
-| **Tổng** | **83** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104), `finance.bank_matches` (#117), `channel.api_usage` (#102), `channel.shop_reauth_mails` (#312)) |
+| **Tổng** | **84** (cũ 71; mới 22, đổi hình 11, bỏ 14 ra 79 lúc dựng lại 28/10/2026; sau đó thêm `channel.category_maps` (#104), `finance.bank_matches` (#117), `channel.api_usage` (#102), `channel.remote_skus` (#220), `channel.shop_reauth_mails` (#312)) |
 
 ### 3.8 Schema `pgboss` (hàng việc nền, #102)
 
