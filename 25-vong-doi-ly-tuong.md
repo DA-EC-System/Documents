@@ -360,6 +360,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 - App hỏi người dùng có muốn đặt tồn trên sàn về 0 trước khi ngắt không.
 - Còn đơn chưa `completed` hoặc `cancelled` thì **không cho ngắt** (409 `shop_has_open_orders`, commerio-backend#178; chốt 30/10/2026). Ngắt xong app không còn nhận cập nhật từ sàn, nên phải đợi đơn xong rồi mới ngắt.
 - Mất uỷ quyền (token hết hạn, seller gỡ app, kể cả khi đang thiết lập) không phải ngắt: gian hàng `connecting` hoặc `active` sang `needs_reauth`, đơn vẫn chờ, kết nối lại thì lấy lại đơn bị sót.
+- Báo mất uỷ quyền bằng mail (commerio-backend#312, thêm 12/11/2026): gian hàng đứng càng lâu càng mất doanh số (đơn mới không về app, tồn của các sản phẩm bán ở gian hàng đó tạm ngừng cập nhật lên các gian hàng khác), mà chuông việc chỉ thấy khi mở app. CEO và Admin nhận mail khi uỷ quyền còn 3 ngày, còn 1 ngày, ngay lúc mất uỷ quyền, rồi cứ 6 giờ một thư tới khi kết nối lại hoặc ngắt. Mỗi mốc một thư (`21` mục 14.2).
 
 ### 6.2 Bộ lọc giá theo sàn
 
