@@ -150,7 +150,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 
 ## 4. Phân quyền và cô lập công ty
 
-`kiem-thu/ma-tran-quyen.md`: 53 quyền × 4 vai trò có sẵn (CEO 53, Admin 36, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
+`kiem-thu/ma-tran-quyen.md`: 50 quyền × 4 vai trò có sẵn (CEO 50, Admin 35, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
 
 Cách kiểm:
 - Mỗi route có `authorize`: vai trò không có quyền nhận 403 `forbidden`. FE ẩn nút và menu tương ứng, không chỉ chặn ở API.

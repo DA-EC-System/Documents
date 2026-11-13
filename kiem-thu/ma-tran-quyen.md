@@ -2,7 +2,7 @@
 
 > File sinh tự động bằng `sinh-ca-kiem-thu.ts` từ `BUILTIN_ROLES` của backend. Không sửa tay. Cách kiểm ở `26-ke-hoach-kiem-thu.md` §4.
 
-54 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
+50 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
 
 | Phân hệ | Quyền | Việc | CEO | Admin | Sale | Kho |
 |---|---|---|:-:|:-:|:-:|:-:|
@@ -36,12 +36,8 @@
 | fulfillment | `fulfillment.order.process` | Đóng gói, bàn giao kiện, nhận hàng hoàn, báo thất lạc | ✓ |  |  | ✓ |
 |  | `fulfillment.delivery.update` | Cập nhật trạng thái giao | ✓ |  | ✓ | ✓ |
 |  | `fulfillment.handover.revert` | Đảo bàn giao kiện | ✓ |  |  |  |
-| payment | `payment.link.create` | Tạo, gửi mã QR hoặc link thanh toán | ✓ | ✓ | ✓ |  |
-|  | `payment.transaction.view` | Xem giao dịch thanh toán | ✓ |  |  |  |
-|  | `payment.gateway.manage` | Cấu hình khoá cổng thanh toán | ✓ | ✓ |  |  |
-| finance | `finance.invoice.view` | Xem hoá đơn, phiếu thu, phiếu chi, sổ quỹ, kết quả đối soát | ✓ |  |  |  |
-|  | `finance.voucher.create` | Xác nhận COD, lập phiếu chi, hoàn tiền, xử lý khoản thu chưa khớp, ghi hoá đơn nhà cung cấp | ✓ |  |  |  |
-|  | `finance.reversal.create` | Lập chứng từ đảo | ✓ |  |  |  |
+| finance | `finance.invoice.view` | Xem sổ tiền, trạng thái tiền, đối soát, cấu hình tiền | ✓ |  |  |  |
+|  | `finance.voucher.create` | Nhập bảng kê đối soát TikTok (bản cũ, #30) | ✓ |  |  |  |
 |  | `finance.config.manage` | Soạn, chạy thử phiên bản cấu hình phí, thuế, ngưỡng lệch | ✓ | ✓ |  |  |
 |  | `finance.config.approve` | Duyệt, từ chối phiên bản cấu hình | ✓ |  |  |  |
 |  | `finance.settlement.resolve` | Chốt lệch quyết toán trong ngưỡng | ✓ | ✓ |  |  |
@@ -60,4 +56,4 @@
 |  | `assistant.document.manage` | Quản lý tài liệu nội bộ | ✓ | ✓ |  |  |
 | report | `report.dashboard.view` | Xem báo cáo | ✓ | ✓ |  |  |
 |  | `report.dashboard.export` | Xuất báo cáo ra tệp | ✓ | ✓ |  |  |
-| | | **Số quyền** | **54** | **37** | **15** | **10** |
+| | | **Số quyền** | **50** | **35** | **14** | **10** |

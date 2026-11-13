@@ -1031,7 +1031,7 @@ Lãi gộp         = thực nhận − giá vốn
 
 - Lãi gộp mang nhãn **Ước tính** cho tới khi đơn được quyết toán (10.3), rồi thay bằng số thật.
 - **Không cộng** hoa hồng affiliate, bồi thường hay tiền NCC hoàn vào doanh thu bán hàng: mỗi khoản là một dòng riêng (T2).
-- Lãi gộp của đơn thấp hơn giá thấp nhất (6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
+- Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu), 6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
 
 **Báo cáo theo kỳ:**
 - Lãi gộp theo đơn, SKU, sản phẩm cha, gian hàng, sàn.

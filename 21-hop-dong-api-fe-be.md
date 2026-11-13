@@ -391,11 +391,11 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 
 Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6. Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Các quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
 
-**Bảng quyền đầy đủ ở [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)** (thay bảng cũ ngày 02/11/2026): 53 quyền, 4 vai trò có sẵn CEO, Admin, Sale, Kho. Không có vai trò Mua hàng: việc nhập hàng do Kho và CEO làm (`25-vong-doi-ly-tuong.md` mục 11). Bảng cũ ở đây còn mã `purchasing.order.*`, `purchasing.supplier.manage` và nghĩa "nhặt, đóng gói theo lô" đã bỏ.
+**Bảng quyền đầy đủ ở [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)** (thay bảng cũ ngày 02/11/2026): 50 quyền (bỏ 4 quyền cổng thanh toán, chứng từ đảo ngày 13/11/2026, commerio-backend#235), 4 vai trò có sẵn CEO, Admin, Sale, Kho. Không có vai trò Mua hàng: việc nhập hàng do Kho và CEO làm (`25-vong-doi-ly-tuong.md` mục 11). Bảng cũ ở đây còn mã `purchasing.order.*`, `purchasing.supplier.manage` và nghĩa "nhặt, đóng gói theo lô" đã bỏ.
 
 Ghi chú:
 - `platform.module.manage`, `platform.audit.view`, `platform.job.manage` không cấp cho vai trò tuỳ biến.
-- 13 quyền thuộc phần ngoài MVP vẫn còn trong code (hộp thư, trợ lý AI, cổng thanh toán, bảng giá, đơn ngoài sàn); danh sách ở `27-user-story.md` mục 8.2. FE ẩn màn của các quyền này.
+- 10 quyền thuộc phần ngoài MVP vẫn còn trong code (hộp thư, trợ lý AI, bảng giá, đơn ngoài sàn); danh sách ở `27-user-story.md` mục 8.2. FE ẩn màn của các quyền này.
 - "Người có quyền tài chính" là CEO hoặc vai trò tuỳ biến được cấp `finance.*`; không có vai trò Kế toán dựng sẵn.
 
 ## 9. Bộ ví dụ SKU dùng chung (P1, chốt 16/10/2026)
@@ -618,6 +618,7 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
 | `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, countedAt, lines: { variantId, countedQty, delta }[] }` (thêm `countedAt` 06/11/2026: thời điểm đếm, khác `postedAt` là lúc ghi sổ) | channel (~~#169~~ commerio-backend#198 phần 2): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` = `countedAt`, bỏ chế độ chờ kiểm kê, ~~bật đẩy tồn~~ sang chờ phân hàng; bật đẩy tồn khi nhận `fulfillment.allocation_done` có `cause.documentId` trùng phiếu (đổi 09/11/2026, mục 18.6.2, 18.6.11). fulfillment không nghe phiếu nguồn `shop_setup`: channel gọi `settleOpeningStocktake` (mục 11.3) trong giao dịch thoát chờ, hàm này bù kiện hoãn trừ, phân hàng cho mọi kiện chưa bàn giao rồi phát `allocation_done` có `cause` (commerio-backend#199 phần b; đổi 09/11/2026). fulfillment nghe phiếu không nguồn (kiểm kê thường, commerio-backend#208; thêm 11/11/2026): một lượt phân hàng cho SKU của phiếu, không gắn `cause`; lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ thì kiện đã đóng đang giữ SKU đó bật Cần xử lý (dỡ kiện về kệ; `25` mục 7.4; chưa có khung việc commerio-backend#209) |
 | `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được. inventory xét lại cảnh báo dưới ngưỡng (V31; catalog ở dưới inventory nên không gọi thẳng) |
+| `catalog.variant_price_changed` | catalog (commerio-backend#204 sửa SKU, #242 sửa hàng loạt), thêm 13/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel chạy lại bộ lọc giá cho mọi gian hàng có listing của SKU, ra giá mới chờ xác nhận (commerio-backend#225). Product ở lớp dưới channel nên không gọi thẳng được |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
 - `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (phí ship đầy đủ, không phải phần shop chịu; cách tính ở dưới) là số của kiện, không có thì `"0.00"`. `package_shipped` vì vậy finance không cần nghe.
@@ -1684,7 +1685,8 @@ Việc làm được trên Seller Center thì làm được trong app. Route `PO
 |---|---|---|---|---|
 | GET | `/sales/orders/:id/cancel-reasons` | `sales.order.cancel` | | `{ items: { id: string, label: string }[] }`. BE gọi validate của sàn; sàn không cho huỷ thì 409 `marketplace_rejected` kèm `platformMessage`. Đơn tay: 422 `not_allowed_for_source` |
 | POST | `/sales/orders/:id/platform-cancel` | `sales.order.cancel` | `{ version, reasonId }` | `{ order, pendingOpen }` như 19.1. Đơn mang cờ `cancelling` tới khi sàn xác nhận. `reasonId` không có trong danh sách: 422 `errors.reasonId` |
-| POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject' }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ |
+| POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject', rejectReasonId? }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ. Đơn TikTok bắt buộc `rejectReasonId` khi `reject` (thiếu: 422 `errors.rejectReasonId`); đơn Lazada bỏ qua trường này (thêm 13/11/2026, commerio-backend#227) |
+| GET | `/sales/orders/:id/cancel-reject-reasons` | `sales.order.cancel` | | `{ items: { id, name }[] }`: lý do từ chối huỷ do sàn quy định, dùng cho `rejectReasonId` ở dòng trên (thêm 13/11/2026, commerio-backend#227) |
 | PUT | `/sales/orders/:id/invoice-number` | `sales.order.create` | `{ version, invoiceNumber }` (≤ 50 ký tự) | `Order` |
 | GET | `/fulfillment/packages/:id/carriers` | `fulfillment.order.process` | | `{ items: { code, name, isDefault }[] }`. Kiện đơn tay, kiện TikTok hoặc Lazada tự chọn nhà vận chuyển (`TFS`): `{ items: [] }` |
 | GET | `/fulfillment/packages/documents` | `fulfillment.order.process` | `ids` (phẩy, 1..50), `kind` (`awb`) | Một tệp PDF gộp nhiều kiện, gian hàng và sàn (mục 1.1 R10). Kiện chưa có mã kiện sàn: 409 `document_not_ready`, `detail` liệt kê mã kiện |
@@ -1798,7 +1800,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }`; `committedPurchase` là `null` khi BE chưa tính, FE hiện "Chưa tính" thay vì 0 ₫ |
-| GET | `/finance/orders/profits` | xem | `from`, `to` (ngày giao), `shopId?`, `costMissing?`, `belowFloor?`, phân trang | `{ items: { orderId, code, shopId, deliveredAt, net, cogs, gross, marginPct, estimated, costMissing }[], totals: { net, cogs, gross }, total, page, pageSize }`. `totals` tính trên toàn bộ kết quả lọc, không chỉ trang (`25-vong-doi-ly-tuong.md` mục 10.2: lãi theo đơn) |
+| GET | `/finance/orders/profits` | xem | `from`, `to` (ngày giao), `shopId?`, `costMissing?`, `belowFloor?`, phân trang | `{ items: { orderId, code, shopId, deliveredAt, net, cogs, gross, marginPct, estimated, costMissing, belowFloor }[], totals: { net, cogs, gross }, total, page, pageSize }`. `totals` tính trên toàn bộ kết quả lọc, không chỉ trang (`25-vong-doi-ly-tuong.md` mục 10.2: lãi theo đơn). `marginPct` = lãi gộp / thực nhận (%), `null` khi thực nhận ≤ 0 hoặc người xem không có `inventory.cost.view`. `deliveredAt` (ngày giao) = ngày kiện đầu tiên của đơn giao xong. `belowFloor` là cờ Dưới giá thấp nhất thực tế (`25-vong-doi-ly-tuong.md` mục 10.2), cùng nghĩa với tham số lọc `belowFloor`; người không có `inventory.cost.view` vẫn thấy cờ này nhưng không thấy giá vốn, như listing (mục 18.6.7) (thêm 13/11/2026, commerio-backend#231) |
 | GET | `/finance/skus/profits` | xem | `from`, `to`, `shopId?`, phân trang | `{ items: { variantId, sku, productName, soldQty, net, cogs, gross, marginPct, costMissing }[], totals, total, page, pageSize }` (lãi theo SKU, `25` mục 10.2) |
 | GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước thời điểm bắt đầu lấy đơn, §11.2), `cogs` và `gross` thiếu phần đó |
 | GET | `/finance/tax-warnings` | xem | | `{ regime, items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90%. Mốc lấy từ phiên bản `tax_rules` đang áp dụng |
@@ -1827,7 +1829,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | POST | `/finance/payments/:orderId/resolve` | `finance.settlement.resolve` | `{ version, reason }` | `OrderPayment` |
 | POST | `/finance/payments/:orderId/ceo-approve` | `finance.settlement.approve` | `{ version }` | `OrderPayment` |
 
-`OrderSummary` và `Order` (mục 19) thêm `paymentStatus` của sổ (`none, pending, settled, mismatch, resolved`), không chặn trạng thái đơn. Đơn `mismatch` thêm cờ `payment_mismatch`.
+`OrderSummary` và `Order` (mục 19) thêm `paymentStatus` của sổ (`none, pending, settled, mismatch, resolved`), không chặn trạng thái đơn. Đơn `mismatch` thêm cờ `payment_mismatch`. Cờ này không lọc ở danh sách đơn: `GET /sales/orders?flag=payment_mismatch` trả 422; muốn xem đơn lệch thì vào Tài chính › Trạng thái thanh toán (`/finance/payments?status=mismatch`) (thêm 13/11/2026, commerio-backend#234).
 
 ### 21.3 Đối soát (D4.3)
 
@@ -1851,7 +1853,7 @@ Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `f
 `kind` ∈ `fee, tax_regime, tax_rules, mismatch_threshold, min_margin`. `payload` theo `kind` (Zod kiểm):
 - `fee` → `{ fixedPct, transactionPct, servicePct, optionalPct, returnFee }`
 - `tax_regime` → `{ regime: 'company' | 'household' | 'individual' }`
-- `tax_rules` → `{ vatPct, pitPct, outputVatPct, milestones: number[] }`. `vatPct`, `pitPct`: thuế khoán của hộ kinh doanh tính trên doanh thu. `outputVatPct`: thuế suất GTGT đầu ra của doanh nghiệp; doanh thu không thuế = giá bán / (1 + `outputVatPct`/100) (`25-vong-doi-ly-tuong.md` mục 10.2, chốt 02/11/2026). Chờ GVHD trả lời câu hỏi thuế (`19` §7) về số cụ thể
+- `tax_rules` → `{ vatPct, pitPct, outputVatPct, milestones: number[] }`. `vatPct`, `pitPct`: thuế khoán của hộ kinh doanh tính trên doanh thu. `outputVatPct`: thuế suất GTGT đầu ra của doanh nghiệp; doanh thu không thuế = giá bán / (1 + `outputVatPct`/100) (`25-vong-doi-ly-tuong.md` mục 10.2, chốt 02/11/2026). Sổ thu chi ghi đủ giá bán (gồm GTGT); GTGT đầu ra chỉ trừ khi tính lãi, vì sàn trả tiền theo giá bán gồm GTGT, sổ ghi đủ thì số ước tính khớp quyết toán (thêm 13/11/2026, commerio-backend#230). Chờ GVHD trả lời câu hỏi thuế (`19` §7) về số cụ thể
 - `mismatch_threshold` → `{ abs, pct, resolveLimit }`
 - `min_margin` → `{ pct }`
 
@@ -1879,6 +1881,8 @@ Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hà
 | POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig` |
 | GET | `/channel/listings/pending-prices` | `channel.listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, configVersionId }>` |
 | POST | `/channel/listings/:id/confirm-price` | `channel.listing.manage` | `{ version }` | `ChannelListing` |
+
+Bản sửa lỗi (`isCorrection`, bắt buộc `supersedesId`) chỉ thay một bản đang áp dụng hoặc đã hết hiệu lực, chưa có bản sửa lỗi khác (422 `invalid_correction_target`; bản đang chờ hiệu lực thì huỷ rồi soạn bản mới), và phải cùng ngày hiệu lực với bản bị sửa (422 `correction_date_mismatch`). Kiểm lúc tạo, sửa nháp, gửi duyệt, duyệt (thêm 13/11/2026, commerio-backend#230).
 
 Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; không đi qua SSE.
 
