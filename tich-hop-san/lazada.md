@@ -337,12 +337,45 @@ Sản phẩm 13501614866, SKU 117545122341:
 
 - Đơn còn mở cho `listOpenOrders` (`21` §18.2): theo enum trạng thái của `/orders/get` (`unpaid`, `pending`, `packed`, `topack`, `toship`, `ready_to_ship`, `shipped`). Lazada không có tín hiệu "hết thời gian khách được huỷ"; `cancel_trigger_time` là hạn người bán trả lời yêu cầu huỷ.
 - Giao không thành công: không có mã lý do riêng. App nhận biết theo trạng thái món (`failed_delivery`/`failed` → `delivery_failed`, `shipped_back` → `returning`, `shipped_back_success`/`returned` → kiện vẫn `returning` chờ kho quét) và `cancel_return_initiator = cancellation-failed Delivery` của món huỷ (→ `returning`; commerio-backend#199 phần c). Chưa thử trên shop thử.
-- Còn phải thử trên shop thử: `ofc_package_id` của trace có trùng `package_id` (`FP…`) của món không (không trùng thì app khớp theo `tracking_number`, không được nữa thì kiện dùng giờ đồng bộ); các `detail_type` ngoài `delivered` (`status_code` `1400`).
+- `ofc_package_id` của trace trùng `package_id` (`FP…`) của món, `tracking_number` trùng `tracking_code`; `detail_type` gặp được trên shop thử và phí ship: mục 11.7 (thử 13/11/2026). Ca giao không thành công vẫn chưa thử được (shop thử chỉ đi tới delivered, mục 2.1).
 
 ### 11.6 Token và hạn mức
 
 - Refresh token hết hạn sau 50 ngày, "cannot be refreshed using the RefreshAccessToken API" ([Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260)).
 - App ở trạng thái Testing: "shorter access token validity period" và "limited to 10,000 API calls per day" ([Test your application](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108055)). Hạn mức gắn với app, mọi công ty cộng chung (`21` §14.5). Kéo đơn 5 phút là 288 lượt một ngày cho mỗi gian hàng; đối chiếu tồn 15 phút cũng tính vào hạn mức này.
+
+### 11.7 Hành trình kiện và phí ship (13/11/2026, commerio-backend#300)
+
+Gọi bằng `npm run smoke:lazada -- call`, shop thử `VN33WH4M4S`, chỉ đọc.
+
+**Trace khớp kiện theo `ofc_package_id`.** Đơn 530326804480318 (1 món, SOF, đã giao ở mục 11.1):
+
+| API | Mã kiện | Mã vận đơn | request_id |
+|---|---|---|---|
+| `/logistic/order/trace` | `ofc_package_id: FP070211659297364` | `tracking_number: SOF_FP070211659297364` | 2140eb3617945288367065696 |
+| `/order/items/get` | `package_id: FP070211659297364` | `tracking_code: SOF_FP070211659297364` | 2140eb3e17945288382193746 |
+
+Mẫu `result.module[0].package_detail_info_list[0].logistic_detail_info_list` (bỏ `proof_images`, `receive_time`):
+
+```json
+[
+  { "status_code": "1200", "detail_type": "ready_to", "title": "Hoàn tất đóng gói", "description": "Kiện hàng của bạn đã hoàn tất đóng gói và sẵn sàng bàn giao cho đơn vị vận chuyển ", "event_time": 1793695244316 },
+  { "status_code": "1400", "detail_type": "delivered", "title": "Giao hàng thành công", "description": "Kiện hàng của bạn đã được giao thành công", "event_time": 1793695248534 }
+]
+```
+
+- `detail_type` gặp được: `ready_to` (`1200`) và `delivered` (`1400`). `ready_to` không có trong bảng trạng thái món nên app bỏ dòng đó; mốc trước bàn giao không dùng. Đơn SOF không có mốc rời kho riêng: giờ bàn giao lấy sự kiện sau bàn giao sớm nhất, ở đây là `delivered`.
+- Chưa gặp `shipped`, `failed_delivery`, `shipped_back*` trong trace: shop thử không dựng được đơn đi qua đơn vị vận chuyển hay giao không thành công. App đọc các mốc đó theo bảng trạng thái món như dự đoán; ca này kiểm bằng fixture.
+
+**`shipping_fee` là số khách trả, sau giảm.** Quét 23 trang đầu `/orders/get` của shop thử (2.300 đơn mới nhất trên 8.877, `sort_by=created_at`, request_id trang đầu 2101563f17945288681183890), xem 227 đơn: 34 đơn shop trợ ship (trang đầu), 13 đơn sàn trợ ship, 180 đơn khách trả đủ. **Cả 227** đúng `shipping_fee = shipping_fee_original − shipping_fee_discount_platform − shipping_fee_discount_seller`; mọi đơn có trợ đều trợ trọn phí.
+
+| Đơn | `shipping_fee_original` | `…_discount_platform` | `…_discount_seller` | `shipping_fee` |
+|---|---|---|---|---|
+| 523495858410175 | 32800 | 32800 | 0 | 0 |
+| 533858527080318 (`/order/get`, request_id 212a7eaa17945289394906628) | 32700 | 0 | 32700 | 0 |
+| 530295738880318 | 16500 | 0 | 0 | 16500 |
+
+Kết luận: công thức tiền ship của `package_delivered` (`21` §11.2) đúng với Lazada: `shippingIncome = shipping_fee` (khách trả), `shippingCost = shipping_fee_original`, trợ ship sàn vào `platformSubsidy`. Shop trợ ship thì `shipping_fee_discount_seller` là phần shop chịu, không cộng vào `platformSubsidy`. Chưa gặp đơn trợ ship một phần; đẳng thức trên đúng cho mọi đơn đã xem.
 
 ## Nguồn
 
