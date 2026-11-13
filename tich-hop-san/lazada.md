@@ -222,13 +222,14 @@ npm run smoke:lazada -- call GET /order/items/get order_id=533667506980318
 npm run smoke:lazada -- call GET /logistic/order/trace order_id=520211210580318
 ```
 
+Ngày 13/11/2026, gọi `GET /order/package/document/get` với `getDocumentReq` gồm `doc_type: PDF` và `packages` chứa `package_id` của kiện đã báo sẵn sàng. `result.data.pdf_url` là URL ký OSS có hạn khoảng 14 ngày. Tải không cần đăng nhập, HTTP 200 `application/pdf`, 156 855 byte, mở đầu `%PDF-1.4` (request_id `0b803a6517945323507881094`). API cũ `/order/document/get` với `doc_type=shippingLabel` trả `text/html` (request_id `0baf58d017945323488813116`).
+
 **Chưa gọi thử** (đã đọc tài liệu, đổi trạng thái đơn):
 
 | API | Method | Tham số |
 |---|---|---|
 | `/order/fulfill/pack` | POST | `packReq`: `{"pack_order_list":[{"order_id":"...","order_item_list":["..."]}],"delivery_type":"dropship","shipping_allocate_type":"TFS"}`. Trả `package_id`, `tracking_number`, `shipment_provider` cho từng món |
 | `/order/package/rts` | POST | `readyToShipReq`: `{"packages":[{"package_id":"FP..."}]}` |
-| `/order/document/get` | GET | `doc_type=shippingLabel`, `order_item_ids=[...]`. Đơn chưa RTS trả `30012 rts package not found` |
 | `/order/package/sof/delivered` | POST | Chỉ cho hàng shop tự giao |
 
 ### 7.5 Trả hàng (D3 Yêu cầu trả)

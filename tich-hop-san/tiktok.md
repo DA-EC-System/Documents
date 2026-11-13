@@ -127,6 +127,10 @@ Shop thử `7495013067939481105`, chỉ gọi API đọc, lệnh `npm run smoke:
 
 Kéo đơn mỗi 5 phút như Lazada, không dùng webhook (`21` §14.5).
 
+### Vận đơn
+
+`GET /fulfillment/202309/packages/{package_id}/shipping_documents` (docv2 `get-package-shipping-document-202309`) nhận `document_type=SHIPPING_LABEL`, `document_size=A6`, `document_format=PDF`. Trả `doc_url` có hạn 24 giờ và `tracking_number`. Kiện đã báo giao, chưa bị lấy hàng và chưa huỷ mới in được. Mã `21042104` (chưa giao), `21023035` (chưa arrange), `11034037` (ĐVVC đang tạo tệp) trả `document_not_ready`. Mã `21042102` (đã lấy hàng) và `21023059` (đã huỷ) trả `package_status_not_allowed`. `21011001` là không tìm thấy kiện.
+
 ## 4. Đăng sản phẩm (gọi thử 09/11/2026, commerio-backend#283)
 
 Gọi thật trên shop thử VN của test seller `Commerio_Testing_Acc` (app Custom), ký bằng `createTiktokClient` của adapter (`backend/src/modules/channel/channel/service/marketplaces/tiktok-client.ts`). Token, cipher, app secret không ghi ở đây. Mã kho và `uri` ảnh rút gọn bằng `…`. Phiên bản API chọn theo cách của skill `tts-openapi-guide`: OAS cục bộ làm mốc, rồi tra docv2 xem có bản mới hơn (tra 09/11/2026 qua `https://partner.tiktokshop.com/api/v1/document/detail?document_id=<slug>&workspace_id=3`).

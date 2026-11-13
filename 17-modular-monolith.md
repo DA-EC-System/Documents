@@ -99,6 +99,7 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 | Email | JavaMailSender | `nodemailer` (SMTP: Gmail ở staging, Mailpit ở máy dev). Thêm 21/10/2026 (#7) |
 | Kho tệp | (SeaweedFS) | `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner` gọi Cloudflare R2 (URL PUT ký sẵn). Thêm 11/11/2026 (commerio-backend#212) |
 | Gọi API ngoài: timeout, retry, circuit breaker | Resilience4j | `cockatiel` |
+| Gộp tệp PDF (vận đơn) | (không có) | `pdf-lib`. Thêm 13/11/2026 (commerio-backend#239) |
 | AI | Spring AI | AI SDK (`ai`, `@ai-sdk/openai`) |
 | Unit test | JUnit 6, Mockito | Vitest |
 | Integration test | Testcontainers (Java) | Testcontainers for Node, Supertest |

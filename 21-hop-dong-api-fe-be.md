@@ -1652,12 +1652,12 @@ Bổ sung ở commerio-backend#199 phần c (10/11/2026):
 |---|---|---|---|---|
 | GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo `ship_by` tăng dần, null cuối, rồi mã kiện; `counts` theo `search`, `source`, `shopId`, không theo `tab` |
 | GET | `/fulfillment/packages/:id` | `fulfillment.order.process` | | `Package` |
-| GET | `/fulfillment/pick-list` | `fulfillment.order.process` | `ids` (phẩy), bỏ trống là mọi kiện Cần đóng gói | danh sách nhặt gộp theo biến thể, kèm số kiện |
+| GET | `/fulfillment/pick-list` | `fulfillment.order.process` | `ids` (UUID phân cách bằng dấu phẩy, 1..200, không trùng), bỏ trống lấy tối đa 500 kiện tab Cần đóng gói | `{ items: { variantId: uuid hoặc null, sku, productName, attributesLabel, quantity, packageCount }[], packageCount, truncated }`. Gộp dòng đã ghép theo biến thể, dòng chưa ghép theo SKU. Bỏ qua mã kiện không có trong công ty |
 | POST | `/fulfillment/packages/:id/pack` | `fulfillment.order.process` | `{ version, lines: { variantId, quantity }[] }` | `Package`; lệch thì 422 `scan_mismatch`, `errors["lines.<variantId>"]` |
 | POST | `/fulfillment/packages/:id/ready` | `fulfillment.order.process` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } \| null }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác. `issue` là phiếu `XK`; null khi kiện chưa có dòng nào ghép SKU (trừ khi ghép muộn), hoặc khi kiện thuộc gian hàng chờ kiểm kê đầu kỳ (hoãn trừ tới khi phiếu đầu kỳ ghi sổ; thêm 09/11/2026, commerio-backend#199 phần b). `failed[].code`: `not_found, version_conflict, already_handed_over, invalid_transition, internal_error` |
 | POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
-| POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package` |
+| POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package`. Chỉ nhận kiện `packed` tới khi có commerio-backend#238; kiện `awaiting_pickup` trả 409 `invalid_transition`. Kiện chưa giữ đủ hàng thì thử giữ lại (422 `insufficient_stock`, 409 `shop_awaiting_stocktake`) |
 | POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
@@ -1666,7 +1666,7 @@ Bổ sung ở commerio-backend#199 phần c (10/11/2026):
 | POST | `/fulfillment/packages/:id/confirm-lost` | `fulfillment.order.process` | `{ version }` | `Package`. Chưa báo: 409 `not_reported`; cùng người báo: 409 `second_person_required` |
 | POST | `/fulfillment/packages/:id/found` | `fulfillment.order.process` | `{ version, lines?: { variantId, quantity }[] }`; `lines` như `receive-return` (đổi 11/11/2026) | `Package`. BE gộp `lines` với dòng kiện rồi gọi `receiveBack` như `receive-return`. Lỗi `lines` theo bảng ở mục 15.3 |
 
-Mọi route kiện kiểm `version` (409 `version_conflict` kèm `current`) và trả 409 `invalid_transition` khi sai trạng thái, như mục 14. Mã lỗi mới FE đã có câu báo: `already_handed_over, order_not_processing, self_delivery, carrier_delivery, scan_mismatch, package_mismatch, package_sealed, already_reported, not_reported`. Mới (02/11/2026): `handover_confirmed_by_platform` (409, huỷ bàn giao nhầm khi sàn đã xác nhận lấy hoặc kiện không vào `in_transit` do kho quét).
+Mọi route kiện kiểm `version` (409 `version_conflict` kèm `current`) và trả 409 `invalid_transition` khi sai trạng thái, như mục 14. Mã lỗi mới FE đã có câu báo: `already_handed_over, order_not_processing, self_delivery, carrier_delivery, scan_mismatch, package_mismatch, package_sealed, already_reported, not_reported, package_group_not_ready`. Lỗi 409 `package_group_not_ready` có `detail` liệt kê các kiện trong nhóm chưa sẵn sàng. Mới (02/11/2026): `handover_confirmed_by_platform` (409, huỷ bàn giao nhầm khi sàn đã xác nhận lấy hoặc kiện không vào `in_transit` do kho quét).
 
 Sàn giả lập (mục 14) thêm sự kiện:
 
@@ -1686,23 +1686,23 @@ Việc làm được trên Seller Center thì làm được trong app. Route `PO
 | POST | `/sales/orders/:id/platform-cancel` | `sales.order.cancel` | `{ version, reasonId }` | `{ order, pendingOpen }` như 19.1. Đơn mang cờ `cancelling` tới khi sàn xác nhận. `reasonId` không có trong danh sách: 422 `errors.reasonId` |
 | POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject' }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ |
 | PUT | `/sales/orders/:id/invoice-number` | `sales.order.create` | `{ version, invoiceNumber }` (≤ 50 ký tự) | `Order` |
-| GET | `/fulfillment/packages/:id/carriers` | `fulfillment.order.process` | | `{ items: { code, name, isDefault }[] }`. Kiện đơn tay: `{ items: [] }` |
-| GET | `/fulfillment/packages/documents` | `fulfillment.order.process` | `ids` (phẩy, 1..50), `kind` (`awb`) | Tệp PDF hoặc HTML (mục 1.1 R10). Kiện chưa có mã kiện sàn: 409 `document_not_ready`, `detail` liệt kê mã kiện |
+| GET | `/fulfillment/packages/:id/carriers` | `fulfillment.order.process` | | `{ items: { code, name, isDefault }[] }`. Kiện đơn tay, kiện TikTok hoặc Lazada tự chọn nhà vận chuyển (`TFS`): `{ items: [] }` |
+| GET | `/fulfillment/packages/documents` | `fulfillment.order.process` | `ids` (phẩy, 1..50), `kind` (`awb`) | Một tệp PDF gộp nhiều kiện, gian hàng và sàn (mục 1.1 R10). Kiện chưa có mã kiện sàn: 409 `document_not_ready`, `detail` liệt kê mã kiện |
 
 Thay đổi kiểu dữ liệu:
 - `Order` thêm `invoiceNumber: string | null`. `rawMarketplaceStatus` (đã có) là giá trị gốc của sàn, ví dụ `ready_to_ship`, `lost_by_3pl`; chỉ để hiện (R11).
 - `Package` thêm `carrier: { code, name } | null`.
 - `POST /fulfillment/packages/:id/pack` thêm `carrierCode`. Đơn sàn cần nhà vận chuyển mà thiếu: 422 `errors.carrierCode`.
-- `open` kiện sàn đã có `platformPackageCode` thì BE gọi đóng gói lại (repack) phía sàn. Không thêm route; FE dùng nút Dỡ kiện về kệ như cũ.
+- `open` chỉ gọi đóng gói lại (repack) với kiện `packed` đã có `platformPackageCode` và sàn hỗ trợ. Kiện `awaiting_pickup` giữ vận đơn theo `25` §8.3 (E115), luồng dỡ kiện triển khai ở commerio-backend#238.
 
 Mã lỗi sàn đổi sang mã app (R8), đều 409:
 
-| `code` | `platformCode` (Lazada) | FE báo |
+| `code` | `platformCode` | FE báo |
 |---|---|---|
-| `package_status_not_allowed` | `700000` | Sàn không cho thao tác ở trạng thái hiện tại của kiện, tải lại để xem trạng thái mới |
+| `package_status_not_allowed` | Lazada `700000`; TikTok `21023059`, `21042102` | Sàn không cho thao tác ở trạng thái hiện tại của kiện, tải lại để xem trạng thái mới |
 | `item_not_packable` | `700026` | Có món sàn không cho đóng gói (đã huỷ hoặc đang xin huỷ) |
 | `rts_package_not_found` | `30012` | Sàn không thấy kiện để báo sẵn sàng giao, đóng gói lại rồi thử lại |
-| `document_not_ready` | — | Kiện chưa có mã kiện sàn nên chưa in được vận đơn |
+| `document_not_ready` | TikTok `21042104`, `21023035`, `11034037` | Kiện chưa có mã kiện sàn, chưa được báo giao hoặc ĐVVC đang tạo tệp. Nếu sàn đang tạo tệp, thử lại sau ít phút |
 
 ## 20. Yêu cầu trả (FE#60, sơ đồ D3; đề xuất 28/10/2026)
 
