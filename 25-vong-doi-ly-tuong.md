@@ -858,6 +858,15 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Kiện `backordered` còn lại thì thử giữ lại cả kiện.
 - Mọi kiện của đơn đều huỷ thì đơn → `cancelled` (8.2).
 
+Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ vì giao không thành là kiện hoàn về, không phải huỷ dòng):
+- Xét theo từng kiện chứa món; kiện đã rời kho thì không đổi gì (E96).
+- Kiện chưa đóng: xoá dòng kiện, trả phần giữ của dòng, xếp lượt phân hàng cho SKU của kiện; kiện giữ trạng thái, lịch sử ghi một dòng "Sàn huỷ n món".
+- Kiện đã đóng: dòng **chờ bỏ** (`pending_drop_qty`), kiện chờ mở để sửa, vẫn giữ hàng; kho mở kiện thì bỏ dòng và trả phần giữ. Chưa có Dỡ kiện về kệ (#238) nên kiện `awaiting_pickup` chưa mở được.
+- Kiện hết món: đường huỷ cả kiện (kiện đã đóng thì mọi dòng chờ bỏ, mở kiện là huỷ kiện, rồi đơn → `cancelled`).
+- Đơn lần đầu về app đã có món huỷ: món đó không vào kiện (kiện chưa rời kho).
+- Số đã huỷ ghi trên dòng đơn (`cancelled_qty`); CSDL ép bằng: số còn hiệu lực trên các kiện chưa huỷ = số còn hiệu lực của dòng đơn (§8 trên, `19` §3.4).
+- Chưa làm: huỷ dòng do shop sửa đơn tay.
+
 **Yêu cầu huỷ từ khách** (sàn hỏi ý shop):
 - Bật cờ, trạng thái giữ nguyên.
 - Shop chấp nhận: đơn chuyển `cancelled` (hoặc theo cách huỷ khi đã có kiện bàn giao, 8.2).
