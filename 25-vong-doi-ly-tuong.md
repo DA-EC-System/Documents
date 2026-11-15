@@ -626,7 +626,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   2. Kiện của đơn `processing`.
 - Trong mỗi nhóm, lấy kiện giữ **sau cùng** trước. Kiện bị lấy lại chuyển `backordered`.
 - Kiện từ `packed` trở đi không bị lấy lại, vì hàng đã nằm trong kiện đóng.
-- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại.
+- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Chờ dỡ kiện về kệ với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, commerio-backend#238).
 
 ### 7.5 Ngưỡng và vòng nhập lại [G]
 
@@ -722,7 +722,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | (mới) → `cancelled` hoặc `completed` | Lấy đơn | Đơn về muộn đã ở trạng thái kết thúc (8.1) | Lập kiện theo sàn, xử lý tồn theo 8.1 |
 | (mới), `unpaid` → `processing` | Lấy đơn | Đã thanh toán, hoặc COD đã được sàn xác nhận; hết thời gian khách được huỷ | Lập kiện nếu chưa có. Kiện `reserved` vào danh sách chờ đóng gói |
 | `unpaid`, `processing` → `cancelled` | Sàn hoặc khách, sàn tự huỷ (quá hạn), hoặc shop huỷ kèm lý do | Chưa kiện nào bàn giao, **và không kiện nào đang chờ mở** | Mọi kiện → `cancelled` (8.3) |
-| `processing` (giữ nguyên, cờ **Đang huỷ**) | Như dòng trên | Lệnh huỷ tới khi còn kiện đã đóng | Kiện đã đóng qua Dỡ kiện về kệ. Mọi kiện đã `cancelled` thì đơn → `cancelled`. Có kiện hoá ra đã bàn giao (sàn báo đã lấy, hoặc không tìm thấy kiện) thì đi theo "Sàn huỷ đơn khi đã có kiện bàn giao" |
+| `processing` (giữ nguyên, cờ **Đang huỷ**) | Như dòng trên | Lệnh huỷ tới khi còn kiện đã đóng | Kiện đã đóng qua Dỡ kiện về kệ. Mọi kiện đã `cancelled` thì đơn → `cancelled`. Có kiện hoá ra đã bàn giao (sàn báo đã lấy, hoặc không tìm thấy kiện) thì đi theo "Sàn huỷ đơn khi đã có kiện bàn giao": cờ Đang huỷ gỡ khi không còn kiện chờ mở, đơn mang cờ Sàn đã huỷ (commerio-backend#238) |
 | `processing` → `cancelled` | Hệ thống | Mọi kiện đều đã `cancelled` (ví dụ huỷ dòng làm hết món, hoặc cờ Đang huỷ đã mở xong mọi kiện) | |
 | `processing` → `completed` | Hệ thống | (1) Mọi kiện đã **dừng**: `delivered`, `returned`, `lost` hoặc `cancelled`, và có ít nhất một kiện không `cancelled`. (2) Có kiện `delivered` thì đã hết hạn trả hàng của sàn, tính từ kiện giao sau cùng. Sàn không trả hạn trả (Lazada) thì hạn = mốc giao + số ngày cấu hình cho gian hàng; sàn có trạng thái hết quyền trả (TikTok `COMPLETED`) thì theo trạng thái đó (`21` mục 19). (3) Không còn yêu cầu trả đang mở (`rejected` không tính là mở). (4) Mọi kiện tự giao có thu COD đã được xác nhận số thực thu | Ghi **kết quả đơn** (bên dưới) |
 
