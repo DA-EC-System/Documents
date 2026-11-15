@@ -49,7 +49,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | C4 | Công ty đang làm việc | Lấy từ token sau `/auth/select-company`, không truyền `companyId` trong URL hay body; đụng dữ liệu công ty khác trả 403 | Đồng ý một phần: công ty lấy từ token như đề xuất; bản ghi của công ty khác trả **404** vì RLS không thấy bản ghi đó, tránh lộ bản ghi có tồn tại. 403 dùng cho thiếu quyền |
 | C5 | Phân trang | Query `page` (từ 1), `pageSize`; response `{ items, total, page, pageSize }` | Đồng ý |
 | C6 | Múi giờ của bộ lọc ngày | `from`/`to` dạng `yyyy-mm-dd`, tính trọn ngày theo giờ Việt Nam (UTC+7) | Đồng ý |
-| C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 5 MB, mục 5.3) | Đã chốt (PR #61) |
+| C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 1 MB, mục 5.3) | Đã chốt (PR #61) |
 
 
 ### 1.1 Giao kèo response (28/10/2026, chờ Thành và Khoa chốt)
@@ -251,10 +251,10 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | POST, PUT, DELETE | `/catalog/categories[/:id]` | Quyền `catalog.category.manage` |
 | GET | `/catalog/attributes` | Mỗi giá trị có `inUse`; thuộc tính có `productCount` |
 | POST, PUT, DELETE | `/catalog/attributes[/:id]` | PUT gửi `values: [{ id?, value, code? }]` (V21); giá trị cũ không có trong danh sách là bị xoá |
-| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`categoryId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `category`, `variantCount` (đang bán), `thumbnailUrl` |
-| GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự, `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
+| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`categoryId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `category`, `variantCount` (đang bán), `thumbnailUrl` (`url` của ảnh đại diện, `null` khi chưa có ảnh; commerio-backend#303) |
+| GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự (`{ id, fileId, url, position }`, `position` 0 là ảnh đại diện, `url` là link cố định của ảnh, chuỗi rỗng khi máy chủ chưa cấu hình link ảnh), `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
 | POST | `/catalog/products` | `{ name, categoryId, description, imageFileIds, variants: [{ attributeValueIds }] }` |
-| PUT | `/catalog/products/:id` | `{ name, description, imageFileIds, version }`, không gửi danh mục và biến thể |
+| PUT | `/catalog/products/:id` | `{ name, description, imageFileIds, version }`, không gửi danh mục và biến thể. `imageFileIds` (cả `POST`): tối đa 9, theo thứ tự hiển thị, ảnh đầu là ảnh đại diện; `PUT` không gửi thì giữ nguyên ảnh, gửi `[]` thì gỡ hết, gửi danh sách thì thay toàn bộ; gỡ ảnh không xoá tệp (commerio-backend#303) |
 | DELETE | `/catalog/products/:id?version=` | Lưu trữ |
 | POST | `/catalog/products/:id/variants` | `{ attributeValueIds }`. 201 nếu tạo mới; 200 nếu tổ hợp từng ngừng bán, bán lại với SKU cũ |
 | DELETE | `/catalog/products/:id/variants/:variantId` | Ngừng bán |
@@ -272,8 +272,8 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | `product_archived` | 409 | Sửa, xoá lại sản phẩm đã xoá, thêm hoặc ngừng bán biến thể của nó; kiểm trước `version_conflict` |
 | `name_taken` | 409 | Tên danh mục, thuộc tính, sản phẩm đang bán trùng (không phân biệt hoa thường), kèm `errors.name` (V24) |
 | `version_conflict` | 409 | Như C3 |
-| `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG, WebP |
-| `file_too_large` | 422 | Ảnh lớn hơn 5 MB |
+| `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG (commerio-backend#303: bỏ WebP cho khớp điều kiện ảnh của sàn) |
+| `file_too_large` | 422 | Ảnh lớn hơn 1 MB (commerio-backend#303) |
 | `storage_unavailable` | 503 | Máy chủ chưa cấu hình kho tệp (commerio-backend#212) |
 | `storage_quota_exceeded` | 507 | Tổng dung lượng tệp của hệ thống chạm trần (gói miễn phí của kho, commerio-backend#212) |
 | (lỗi theo ô) | 422 | `errors.name`, `errors.categoryId`, `errors.images`, `errors.variants`, `errors.skuPattern`, `errors.values`, `errors["values.<i>.code"]`, `errors["values.<i>.value"]`, `errors.description`, `errors.attributeValueIds` (thêm biến thể, V23), `errors.version` (V8), `errors.search`, `errors.status`, `errors.page`, `errors.pageSize` |
@@ -288,12 +288,12 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P12 | Thứ tự thuộc tính trong `{VAL}` (commerio-backend#12, Thành duyệt 18/10/2026) | — | Theo thứ tự giá trị trong biến thể đầu lúc tạo sản phẩm (lưu `position`, D8); biến thể sau, kể cả thêm sau, được BE sắp lại theo thứ tự đó |
 | P13 | Ngừng bán biến thể (#12 B3) | — | `DELETE …/variants/:variantId` không nhận `version` (ngoại lệ của V8). Biến thể không có hoặc đã ngừng: 404 |
 | P14 | Tên sản phẩm đã lưu trữ (#12 B1) | — | Dùng lại được: chỉ so với sản phẩm đang bán (index unique một phần, migration CB-4) |
-| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null`. Hết hiệu lực khi commerio-backend#303 merge (catalog lưu ảnh, đổi 11/11/2026) |
+| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null`. Hết hiệu lực từ commerio-backend#303 (catalog lưu ảnh, đổi 11/11/2026, 14/11/2026) |
 | P16 | Thêm biến thể vào sản phẩm không có thuộc tính (#12 B11) | — | 422 `errors.attributeValueIds` |
 | P17 | Nhật ký biến thể (#12 B8) | — | `catalog.product_variants`: thêm mới `create`, bán lại `update`, ngừng bán `delete`. Lưu trữ sản phẩm ghi `delete` |
 | P8 | Giới hạn | Tối đa 100 biến thể mỗi lần tạo, 9 ảnh mỗi sản phẩm; mọi biến thể của một sản phẩm cùng bộ thuộc tính | Đồng ý |
-| P9 | Ảnh đã tải nhưng không gắn vào sản phẩm | BE tự dọn sau một thời gian (đề xuất 24 giờ) | Đồng ý: worker dọn ảnh không gắn sau 24 giờ |
-| P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý |
+| P9 | Ảnh đã tải nhưng không gắn vào sản phẩm | BE tự dọn sau một thời gian (đề xuất 24 giờ) | Đồng ý: worker dọn ảnh không gắn sau 24 giờ. Tách khỏi commerio-backend#303 thành issue riêng (14/11/2026) |
+| P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý. Câu lỗi `errors.images` (commerio-backend#303): `Tối đa 9 ảnh`; `Ảnh bị trùng`; `Có ảnh chưa tải xong hoặc không thuộc công ty` (chưa PUT xong, tệp công ty khác, tệp không phải ảnh sản phẩm); `Ảnh <tên tệp> không phải JPG hoặc PNG`, `Ảnh <tên tệp> lớn hơn 1 MB` (tệp xin vé trước khi đổi luật) |
 | P11 | Quyền mới | `catalog.product.view`, `catalog.product.manage`, `catalog.category.manage`; CEO và Admin có cả ba, Sale chỉ có view | Đồng ý |
 
 ## 6. Bảng giá (FE PR #31, commerio-backend#14)
@@ -484,7 +484,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
 | V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
 | V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
-| V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | BE kiểm kích thước thật khi gắn ảnh vào sản phẩm, quá 5 MB trả 422 `errors.images` | #14 |
+| V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | Cỡ đã ký vào URL PUT nên kho từ chối tệp khác cỡ đã khai. Lúc gắn vào sản phẩm BE hỏi kho cỡ thật; khác cỡ đã khai thì không ghi nhận đã tải xong, trả 422 `errors.images` "Có ảnh chưa tải xong hoặc không thuộc công ty". Ảnh tối đa 1 MB | #14, commerio-backend#303 |
 | V27 | Một `version` cho cả bảng giá (đổi tên làm người sửa lưới bị 409) | Chủ ý, giữ | — |
 | V28 | "Theo kênh" và "theo gian hàng" | Báo cáo dùng "theo gian hàng" | Sửa use case cũ CP-03, QT-12 |
 
@@ -793,7 +793,7 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 
 | `purpose` | Ai xin vé | Kiểu | Tối đa |
 |---|---|---|---|
-| `product_image` | Như mục 5.2 | JPG, PNG, WebP | 5 MB |
+| `product_image` | Như mục 5.2 | JPG, PNG | 1 MB |
 | `attachment` | Mọi thành viên | JPG, PNG, WebP, PDF | 10 MB |
 
 - MVP không nhận video (25 §13).
@@ -1187,7 +1187,7 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 
 **Ghép danh mục.** Lazada cần danh mục lá và thuộc tính bắt buộc của danh mục. Ghép theo danh mục Commerio, lưu ở `channel.category_maps`. `product.product_channel_specs` (theo từng sản phẩm, `Documents/19`) chưa dùng: làm khi cần đặt danh mục riêng cho một sản phẩm.
 
-**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không phải gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). Phần BE tự lấy ảnh cần commerio-backend#303 (catalog lưu ảnh): tới khi #303 merge, BE vẫn nhận `imageUrls` như cũ (`{ [productId]: url[] }`, lần đầu đẩy phải gửi); từ khi #303 merge, BE lấy ảnh của sản phẩm (tối đa 8 ảnh đầu) và bỏ qua `imageUrls` FE cũ còn gửi, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Điều kiện ảnh của sàn: JPG hoặc PNG, tối thiểu 330×330, tối đa 1 MB, tối đa 8 ảnh. Giới hạn ảnh sản phẩm ở danh mục (mục 5.3: JPG, PNG, WebP, 5 MB; P8: 9 ảnh) đổi theo commerio-backend#303 thành JPG, PNG, tối đa 1 MB; ảnh không đạt điều kiện sàn thì dòng đẩy báo `marketplace_rejected` kèm câu của sàn. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
+**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không phải gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). Phần BE tự lấy ảnh cần commerio-backend#303 (catalog lưu ảnh): tới khi #303 merge, BE vẫn nhận `imageUrls` như cũ (`{ [productId]: url[] }`, lần đầu đẩy phải gửi); từ khi #303 merge, BE lấy ảnh của sản phẩm (tối đa 8 ảnh đầu) và bỏ qua `imageUrls` FE cũ còn gửi, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Điều kiện ảnh của sàn: JPG hoặc PNG, tối thiểu 330×330, tối đa 1 MB, tối đa 8 ảnh. Ảnh sản phẩm ở danh mục: JPG, PNG, tối đa 1 MB, tối đa 9 ảnh (mục 5.3, P8); ảnh không đạt điều kiện sàn thì dòng đẩy báo `marketplace_rejected` kèm câu của sàn. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
 
 | `code` | Khi nào |
 |---|---|
