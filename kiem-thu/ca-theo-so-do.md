@@ -4,24 +4,24 @@
 
 | Sơ đồ | Chứng từ | Trạng thái | Mũi tên | Ca đúng | Ca bị chặn |
 |---|---|---|---|---|---|
-| [A1](#a1) | Đề nghị nhập | 10 | 12 | 18 | 44 |
-| [A2](#a2) | Phiếu nhận hàng | 5 | 5 | 5 | 16 |
+| [A1](#a1) | Đề nghị nhập | 10 | 12 | 18 | 47 |
+| [A2](#a2) | Phiếu nhận hàng | 5 | 5 | 5 | 18 |
 | [B1](#b1) | Trạng thái kinh doanh sản phẩm | 4 | 6 | 8 | 13 |
 | [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
-| [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 12 |
-| [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 23 |
+| [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 14 |
+| [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 26 |
 | [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
 | [C2](#c2) | Listing | 9 | 12 | 21 | 30 |
 | [D1](#d1) | Đơn bán | 4 | 7 | 10 | 32 |
-| [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 86 |
+| [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 92 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
-| [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 14 |
-| [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 24 |
-| | **Tổng** | | | **150** | **341** |
+| [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 15 |
+| [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 25 |
+| | **Tổng** | | | **150** | **359** |
 
-Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
+Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
-D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`).
+D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`, `D44-O`).
 
 ## A1
 
@@ -60,13 +60,16 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | A1-03q | `changes_requested` | Admin, Sale gọi `resubmit` | 403 `forbidden` |
 | A1-03g | `changes_requested` | Gửi lại khi vi phạm điều kiện | 409 `empty_document` |
 | A1-04q | `pending_approval` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
-| A1-04p | `pending_approval` | Người lập tự làm "Duyệt" | 409 `second_person_required` |
+| A1-04p | `pending_approval` | Người lập (không phải CEO, công ty nhiều người) tự làm "Duyệt" | 409 `second_person_required` |
+| A1-04s | `pending_approval` | CEO tự soạn rồi tự làm "Duyệt" | Được, `approved`, ghi `selfApproved` |
 | A1-04g | `pending_approval` | Duyệt khi vi phạm điều kiện | 409 `all_lines_excluded` |
 | A1-05q | `pending_approval` | Admin, Sale, Kho gọi `request_changes` | 403 `forbidden` |
-| A1-05p | `pending_approval` | Người lập tự làm "Trả về" | 409 `second_person_required` |
+| A1-05p | `pending_approval` | Người lập (không phải CEO, công ty nhiều người) tự làm "Trả về" | 409 `second_person_required` |
+| A1-05s | `pending_approval` | CEO tự soạn rồi tự làm "Trả về" | Được, `changes_requested`, ghi `selfApproved` |
 | A1-05r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
 | A1-06q | `pending_approval` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
-| A1-06p | `pending_approval` | Người lập tự làm "Từ chối" | 409 `second_person_required` |
+| A1-06p | `pending_approval` | Người lập (không phải CEO, công ty nhiều người) tự làm "Từ chối" | 409 `second_person_required` |
+| A1-06s | `pending_approval` | CEO tự soạn rồi tự làm "Từ chối" | Được, `rejected`, ghi `selfApproved` |
 | A1-06r | `pending_approval` | Từ chối không ghi lý do | 422 `reason_required` |
 | A1-07q | `approved` | Admin, Sale gọi `order` | 403 `forbidden` |
 | A1-08x | `ordered` | Người dùng gọi `receive_partial` (bước của hệ thống) | 409 `invalid_transition` |
@@ -118,10 +121,12 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | Mã ca | Ở trạng thái | Làm gì | Kết quả đúng |
 |---|---|---|---|
 | A2-01q | `counting` | Admin, Sale gọi `post` | 403 `forbidden` |
-| A2-01p | `counting` | Người lập tự làm "Ghi sổ" | 409 `second_person_required` |
+| A2-01p | `counting` | Người lập (không phải CEO, công ty nhiều người) tự làm "Ghi sổ" | 409 `second_person_required` |
+| A2-01s | `counting` | CEO tự soạn rồi tự làm "Ghi sổ" | Được, `matched`, ghi `selfApproved` |
 | A2-01g | `counting` | Ghi sổ khi vi phạm điều kiện | 409 `has_shortage` |
 | A2-02q | `counting` | Admin, Sale gọi `post_short` | 403 `forbidden` |
-| A2-02p | `counting` | Người lập tự làm "Ghi sổ, báo giao thiếu" | 409 `second_person_required` |
+| A2-02p | `counting` | Người lập (không phải CEO, công ty nhiều người) tự làm "Ghi sổ, báo giao thiếu" | 409 `second_person_required` |
+| A2-02s | `counting` | CEO tự soạn rồi tự làm "Ghi sổ, báo giao thiếu" | Được, `short`, ghi `selfApproved` |
 | A2-02g | `counting` | Ghi sổ, báo giao thiếu khi vi phạm điều kiện | 409 `no_shortage` |
 | A2-03q | `counting` | Admin, Sale gọi `cancel` | 403 `forbidden` |
 | A2-03r | `counting` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
@@ -220,9 +225,11 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | B3b-02q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | B3b-02g | `draft` | Gửi duyệt phần thiếu khi vi phạm điều kiện | 409 `no_shortage` |
 | B3b-03q | `pending` | Admin, Sale gọi `approve` | 403 `forbidden` |
-| B3b-03p | `pending` | Người lập tự làm "Duyệt và ghi sổ" | 409 `second_person_required` |
+| B3b-03p | `pending` | Người lập (không phải CEO, công ty nhiều người) tự làm "Duyệt và ghi sổ" | 409 `second_person_required` |
+| B3b-03s | `pending` | CEO tự soạn rồi tự làm "Duyệt và ghi sổ" | Được, `posted`, ghi `selfApproved` |
 | B3b-04q | `pending` | Admin, Sale gọi `reject` | 403 `forbidden` |
-| B3b-04p | `pending` | Người lập tự làm "Yêu cầu kiểm lại" | 409 `second_person_required` |
+| B3b-04p | `pending` | Người lập (không phải CEO, công ty nhiều người) tự làm "Yêu cầu kiểm lại" | 409 `second_person_required` |
+| B3b-04s | `pending` | CEO tự soạn rồi tự làm "Yêu cầu kiểm lại" | Được, `draft`, ghi `selfApproved` |
 | B3b-04r | `pending` | Yêu cầu kiểm lại không ghi lý do | 422 `reason_required` |
 | B3b-X01 | `draft` | Gọi `approve`, `reject` | 409 `invalid_transition`, trạng thái không đổi |
 | B3b-X02 | `posted` (cuối) | Gọi `post`, `submit`, `approve`, `reject` | 409 `invalid_transition`, trạng thái không đổi |
@@ -256,11 +263,14 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | B4-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
 | B4-03q | `pending_approval` | Admin, Sale, Kho gọi `approve_send` | 403 `forbidden` |
 | B4-04q | `sent` | Admin, Sale gọi `record_refund` | 403 `forbidden` |
-| B4-04p | `sent` | Người lập tự làm "NCC hoàn tiền" | 409 `second_person_required` |
+| B4-04p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC hoàn tiền" | 409 `second_person_required` |
+| B4-04s | `sent` | CEO tự soạn rồi tự làm "NCC hoàn tiền" | Được, `refunded`, ghi `selfApproved` |
 | B4-05q | `sent` | Admin, Sale gọi `record_replaced` | 403 `forbidden` |
-| B4-05p | `sent` | Người lập tự làm "NCC bù hàng" | 409 `second_person_required` |
+| B4-05p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC bù hàng" | 409 `second_person_required` |
+| B4-05s | `sent` | CEO tự soạn rồi tự làm "NCC bù hàng" | Được, `replaced`, ghi `selfApproved` |
 | B4-06q | `sent` | Admin, Sale gọi `record_rejected` | 403 `forbidden` |
-| B4-06p | `sent` | Người lập tự làm "NCC không nhận" | 409 `second_person_required` |
+| B4-06p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC không nhận" | 409 `second_person_required` |
+| B4-06s | `sent` | CEO tự soạn rồi tự làm "NCC không nhận" | Được, `returned_to_us`, ghi `selfApproved` |
 | B4-07q | `draft` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | B4-07r | `draft` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
 | B4-08q | `pending_approval` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
@@ -532,24 +542,30 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D2-23g | `self_delivering` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D2-24q | `returning` | Admin, Sale gọi `receive_return` | 403 `forbidden` |
 | D2-25q | `awaiting_pickup` | Admin, Sale gọi `lose` | 403 `forbidden` |
-| D2-25p | `awaiting_pickup` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-25p | `awaiting_pickup` | Người lập (không phải CEO, công ty nhiều người) tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-25s | `awaiting_pickup` | CEO tự soạn rồi tự làm "Xác nhận thất lạc" | Được, `lost`, ghi `selfApproved` |
 | D2-25r | `awaiting_pickup` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-26q | `in_transit` | Admin, Sale gọi `lose` | 403 `forbidden` |
-| D2-26p | `in_transit` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-26p | `in_transit` | Người lập (không phải CEO, công ty nhiều người) tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-26s | `in_transit` | CEO tự soạn rồi tự làm "Xác nhận thất lạc" | Được, `lost`, ghi `selfApproved` |
 | D2-26r | `in_transit` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-27q | `delivery_failed` | Admin, Sale gọi `lose` | 403 `forbidden` |
-| D2-27p | `delivery_failed` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-27p | `delivery_failed` | Người lập (không phải CEO, công ty nhiều người) tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-27s | `delivery_failed` | CEO tự soạn rồi tự làm "Xác nhận thất lạc" | Được, `lost`, ghi `selfApproved` |
 | D2-27r | `delivery_failed` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-28q | `returning` | Admin, Sale gọi `lose` | 403 `forbidden` |
-| D2-28p | `returning` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-28p | `returning` | Người lập (không phải CEO, công ty nhiều người) tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-28s | `returning` | CEO tự soạn rồi tự làm "Xác nhận thất lạc" | Được, `lost`, ghi `selfApproved` |
 | D2-28r | `returning` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-29q | `self_delivering` | Admin, Sale gọi `lose` | 403 `forbidden` |
-| D2-29p | `self_delivering` | Người lập tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-29p | `self_delivering` | Người lập (không phải CEO, công ty nhiều người) tự làm "Xác nhận thất lạc" | 409 `second_person_required` |
+| D2-29s | `self_delivering` | CEO tự soạn rồi tự làm "Xác nhận thất lạc" | Được, `lost`, ghi `selfApproved` |
 | D2-29r | `self_delivering` | Xác nhận thất lạc không ghi lý do | 422 `reason_required` |
 | D2-30q | `lost` | Admin, Sale gọi `found` | 403 `forbidden` |
 | D2-31x | `backordered` | Người dùng gọi `forced_handover` (bước của hệ thống) | 409 `invalid_transition` |
 | D2-32q | `packed` | Admin, Sale gọi `lose_on_unload` | 403 `forbidden` |
-| D2-32p | `packed` | Người lập tự làm "Dỡ kiện không thấy" | 409 `second_person_required` |
+| D2-32p | `packed` | Người lập (không phải CEO, công ty nhiều người) tự làm "Dỡ kiện không thấy" | 409 `second_person_required` |
+| D2-32s | `packed` | CEO tự soạn rồi tự làm "Dỡ kiện không thấy" | Được, `lost`, ghi `selfApproved` |
 | D2-32r | `packed` | Dỡ kiện không thấy không ghi lý do | 422 `reason_required` |
 | D2-33x | `lost` | Người dùng gọi `platform_in_transit` (bước của hệ thống) | 409 `invalid_transition` |
 | D2-34x | `returning` | Người dùng gọi `platform_in_transit` (bước của hệ thống) | 409 `invalid_transition` |
@@ -640,7 +656,8 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D42-04x | `settled` | Người dùng gọi `late_adjust` (bước của hệ thống) | 409 `invalid_transition` |
 | D42-05x | `none` | Người dùng gọi `cancelled_charged` (bước của hệ thống) | 409 `invalid_transition` |
 | D42-06q | `mismatch` | Sale, Kho gọi `resolve` | 403 `forbidden` |
-| D42-06p | `mismatch` | Người lập tự làm "Chốt lệch" | 409 `second_person_required` |
+| D42-06p | `mismatch` | Người lập (không phải CEO, công ty nhiều người) tự làm "Chốt lệch" | 409 `second_person_required` |
+| D42-06s | `mismatch` | CEO tự soạn rồi tự làm "Chốt lệch" | Được, `resolved`, ghi `selfApproved` |
 | D42-06r | `mismatch` | Chốt lệch không ghi lý do | 422 `reason_required` |
 | D42-07x | `resolved` | Người dùng gọi `new_adjust` (bước của hệ thống) | 409 `invalid_transition` |
 | D42-X01 | `none` | Gọi `settle`, `mismatch`, `late_adjust`, `resolve`, `new_adjust` | 409 `invalid_transition`, trạng thái không đổi |
@@ -665,7 +682,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D44-06 | `pending_approval` | Huỷ (`cancel`) | `cancelled` | CEO, Admin | quyền `finance.config.manage`; điều kiện: `config_already_effective` |
 | D44-07 | `scheduled` | Huỷ (`cancel`) | `cancelled` | CEO, Admin | quyền `finance.config.manage`; điều kiện: `config_already_effective` |
 | D44-08 | `scheduled` | Áp dụng (`activate`) | `active` | Hệ thống / sàn | — |
-| D44-09 | `active` | Hết hiệu lực (`expire`) | `expired` | Hệ thống / sàn | — |
+| D44-09 | `active` | Hết hiệu lực (`supersede`) | `superseded` | Hệ thống / sàn | — |
 
 **Ca bị chặn**
 
@@ -676,7 +693,8 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D44-02p | `pending_approval` | Người lập tự làm "Trả về" | 409 `second_person_required` |
 | D44-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
 | D44-03q | `pending_approval` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
-| D44-03p | `pending_approval` | Người lập tự làm "Duyệt" | 409 `second_person_required` |
+| D44-03p | `pending_approval` | Người lập (không phải CEO, công ty nhiều người) tự làm "Duyệt" | 409 `second_person_required` |
+| D44-03s | `pending_approval` | CEO tự soạn rồi tự làm "Duyệt" | Được, `scheduled`, ghi `selfApproved` |
 | D44-04q | `pending_approval` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
 | D44-04p | `pending_approval` | Người lập tự làm "Từ chối" | 409 `second_person_required` |
 | D44-04r | `pending_approval` | Từ chối không ghi lý do | 422 `reason_required` |
@@ -687,11 +705,11 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | D44-07q | `scheduled` | Sale, Kho gọi `cancel` | 403 `forbidden` |
 | D44-07g | `scheduled` | Huỷ khi vi phạm điều kiện | 409 `config_already_effective` |
 | D44-08x | `scheduled` | Người dùng gọi `activate` (bước của hệ thống) | 409 `invalid_transition` |
-| D44-09x | `active` | Người dùng gọi `expire` (bước của hệ thống) | 409 `invalid_transition` |
-| D44-X01 | `draft` | Gọi `request_changes`, `approve`, `reject`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
-| D44-X02 | `pending_approval` | Gọi `submit`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
-| D44-X03 | `scheduled` | Gọi `submit`, `request_changes`, `approve`, `reject`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
-| D44-X04 | `rejected` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
-| D44-X05 | `cancelled` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-09x | `active` | Người dùng gọi `supersede` (bước của hệ thống) | 409 `invalid_transition` |
+| D44-X01 | `draft` | Gọi `request_changes`, `approve`, `reject`, `activate`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X02 | `pending_approval` | Gọi `submit`, `activate`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X03 | `scheduled` | Gọi `submit`, `request_changes`, `approve`, `reject`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X04 | `rejected` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X05 | `cancelled` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |
 | D44-X06 | `active` | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate` | 409 `invalid_transition`, trạng thái không đổi |
-| D44-X07 | `expired` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `expire` | 409 `invalid_transition`, trạng thái không đổi |
+| D44-X07 | `superseded` (cuối) | Gọi `submit`, `request_changes`, `approve`, `reject`, `cancel`, `activate`, `supersede` | 409 `invalid_transition`, trạng thái không đổi |

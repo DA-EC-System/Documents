@@ -37,6 +37,8 @@ interface Transition {
   label: string;
   permission?: string;
   needsSecondPerson?: boolean;
+  /** Ngoại lệ tự duyệt (`25-vong-doi-ly-tuong.md` mục 11): CEO hoặc công ty một người tự làm bước cần người thứ hai. */
+  allowSelfApproval?: boolean;
   needsReason?: boolean;
   system?: boolean;
   guard?: (record: never) => string | null;
@@ -94,7 +96,13 @@ for (const { id, name, diagram, machine } of MACHINES) {
       const lacking = ROLES.filter((r) => !rolesWith(t.permission).includes(r));
       if (t.permission && lacking.length)
         blocked.push(`| ${caseId}q | ${code(from)} | ${names(lacking)} gọi ${code(t.action)} | 403 ${code('forbidden')} |`);
-      if (t.needsSecondPerson)
+      if (t.needsSecondPerson && t.allowSelfApproval) {
+        blocked.push(
+          `| ${caseId}p | ${code(from)} | Người lập (không phải CEO, công ty nhiều người) tự làm "${t.label}" | 409 ${code('second_person_required')} |`,
+        );
+        // Ca được làm nhưng đặt ở bảng ca bị chặn để không lệch số thứ tự bảng ca đúng.
+        blocked.push(`| ${caseId}s | ${code(from)} | CEO tự soạn rồi tự làm "${t.label}" | Được, ${code(t.to)}, ghi ${code('selfApproved')} |`);
+      } else if (t.needsSecondPerson)
         blocked.push(`| ${caseId}p | ${code(from)} | Người lập tự làm "${t.label}" | 409 ${code('second_person_required')} |`);
       if (t.needsReason) blocked.push(`| ${caseId}r | ${code(from)} | ${t.label} không ghi lý do | 422 ${code('reason_required')} |`);
       for (const gc of g) blocked.push(`| ${caseId}g | ${code(from)} | ${t.label} khi vi phạm điều kiện | 409 ${code(gc)} |`);
@@ -148,9 +156,9 @@ writeFileSync(
     ...summary,
     `| | **Tổng** | | | **${totalOk}** | **${totalBlocked}** |`,
     '',
-    'Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.',
+    'Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.',
     '',
-    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`).',
+    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`, `D44-O`).',
     '',
     ...sections,
   ].join('\n'),

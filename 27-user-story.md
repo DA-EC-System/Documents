@@ -1889,7 +1889,7 @@ Là **CEO**, tôi muốn lãi của đơn tự tính lại khi có hoàn tiền 
 | 3 | Kiểm hàng hoàn: hỏng 1 | Ghi sổ | Giá vốn của phần hỏng vẫn tính vào đơn | (chưa có ca) |
 | 4 | Yêu cầu đóng do khách không gửi hoặc rút |  | Không ghi hoàn tiền | (chưa có ca) |
 | 5 | Dòng tiền đã ghi | Có sai | Không sửa dòng cũ; ghi dòng điều chỉnh (T1) | (chưa có ca) |
-| 6 | Lãi gộp sau hoàn thấp hơn giá thấp nhất | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
+| 6 | Thực nhận thực tế (sau quyết toán, sau hoàn) của đơn thấp hơn giá thấp nhất (sửa 15/11/2026) | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
 
 **Ghi chú:** `finance/service/ledger.ts` có `recordReturnRefunded`, `recordReturnInspected`; chưa module nào phát sự kiện tương ứng. FE `OrderProfitCard` kiểm quyền `finance.ledger.view`, quyền này chưa có trong danh mục ([26-ke-hoach-kiem-thu.md](26-ke-hoach-kiem-thu.md) Q3).
 
@@ -1975,7 +1975,7 @@ Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để bi
 | 2 | Đơn đã quyết toán | Mở lãi theo đơn | Bỏ nhãn Ước tính, số theo dòng thực tế | (chưa có ca) |
 | 3 | Công ty là doanh nghiệp, GTGT 10%, giá bán 110.000đ | Tính lãi | Doanh thu thuần 100.000đ | (chưa có ca) |
 | 4 | Đơn có hoa hồng affiliate | Mở lãi theo đơn | Hoa hồng là một dòng phí riêng, không trừ thẳng vào doanh thu | (chưa có ca) |
-| 5 | Lãi gộp thực của đơn thấp hơn giá thấp nhất | Quyết toán về | Đơn mang cờ Dưới giá thấp nhất thực tế | (chưa có ca) |
+| 5 | Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu)) | Quyết toán về | Đơn mang cờ Dưới giá thấp nhất thực tế | (chưa có ca) |
 | 6 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
 **Ghi chú:** không tính quảng cáo vào lãi (quảng cáo ngoài MVP, mục 7).
@@ -2107,7 +2107,7 @@ Là **Admin**, tôi muốn soạn phiên bản mới cho cấu hình phí của 
 | 3 | Nháp chưa chạy thử | Gửi duyệt | 422 `dry_run_required` | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 4 | Nháp đã chạy thử | Gửi duyệt | Chờ duyệt, khoá sửa, kèm kết quả chạy thử lần cuối; CEO nhận nhắc việc | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Phiên bản đã duyệt | Sửa | Không sửa được; tạo phiên bản mới | (chưa có ca) |
-| 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | (chưa có ca) |
+| 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | `D44-O` (ca API, test BE) |
 | 7 | Phiên bản Chờ hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | [D44-07](kiem-thu/ca-theo-so-do.md#d44), [D44-07g](kiem-thu/ca-theo-so-do.md#d44) |
 | 8 | Đăng nhập Sale hoặc Kho | Soạn, chạy thử | 403 `forbidden` | [D44-01q](kiem-thu/ca-theo-so-do.md#d44) |
 
@@ -2130,7 +2130,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản c�
 | 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | [D44-02](kiem-thu/ca-theo-so-do.md#d44), [D44-04](kiem-thu/ca-theo-so-do.md#d44) |
 | 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [D44-02r](kiem-thu/ca-theo-so-do.md#d44), [D44-04r](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Kết quả chạy thử có listing rơi dưới giá thấp nhất | CEO duyệt | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới giá thấp nhất | (chưa có ca) |
-| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | `D44-03s` (ca API, test BE) |
+| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | [D44-03s](kiem-thu/ca-theo-so-do.md#d44) |
 | 7 | Phiên bản do Admin soạn | Chính Admin đó duyệt | Không thấy nút; API 403 `forbidden` (Admin không có quyền duyệt) | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
 | 8 | Đăng nhập Sale hoặc Kho | Duyệt | 403 `forbidden` | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
 
@@ -2154,7 +2154,7 @@ Là **Hệ thống**, tôi muốn kích hoạt phiên bản đúng ngày hiệu 
 | 4 | Phiên bản sửa lỗi hoặc luật hồi tố từ 01/11 | Có hiệu lực | Ghi dòng điều chỉnh cho mọi đơn từ 01/11, mỗi dòng ghi lý do; không sửa dòng cũ | (chưa có ca) |
 | 5 | | Người dùng gọi thẳng thao tác kích hoạt | 409 `invalid_transition` | [D44-08x](kiem-thu/ca-theo-so-do.md#d44) |
 
-**Ghi chú:** chốt 02/11/2026: trạng thái Hết hiệu lực là `superseded`, Chờ duyệt là `pending_approval`, ở cả [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4. BE cần đổi enum `expired` → `superseded` (migration).
+**Ghi chú:** chốt 02/11/2026: trạng thái Hết hiệu lực là `superseded`, Chờ duyệt là `pending_approval`, ở cả [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4. BE đã đổi ở commerio-backend#230.
 
 #### US-TI-14. Đặt loại hình thuế và theo dõi mốc doanh thu
 
@@ -2280,8 +2280,8 @@ Story ghi màn **chưa có** trên FE:
 ### 8.2 Quyền
 
 - Mọi story có dòng **Quyền**. Mọi mã quyền trong story đều có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md).
-- 17 quyền trong ma trận không story nào dùng. 13 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 3 quyền còn lại ghi ở mục 8.8.
-  - Hộp thư, AI, cổng thanh toán: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`, `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`.
+- 13 quyền trong ma trận không story nào dùng. 10 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
+  - Hộp thư, AI: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`.
   - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `fulfillment.delivery.update`, `finance.voucher.create`.
 - Story ghi một vai trò dùng được màn nhưng FE hoặc backend đang chặn vai trò đó:
 
@@ -2350,7 +2350,7 @@ Chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-t
 
 Các điểm dưới đây chưa đủ căn cứ để sửa trong lượt rà này. Nhóm xem lại khi làm tới phần tương ứng.
 
-- 3 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.update`, `report.dashboard.view`, `finance.reversal.create`.
+- 2 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.update`, `report.dashboard.view`.
 - US-TI-06, US-TI-07 cho Admin xem và chốt đối soát, nhưng backend chặn `/finance/settlements` bằng `finance.invoice.view`. Hoặc sửa backend cho Admin, hoặc bỏ Admin khỏi hai story.
 - [C1-02](kiem-thu/ca-theo-so-do.md#c1) (Đang kết nối mất uỷ quyền): máy FE có, backend không có. Chốt bên nào đúng rồi mới gắn ca.
 - Gắn [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) vào story ở mục 8.6, và thêm tiêu chí huỷ phiên bản cấu hình cho TI.

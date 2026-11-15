@@ -1041,7 +1041,7 @@ Lãi gộp         = thực nhận − giá vốn
 
 - Lãi gộp mang nhãn **Ước tính** cho tới khi đơn được quyết toán (10.3), rồi thay bằng số thật.
 - **Không cộng** hoa hồng affiliate, bồi thường hay tiền NCC hoàn vào doanh thu bán hàng: mỗi khoản là một dòng riêng (T2).
-- Lãi gộp của đơn thấp hơn giá thấp nhất (6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
+- Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu), 6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
 
 **Báo cáo theo kỳ:**
 - Lãi gộp theo đơn, SKU, sản phẩm cha, gian hàng, sàn.
@@ -1407,7 +1407,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E129 | Hộ kinh doanh lên doanh nghiệp | Phiên bản loại hình thuế mới từ ngày hiệu lực; tổng phí % đổi, giá mới chờ xác nhận (10.4) |
 | E130 | Số dư ví sàn trong app khác số sàn báo | Cờ trên gian hàng; tìm dòng quyết toán hoặc rút tiền còn thiếu (10.3) |
 | E131 | Doanh nghiệp bán giá đã gồm VAT | Doanh thu trong lãi = giá / (1 + v); bộ lọc giá cộng phần GTGT vào tổng phí % (6.2, 10.4) |
-| E132 | Lãi thực của đơn thấp hơn giá thấp nhất | Cờ Dưới giá thấp nhất thực tế; xem lại cấu hình phí (10.2) |
+| E132 | Thực nhận thực tế (sau quyết toán, sau hoàn) của đơn thấp hơn giá thấp nhất (sửa 15/11/2026) | Cờ Dưới giá thấp nhất thực tế; xem lại cấu hình phí (10.2) |
 | E133 | Luật thuế mới ban hành, hiệu lực tháng sau | Soạn phiên bản quy tắc mới, chạy thử, CEO duyệt, tự kích hoạt ngày hiệu lực (10.4) |
 | E134 | Luật thuế hồi tố | Dòng điều chỉnh cho các đơn trong khoảng hồi tố, không sửa dòng cũ (10.4) |
 | E135 | Sàn trừ thuế theo mức khác app | Cờ Lệch thuế ở đối soát; số sàn trừ là số thật (10.3, 10.4) |
