@@ -315,6 +315,17 @@ Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `D
 | Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 (xong 11/11/2026) | Tài liệu | S | #294 | Thành |
 | Gom biến thể thành một sản phẩm sàn qua `sales_attributes` (theo 25 mục 5.4) | BE + FE | L | #295, sau #204 | Chưa phân |
 
+## 5. Giới hạn gọi (thêm 15/11/2026, commerio-backend#215)
+
+Theo trang Rate limits của docv2 (nguồn ở cuối file):
+- TikTok cấp QPS động theo App ID × gian hàng đã uỷ quyền. Không có hạn mức ngày, không có API trả QPS cố định. Giới hạn riêng ghi ở tài liệu của từng endpoint thì thắng trang chung.
+- Mức khởi điểm gợi ý (không cam kết), tính theo App ID × gian hàng: ghi nặng hoặc phân tích 0,2–1 req/s; ghi thường 1–3; đọc, đồng bộ 3–10; đọc nhẹ hoặc lô 5–20. Tăng 20–30% mỗi 10–15 phút.
+- Bị giới hạn: HTTP 429 hoặc mã `36009002`. Lùi theo hàm mũ có jitter.
+
+Commerio:
+- Giãn đọc 5 req/s, ghi 2 req/s mỗi gian hàng (`TIKTOK_RATE_LIMIT`, commerio-backend#285).
+- `TIKTOK_DAILY_CALL_LIMIT` (mặc định 20000) là ngân sách ngày Commerio tự đặt, không phải hạn mức của TikTok; chia theo công ty như `21-hop-dong-api-fe-be.md` mục 18.6.8.
+
 ## Nguồn
 
 Truy cập 03/11/2026:
@@ -355,3 +366,6 @@ Truy cập 09/11/2026 (mục 4):
 
 Truy cập 11/11/2026 (tổng sản phẩm, mục 2.5):
 - [Search Products 202502](https://partner.tiktokshop.com/docv2/page/search-products-202502)
+
+Truy cập 13/11/2026 (mục 5):
+- [Rate limits](https://partner.tiktokshop.com/docv2/page/rate-limits)
