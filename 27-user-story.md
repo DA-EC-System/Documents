@@ -1889,7 +1889,7 @@ Là **CEO**, tôi muốn lãi của đơn tự tính lại khi có hoàn tiền 
 | 3 | Kiểm hàng hoàn: hỏng 1 | Ghi sổ | Giá vốn của phần hỏng vẫn tính vào đơn | (chưa có ca) |
 | 4 | Yêu cầu đóng do khách không gửi hoặc rút |  | Không ghi hoàn tiền | (chưa có ca) |
 | 5 | Dòng tiền đã ghi | Có sai | Không sửa dòng cũ; ghi dòng điều chỉnh (T1) | (chưa có ca) |
-| 6 | Lãi gộp sau hoàn thấp hơn giá thấp nhất | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
+| 6 | Thực nhận thực tế (sau quyết toán, sau hoàn) của đơn thấp hơn giá thấp nhất (sửa 15/11/2026) | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
 
 **Ghi chú:** `finance/service/ledger.ts` có `recordReturnRefunded`, `recordReturnInspected`; chưa module nào phát sự kiện tương ứng. FE `OrderProfitCard` kiểm quyền `finance.ledger.view`, quyền này chưa có trong danh mục ([26-ke-hoach-kiem-thu.md](26-ke-hoach-kiem-thu.md) Q3).
 
