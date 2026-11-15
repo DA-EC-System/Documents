@@ -873,7 +873,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 2. **Nhảy cóc**, ví dụ kiện từ `reserved` tới `in_transit` khi shop thao tác trên app của sàn:
    - Cho phép nếu là đi tới trên luồng chính của kiện.
    - Bù tác động tồn của các bước bị bỏ qua, đúng một lần.
-   - Kiện chưa bàn giao (`backordered` … `awaiting_pickup`) mà sàn báo luôn nhánh giao lỗi (`delivery_failed`, `returning`) cũng xử lý như nhảy cóc: bù bàn giao (trừ tồn một lần, không đủ thì bàn giao bắt buộc theo quy tắc 3) rồi áp. Hàng chắc chắn đã rời kho; giữ cờ thì kiện kẹt, không tới được quét nhận hàng hoàn (commerio-backend#199 phần c).
+   - Kiện chưa bàn giao (`backordered` … `awaiting_pickup`) mà sàn báo luôn nhánh giao lỗi (`delivery_failed`, `returning`) cũng xử lý như nhảy cóc: bù bàn giao (trừ tồn một lần, không đủ thì bàn giao bắt buộc theo quy tắc 3) rồi áp. Hàng chắc chắn đã rời kho; giữ cờ thì kiện kẹt, không tới được quét nhận hàng hoàn (commerio-backend#199 phần c). Sàn báo `lost` cho kiện chưa bàn giao cũng xử lý như vậy: ĐVVC làm mất nghĩa là kiện đã rời kho, chỉ bật cờ thì tồn còn tính hàng không còn (commerio-backend#238).
 3. **Bàn giao bắt buộc**: sàn báo một kiện đã giao cho ĐVVC trong khi kiện đó chưa giữ đủ (kiện `backordered`, hoặc kiện vừa lập từ dữ liệu sàn đã qua bàn giao).
    - Trước hết thử giữ hàng cho kiện (7.4), chỉ xét các dòng đã ghép. Các dòng đã ghép giữ đủ thì đi như nhảy cóc (quy tắc 2) cho phần đó, không bật "Tồn âm" hay bắt kiểm kê; dòng chưa ghép xử lý như dòng cuối dưới đây.
    - Không đủ thì ghi nhận theo sàn.
