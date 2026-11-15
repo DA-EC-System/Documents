@@ -656,6 +656,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Một kiện chứa **nhiều món**, có thể từ nhiều dòng đơn. Mỗi phần của dòng đơn nằm trong kiện là một **dòng kiện** (dòng đơn, số lượng).
 - Một dòng đơn có thể chia ra nhiều kiện.
 - **Bất biến:** với mỗi dòng đơn, tổng số lượng trên các kiện **đang hiệu lực** = số lượng còn hiệu lực của dòng (sau khi trừ phần huỷ dòng). Kiện đang hiệu lực là kiện chưa huỷ, trừ các phần đang chờ bỏ khi dỡ kiện về kệ (8.3) và trừ kiện mới đang chờ thay kiện cũ (8.1).
+- **CSDL ép bất biến**, không dựa vào bên gọi (commerio-backend#205): constraint trigger trên dòng kiện, kiểm **lúc commit** vì trong một giao dịch dòng kiện đi qua trạng thái trung gian (tách kiện chuyển dòng, sàn chia lại). Đi hai bước: bước 1 chặn tổng **vượt** số lượng dòng đơn (món bị nhân đôi trên hai kiện); bước 2 siết thành kiểm **bằng** khi có huỷ dòng (`cancelled_qty`) và phần chờ bỏ (`pending_drop_qty`).
 
 **MVP:** app lập **một kiện chứa cả đơn**. Kho **tách được** kiện chưa đóng gói thành nhiều kiện để gửi phần có hàng trước (commerio-backend#177; chốt 30/10/2026). Sàn đã chia (shop tách trên app của sàn, hoặc sàn tự tách) thì app nhận đúng theo sàn.
 
