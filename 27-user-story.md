@@ -1006,6 +1006,11 @@ Là **Nhân viên kho**, tôi muốn báo một kiện thất lạc kèm mã khi
 | 3 | Kiện đã báo | Kho A tự xác nhận | 409 `second_person_required` | [D2-25p](kiem-thu/ca-theo-so-do.md#d2)…[D2-29p](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Kiện Thất lạc | Kho tìm thấy, quét nhận | Kiện sang Đã hoàn về kho, sinh phiếu kiểm hàng hoàn | [D2-30](kiem-thu/ca-theo-so-do.md#d2) |
 | 5 | Đăng nhập Admin hoặc Sale | Báo hoặc xác nhận | 403 `forbidden` | [D2-25q](kiem-thu/ca-theo-so-do.md#d2)…[D2-29q](kiem-thu/ca-theo-so-do.md#d2) |
+| 6 | Kiện đã báo, CEO là người báo (hoặc công ty một người) | CEO tự xác nhận | Kiện sang Thất lạc, lịch sử ghi tự duyệt | (chưa có ca) |
+| 7 | Kiện Đang giao | Sàn báo thất lạc | Kiện sang Thất lạc không cần người duyệt; phát `fulfillment.package_lost` | (chưa có ca: máy FE chưa có `platform_lost`) |
+| 8 | Kiện Thất lạc do người xác nhận | Sàn báo đang giao hoặc đã giao | Kiện theo sàn, kiện và đơn bật cờ Cần xử lý | [D2-33](kiem-thu/ca-theo-so-do.md#d2), [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
+
+**Ghi chú (commerio-backend#238, 15/11/2026):** `lose` không còn từ Chờ ĐVVC lấy: ca D2-25, D2-25p, D2-25q hết đúng, kiện đã đóng mà mất đi US-DH-15 dòng 4. Mã ca cập nhật khi sinh lại `ca-theo-so-do.md` từ máy FE.
 
 #### US-DH-13. Huỷ đơn sàn từ phía shop
 
