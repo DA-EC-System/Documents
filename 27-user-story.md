@@ -1118,14 +1118,14 @@ Là **Nhân viên kho**, tôi muốn tách một kiện chưa đóng gói thành
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | (chưa có ca) |
-| 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | (chưa có ca) |
-| 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | (chưa có ca) |
-| 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | (chưa có ca) |
-| 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | (chưa có ca) |
-| 6 | Đăng nhập Admin hoặc Sale | Tách | 403 `forbidden` | (chưa có ca) |
+| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | D2-S01, D2-S02 |
+| 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | D2-S03, D2-S04, D2-S05, D2-S12, D2-S13, D2-S14, D2-S15 |
+| 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | D2-S09 |
+| 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | D2-S11 |
+| 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | D2-S06, D2-S17 |
+| 6 | Đăng nhập Admin hoặc Sale | Tách | 403 `forbidden` | D2-S01q |
 
-**Ghi chú:** chốt 30/10/2026: tách kiện thuộc MVP (trước đó ghi ngoài MVP). BE làm ở [commerio-backend#177](https://github.com/DA-EC-System/commerio-backend/issues/177), việc đầu tiên là tra tài liệu Lazada xem seller có tự tách được không. FE đã có hộp thoại `SplitPackageDialog` trên mock. Tách kiện chưa là mũi tên trên sơ đồ D2 nên chưa có ca.
+**Ghi chú:** chốt 30/10/2026: tách kiện thuộc MVP (trước đó ghi ngoài MVP). BE làm ở [commerio-backend#177](https://github.com/DA-EC-System/commerio-backend/issues/177), việc đầu tiên là tra tài liệu Lazada xem seller có tự tách được không. FE đã có hộp thoại `SplitPackageDialog` trên mock. Phần app làm ở commerio-backend#205 (PR 1: commerio-backend#329, 14/11/2026). Tách kiện không là mũi tên trên sơ đồ D2, nên ca API mang mã `D2-Snn` ghi ở [26-ke-hoach-kiem-thu.md](26-ke-hoach-kiem-thu.md) §3.2, không có trong `kiem-thu/ca-theo-so-do.md`. TikTok (`sku`) tạm chỉ tách khi đơn có một kiện chưa huỷ; dòng chưa ghép SKU ở lại kiện cũ (FE đang lọc các dòng đó khỏi hộp thoại).
 
 ### 6.5 NH. Nhập hàng
 
