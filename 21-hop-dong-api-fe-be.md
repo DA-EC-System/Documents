@@ -128,9 +128,11 @@ Admin      POST /identity/invitations { roleIds }                  → link <PUB
 Nhân viên  POST /identity/join/check    { token }                  → tên công ty, hạn link
            POST /identity/join/otp      { token, email, fullName } → 202; thư OTP gửi tới email đó
            POST /identity/join/verify   { token, email, code }     → registrationToken, next
-           POST /identity/join/complete { registrationToken, … }   → chờ duyệt
+           POST /identity/join/complete { registrationToken, … }   → chờ duyệt; thư báo người duyệt
 Admin      GET  /identity/invitations?status=pending               → hàng đợi
-           POST /identity/invitations/:id/approve | /reject { version }
+           POST /identity/invitations/:id/approve | /reject { version } → thư báo kết quả cho người đăng ký
+           GET  /identity/invitations?status=open,claimed          → link đã tạo, chưa nộp
+           POST /identity/invitations/:id/revoke { version }       → huỷ link chưa nộp
 ```
 
 - `next = set_password`: email chưa có tài khoản, nhập mật khẩu và nhập lại.
@@ -150,7 +152,7 @@ StaffMember = {
 }
 
 Invitation = {
-  id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected',
+  id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected' | 'revoked',
   expired: boolean,             // suy ra từ expiresAt khi open, claimed
   email, fullName,              // null khi open
   roles: { id, name }[],
@@ -176,9 +178,10 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | Method, path | Quyền | Body / query | Thành công | Lỗi theo thứ tự kiểm |
 |---|---|---|---|---|
 | `POST /identity/invitations` | `identity.account.manage` | `{ roleIds: uuid[1..20] }` | 201 `{ id, link, expiresAt }`. Link chỉ trả lần này, BE không lưu token | 422 `errors.roleIds` → 403 `protected_account` (có vai trò CEO) → 403 `permission_not_held` |
-| `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
+| `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`; nhiều trạng thái cách nhau bằng dấu phẩy, vd `open,claimed`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
 | `POST /identity/invitations/:id/approve` | `identity.account.manage` | `{ version }` | 200 `{ invitation, member: StaffMember }` | 404 → 409 `version_conflict` kèm `current` (kể cả không còn `pending`) → 409 `invitation_outdated` (vai trò đã bị xoá) → 403 `protected_account` → 403 `permission_not_held` → 409 `already_member` → 409 `email_taken` |
 | `POST /identity/invitations/:id/reject` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` | 404 → 409 `version_conflict` kèm `current` |
+| `POST /identity/invitations/:id/revoke` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` (`status: 'revoked'`) | 404 → 409 `version_conflict` kèm `current` (lệch version, hoặc không còn `open`, `claimed`) |
 
 **Tham gia, phía người được mời** (công khai, có rate limit, token trong body)
 
@@ -193,7 +196,7 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 
 | Mã | HTTP | Khi nào |
 |---|---|---|
-| `invitation_invalid` | 410 | Link sai chữ ký, không phải link mời, quá 72 giờ, hoặc không còn lời mời |
+| `invitation_invalid` | 410 | Link sai chữ ký, không phải link mời, quá 72 giờ, đã bị Admin huỷ, hoặc không còn lời mời |
 | `invitation_used` | 409 | Link đã gắn email khác, đã nộp, đã duyệt hoặc đã từ chối |
 | `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
 | `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
@@ -202,15 +205,18 @@ Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `emai
 
 **Ngữ nghĩa**
 
-- Link dùng cho một người. Mỗi lần bấm tạo là một link mới, độc lập; không thu hồi được link chưa dùng (mất link thì tạo link khác).
+- Link dùng cho một người. Mỗi lần bấm tạo là một link mới, độc lập.
+- Admin huỷ được link `open`, `claimed` (kể cả đã quá hạn); link đã huỷ trả 410 `invitation_invalid` ở mọi bước `/join/*`. Yêu cầu đã nộp (`pending`) thì từ chối, không huỷ. Huỷ ghi `decidedBy`, `decidedAt`.
 - OTP 6 chữ số, sống 5 phút, sai tối đa 5 lần mỗi mã; xin lại sau 60 giây; tối đa 5 lần gửi mỗi link. Xin mã mới thì mã cũ mất hiệu lực ngay.
 - Email chuẩn hoá chữ thường, cắt khoảng trắng. Link gắn với email ở bước `verify` (OTP đúng), không phải lúc xin mã: gõ sai email lần đầu không làm hỏng link (V46).
 - `/join/otp` trả như nhau dù email có tài khoản hay không. Email đã là thành viên, email quản trị nền tảng chỉ báo ở `verify`, sau khi đã chứng minh sở hữu email (V47).
 - `/join/*` không trả 401, để interceptor của FE không gọi `refresh` (V49, V50).
 - Lúc chờ duyệt, dữ liệu nằm ở lời mời; tài khoản chỉ tạo khi Admin bấm Có. Bấm Không thì không còn gì ngoài dòng lời mời `rejected`.
 - Lúc duyệt BE kiểm lại luật vai trò (không CEO, không vượt quyền người duyệt), vì quyền của Admin có thể đã đổi từ lúc tạo link. Link hết hạn sau khi yêu cầu đã nộp không chặn việc duyệt.
-- Không gửi thư báo kết quả duyệt; người được mời biết khi đăng nhập.
-- Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`. Nộp yêu cầu không ghi nhật ký.
+- Duyệt hoặc từ chối thì worker gửi thư báo kết quả tới email của yêu cầu; gửi lỗi không làm hỏng việc duyệt.
+- Nộp yêu cầu (`pending`) thì worker gửi thư cho thành viên `active` có quyền `identity.account.manage` (gồm CEO, trừ quản trị nền tảng), kèm link `<PUBLIC_WEB_URL>/admin/staff?tab=pending`. Gửi lỗi không làm hỏng việc nộp.
+- Thư gửi qua sự kiện và outbox (`staff.invitation_otp_requested`, `staff.invitation_submitted`, `staff.invitation_decided`), không gửi trong request. Sự kiện không mang email, họ tên; consumer đọc dòng lời mời lúc gửi và bỏ qua khi trạng thái đã khác.
+- Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`; huỷ link `update`. Nộp yêu cầu không ghi nhật ký.
 
 ## 4. Phân hệ và nhật ký (FE PR #29, commerio-backend#10)
 

@@ -122,9 +122,9 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-02 | Đăng nhập và chọn công ty | Mọi người | Có |
 | US-CT-03 | Biết việc cần làm khi vào công ty | Mọi người | Có |
 | US-CT-04 | Bật, tắt phân hệ | CEO | Có |
-| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | **Lệch**: BE có `POST /identity/invitations`; FE còn gọi `POST /identity/staff` (mời kèm mật khẩu tạm), BE không có route này. Sửa ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
-| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE có `/identity/join/*`; **FE chưa có trang**, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
-| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE có; FE chưa có danh sách chờ duyệt, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
+| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | BE, FE có (FE#148). Huỷ link và tab "Link đã tạo" (AC 4–6) đang làm |
+| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE, FE có (`/tham-gia`, FE#148). Thư báo người duyệt (AC 9) đang làm |
+| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE, FE có (tab Chờ duyệt, FE#148). Thư báo kết quả (AC 6) đang làm |
 | US-CT-08 | Đổi vai trò, khoá nhân viên | CEO, Admin | Có |
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | Có |
@@ -215,14 +215,17 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | 1 | Admin chọn vai trò Sale | Tạo link | Nhận link `/tham-gia#<token>` hạn 72 giờ; nhật ký ghi `create` lời mời | `staff/invitations-admin.test.ts` AC-C1 |
 | 2 | Admin chọn vai trò có quyền Admin không có | Tạo link | 403 `forbidden` `permission_not_held` | `staff/invitations-admin.test.ts` AC-C2 |
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
+| 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
+| 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi `update`; người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
+| 6 | Yêu cầu đã nộp (`pending`) hoặc lệch `version` | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
 
-**Ghi chú:** FE đổi từ `POST /identity/staff` sang `POST /identity/invitations`, hiện link để sao chép ([FE#109](https://github.com/DA-EC-System/FE/issues/109)).
+**Ghi chú:** FE dùng `POST /identity/invitations`, hiện link để sao chép (FE#148, PR FE#237). Tab "Link đã tạo" đọc `GET /identity/invitations?status=open,claimed`.
 
 #### US-CT-06. Tham gia công ty qua link mời
 
 Là **người được mời**, tôi muốn mở link, xác minh email và đặt mật khẩu, để gửi yêu cầu vào công ty.
 
-- **Màn hình:** `/tham-gia#<token>` (**chưa có trang FE**, [FE#109](https://github.com/DA-EC-System/FE/issues/109))
+- **Màn hình:** `/tham-gia#<token>` (FE#148)
 - **Quyền:** công khai, chỉ cần token của link; giới hạn tần suất theo IP và email; không API nào trả 401
 - **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 3.1
 
@@ -237,12 +240,14 @@ Là **người được mời**, tôi muốn mở link, xác minh email và đ�
 | 5 | Email đã là thành viên | Nhập mã | 409 `already_member` | `staff/join-edge.test.ts` AC-C10 |
 | 6 | Nhập sai mã nhiều lần, hoặc xin mã liên tục |  | 429; bộ đếm theo email không bị người khác đốt | `staff/join-edge.test.ts` AC-C5, C6; `staff/join-limits.test.ts` |
 | 7 | Link hết hạn hoặc sai | Mở link | 410 hoặc 422; không trả 401 | `staff/join-edge.test.ts` AC-C3 |
+| 8 | Link đã bị Admin huỷ | Mở link, xin mã, nhập mã hoặc nộp | 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
+| 9 | Đã nhập đúng mã | Nộp yêu cầu | Thành viên `active` có quyền `identity.account.manage` nhận thư "có yêu cầu chờ duyệt" kèm link tab Chờ duyệt | `staff/invitation-mail.test.ts` |
 
 #### US-CT-07. Duyệt yêu cầu tham gia
 
 Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký qua link, để chỉ đúng người vào công ty.
 
-- **Màn hình:** `/admin/staff`, thêm tab "Chờ duyệt" (**chưa có**)
+- **Màn hình:** `/admin/staff?tab=pending`, tab "Chờ duyệt" (FE#148)
 - **Quyền:** `identity.account.manage` (duyệt), `identity.account.view` (xem)
 
 **Tiêu chí chấp nhận**
@@ -254,6 +259,7 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 | 3 | Link đã hết hạn | Duyệt | Vẫn duyệt được | `staff/invitations-admin.test.ts` (link quá 72 giờ) |
 | 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
+| 6 | Yêu cầu `pending` | Duyệt hoặc từ chối | Người đăng ký nhận thư báo kết quả (duyệt: kèm link đăng nhập); SMTP lỗi thì việc duyệt vẫn thành công | `staff/invitation-mail.test.ts` |
 
 #### US-CT-08. Đổi vai trò, khoá nhân viên
 
@@ -2274,7 +2280,7 @@ Story ghi màn **chưa có** trên FE:
 
 | Story | Màn còn thiếu |
 |---|---|
-| US-CT-06, US-CT-07 | Trang `/tham-gia`, tab Chờ duyệt ở `/admin/staff` ([FE#109](https://github.com/DA-EC-System/FE/issues/109)) |
+| US-CT-05 | Tab "Link đã tạo", nút huỷ link ở `/admin/staff` |
 | US-SP-04 | Chế độ sửa bảng ở `/catalog` |
 | US-TI-09 | Khớp tiền về ngân hàng |
 | US-TI-11 | Soạn, chạy thử phiên bản cấu hình ([FE#79](https://github.com/DA-EC-System/FE/issues/79)) |
