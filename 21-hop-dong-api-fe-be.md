@@ -663,6 +663,7 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
 | `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
 | `targetNetPricesOf(variantIds)` → `Map<variantId, Decimal \| null>` (thêm 16/11/2026) | catalog (commerio-backend#204 D2, commerio-backend#339) | channel, bộ lọc giá theo gian hàng (commerio-backend#225) | Giá muốn bán (`target_net_price`) của SKU, cùng luật với `standardPricesOf`: Map có đủ mọi id đầu vào, chưa đặt giá hoặc id không thuộc công ty thì `null`. Gọi trong `withCompany` của bên gọi. Không cần bản tạm |
+| `variantReadiness(variantIds)` → `Map<variantId, { readiness, missing }>` (thêm 17/11/2026) | catalog (commerio-backend#204 PR 3) | channel, thay luật tạm "`paused` là `sku_not_ready`" khi đẩy listing (mục 18.5) | Độ hoàn thiện theo mục 17.1 (cùng luật với `ProductVariant.readiness`, `missing`). Id không thấy (không có, sai dạng, không thuộc công ty) thì không có trong Map. Gọi trong `withCompany` của bên gọi. Không cần bản tạm |
 | `walletDiffOf(shopIds)` → `Map<shopId, string>` (thêm 11/11/2026) | finance (đối soát, commerio-backend#251) | channel, `Shop.walletMismatch`, `Shop.walletDiff` (mục 21.3) | `walletDiff` của lần chạy `done` gần nhất có `walletDiff` khác null của từng gian hàng; "gần nhất" xếp theo ngày cuối kỳ quyết toán (`to`) giảm dần, bằng nhau thì theo `createdAt`, nên chạy lại một kỳ cũ không đổi cờ của kỳ mới hơn (đổi 11/11/2026); lần `done` sàn không trả kỳ quyết toán (`walletDiff = null`) bỏ qua. Đọc một lần cho cả danh sách gian hàng. Gian hàng chưa có lần nào như vậy, hoặc id không thuộc công ty, thì không có trong Map. Bản tạm: Map rỗng (cờ `false`) |
 
 ## 12. (bỏ) Thanh toán và tài chính cũ
@@ -988,7 +989,9 @@ Phiếu trả NCC: `draft → pending_approval` (submit; cần NCC `supplier_req
 
 ## 17. Trạng thái sản phẩm (FE#57, sơ đồ B1; đề xuất 27/10/2026)
 
-Thay "xoá sản phẩm = lưu trữ" và "ngừng bán biến thể" ở mục 5 bằng trạng thái kinh doanh lưu trên từng SKU. Kiểu dữ liệu ở `FE/src/types/catalog.ts`, máy trạng thái ở `FE/src/lib/machines/product.ts`. Bỏ `DELETE /catalog/products/:id/variants/:variantId` và nghĩa cũ "DELETE = lưu trữ" của `DELETE /catalog/products/:id`; mã `last_variant`, `product_has_active_orders` không dùng nữa. `DELETE /catalog/products/:id?version=` chỉ còn nghĩa **xoá hẳn** sản phẩm mà mọi SKU đều `incomplete` và chưa xuất hiện ở chứng từ, listing nào (`25-vong-doi-ly-tuong.md` mục 5.1); ngược lại 409 `product_in_use`. Mỗi sản phẩm cha có mã `code` riêng, duy nhất trong công ty, sinh theo quy tắc danh mục, khoá sau khi có listing (`25` mục 5.4).
+Thay "xoá sản phẩm = lưu trữ" và "ngừng bán biến thể" ở mục 5 bằng trạng thái kinh doanh lưu trên từng SKU. Kiểu dữ liệu ở `FE/src/types/catalog.ts`, máy trạng thái ở `FE/src/lib/machines/product.ts`. Bỏ `DELETE /catalog/products/:id/variants/:variantId` và nghĩa cũ "DELETE = lưu trữ" của `DELETE /catalog/products/:id`; mã `last_variant`, `product_has_active_orders` không dùng nữa. `DELETE /catalog/products/:id?version=` chỉ còn nghĩa **xoá hẳn** sản phẩm mà mọi SKU đều `incomplete` và chưa xuất hiện ở chứng từ, listing nào (`25-vong-doi-ly-tuong.md` mục 5.1); ngược lại 409 `product_in_use`. Mỗi sản phẩm cha có mã `code` riêng, duy nhất trong công ty (`25` mục 5.4), trả ở `ProductDetail`, `ProductListItem` và nhật ký thao tác. Cách sinh (commerio-backend#204 D5): `renderSku(quy tắc danh mục, số {SEQ} của SKU đầu tiên, [])`, tức SKU đầu tiên bỏ phần `{VAL}`, không tiêu thêm số `{SEQ}` nào (bản xem trước SKU và bảng ví dụ mục 9 không đổi); sản phẩm một SKU không thuộc tính thì `code` trùng SKU; trùng mã đã có trong công ty (hai danh mục cùng quy tắc) thì thêm `-2`, `-3`… Không route nào sửa `code`. Sản phẩm có trước khi thêm cột lấy SKU của biến thể tạo sớm nhất, bỏ phần mã giá trị thuộc tính của chính biến thể đó, nên được phép lệch quy tắc hiện tại.
+
+Sản phẩm cha không còn trạng thái lưu trữ riêng (bỏ `products.archived_at`, commerio-backend#204 PR 3): `status` của cha suy từ SKU (mục 17.1), không còn mã `product_archived`, sản phẩm mọi SKU đã lưu trữ vẫn sửa tên, mô tả, ảnh, thêm biến thể được. Tên sản phẩm không trùng (không phân biệt hoa thường) trên **mọi** sản phẩm của công ty, kể cả sản phẩm mọi SKU đã lưu trữ: trùng thì 409 `name_taken` (D4).
 
 ### 17.1 Ba lớp nhãn
 
@@ -996,20 +999,32 @@ Thay "xoá sản phẩm = lưu trữ" và "ngừng bán biến thể" ở mục 
 |---|---|---|
 | Độ hoàn thiện `readiness` | Tính | `incomplete` khi thiếu một trường bắt buộc chung của `25-vong-doi-ly-tuong.md` mục 5.2: tên, danh mục nội bộ, ít nhất 1 ảnh (ở cha); SKU, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói (ở SKU). Cha thiếu trường chung thì mọi SKU con `incomplete`. `missing` liệt kê phần thiếu (`name`, `category`, `image`, `price`, `minQty`, `weight`, `dimensions`). Không chặn thao tác nào ngoài đẩy lên sàn (mục 18.5) |
 | Trạng thái kinh doanh `businessStatus` | Lưu theo SKU | `selling`, `paused`, `discontinued`, `archived`. SKU mới luôn `selling`. `archivedAt` có giá trị khi `archived` |
-| Hiện diện trên sàn `presence` | Tính từ listing | `live` (có listing đã đẩy), `pending` (đã ghép, chưa đẩy), `error` (từ FE#58), `not_listed` |
+| Hiện diện trên sàn `presence` | Tính từ listing chưa `delisted` của SKU, mọi gian hàng | Theo `25-vong-doi-ly-tuong.md` mục 5.1 (commerio-backend#204 D8, Thành sửa 16/11/2026), xét lần lượt: `live` nếu có listing `live`; không thì `error` nếu có listing `push_failed`, `rejected`, `platform_hold`; không thì `pending` nếu có listing `pushing`, `under_review`; còn lại `not_listed`. `hidden` không tính là `live` (SKU tạm ngừng thì nhãn chính đã là `paused`). Kèm `hasListingError` (có listing `push_failed`, `rejected`, `platform_hold`, **kể cả khi** đã có listing `live`) và `listingCount` (số listing chưa `delisted`) |
 
-Nhãn chính của SKU: `archived → discontinued → paused →` hiện diện (`error` hiện như `live` kèm nhãn phụ "Có lỗi"). "Hết hàng" không phải trạng thái. Nhãn cha suy từ con: mọi SKU lưu trữ thì cha `status = archived` và ẩn khỏi danh sách mặc định; có SKU `live` thì "Đang bán x/n", không thì nhãn của nhiều SKU nhất; `n` không tính SKU lưu trữ.
+Nhãn chính `VariantMainLabel` của SKU có 7 giá trị: trạng thái kinh doanh khác `selling` thì lấy trạng thái đó (`archived`, `discontinued`, `paused`); `selling` thì lấy hiện diện (`live`, `error`, `pending`, `not_listed`). `error` là nhãn chính khi SKU đang bán không có listing `live` nào mà có listing lỗi. SKU `live` có listing lỗi ở gian hàng khác vẫn mang nhãn `live`; FE hiện thêm nhãn phụ "Có lỗi" khi `hasListingError` (không đổi `error` thành `live` nữa). "Hết hàng" không phải trạng thái. Nhãn cha suy từ con: mọi SKU lưu trữ thì cha `status = archived` (suy ra, không lưu) và ẩn khỏi danh sách mặc định; có SKU `live` thì "Đang bán x/n", không thì nhãn của nhiều SKU nhất; `n` không tính SKU lưu trữ.
 
-`ProductListItem` thêm `variantTotal`, `labelCounts: Record<VariantMainLabel, number>`, `incompleteCount`, `errorCount`; `variantCount` là số SKU chưa lưu trữ. `ProductVariant` thêm `businessStatus, readiness, missing, presence, listingCount, archiveBlockers`.
+`ProductListItem` thêm và đổi:
+
+| Trường | Nghĩa |
+|---|---|
+| `code` | mã sản phẩm cha |
+| `variantCount` | số SKU chưa lưu trữ |
+| `variantTotal` | số SKU, kể cả SKU đã lưu trữ |
+| `labelCounts: Record<VariantMainLabel, number>` | số SKU theo nhãn chính, đủ 7 khoá, tính mọi SKU |
+| `incompleteCount` | số SKU chưa lưu trữ đang `incomplete` |
+| `errorCount` | số SKU chưa lưu trữ có `hasListingError`, kể cả SKU đang `live` (lỗi đếm riêng) |
+| `status` | `archived` khi mọi SKU `archived`, ngược lại `active` (suy ra, không lưu) |
+
+`ProductDetail` thêm `code`. `ProductVariant` thêm `businessStatus, readiness, missing, minQty, presence, hasListingError, listingCount, archiveBlockers`; `minQty` là ngưỡng tồn của inventory (mục 15), `null` là chưa đặt.
 
 ### 17.2 Hợp đồng API
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/catalog/products` | `product.view` | thêm `businessStatus` (có ít nhất một SKU ở trạng thái này; không nhận `archived`) | như cũ |
+| GET | `/catalog/products` | `product.view` | `status=active` (mặc định) là sản phẩm còn ít nhất một SKU chưa lưu trữ, `status=archived` là sản phẩm mọi SKU đã lưu trữ; thêm `businessStatus` (`selling`, `paused`, `discontinued`: có ít nhất một SKU ở trạng thái này; gửi `archived` thì 422) | như cũ, mỗi dòng thêm các trường ở mục 17.1. Một trang dùng số câu truy vấn cố định, không theo số dòng |
 | POST | `/catalog/products/:id/business-status` | `product.manage` | `{ action, variantIds? }` | `{ product: ProductDetail, applied: string[], skipped: { variantId, sku, code, reasons[] }[] }` |
 | PATCH | `/catalog/products/:id/variants/:variantId` | `product.manage` | `{ version, standardPrice?, targetNetPrice?, weightG?, lengthMm?, widthMm?, heightMm? }` (số nguyên dương; `standardPrice`, `targetNetPrice` (giá muốn bán, số muốn thực nhận; đổi thì phát `catalog.variant_price_changed`) đồng; gửi `null` để xoá, bỏ trường là giữ). Ngưỡng tồn đặt ở mục 15 (`inventory.reorder.manage`). `version` là của SKU (`variants[].version`): sai thì 409 `version_conflict` kèm `current`; ghi được thì tăng `version` SKU, không đổi `version` sản phẩm. Không trường nào khác giá trị đang lưu thì không ghi, trả 200 bản hiện tại (gửi lại không bị 409). Chưa nhận `imageFileId` (16/11/2026, commerio-backend#204 D1: ảnh theo biến thể cần bảng mới, làm ở commerio-backend#340); trường lạ trả 422 | `ProductDetail`. Thay bảng giá `/pricing` cũ (`19-mo-hinh-du-lieu.md` D9) |
-| DELETE | `/catalog/products/:id?version=` | `product.manage` | — | 204; chỉ sản phẩm chờ hoàn thiện chưa có chứng từ, listing; ngược lại 409 `product_in_use` |
+| DELETE | `/catalog/products/:id?version=` | `product.manage` | — | 204, **xoá hẳn**: chỉ khi mọi SKU `incomplete`, không SKU nào sinh từ đề nghị nhập, và không SKU nào đã dùng ở tồn kho (thẻ kho, dòng phiếu kho), nhập hàng (đề nghị nhập, phiếu nhận, phiếu trả NCC), đơn (dòng đơn, yêu cầu trả, dòng kiện, kiện trả không khớp), sàn (listing kể cả đã gỡ, ghép chờ duyệt, lần tính giá), ở mọi trạng thái; ngược lại 409 `product_in_use`. Sai `version` (của sản phẩm): 409 `version_conflict` kèm `current`. Xoá cùng một giao dịch biến thể, ảnh gắn (không xoá tệp), thông tin theo sàn, dòng ngưỡng tồn; ghi nhật ký `delete`. Lưu trữ dùng `business-status` (`archive`) |
 | POST | `/catalog/products/:id/variants` | `product.manage` | như cũ | tổ hợp trùng SKU đã lưu trữ: 409 `variant_archived` kèm `variantId` (dùng Khôi phục, không bán lại ngầm) |
 
 Không có `variantIds` thì áp cho mọi SKU con: SKU không có thao tác này từ trạng thái hiện tại nằm trong `skipped` (`invalid_transition`), SKU bị chặn lưu trữ nằm trong `skipped` với `reasons`. Có đúng một `variantIds` mà không làm được thì trả lỗi như máy trạng thái khác: 409 `invalid_transition` hoặc 409 `archive_blocked` kèm `reasons`. Mỗi SKU đổi trạng thái ghi một dòng nhật ký `catalog.product_variants`.
@@ -1175,7 +1190,7 @@ Kiểm: `openingStock` hợp lệ; mọi ~~`externalSkuIds`~~ `decisions[].exter
 
 Sàn báo sản phẩm bị tắt ngoài app (TikTok `SELLER_DEACTIVATED`, Lazada `inactive`) khi listing đang `live`: không đổi trạng thái. Listing `hidden` do app ẩn thì giữ nguyên. Cờ lệch cho ca này làm ở commerio-backend#293.
 
-Hiện diện của SKU (mục 17.1) suy từ listing còn trên sàn: có `push_failed`, `rejected`, `platform_hold` thì `error`; có `live`, `hidden` thì `live`; còn lại `pending`. Cờ "Lệch tồn sàn" ở tồn kho (mục 15) là có listing còn trên sàn với `stockSync = error`.
+Hiện diện của SKU (mục 17.1) suy từ listing chưa `delisted`: `live` > `error` (`push_failed`, `rejected`, `platform_hold`) > `pending` (`pushing`, `under_review`) > `not_listed`; `hidden` không tính là `live`; `hasListingError` bật khi có listing lỗi kể cả lúc đã `live`. Cờ "Lệch tồn sàn" ở tồn kho (mục 15) là có listing còn trên sàn với `stockSync = error`.
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
