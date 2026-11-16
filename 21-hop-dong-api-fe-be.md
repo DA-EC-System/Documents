@@ -1036,6 +1036,63 @@ Quy tắc liên phân hệ: `discontinued`, `archived` không vào gợi ý nh�
 | `variant_archived` | 409 | Thêm biến thể trùng tổ hợp của SKU đã lưu trữ |
 | `product_in_use` | 409 | Xoá hẳn sản phẩm đã hoàn thiện hoặc đã có chứng từ, listing |
 | `too_many_axes` | 422 | Sản phẩm cha quá 2 trục phân loại |
+| `too_many_rows` | 400 | `PATCH /catalog/variants/bulk` quá 200 dòng (§17.5) |
+
+### 17.5 Sửa hàng loạt có gợi ý (commerio-backend#242, FE#155; US-SP-04)
+
+Màn hình `/catalog` chế độ sửa bảng. Cả hai route cần `catalog.product.manage`. Gợi ý chỉ được tính và trả về, **không bao giờ tự lưu**.
+
+| Method | Đường dẫn | Vào | Ra |
+|---|---|---|---|
+| GET | `/catalog/variants/bulk-edit` | `search` (SKU hoặc tên sản phẩm), `categoryId`, `incomplete=true`, `page`, `pageSize` (mặc định 50, tối đa 200) | `{ items: BulkEditRow[], total, page, pageSize }` |
+| PATCH | `/catalog/variants/bulk` | `{ rows: BulkRowInput[] }`, tối đa 200 dòng | 200 `{ saved: { variantId, version }[], failed: BulkFailure[] }` |
+| POST, PUT | `/catalog/categories[/:id]` | thêm `suggest?` (cấu hình gợi ý, bên dưới) | `Category` thêm `suggest` |
+
+`GET` chỉ trả SKU chưa lưu trữ của sản phẩm chưa lưu trữ, sắp theo tên sản phẩm rồi thứ tự tạo. `incomplete=true`: còn ít nhất một ô giá muốn bán, cân nặng, dài, rộng, cao bỏ trống (ngưỡng tồn và giá chuẩn không tính).
+
+```ts
+interface BulkEditRow {
+  variantId; productId; productName; sku;
+  attributesLabel: string;        // "Trắng / L", rỗng khi SKU không có thuộc tính
+  categoryName: string;
+  version: number;                // version của SKU (như PATCH §17.2)
+  reorderVersion: number | null;  // version dòng tồn (§15); null khi chưa có dòng, gửi null hoặc 0
+  current: { standardPrice; targetNetPrice; minQty; weightG; lengthMm; widthMm; heightMm }; // số nguyên | null
+  source: { purchaseRequestNumber: string; supplierName: string | null; lastCost: number | null } | null;
+  suggestions: Partial<Record<'standardPrice'|'targetNetPrice'|'minQty'|'weightG'|'lengthMm'|'widthMm'|'heightMm', { value: number; basis: string }>>;
+}
+```
+
+- `source`: đề nghị nhập **đã duyệt** gần nhất (theo ngày lập, từ `approved` trở đi, bỏ dòng bị loại) có SKU; chưa từng nhập thì `null`. `lastCost` là `null` khi thiếu `inventory.cost.view`.
+- `suggestions` chỉ có cho ô đang trống; `basis` là câu giải thích cách ra số (FE hiện khi rê chuột vào nhãn "gợi ý"). Thiếu `inventory.cost.view` thì `basis` không nêu giá nhập.
+  - `targetNetPrice` (giá muốn bán, số muốn thực nhận): giá nhập × `suggest.marginCoefficient` của danh mục, làm tròn **lên** theo `suggest.priceRounding` (không đặt thì bước 1 đồng). 100.000 × 1,4 = 140.000. Thiếu giá nhập hoặc hệ số thì chép từ SKU anh em.
+  - `minQty`: SKU có bán trong 30 ngày gần nhất (không tính đơn huỷ) thì `ceil(bán / 30 × reorderLeadDays) + reorderSafetyQty`; chưa bán thì `reorderDefaultQty`. Thiếu cấu hình cần cho nhánh đó thì không gợi ý.
+  - `standardPrice`, `weightG`, `lengthMm`, `widthMm`, `heightMm`: chép từ SKU anh em cùng sản phẩm, lấy SKU sửa gần nhất đã có số ở ô đó (`basis` nêu SKU nguồn). Đề nghị nhập không gợi ý `standardPrice`.
+
+```ts
+interface BulkRowInput {
+  variantId: string; version: number;     // version của SKU
+  reorderVersion?: number | null;         // bắt buộc khi gửi minQty
+  standardPrice?; targetNetPrice?;        // đồng, số nguyên dương hoặc null
+  minQty?: number | null;                 // 0..1.000.000; cần inventory.reorder.manage
+  weightG?;   // tối đa 50.000
+  lengthMm?; widthMm?; heightMm?;         // tối đa 2.000
+}
+// chỉ gửi ô người dùng đã sửa hoặc đã nhận gợi ý; null là xoá giá trị; bỏ ô là giữ
+interface BulkFailure {
+  variantId: string;                      // '' khi dòng không có variantId
+  code: 'validation_failed' | 'version_conflict' | 'not_found' | 'product_archived';
+  message: string;
+  errors?: { [field: string]: string };   // theo ô
+}
+```
+
+- **Từng dòng một giao dịch.** Dòng lỗi không ghi gì (kể cả sự kiện), dòng khác vẫn ghi. Luôn 200 trừ lỗi toàn request (`too_many_rows` 400, `rows` rỗng hoặc không phải mảng 422, 401, 403).
+- `version_conflict`: `version` của SKU sai; hoặc `reorderVersion` sai khi có `minQty` (kèm `errors.minQty`). `validation_failed`: số không hợp lệ, trường lạ (lỗi ở `errors.<ô>`, trường lạ ở `errors.row`), SKU lặp trong cùng lần lưu (`errors.variantId`), gửi `minQty` khi thiếu `inventory.reorder.manage` (`errors.minQty`). Một ô sai làm cả dòng không ghi.
+- Cách ghi giống `PATCH` một SKU (§17.2): chỉ ghi ô khác giá trị đang lưu, gửi lại đúng giá trị thì không ghi, không tăng `version`, `saved[].version` là `version` hiện tại của SKU. Ghi nhật ký thao tác từng SKU.
+- Đổi `targetNetPrice` phát `catalog.variant_price_changed` (§11.2) cho từng SKU, mỗi SKU một sự kiện; đổi `standardPrice` không phát. `minQty` ghi vào ngưỡng tồn như `PUT /inventory/stock/:variantId/reorder-rule` (§15), `null` là bỏ ngưỡng.
+- **Cấu hình gợi ý của danh mục** (`suggest`, năm giá trị, `null` là chưa đặt): `marginCoefficient` (≥ 1, tối đa hai chữ số thập phân, 1,4 là lãi 40%), `priceRounding` (đồng, ≥ 1), `reorderLeadDays`, `reorderSafetyQty`, `reorderDefaultQty` (≥ 0). `POST` không gửi `suggest` thì cả năm là `null`; `PUT` không gửi `suggest` thì giữ nguyên, gửi thì thay cả năm. `GET /catalog/categories` luôn trả `suggest`.
+- Chưa làm (để sau): nhập từ file Excel theo mẫu (AC6 của US-SP-04); chép danh mục sàn và thuộc tính sàn từ sản phẩm cha cùng danh mục gần nhất (chưa có route ghi `product_channel_specs`).
 
 ## 18. Gian hàng và listing (FE#58, sơ đồ C1, C2; đề xuất 27/10/2026)
 
