@@ -472,7 +472,7 @@ Công thức ở bước 5:
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
   - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn.
-  - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại.
+  - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại; sàn vẫn bán bản cũ thì giữ `live` kèm `pendingRevision` (6.4).
   - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều `hidden` thì ẩn cả sản phẩm trên sàn.
   - Gỡ phân loại cuối cùng thì gỡ cả sản phẩm trên sàn.
 - **Ràng buộc duy nhất** (SKU, gian hàng) chỉ áp cho listing chưa `delisted`.
@@ -1290,7 +1290,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E20 | Đẩy được sàn A, lỗi sàn B | Trạng thái riêng từng listing; chỉ thử lại B (6.4) |
 | E21 | Việc đẩy chết giữa chừng | `pushing` quá 30 phút thì sang `push_failed` (6.4) |
 | E22 | Sàn từ chối, khoá rồi gỡ khoá listing | `rejected` hoặc `platform_hold`, rồi `platform_hold → live` (6.4) |
-| E23 | Sửa nội dung listing đang bán | `live → under_review` (6.4) |
+| E23 | Sửa nội dung listing đang bán | `live → under_review`, hoặc giữ `live` kèm `pendingRevision` khi sàn vẫn bán bản cũ (6.4) |
 | E24 | Shop tự gỡ sản phẩm trên sàn | Sàn báo về thì listing chuyển `delisted` (6.4) |
 | E25 | Sản phẩm tạm ngừng mà listing vừa được sàn duyệt | Tự ẩn ngay (5.1) |
 | E26 | Listing đang chờ duyệt mang tồn cũ | Cập nhật tồn lên sàn cho mọi listing đã có trên sàn (6.5) |
