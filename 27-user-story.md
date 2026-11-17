@@ -1209,7 +1209,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối đề nghị nh�
 | 6 | Đề nghị Chờ duyệt | CEO từ chối kèm lý do | Sang Bị từ chối, kết thúc | [A1-06](kiem-thu/ca-theo-so-do.md#a1) |
 | 7 | Đề nghị Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [A1-05r](kiem-thu/ca-theo-so-do.md#a1), [A1-06r](kiem-thu/ca-theo-so-do.md#a1) |
 | 8 | Đề nghị do một người có quyền duyệt nhưng không phải CEO tự lập, công ty có hơn một người | Người đó duyệt, trả về hoặc từ chối | 409 `second_person_required` | [A1-04p](kiem-thu/ca-theo-so-do.md#a1), [A1-05p](kiem-thu/ca-theo-so-do.md#a1), [A1-06p](kiem-thu/ca-theo-so-do.md#a1) |
-| 9 | Đề nghị do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt, hiện trên báo cáo CEO | `core/platform/self-approval.test.ts` |
+| 9 | Đề nghị do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt, lọc riêng được ở nhật ký | `core/platform/self-approval.test.ts` |
 | 10 | Đăng nhập Admin, Sale hoặc Kho | Duyệt, trả về hoặc từ chối | Không thấy nút; API 403 `forbidden` | [A1-04q](kiem-thu/ca-theo-so-do.md#a1), [A1-05q](kiem-thu/ca-theo-so-do.md#a1), [A1-06q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-04. Đánh dấu đã đặt NCC
@@ -2270,13 +2270,15 @@ Mọi route FE thuộc ít nhất một story, trừ các route dưới đây.
 | `/sales/orders/new`, `/sales/customers`, `/sales/customers/:customerId` | Đơn bán ngoài sàn, ngoài MVP (mục 7) |
 | `/finance/documents`, `/finance/invoices/:id`, `/finance/receipts/:id`, `/finance/payment-vouchers/:id`, `/finance/cod`, `/finance/refunds`, `/finance/unmatched` | Chứng từ thu chi và COD của đơn ngoài sàn, ngoài MVP. Tiền của MVP nằm ở `/finance/ledger` và `/finance/settlements` |
 | `/payment/transactions`, `/settings/payment-gateways` | Cổng thanh toán, ngoài MVP (mục 7) |
-| `/reports` | Ngoài MVP. Số liệu cần trong MVP nằm ở `/finance/ledger` (tab Lãi theo đơn) và trang chủ |
+| `/reports` | Ngoài MVP. Số liệu cần trong MVP nằm ở `/finance/ledger` (tab Lãi theo đơn) và trang chủ. Lần tự duyệt xem ở nhật ký thao tác `/admin/audit-logs?selfApproved=true`, mở bằng link "Xem lần tự duyệt" trên trang chủ (US-CT-10) |
 | `/c/:companyId` | Khung bố cục bọc mọi route của công ty, không phải màn chức năng |
 | `/dev/marketplace` | Công cụ dev của sàn giả lập, không phải màn người bán |
 | `/mock-oauth/authorize` | Trang uỷ quyền của sàn giả lập, công cụ dev |
 | `/thanh-toan/ket-qua` | Kết quả cổng thanh toán, ngoài MVP (mục 7) |
 | `/change-password` | Đổi mật khẩu của tài khoản, không thuộc luồng nghiệp vụ |
 | `*` | Trang không tìm thấy |
+
+Từ [FE#249](https://github.com/DA-EC-System/FE/issues/249) (17/11/2026) các màn ngoài MVP trong bảng trên không còn lối vào từ menu, nút hay Ctrl K. Gõ thẳng `/sales/orders/new`, `/sales/customers*`, `/reports` hiện trang "Ngoài phạm vi MVP" trong khung công ty; `/thanh-toan/ket-qua` đã gỡ, rơi vào trang không tìm thấy.
 
 Có trên màn nhưng chưa story nào nói tới: hộp thoại số hoá đơn (`InvoiceNumberDialog`) trên `/sales/orders/:id`, gọi `PUT /sales/orders/:id/invoice-number` với quyền `sales.order.create`. Đây là thao tác trên đơn sàn, không phải đơn ngoài sàn.
 

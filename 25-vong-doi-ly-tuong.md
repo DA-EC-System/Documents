@@ -1235,7 +1235,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Người chốt kết quả phiếu trả NCC khác người gửi.
 - Người chấp nhận khoản lệch quyết toán khác người soạn cấu hình phí của gian hàng đó.
 
-**Ngoại lệ tự duyệt:** được tự duyệt khi người lập là CEO, hoặc công ty chỉ có một người dùng. Mỗi lần tự duyệt được gắn nhãn trong nhật ký và hiện trên báo cáo CEO.
+**Ngoại lệ tự duyệt:** được tự duyệt khi người lập là CEO, hoặc công ty chỉ có một người dùng. Mỗi lần tự duyệt được gắn nhãn trong nhật ký thao tác; CEO lọc riêng các lần tự duyệt ở đó, mở từ trang chủ.
 
 ## 12. Edge case
 
