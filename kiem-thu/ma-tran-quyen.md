@@ -2,13 +2,14 @@
 
 > File sinh tự động bằng `sinh-ca-kiem-thu.ts` từ `BUILTIN_ROLES` của backend. Không sửa tay. Cách kiểm ở `26-ke-hoach-kiem-thu.md` §4.
 
-50 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
+51 quyền, 4 vai trò có sẵn. Ô trống: gọi API cần quyền đó phải nhận 403 `forbidden`, nút tương ứng không hiện.
 
 | Phân hệ | Quyền | Việc | CEO | Admin | Sale | Kho |
 |---|---|---|:-:|:-:|:-:|:-:|
 | platform | `platform.module.manage` | Bật, tắt phân hệ | ✓ |  |  |  |
 |  | `platform.audit.view` | Xem nhật ký thao tác | ✓ | ✓ |  |  |
 |  | `platform.job.manage` | Xem, chạy lại việc nền lỗi | ✓ | ✓ |  |  |
+|  | `platform.company.manage` | Xem, sửa hồ sơ công ty | ✓ | ✓ |  |  |
 | identity | `identity.account.view` | Xem tài khoản nhân viên | ✓ | ✓ |  |  |
 |  | `identity.account.manage` | Thêm nhân viên, gán vai trò, khoá tài khoản | ✓ | ✓ |  |  |
 |  | `identity.role.view` | Xem vai trò | ✓ | ✓ |  |  |
@@ -56,4 +57,4 @@
 |  | `assistant.document.manage` | Quản lý tài liệu nội bộ | ✓ | ✓ |  |  |
 | report | `report.dashboard.view` | Xem báo cáo | ✓ | ✓ |  |  |
 |  | `report.dashboard.export` | Xuất báo cáo ra tệp | ✓ | ✓ |  |  |
-| | | **Số quyền** | **50** | **35** | **14** | **10** |
+| | | **Số quyền** | **51** | **36** | **14** | **10** |

@@ -11,13 +11,13 @@
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 14 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 26 |
 | [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
-| [C2](#c2) | Listing | 9 | 12 | 21 | 30 |
+| [C2](#c2) | Listing | 9 | 12 | 28 | 32 |
 | [D1](#d1) | Đơn bán | 4 | 7 | 10 | 32 |
 | [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 92 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 15 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 25 |
-| | **Tổng** | | | **150** | **359** |
+| | **Tổng** | | | **157** | **361** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -350,6 +350,13 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-19 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
 | C2-20 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
 | C2-21 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
+| C2-22 | `live` | Sửa nội dung (`update_content`), sàn vẫn bán bản cũ | `live`, `pendingRevision.status = 'auditing'` | CEO, Admin | quyền `channel.listing.manage`; lịch sử `live → live` `update_content` |
+| C2-23 | `live` | Sửa nội dung (`update_content`), sàn trả `PENDING` | `under_review`, không có `pendingRevision` | CEO, Admin rồi Hệ thống / sàn | lịch sử `update_content` rồi `request_review` |
+| C2-24 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn qua duyệt, hoặc sàn báo không còn bản đang duyệt | `live`, `pendingRevision = null` | Hệ thống / sàn | — |
+| C2-25 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn trượt | `live`, `pendingRevision.status = 'failed'` kèm `rejectReason` | Hệ thống / sàn | sàn không nêu lý do thì câu mặc định như `reject` |
+| C2-26 | `live`, bản sửa `auditing` hoặc `failed` | Sửa lại nội dung (`update_content`) | `live`, `pendingRevision.status = 'auditing'`, `at` mới, `rejectReason` null | CEO, Admin | quyền `channel.listing.manage` |
+| C2-27 | `live`, bản sửa `auditing` | Ẩn (`hide`) hoặc sàn khoá (`hold`) | `hidden` hoặc `platform_hold`, giữ `pendingRevision` | Hệ thống / sàn | — |
+| C2-28 | `live`, `hidden` hoặc `platform_hold`, bản sửa `auditing` | Gỡ khỏi sàn (`delist`: tay, sàn xoá, ngắt gian hàng) | `delisted`, `pendingRevision = null` | CEO, Admin / Hệ thống | ba cột bản sửa null |
 
 **Ca bị chặn**
 
@@ -376,15 +383,19 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-19q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
 | C2-20q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
 | C2-21x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X05 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-22q | `live` | Sale, Kho gọi `update_content` | 403 `forbidden` |
+| C2-22g | `live` | Gọi `update_content` khi vi phạm điều kiện: listing không gắn sản phẩm Commerio; sản phẩm trên sàn có nhiều SKU | 409 `listing_unmanaged`; 409 `shared_remote_product`; listing không đổi |
+| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X05 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
 | C2-X06 | `live` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X07 | `under_review` | Gọi `push`, `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X08 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X09 | `delisted` (cuối) | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X07 | `under_review` | Gọi `push`, `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X08 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X09 | `delisted` (cuối) | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+
+C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` thêm tay theo commerio-backend#293 (bản sửa nội dung, `21-hop-dong-api-fe-be.md` mục 18.3), chưa có trong bảng chuyển của FE. Sinh lại file thì giữ các dòng này.
 
 ## D1
 
