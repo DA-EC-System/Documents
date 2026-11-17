@@ -656,6 +656,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Một kiện chứa **nhiều món**, có thể từ nhiều dòng đơn. Mỗi phần của dòng đơn nằm trong kiện là một **dòng kiện** (dòng đơn, số lượng).
 - Một dòng đơn có thể chia ra nhiều kiện.
 - **Bất biến:** với mỗi dòng đơn, tổng số lượng trên các kiện **đang hiệu lực** = số lượng còn hiệu lực của dòng (sau khi trừ phần huỷ dòng). Kiện đang hiệu lực là kiện chưa huỷ, trừ các phần đang chờ bỏ khi dỡ kiện về kệ (8.3) và trừ kiện mới đang chờ thay kiện cũ (8.1).
+- **CSDL ép bất biến**, không dựa vào bên gọi (commerio-backend#205): constraint trigger trên dòng kiện, kiểm **lúc commit** vì trong một giao dịch dòng kiện đi qua trạng thái trung gian (tách kiện chuyển dòng, sàn chia lại). Đi hai bước: bước 1 chặn tổng **vượt** số lượng dòng đơn (món bị nhân đôi trên hai kiện); bước 2 siết thành kiểm **bằng** khi có huỷ dòng (`cancelled_qty`) và phần chờ bỏ (`pending_drop_qty`).
 
 **MVP:** app lập **một kiện chứa cả đơn**. Kho **tách được** kiện chưa đóng gói thành nhiều kiện để gửi phần có hàng trước (commerio-backend#177; chốt 30/10/2026). Sàn đã chia (shop tách trên app của sàn, hoặc sàn tự tách) thì app nhận đúng theo sàn.
 
@@ -857,6 +858,15 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - Kiện `backordered` còn lại thì thử giữ lại cả kiện.
 - Mọi kiện của đơn đều huỷ thì đơn → `cancelled` (8.2).
 
+Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ vì giao không thành là kiện hoàn về, không phải huỷ dòng):
+- Xét theo từng kiện chứa món; kiện đã rời kho thì không đổi gì (E96).
+- Kiện chưa đóng: xoá dòng kiện, trả phần giữ của dòng, xếp lượt phân hàng cho SKU của kiện; kiện giữ trạng thái, lịch sử ghi một dòng "Sàn huỷ n món".
+- Kiện đã đóng: dòng **chờ bỏ** (`pending_drop_qty`), kiện chờ mở để sửa, vẫn giữ hàng; kho mở kiện thì bỏ dòng và trả phần giữ. Chưa có Dỡ kiện về kệ (#238) nên kiện `awaiting_pickup` chưa mở được.
+- Kiện hết món: đường huỷ cả kiện (kiện đã đóng thì mọi dòng chờ bỏ, mở kiện là huỷ kiện, rồi đơn → `cancelled`).
+- Đơn lần đầu về app đã có món huỷ: món đó không vào kiện (kiện chưa rời kho).
+- Số đã huỷ ghi trên dòng đơn (`cancelled_qty`); CSDL ép bằng: số còn hiệu lực trên các kiện chưa huỷ = số còn hiệu lực của dòng đơn (§8 trên, `19` §3.4).
+- Chưa làm: huỷ dòng do shop sửa đơn tay.
+
 **Yêu cầu huỷ từ khách** (sàn hỏi ý shop):
 - Bật cờ, trạng thái giữ nguyên.
 - Shop chấp nhận: đơn chuyển `cancelled` (hoặc theo cách huỷ khi đã có kiện bàn giao, 8.2).
@@ -1031,7 +1041,7 @@ Lãi gộp         = thực nhận − giá vốn
 
 - Lãi gộp mang nhãn **Ước tính** cho tới khi đơn được quyết toán (10.3), rồi thay bằng số thật.
 - **Không cộng** hoa hồng affiliate, bồi thường hay tiền NCC hoàn vào doanh thu bán hàng: mỗi khoản là một dòng riêng (T2).
-- Lãi gộp của đơn thấp hơn giá thấp nhất (6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
+- Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu), 6.2) thì bật cờ **Dưới giá thấp nhất thực tế**: cấu hình phí có thể đã lỗi thời.
 
 **Báo cáo theo kỳ:**
 - Lãi gộp theo đơn, SKU, sản phẩm cha, gian hàng, sàn.
@@ -1397,7 +1407,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E129 | Hộ kinh doanh lên doanh nghiệp | Phiên bản loại hình thuế mới từ ngày hiệu lực; tổng phí % đổi, giá mới chờ xác nhận (10.4) |
 | E130 | Số dư ví sàn trong app khác số sàn báo | Cờ trên gian hàng; tìm dòng quyết toán hoặc rút tiền còn thiếu (10.3) |
 | E131 | Doanh nghiệp bán giá đã gồm VAT | Doanh thu trong lãi = giá / (1 + v); bộ lọc giá cộng phần GTGT vào tổng phí % (6.2, 10.4) |
-| E132 | Lãi thực của đơn thấp hơn giá thấp nhất | Cờ Dưới giá thấp nhất thực tế; xem lại cấu hình phí (10.2) |
+| E132 | Thực nhận thực tế (sau quyết toán, sau hoàn) của đơn thấp hơn giá thấp nhất (sửa 15/11/2026) | Cờ Dưới giá thấp nhất thực tế; xem lại cấu hình phí (10.2) |
 | E133 | Luật thuế mới ban hành, hiệu lực tháng sau | Soạn phiên bản quy tắc mới, chạy thử, CEO duyệt, tự kích hoạt ngày hiệu lực (10.4) |
 | E134 | Luật thuế hồi tố | Dòng điều chỉnh cho các đơn trong khoảng hồi tố, không sửa dòng cũ (10.4) |
 | E135 | Sàn trừ thuế theo mức khác app | Cờ Lệch thuế ở đối soát; số sàn trừ là số thật (10.3, 10.4) |

@@ -98,6 +98,31 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | C2-X05, C2-X06, C2-X09, thao tác `push` | Kiểm bằng mã theo dòng trong `PushResult` (HTTP 200), không phải 409: `pushing` → `push_in_progress`; `live` → `already_listed`; `delisted` → tạo listing mới (`21-hop-dong-api-fe-be.md` mục 18.5, 18.6.4). Các thao tác còn lại của ba ca giữ 409 `invalid_transition`, kiểm bằng unit test máy trạng thái | Route `push` trả kết quả theo từng SKU |
 | C2-21, C2-21x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219. #293 kiểm thêm nhánh giữ `live` kèm `pendingRevision` (`21-hop-dong-api-fe-be.md` mục 18.3 dòng `update_content`) |
 
+**Ca tách kiện của D2** (commerio-backend#205, chốt 14/11/2026). Tách kiện (`POST /fulfillment/packages/:id/split`) không là mũi tên của máy kiện: kiện cũ giữ trạng thái, kiện mới sinh ra ở cùng trạng thái. Vì vậy bộ sinh không tạo ca và `ca-theo-so-do.md` không có mục này; ca API mang mã `D2-Snn` viết ở đây. Hai ca chung của §3.1 (`version` cũ, hai người bấm cùng lúc) vẫn áp dụng. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 19.2 (khối "Bổ sung ở commerio-backend#205").
+
+| Mã ca | Cho | Khi | Kết quả đúng | US-DH-19 |
+|---|---|---|---|---|
+| D2-S01 | Kiện `backordered`: áo trắng, quần (đủ hàng), áo đỏ (hết hàng) | Kho tách áo đỏ | Kiện cũ sang `reserved` (mũi tên `hold` của lượt phân hàng), kiện mới `backordered`; hai mã kiện khác nhau; phát `allocation_done` | dòng 1 |
+| D2-S01q | Kiện `reserved` | Admin, Sale tách | 403 `forbidden`, không hỏi sàn | dòng 6 |
+| D2-S02 | Kiện `reserved` ba món | Tách một món | Hai kiện `reserved`, phần giữ đi theo dòng, kiện mới mang lúc giữ của kiện cũ; tổng đang giữ của SKU không đổi; không phát `allocation_done` | dòng 1 |
+| D2-S03 | Gian hàng `splitLevel = unit` (Lazada), hoặc đơn tay | Tách | Không gọi tách trên sàn; kiện mới không có mã kiện sàn | dòng 2 |
+| D2-S04 | Đơn Lazada đã tách trong app, chưa đóng gói | Lượt kéo đơn chạy | Không kiện nào đổi; đơn không bật Cần xử lý | dòng 2 |
+| D2-S05 | Gian hàng `sku` (TikTok), kiện là kiện chưa huỷ duy nhất của đơn | Tách trọn một SKU | Sàn được gọi đúng một lần; kiện cũ và kiện mới mang mã kiện sàn của nhóm mình | dòng 2 |
+| D2-S06 | Sau khi tách | Đọc chi tiết đơn | Với mỗi dòng đơn, tổng số lượng trên các kiện chưa huỷ bằng số lượng dòng | dòng 5 |
+| D2-S07 | Kiện mới và kiện cũ sau khi tách | Xem lịch sử | Kiện mới có `create` kèm người tách, lý do "Tách từ <mã cũ>"; kiện cũ có `split` (`from = to`), lý do liệt kê mã kiện mới | |
+| D2-S08 | Kiện có dòng chưa ghép SKU | Chuyển hết dòng đã ghép sang kiện mới | Thành công; dòng chưa ghép ở lại kiện cũ | |
+| D2-S09 | Kiện `packed` hoặc `awaiting_pickup` | Tách | 409 `package_sealed` | dòng 3 |
+| D2-S10 | Kiện đã rời kho (vd `in_transit`) | Tách | 409 `invalid_transition` | |
+| D2-S11 | Kiện bất kỳ chưa đóng gói | Chia hết món sang kiện mới | 422 `validation_failed`, `errors.parts` | dòng 4 |
+| D2-S12 | Gian hàng `splitLevel = none` | Tách | 422 `split_not_supported` | dòng 2 |
+| D2-S13 | Gian hàng `sku` | Tách đôi cùng một SKU | 422 `split_not_supported`, không gọi sàn | dòng 2 |
+| D2-S14 | Gian hàng `sku`, sàn từ chối | Tách | 422 `split_not_supported` kèm câu của sàn; không có kiện mới, không bật cờ | dòng 2 |
+| D2-S15 | Gian hàng `sku`, đơn đã có hai kiện chưa huỷ | Tách | 422 `split_not_supported`, không gọi sàn | dòng 2 |
+| D2-S16 | Gian hàng `sku`, sàn đã tách, bước ghi của app lỗi | Tách | Trả lỗi gốc (vd 409 `version_conflict`); kiện cũ bật Cần xử lý "Sàn đã tách kiện, app chưa ghi được: kiểm lại kiện trên sàn" | |
+| D2-S17 | Dòng kiện chèn trùng làm tổng vượt số lượng dòng đơn | Commit | CSDL từ chối, `23514` `package_lines_line_total` | dòng 5 |
+
+Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.ts`, `split-sync.test.ts`, `constraints.test.ts` (D2-S17), `test/unit/modules/order/fulfillment/domain/split.test.ts`. D2-S04 (và việc đóng gói từng kiện ra hai `package_id`, hai vận đơn) còn phải thử thật trên shop thử Lazada sau khi lên staging.
+
 ### 3.3 Sơ đồ chưa có bảng chuyển trong code
 
 **B2 Tồn kho (`ton-kho.html`).** Không phải máy trạng thái; kiểm bất biến của `25` §7.1 sau mỗi chứng từ:
@@ -150,7 +175,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 
 ## 4. Phân quyền và cô lập công ty
 
-`kiem-thu/ma-tran-quyen.md`: 53 quyền × 4 vai trò có sẵn (CEO 53, Admin 36, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
+`kiem-thu/ma-tran-quyen.md`: 50 quyền × 4 vai trò có sẵn (CEO 50, Admin 35, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
 
 Cách kiểm:
 - Mỗi route có `authorize`: vai trò không có quyền nhận 403 `forbidden`. FE ẩn nút và menu tương ứng, không chỉ chặn ở API.

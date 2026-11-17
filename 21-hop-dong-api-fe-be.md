@@ -49,7 +49,7 @@ Cột **Trạng thái**: kết luận đã chốt. Điểm mới phát sinh thì
 | C4 | Công ty đang làm việc | Lấy từ token sau `/auth/select-company`, không truyền `companyId` trong URL hay body; đụng dữ liệu công ty khác trả 403 | Đồng ý một phần: công ty lấy từ token như đề xuất; bản ghi của công ty khác trả **404** vì RLS không thấy bản ghi đó, tránh lộ bản ghi có tồn tại. 403 dùng cho thiếu quyền |
 | C5 | Phân trang | Query `page` (từ 1), `pageSize`; response `{ items, total, page, pageSize }` | Đồng ý |
 | C6 | Múi giờ của bộ lọc ngày | `from`/`to` dạng `yyyy-mm-dd`, tính trọn ngày theo giờ Việt Nam (UTC+7) | Đồng ý |
-| C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 5 MB, mục 5.3) | Đã chốt (PR #61) |
+| C7 | Body request quá lớn | Body JSON lớn hơn 1 MB trả 413 `payload_too_large` (Problem Details, không có `errors`); khác `file_too_large` (422, ảnh > 1 MB, mục 5.3) | Đã chốt (PR #61) |
 
 
 ### 1.1 Giao kèo response (28/10/2026, chờ Thành và Khoa chốt)
@@ -128,9 +128,11 @@ Admin      POST /identity/invitations { roleIds }                  → link <PUB
 Nhân viên  POST /identity/join/check    { token }                  → tên công ty, hạn link
            POST /identity/join/otp      { token, email, fullName } → 202; thư OTP gửi tới email đó
            POST /identity/join/verify   { token, email, code }     → registrationToken, next
-           POST /identity/join/complete { registrationToken, … }   → chờ duyệt
+           POST /identity/join/complete { registrationToken, … }   → chờ duyệt; thư báo người duyệt
 Admin      GET  /identity/invitations?status=pending               → hàng đợi
-           POST /identity/invitations/:id/approve | /reject { version }
+           POST /identity/invitations/:id/approve | /reject { version } → thư báo kết quả cho người đăng ký
+           GET  /identity/invitations?status=open,claimed          → link đã tạo, chưa nộp
+           POST /identity/invitations/:id/revoke { version }       → huỷ link chưa nộp
 ```
 
 - `next = set_password`: email chưa có tài khoản, nhập mật khẩu và nhập lại.
@@ -150,7 +152,7 @@ StaffMember = {
 }
 
 Invitation = {
-  id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected',
+  id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected' | 'revoked',
   expired: boolean,             // suy ra từ expiresAt khi open, claimed
   email, fullName,              // null khi open
   roles: { id, name }[],
@@ -176,9 +178,10 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | Method, path | Quyền | Body / query | Thành công | Lỗi theo thứ tự kiểm |
 |---|---|---|---|---|
 | `POST /identity/invitations` | `identity.account.manage` | `{ roleIds: uuid[1..20] }` | 201 `{ id, link, expiresAt }`. Link chỉ trả lần này, BE không lưu token | 422 `errors.roleIds` → 403 `protected_account` (có vai trò CEO) → 403 `permission_not_held` |
-| `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
+| `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`; nhiều trạng thái cách nhau bằng dấu phẩy, vd `open,claimed`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
 | `POST /identity/invitations/:id/approve` | `identity.account.manage` | `{ version }` | 200 `{ invitation, member: StaffMember }` | 404 → 409 `version_conflict` kèm `current` (kể cả không còn `pending`) → 409 `invitation_outdated` (vai trò đã bị xoá) → 403 `protected_account` → 403 `permission_not_held` → 409 `already_member` → 409 `email_taken` |
 | `POST /identity/invitations/:id/reject` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` | 404 → 409 `version_conflict` kèm `current` |
+| `POST /identity/invitations/:id/revoke` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` (`status: 'revoked'`) | 404 → 409 `version_conflict` kèm `current` (lệch version, hoặc không còn `open`, `claimed`) |
 
 **Tham gia, phía người được mời** (công khai, có rate limit, token trong body)
 
@@ -193,7 +196,7 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 
 | Mã | HTTP | Khi nào |
 |---|---|---|
-| `invitation_invalid` | 410 | Link sai chữ ký, không phải link mời, quá 72 giờ, hoặc không còn lời mời |
+| `invitation_invalid` | 410 | Link sai chữ ký, không phải link mời, quá 72 giờ, đã bị Admin huỷ, hoặc không còn lời mời |
 | `invitation_used` | 409 | Link đã gắn email khác, đã nộp, đã duyệt hoặc đã từ chối |
 | `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
 | `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
@@ -202,15 +205,18 @@ Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `emai
 
 **Ngữ nghĩa**
 
-- Link dùng cho một người. Mỗi lần bấm tạo là một link mới, độc lập; không thu hồi được link chưa dùng (mất link thì tạo link khác).
+- Link dùng cho một người. Mỗi lần bấm tạo là một link mới, độc lập.
+- Admin huỷ được link `open`, `claimed` (kể cả đã quá hạn); link đã huỷ trả 410 `invitation_invalid` ở mọi bước `/join/*`. Yêu cầu đã nộp (`pending`) thì từ chối, không huỷ. Huỷ ghi `decidedBy`, `decidedAt`.
 - OTP 6 chữ số, sống 5 phút, sai tối đa 5 lần mỗi mã; xin lại sau 60 giây; tối đa 5 lần gửi mỗi link. Xin mã mới thì mã cũ mất hiệu lực ngay.
 - Email chuẩn hoá chữ thường, cắt khoảng trắng. Link gắn với email ở bước `verify` (OTP đúng), không phải lúc xin mã: gõ sai email lần đầu không làm hỏng link (V46).
 - `/join/otp` trả như nhau dù email có tài khoản hay không. Email đã là thành viên, email quản trị nền tảng chỉ báo ở `verify`, sau khi đã chứng minh sở hữu email (V47).
 - `/join/*` không trả 401, để interceptor của FE không gọi `refresh` (V49, V50).
 - Lúc chờ duyệt, dữ liệu nằm ở lời mời; tài khoản chỉ tạo khi Admin bấm Có. Bấm Không thì không còn gì ngoài dòng lời mời `rejected`.
 - Lúc duyệt BE kiểm lại luật vai trò (không CEO, không vượt quyền người duyệt), vì quyền của Admin có thể đã đổi từ lúc tạo link. Link hết hạn sau khi yêu cầu đã nộp không chặn việc duyệt.
-- Không gửi thư báo kết quả duyệt; người được mời biết khi đăng nhập.
-- Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`. Nộp yêu cầu không ghi nhật ký.
+- Duyệt hoặc từ chối thì worker gửi thư báo kết quả tới email của yêu cầu; gửi lỗi không làm hỏng việc duyệt.
+- Nộp yêu cầu (`pending`) thì worker gửi thư cho thành viên `active` có quyền `identity.account.manage` (gồm CEO, trừ quản trị nền tảng), kèm link `<PUBLIC_WEB_URL>/admin/staff?tab=pending`. Gửi lỗi không làm hỏng việc nộp.
+- Thư gửi qua sự kiện và outbox (`staff.invitation_otp_requested`, `staff.invitation_submitted`, `staff.invitation_decided`), không gửi trong request. Sự kiện không mang email, họ tên; consumer đọc dòng lời mời lúc gửi và bỏ qua khi trạng thái đã khác.
+- Nhật ký: tạo link `create`; duyệt `create` (thành viên mới); từ chối `update`; huỷ link `update`. Nộp yêu cầu không ghi nhật ký.
 
 ## 4. Phân hệ và nhật ký (FE PR #29, commerio-backend#10)
 
@@ -251,10 +257,10 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | POST, PUT, DELETE | `/catalog/categories[/:id]` | Quyền `catalog.category.manage` |
 | GET | `/catalog/attributes` | Mỗi giá trị có `inUse`; thuộc tính có `productCount` |
 | POST, PUT, DELETE | `/catalog/attributes[/:id]` | PUT gửi `values: [{ id?, value, code? }]` (V21); giá trị cũ không có trong danh sách là bị xoá |
-| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`categoryId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `category`, `variantCount` (đang bán), `thumbnailUrl` |
-| GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự, `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
-| POST | `/catalog/products` | `{ name, categoryId, description, imageFileIds, variants: [{ attributeValueIds }] }` |
-| PUT | `/catalog/products/:id` | `{ name, description, imageFileIds, version }`, không gửi danh mục và biến thể |
+| GET | `/catalog/products?search&categoryId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`categoryId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `category`, `variantCount` (đang bán), `thumbnailUrl` (`url` của ảnh đại diện, `null` khi chưa có ảnh; commerio-backend#303) |
+| GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự (`{ id, fileId, url, position }`, `position` 0 là ảnh đại diện, `url` là link cố định của ảnh, chuỗi rỗng khi máy chủ chưa cấu hình link ảnh), `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice`, `targetNetPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
+| POST | `/catalog/products` | `{ name, categoryId, description, imageFileIds, sizeChartFileId?, variants: [{ attributeValueIds }] }` |
+| PUT | `/catalog/products/:id` | `{ name, description, imageFileIds, sizeChartFileId?, version }`, không gửi danh mục và biến thể. `imageFileIds` (cả `POST`): tối đa 9, theo thứ tự hiển thị, ảnh đầu là ảnh đại diện; `PUT` không gửi thì giữ nguyên ảnh, gửi `[]` thì gỡ hết, gửi danh sách thì thay toàn bộ; gỡ ảnh không xoá tệp (commerio-backend#303). **Ảnh bảng kích cỡ** (commerio-backend#347): `sizeChartFileId` (cả `POST`) là một tệp ảnh lấy bằng `POST /files/uploads` với `purpose: 'product_image'` như ảnh sản phẩm (JPG/PNG ≤ 1 MB); `PUT` không gửi thì giữ nguyên, `null` thì gỡ, id thì thay; tệp lỗi: 422 `errors.sizeChart`. `ProductDetail` thêm `sizeChart: { fileId, url } \| null` (`url` rỗng khi máy chủ chưa cấu hình link ảnh). Mỗi sản phẩm một ảnh, dùng chung cho mọi SKU và mọi gian hàng |
 | DELETE | `/catalog/products/:id?version=` | Lưu trữ |
 | POST | `/catalog/products/:id/variants` | `{ attributeValueIds }`. 201 nếu tạo mới; 200 nếu tổ hợp từng ngừng bán, bán lại với SKU cũ |
 | DELETE | `/catalog/products/:id/variants/:variantId` | Ngừng bán |
@@ -272,8 +278,8 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | `product_archived` | 409 | Sửa, xoá lại sản phẩm đã xoá, thêm hoặc ngừng bán biến thể của nó; kiểm trước `version_conflict` |
 | `name_taken` | 409 | Tên danh mục, thuộc tính, sản phẩm đang bán trùng (không phân biệt hoa thường), kèm `errors.name` (V24) |
 | `version_conflict` | 409 | Như C3 |
-| `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG, WebP |
-| `file_too_large` | 422 | Ảnh lớn hơn 5 MB |
+| `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG (commerio-backend#303: bỏ WebP cho khớp điều kiện ảnh của sàn) |
+| `file_too_large` | 422 | Ảnh lớn hơn 1 MB (commerio-backend#303) |
 | `storage_unavailable` | 503 | Máy chủ chưa cấu hình kho tệp (commerio-backend#212) |
 | `storage_quota_exceeded` | 507 | Tổng dung lượng tệp của hệ thống chạm trần (gói miễn phí của kho, commerio-backend#212) |
 | (lỗi theo ô) | 422 | `errors.name`, `errors.categoryId`, `errors.images`, `errors.variants`, `errors.skuPattern`, `errors.values`, `errors["values.<i>.code"]`, `errors["values.<i>.value"]`, `errors.description`, `errors.attributeValueIds` (thêm biến thể, V23), `errors.version` (V8), `errors.search`, `errors.status`, `errors.page`, `errors.pageSize` |
@@ -288,12 +294,12 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | P12 | Thứ tự thuộc tính trong `{VAL}` (commerio-backend#12, Thành duyệt 18/10/2026) | — | Theo thứ tự giá trị trong biến thể đầu lúc tạo sản phẩm (lưu `position`, D8); biến thể sau, kể cả thêm sau, được BE sắp lại theo thứ tự đó |
 | P13 | Ngừng bán biến thể (#12 B3) | — | `DELETE …/variants/:variantId` không nhận `version` (ngoại lệ của V8). Biến thể không có hoặc đã ngừng: 404 |
 | P14 | Tên sản phẩm đã lưu trữ (#12 B1) | — | Dùng lại được: chỉ so với sản phẩm đang bán (index unique một phần, migration CB-4) |
-| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null`. Hết hiệu lực khi commerio-backend#303 merge (catalog lưu ảnh, đổi 11/11/2026) |
+| P15 | Ảnh trước khi có #14 (D9) | — | `imageFileIds` khác rỗng: 422 `errors.images`; `images: []`, `thumbnailUrl: null`. Hết hiệu lực từ commerio-backend#303 (catalog lưu ảnh, đổi 11/11/2026, 14/11/2026) |
 | P16 | Thêm biến thể vào sản phẩm không có thuộc tính (#12 B11) | — | 422 `errors.attributeValueIds` |
 | P17 | Nhật ký biến thể (#12 B8) | — | `catalog.product_variants`: thêm mới `create`, bán lại `update`, ngừng bán `delete`. Lưu trữ sản phẩm ghi `delete` |
 | P8 | Giới hạn | Tối đa 100 biến thể mỗi lần tạo, 9 ảnh mỗi sản phẩm; mọi biến thể của một sản phẩm cùng bộ thuộc tính | Đồng ý |
-| P9 | Ảnh đã tải nhưng không gắn vào sản phẩm | BE tự dọn sau một thời gian (đề xuất 24 giờ) | Đồng ý: worker dọn ảnh không gắn sau 24 giờ |
-| P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý |
+| P9 | Ảnh đã tải nhưng không gắn vào sản phẩm | BE tự dọn sau một thời gian (đề xuất 24 giờ) | Đồng ý: worker dọn ảnh không gắn sau 24 giờ. Tách khỏi commerio-backend#303 thành issue riêng (14/11/2026) |
+| P10 | Ảnh chưa PUT xong mà đã gửi `fileId` | 422 `errors.images` | Đồng ý. Câu lỗi `errors.images` (commerio-backend#303): `Tối đa 9 ảnh`; `Ảnh bị trùng`; `Có ảnh chưa tải xong hoặc không thuộc công ty` (chưa PUT xong, tệp công ty khác, tệp không phải ảnh sản phẩm); `Ảnh <tên tệp> không phải JPG hoặc PNG`, `Ảnh <tên tệp> lớn hơn 1 MB` (tệp xin vé trước khi đổi luật) |
 | P11 | Quyền mới | `catalog.product.view`, `catalog.product.manage`, `catalog.category.manage`; CEO và Admin có cả ba, Sale chỉ có view | Đồng ý |
 
 ## 6. Bảng giá (FE PR #31, commerio-backend#14)
@@ -391,11 +397,11 @@ Số phiếu FE đề xuất: `PN-000001` (nhập), `PX-000001` (xuất), đánh
 
 Mã dạng `<module>.<đối tượng>.<hành động>`. Giữ nguyên mọi mã FE đang dùng; thêm mã cho P3–P6. Quyền của phân hệ chưa bật không có hiệu lực. CEO có mọi quyền. Các quyền `platform.*` không nằm trong danh mục cấp được cho vai trò tuỳ biến.
 
-**Bảng quyền đầy đủ ở [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)** (thay bảng cũ ngày 02/11/2026): 53 quyền, 4 vai trò có sẵn CEO, Admin, Sale, Kho. Không có vai trò Mua hàng: việc nhập hàng do Kho và CEO làm (`25-vong-doi-ly-tuong.md` mục 11). Bảng cũ ở đây còn mã `purchasing.order.*`, `purchasing.supplier.manage` và nghĩa "nhặt, đóng gói theo lô" đã bỏ.
+**Bảng quyền đầy đủ ở [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md)** (thay bảng cũ ngày 02/11/2026): 50 quyền (bỏ 4 quyền cổng thanh toán, chứng từ đảo ngày 13/11/2026, commerio-backend#235), 4 vai trò có sẵn CEO, Admin, Sale, Kho. Không có vai trò Mua hàng: việc nhập hàng do Kho và CEO làm (`25-vong-doi-ly-tuong.md` mục 11). Bảng cũ ở đây còn mã `purchasing.order.*`, `purchasing.supplier.manage` và nghĩa "nhặt, đóng gói theo lô" đã bỏ.
 
 Ghi chú:
 - `platform.module.manage`, `platform.audit.view`, `platform.job.manage` không cấp cho vai trò tuỳ biến.
-- 13 quyền thuộc phần ngoài MVP vẫn còn trong code (hộp thư, trợ lý AI, cổng thanh toán, bảng giá, đơn ngoài sàn); danh sách ở `27-user-story.md` mục 8.2. FE ẩn màn của các quyền này.
+- 10 quyền thuộc phần ngoài MVP vẫn còn trong code (hộp thư, trợ lý AI, bảng giá, đơn ngoài sàn); danh sách ở `27-user-story.md` mục 8.2. FE ẩn màn của các quyền này.
 - "Người có quyền tài chính" là CEO hoặc vai trò tuỳ biến được cấp `finance.*`; không có vai trò Kế toán dựng sẵn.
 
 ## 9. Bộ ví dụ SKU dùng chung (P1, chốt 16/10/2026)
@@ -484,7 +490,7 @@ Gom từ lúc viết AC cho các issue P1–P2. **Đã chốt toàn bộ theo c�
 | V23 | Thêm biến thể thiếu hoặc thừa thuộc tính | 422 `errors.attributeValueIds` | #12 |
 | V24 | Giới hạn độ dài và tên trùng chỉ có trong mock | Nhận các giới hạn trong mock làm hợp đồng; tên trùng trong công ty trả 409 `name_taken` kèm `errors.name` | #12, #14, #16 |
 | V25 | Xoá danh mục chỉ còn sản phẩm đã lưu trữ | Vẫn `in_use`, vì SKU đã cấp theo danh mục | #12 |
-| V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | BE kiểm kích thước thật khi gắn ảnh vào sản phẩm, quá 5 MB trả 422 `errors.images` | #14 |
+| V26 | Ảnh lớn hơn khai báo khi PUT lên `uploadUrl` | Cỡ đã ký vào URL PUT nên kho từ chối tệp khác cỡ đã khai. Lúc gắn vào sản phẩm BE hỏi kho cỡ thật; khác cỡ đã khai thì không ghi nhận đã tải xong, trả 422 `errors.images` "Có ảnh chưa tải xong hoặc không thuộc công ty". Ảnh tối đa 1 MB | #14, commerio-backend#303 |
 | V27 | Một `version` cho cả bảng giá (đổi tên làm người sửa lưới bị 409) | Chủ ý, giữ | — |
 | V28 | "Theo kênh" và "theo gian hàng" | Báo cáo dùng "theo gian hàng" | Sửa use case cũ CP-03, QT-12 |
 
@@ -618,6 +624,7 @@ Tên theo `<module phát>.<việc>` (`core/platform/domain/events.ts`). Thêm ty
 | `finance.fee_config_activated` | finance (#118) | `{ configVersionId, kind, shopId, effectiveFrom, supersededId }` | channel tính lại giá (#104) |
 | `inventory.stocktake_posted` | inventory (#112; phiếu đầu kỳ của gian hàng ở K4), thêm 04/11/2026 | `{ documentId, number, source: { type: 'shop_setup', shopId } \| null, postedAt, countedAt, lines: { variantId, countedQty, delta }[] }` (thêm `countedAt` 06/11/2026: thời điểm đếm, khác `postedAt` là lúc ghi sổ) | channel (~~#169~~ commerio-backend#198 phần 2): phiếu nguồn `shop_setup` ghi sổ thì đặt lại `orderCutoffAt` = `countedAt`, bỏ chế độ chờ kiểm kê, ~~bật đẩy tồn~~ sang chờ phân hàng; bật đẩy tồn khi nhận `fulfillment.allocation_done` có `cause.documentId` trùng phiếu (đổi 09/11/2026, mục 18.6.2, 18.6.11). fulfillment không nghe phiếu nguồn `shop_setup`: channel gọi `settleOpeningStocktake` (mục 11.3) trong giao dịch thoát chờ, hàm này bù kiện hoãn trừ, phân hàng cho mọi kiện chưa bàn giao rồi phát `allocation_done` có `cause` (commerio-backend#199 phần b; đổi 09/11/2026). fulfillment nghe phiếu không nguồn (kiểm kê thường, commerio-backend#208; thêm 11/11/2026): một lượt phân hàng cho SKU của phiếu, không gắn `cause`; lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ thì kiện đã đóng đang giữ SKU đó bật Cần xử lý (dỡ kiện về kệ; `25` mục 7.4; chưa có khung việc commerio-backend#209) |
 | `catalog.variant_status_changed` | catalog (#110), thêm 04/11/2026 | `{ variantId, productId, from, to, changedAt }` | channel ẩn, hiện listing theo trạng thái SKU (`25` mục 6.4). Product ở lớp dưới channel nên không gọi thẳng được. inventory xét lại cảnh báo dưới ngưỡng (V31; catalog ở dưới inventory nên không gọi thẳng) |
+| `catalog.variant_price_changed` | catalog (commerio-backend#204 sửa SKU, #242 sửa hàng loạt), thêm 13/11/2026 | `{ variantId, productId, from, to, changedAt }`; `from`, `to` là giá muốn bán (số muốn thực nhận, cột `target_net_price`, [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.2), đổi giá chuẩn không phát. `from`, `to` là chuỗi thập phân (`"150000.00"`), `null` được: `from` null khi đặt giá lần đầu, `to` null khi người dùng xoá giá muốn bán (PATCH gửi `targetNetPrice: null`; commerio-backend#204 D3, 16/11/2026). Chỉ phát khi giá đổi thật (so theo giá trị; gửi lại cùng giá không phát) | channel chạy lại bộ lọc giá cho mọi gian hàng có listing của SKU, ra giá mới chờ xác nhận (commerio-backend#225). Product ở lớp dưới channel nên không gọi thẳng được |
 
 **Phần finance nghe** (Bình, 29/10/2026; `25` §10.1, §10.2):
 - `package_delivered` mang đủ số để ghi sổ mà không gọi lại module đơn: `unitPrice` là giá sau voucher shop, `unitCost` là giá vốn lưu trên dòng kiện lúc bàn giao (`25` §7.1), `null` khi dòng kiện không có giá vốn (dưới); `platformSubsidy` (voucher sàn, freeship sàn), `shippingIncome` (ship khách trả), `shippingCost` (phí ship đầy đủ, không phải phần shop chịu; cách tính ở dưới) là số của kiện, không có thì `"0.00"`. `package_shipped` vì vậy finance không cần nghe.
@@ -655,6 +662,7 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `openingStocktakeStatusOf(documentIds)` → `Map<documentId, 'draft' \| 'pending' \| 'rejected' \| 'posted' \| 'cancelled'>` (thêm 06/11/2026) | inventory (commerio-backend#245) | channel, `Shop.openingStocktake.status` (commerio-backend#198, mục 18.6.2) | Đọc một lần cho cả danh sách gian hàng. Id không thuộc công ty thì không có trong Map. Bản thật ở commerio-backend#245: đọc trạng thái phiếu kho theo id |
 | `packageStatusOf(packageIds)` → `Map<packageId, { orderId, status, deliveredAt: string \| null }>` | fulfillment (#106) | finance, quyết toán về trước khi kiện giao xong (E139) | Id không thuộc công ty thì không có trong Map. Bản tạm: Map rỗng |
 | `hasOpenReturns(orderId)` → `boolean` | yêu cầu trả (#107) | sales, điều kiện hoàn tất đơn (mục 19) | Mở là `requested`, `awaiting_return`, `received`; `refund_only` không tính (mục 20). Bản tạm: `false` |
+| `targetNetPricesOf(variantIds)` → `Map<variantId, Decimal \| null>` (thêm 16/11/2026) | catalog (commerio-backend#204 D2, commerio-backend#339) | channel, bộ lọc giá theo gian hàng (commerio-backend#225) | Giá muốn bán (`target_net_price`) của SKU, cùng luật với `standardPricesOf`: Map có đủ mọi id đầu vào, chưa đặt giá hoặc id không thuộc công ty thì `null`. Gọi trong `withCompany` của bên gọi. Không cần bản tạm |
 | `walletDiffOf(shopIds)` → `Map<shopId, string>` (thêm 11/11/2026) | finance (đối soát, commerio-backend#251) | channel, `Shop.walletMismatch`, `Shop.walletDiff` (mục 21.3) | `walletDiff` của lần chạy `done` gần nhất có `walletDiff` khác null của từng gian hàng; "gần nhất" xếp theo ngày cuối kỳ quyết toán (`to`) giảm dần, bằng nhau thì theo `createdAt`, nên chạy lại một kỳ cũ không đổi cờ của kỳ mới hơn (đổi 11/11/2026); lần `done` sàn không trả kỳ quyết toán (`walletDiff = null`) bỏ qua. Đọc một lần cho cả danh sách gian hàng. Gian hàng chưa có lần nào như vậy, hoặc id không thuộc công ty, thì không có trong Map. Bản tạm: Map rỗng (cờ `false`) |
 
 ## 12. (bỏ) Thanh toán và tài chính cũ
@@ -793,7 +801,7 @@ Dòng của #106, #107, #112 lấy theo mock FE (`src/mocks/handlers/*.ts`); iss
 
 | `purpose` | Ai xin vé | Kiểu | Tối đa |
 |---|---|---|---|
-| `product_image` | Như mục 5.2 | JPG, PNG, WebP | 5 MB |
+| `product_image` | Như mục 5.2 | JPG, PNG | 1 MB |
 | `attachment` | Mọi thành viên | JPG, PNG, WebP, PDF | 10 MB |
 
 - MVP không nhận video (25 §13).
@@ -1000,7 +1008,7 @@ Nhãn chính của SKU: `archived → discontinued → paused →` hiện diện
 |---|---|---|---|---|
 | GET | `/catalog/products` | `product.view` | thêm `businessStatus` (có ít nhất một SKU ở trạng thái này; không nhận `archived`) | như cũ |
 | POST | `/catalog/products/:id/business-status` | `product.manage` | `{ action, variantIds? }` | `{ product: ProductDetail, applied: string[], skipped: { variantId, sku, code, reasons[] }[] }` |
-| PATCH | `/catalog/products/:id/variants/:variantId` | `product.manage` | `{ version, standardPrice?, weightG?, lengthMm?, widthMm?, heightMm?, imageFileId? }` (số nguyên dương; `standardPrice` đồng; gửi `null` để xoá). Ngưỡng tồn đặt ở mục 15 (`inventory.reorder.manage`) | `ProductDetail`. Thay bảng giá `/pricing` cũ (`19-mo-hinh-du-lieu.md` D9) |
+| PATCH | `/catalog/products/:id/variants/:variantId` | `product.manage` | `{ version, standardPrice?, targetNetPrice?, weightG?, lengthMm?, widthMm?, heightMm? }` (số nguyên dương; `standardPrice`, `targetNetPrice` (giá muốn bán, số muốn thực nhận; đổi thì phát `catalog.variant_price_changed`) đồng; gửi `null` để xoá, bỏ trường là giữ). Ngưỡng tồn đặt ở mục 15 (`inventory.reorder.manage`). `version` là của SKU (`variants[].version`): sai thì 409 `version_conflict` kèm `current`; ghi được thì tăng `version` SKU, không đổi `version` sản phẩm. Không trường nào khác giá trị đang lưu thì không ghi, trả 200 bản hiện tại (gửi lại không bị 409). Chưa nhận `imageFileId` (16/11/2026, commerio-backend#204 D1: ảnh theo biến thể cần bảng mới, làm ở commerio-backend#340); trường lạ trả 422 | `ProductDetail`. Thay bảng giá `/pricing` cũ (`19-mo-hinh-du-lieu.md` D9) |
 | DELETE | `/catalog/products/:id?version=` | `product.manage` | — | 204; chỉ sản phẩm chờ hoàn thiện chưa có chứng từ, listing; ngược lại 409 `product_in_use` |
 | POST | `/catalog/products/:id/variants` | `product.manage` | như cũ | tổ hợp trùng SKU đã lưu trữ: 409 `variant_archived` kèm `variantId` (dùng Khôi phục, không bán lại ngầm) |
 
@@ -1028,6 +1036,63 @@ Quy tắc liên phân hệ: `discontinued`, `archived` không vào gợi ý nh�
 | `variant_archived` | 409 | Thêm biến thể trùng tổ hợp của SKU đã lưu trữ |
 | `product_in_use` | 409 | Xoá hẳn sản phẩm đã hoàn thiện hoặc đã có chứng từ, listing |
 | `too_many_axes` | 422 | Sản phẩm cha quá 2 trục phân loại |
+| `too_many_rows` | 400 | `PATCH /catalog/variants/bulk` quá 200 dòng (§17.5) |
+
+### 17.5 Sửa hàng loạt có gợi ý (commerio-backend#242, FE#155; US-SP-04)
+
+Màn hình `/catalog` chế độ sửa bảng. Cả hai route cần `catalog.product.manage`. Gợi ý chỉ được tính và trả về, **không bao giờ tự lưu**.
+
+| Method | Đường dẫn | Vào | Ra |
+|---|---|---|---|
+| GET | `/catalog/variants/bulk-edit` | `search` (SKU hoặc tên sản phẩm), `categoryId`, `incomplete=true`, `page`, `pageSize` (mặc định 50, tối đa 200) | `{ items: BulkEditRow[], total, page, pageSize }` |
+| PATCH | `/catalog/variants/bulk` | `{ rows: BulkRowInput[] }`, tối đa 200 dòng | 200 `{ saved: { variantId, version }[], failed: BulkFailure[] }` |
+| POST, PUT | `/catalog/categories[/:id]` | thêm `suggest?` (cấu hình gợi ý, bên dưới) | `Category` thêm `suggest` |
+
+`GET` chỉ trả SKU chưa lưu trữ của sản phẩm chưa lưu trữ, sắp theo tên sản phẩm rồi thứ tự tạo. `incomplete=true`: còn ít nhất một ô giá muốn bán, cân nặng, dài, rộng, cao bỏ trống (ngưỡng tồn và giá chuẩn không tính).
+
+```ts
+interface BulkEditRow {
+  variantId; productId; productName; sku;
+  attributesLabel: string;        // "Trắng / L", rỗng khi SKU không có thuộc tính
+  categoryName: string;
+  version: number;                // version của SKU (như PATCH §17.2)
+  reorderVersion: number | null;  // version dòng tồn (§15); null khi chưa có dòng, gửi null hoặc 0
+  current: { standardPrice; targetNetPrice; minQty; weightG; lengthMm; widthMm; heightMm }; // số nguyên | null
+  source: { purchaseRequestNumber: string; supplierName: string | null; lastCost: number | null } | null;
+  suggestions: Partial<Record<'standardPrice'|'targetNetPrice'|'minQty'|'weightG'|'lengthMm'|'widthMm'|'heightMm', { value: number; basis: string }>>;
+}
+```
+
+- `source`: đề nghị nhập **đã duyệt** gần nhất (theo ngày lập, từ `approved` trở đi, bỏ dòng bị loại) có SKU; chưa từng nhập thì `null`. `lastCost` là `null` khi thiếu `inventory.cost.view`.
+- `suggestions` chỉ có cho ô đang trống; `basis` là câu giải thích cách ra số (FE hiện khi rê chuột vào nhãn "gợi ý"). Thiếu `inventory.cost.view` thì `basis` không nêu giá nhập.
+  - `targetNetPrice` (giá muốn bán, số muốn thực nhận): giá nhập × `suggest.marginCoefficient` của danh mục, làm tròn **lên** theo `suggest.priceRounding` (không đặt thì bước 1 đồng). 100.000 × 1,4 = 140.000. Thiếu giá nhập hoặc hệ số thì chép từ SKU anh em.
+  - `minQty`: SKU có bán trong 30 ngày gần nhất (không tính đơn huỷ) thì `ceil(bán / 30 × reorderLeadDays) + reorderSafetyQty`; chưa bán thì `reorderDefaultQty`. Thiếu cấu hình cần cho nhánh đó thì không gợi ý.
+  - `standardPrice`, `weightG`, `lengthMm`, `widthMm`, `heightMm`: chép từ SKU anh em cùng sản phẩm, lấy SKU sửa gần nhất đã có số ở ô đó (`basis` nêu SKU nguồn). Đề nghị nhập không gợi ý `standardPrice`.
+
+```ts
+interface BulkRowInput {
+  variantId: string; version: number;     // version của SKU
+  reorderVersion?: number | null;         // bắt buộc khi gửi minQty
+  standardPrice?; targetNetPrice?;        // đồng, số nguyên dương hoặc null
+  minQty?: number | null;                 // 0..1.000.000; cần inventory.reorder.manage
+  weightG?;   // tối đa 50.000
+  lengthMm?; widthMm?; heightMm?;         // tối đa 2.000
+}
+// chỉ gửi ô người dùng đã sửa hoặc đã nhận gợi ý; null là xoá giá trị; bỏ ô là giữ
+interface BulkFailure {
+  variantId: string;                      // '' khi dòng không có variantId
+  code: 'validation_failed' | 'version_conflict' | 'not_found' | 'product_archived';
+  message: string;
+  errors?: { [field: string]: string };   // theo ô
+}
+```
+
+- **Từng dòng một giao dịch.** Dòng lỗi không ghi gì (kể cả sự kiện), dòng khác vẫn ghi. Luôn 200 trừ lỗi toàn request (`too_many_rows` 400, `rows` rỗng hoặc không phải mảng 422, 401, 403).
+- `version_conflict`: `version` của SKU sai; hoặc `reorderVersion` sai khi có `minQty` (kèm `errors.minQty`). `validation_failed`: số không hợp lệ, trường lạ (lỗi ở `errors.<ô>`, trường lạ ở `errors.row`), SKU lặp trong cùng lần lưu (`errors.variantId`), gửi `minQty` khi thiếu `inventory.reorder.manage` (`errors.minQty`). Một ô sai làm cả dòng không ghi.
+- Cách ghi giống `PATCH` một SKU (§17.2): chỉ ghi ô khác giá trị đang lưu, gửi lại đúng giá trị thì không ghi, không tăng `version`, `saved[].version` là `version` hiện tại của SKU. Ghi nhật ký thao tác từng SKU.
+- Đổi `targetNetPrice` phát `catalog.variant_price_changed` (§11.2) cho từng SKU, mỗi SKU một sự kiện; đổi `standardPrice` không phát. `minQty` ghi vào ngưỡng tồn như `PUT /inventory/stock/:variantId/reorder-rule` (§15), `null` là bỏ ngưỡng.
+- **Cấu hình gợi ý của danh mục** (`suggest`, năm giá trị, `null` là chưa đặt): `marginCoefficient` (≥ 1, tối đa hai chữ số thập phân, 1,4 là lãi 40%), `priceRounding` (đồng, ≥ 1), `reorderLeadDays`, `reorderSafetyQty`, `reorderDefaultQty` (≥ 0). `POST` không gửi `suggest` thì cả năm là `null`; `PUT` không gửi `suggest` thì giữ nguyên, gửi thì thay cả năm. `GET /catalog/categories` luôn trả `suggest`.
+- Chưa làm (để sau): nhập từ file Excel theo mẫu (AC6 của US-SP-04); chép danh mục sàn và thuộc tính sàn từ sản phẩm cha cùng danh mục gần nhất (chưa có route ghi `product_channel_specs`).
 
 ## 18. Gian hàng và listing (FE#58, sơ đồ C1, C2; đề xuất 27/10/2026)
 
@@ -1176,7 +1241,7 @@ Bản cơ bản cho luồng 3. Một SKU Commerio là một sản phẩm trên s
 | GET | `/channel/shops/:id/categories?search=` | `listing.manage` | | `{ items: { externalId, name }[] }`: danh mục lá của sàn, `name` là cả đường dẫn, tối đa 50 |
 | GET | `/channel/shops/:id/categories/:externalId/attributes` | `listing.manage` | | `{ items: { name, label, options[] }[] }`: thuộc tính bắt buộc cấp sản phẩm; tên, mô tả, giá, kích thước gói BE tự điền |
 | GET | `/channel/shops/:id/category-maps` | `shop.view` | | `{ items: CategoryMap[] }` |
-| PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, version, updatedAt`). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
+| PUT | `/channel/shops/:id/category-maps/:categoryId` | `listing.manage` | `{ externalCategoryId, attributes, version \| null }` | `CategoryMap` (`categoryId, platform, externalCategoryId, attributes, sizeChartRule, version, updatedAt`; `sizeChartRule` của commerio-backend#347: `required` \| `optional` \| `unsupported` \| `null`, BE hỏi sàn lúc ghép và lưu; `required` thì sản phẩm thuộc danh mục này phải có ảnh bảng kích cỡ mới đẩy được; `null` là ghép trước #347 hoặc sàn không có quy tắc này, khi đẩy BE hỏi lại sàn). Thuộc tính bắt buộc thiếu hoặc ngoài lựa chọn: 422 `errors["attributes.<tên>"]` |
 | GET | `/channel/shops/:id/listings` | `shop.view` | | `{ items: ListingRow[] }` (R6, thay mảng trần của mock): biến thể đang bán, `price` là giá chuẩn, `priceSource: 'standard' \| null`, `thumbnailUrl` là ảnh đầu của sản phẩm như `GET /catalog/products` (mục 5.2), `null` khi sản phẩm chưa có ảnh. Trường thêm cho giá theo gian hàng: 18.6.7 |
 | POST | `/channel/shops/:id/listings/push` | `listing.manage` | `{ variantIds (1–20), imageUrls?: { [productId]: url[] } }`; `imageUrls` chỉ dùng tới khi commerio-backend#303 merge, sau đó BE bỏ qua (xem dưới) | `{ results: PushResult[] }`. Xem dưới. Đẩy chạy nền từ commerio-backend#219: 18.6.4 |
 | POST | `/channel/shops/:id/listings/sync` | `shop.sync` | | 202 `{ queued }`: xếp một lượt đồng bộ chạy nền (`channel.listing_sync`, mỗi gian hàng một lượt chờ); `queued = false` khi đã có lượt chờ. Gian hàng không `active`: 409 `shop_not_connected`. BE chưa phát sự kiện khi lượt chạy xong: FE tải lại listing ngay và thêm một lần sau khoảng 15 giây, người dùng có thể tự tải lại (commerio-backend#223, thay `{ checked, changed, pushed, errors }`). Xem dưới |
@@ -1187,7 +1252,7 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 
 **Ghép danh mục.** Lazada cần danh mục lá và thuộc tính bắt buộc của danh mục. Ghép theo danh mục Commerio, lưu ở `channel.category_maps`. `product.product_channel_specs` (theo từng sản phẩm, `Documents/19`) chưa dùng: làm khi cần đặt danh mục riêng cho một sản phẩm.
 
-**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không phải gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). Phần BE tự lấy ảnh cần commerio-backend#303 (catalog lưu ảnh): tới khi #303 merge, BE vẫn nhận `imageUrls` như cũ (`{ [productId]: url[] }`, lần đầu đẩy phải gửi); từ khi #303 merge, BE lấy ảnh của sản phẩm (tối đa 8 ảnh đầu) và bỏ qua `imageUrls` FE cũ còn gửi, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Điều kiện ảnh của sàn: JPG hoặc PNG, tối thiểu 330×330, tối đa 1 MB, tối đa 8 ảnh. Giới hạn ảnh sản phẩm ở danh mục (mục 5.3: JPG, PNG, WebP, 5 MB; P8: 9 ảnh) đổi theo commerio-backend#303 thành JPG, PNG, tối đa 1 MB; ảnh không đạt điều kiện sàn thì dòng đẩy báo `marketplace_rejected` kèm câu của sàn. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng:
+**Đẩy.** Ảnh: lần đầu đẩy một sản phẩm, BE tự lấy ảnh đã tải lên của sản phẩm (`images[]` của mục 5.2, theo thứ tự), đưa lên sàn và giữ URL trên sàn cho lần sau; FE không phải gửi ảnh trong request (đổi 11/11/2026, thay `imageUrls`). Phần BE tự lấy ảnh cần commerio-backend#303 (catalog lưu ảnh): tới khi #303 merge, BE vẫn nhận `imageUrls` như cũ (`{ [productId]: url[] }`, lần đầu đẩy phải gửi); từ khi #303 merge, BE lấy ảnh của sản phẩm (tối đa 8 ảnh đầu) và bỏ qua `imageUrls` FE cũ còn gửi, không báo lỗi. Sản phẩm chưa có ảnh thì dòng đó `images_missing`. Điều kiện ảnh của sàn: JPG hoặc PNG, tối thiểu 330×330, tối đa 1 MB, tối đa 8 ảnh. Ảnh sản phẩm ở danh mục: JPG, PNG, tối đa 1 MB, tối đa 9 ảnh (mục 5.3, P8); ảnh không đạt điều kiện sàn thì dòng đẩy báo `marketplace_rejected` kèm câu của sàn. Sàn cho bán ngay (Lazada trả `item_status: Active`, gọi thật 28/10) thì `pushing → live` (`go_live`), không thì `under_review`. `PushResult.code` theo dòng: **Bảng kích cỡ** (TikTok, commerio-backend#347): sản phẩm quần áo, giày dép bắt buộc `size_chart`; BE đưa ảnh bảng kích cỡ của sản phẩm (mục 5.2) lên sàn với mục đích `SIZE_CHART_IMAGE` mỗi lượt đẩy rồi gửi `size_chart.image.uri` trong Create Product, Edit Product. Danh mục sàn `unsupported` thì không gửi. Sàn chưa có quy tắc này (Lazada) thì bỏ qua.
 
 | `code` | Khi nào |
 |---|---|
@@ -1198,6 +1263,7 @@ Gian hàng không ở `connecting`/`active` hoặc không còn token: 409 `shop_
 | `category_unmapped` | Danh mục chưa ghép với danh mục sàn |
 | `dimensions_missing` | Thiếu cân nặng hoặc kích thước gói (sàn bắt buộc) |
 | `images_missing` | Listing chưa có ảnh trên sàn và sản phẩm chưa có ảnh nào đã tải lên (mục 5.2); trước khi commerio-backend#303 merge: chưa có ảnh trên sàn và không gửi `imageUrls` |
+| `size_chart_missing` | Danh mục sàn bắt buộc bảng kích cỡ (`CategoryMap.sizeChartRule = 'required'`) mà sản phẩm chưa có ảnh bảng kích cỡ (mục 5.2, `sizeChart`). Chặn ở request như `images_missing`; ghép cũ chưa có quy tắc thì việc nền kiểm lại và ghi `pushError.code = 'size_chart_missing'`, listing `push_failed` (commerio-backend#347) |
 | `marketplace_rejected` | Sàn từ chối; `message` là câu của sàn; listing `push_failed` |
 | `marketplace_unavailable` | Sàn lỗi tạm; listing `push_failed`, `pushAttempts + 1` |
 
@@ -1317,7 +1383,8 @@ Giá trên sàn là `lastPushedPrice` (18.5). Trang giá chờ xác nhận dùng
 
 #### 18.6.8 Hạn mức gọi sàn theo công ty (commerio-backend#215; đợt 3)
 
-- Phần của công ty trong ngày (giờ Việt Nam) = `max(CHANNEL_COMPANY_MIN_CALLS, trần chung × số gian hàng active của công ty trên sàn đó / tổng gian hàng active trên sàn đó)`. `CHANNEL_COMPANY_MIN_CALLS` mặc định 500. Trần chung vẫn là `LAZADA_DAILY_CALL_LIMIT` (14.5).
+- Phần của công ty trong ngày (giờ Việt Nam) = `max(CHANNEL_COMPANY_MIN_CALLS, trần chung × số gian hàng active của công ty trên sàn đó / tổng gian hàng active trên sàn đó)`. `CHANNEL_COMPANY_MIN_CALLS` mặc định 500. Trần chung vẫn là `LAZADA_DAILY_CALL_LIMIT` (14.5); TikTok là `TIKTOK_DAILY_CALL_LIMIT` (thêm 15/11/2026, commerio-backend#215). Gian hàng đang `connecting` (chưa thiết lập xong) không tính vào tỷ lệ; công ty đang lên gian hàng đầu tiên chỉ có `CHANNEL_COMPANY_MIN_CALLS`. Làm mới token chỉ tính vào trần chung, không tính phần công ty (thêm 15/11/2026, commerio-backend#215).
+- Giới hạn năng lực: mỗi gian hàng `active` cần khoảng 384 lượt việc nền mỗi ngày (kéo đơn 5 phút = 288, đồng bộ 15 phút = 96, chưa tính đọc dòng đơn, đẩy tồn, bản sao SKU). Phần tỷ lệ chỉ đủ khi trần chung chia tổng gian hàng active ≥ 384; với trần Lazada 9000, quá khoảng 23 gian hàng active toàn app thì việc nền chạm trần trước khi hết ngày; khi đó phải xin nâng hạn mức hoặc giãn lịch (thêm 15/11/2026, commerio-backend#215).
 - Thao tác bấm tay dừng khi công ty đã dùng 90% phần của mình; việc nền chạy tới 100%, hết thì thử lại sau.
 - Thao tác bấm tay bị chặn trả 503 `marketplace_unavailable` kèm `platformCode`: `company_call_limit` (hết phần của công ty) hoặc `daily_call_limit` (hết trần chung). FE báo "Hôm nay đã hết lượt gọi sàn cho thao tác tay. Việc tự động vẫn chạy và sẽ đồng bộ sau".
 - TikTok giới hạn theo từng API chứ không theo ngày; luật đếm ghi ở `tich-hop-san/tiktok.md` khi làm commerio-backend#226. Mã trả về cho FE giống Lazada.
@@ -1627,7 +1694,7 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 | `mark_ready` | `packed` | `awaiting_pickup` | `fulfillment.order.process` | Không áp kiện tự giao (`self_delivery`). Sinh mã vận đơn, đơn sàn có mã kiện sàn |
 | `hand_over` | `awaiting_pickup` | `in_transit` | `fulfillment.order.process` | Phiếu xuất theo kiện, tồn thực giảm đúng một lần, nhả Đang giữ; hoá đơn lập ở lần bàn giao đầu của đơn |
 | `undo_handover` | `in_transit` | `awaiting_pickup` | `fulfillment.handover.revert` (CEO), bắt buộc lý do | Chỉ khi kiện vào `in_transit` do **kho quét** (`handoverSource = scan`), sàn chưa xác nhận lấy và hàng còn ở kho; ngược lại 409 `handover_confirmed_by_platform`. Phiếu đảo, hàng giữ lại cho kiện. Đơn có cờ Đang huỷ hoặc Sàn đã huỷ thì tự tạo việc Dỡ kiện về kệ (`25` mục 8.3) |
-| `open` / `open_cancel` | `packed`, `awaiting_pickup` | `reserved` / `cancelled` | `fulfillment.order.process` | `open_cancel` khi kiện chờ mở để huỷ hoặc đơn đã/đang huỷ; nhả hàng. Kiện chờ mở vì kiểm kê (`openPurpose = stocktake`): `open` gỡ cờ, kiện về `reserved`, rồi lượt phân hàng lấy lại phần giữ nếu tồn thực vẫn nhỏ hơn đang giữ (kiện về `backordered`) |
+| `open` / `open_cancel` | `packed`, `awaiting_pickup` | `reserved` / `cancelled` | `fulfillment.order.process` | `open_cancel` khi kiện chờ mở để huỷ hoặc đơn đã/đang huỷ; nhả hàng. Kiện có dòng chờ bỏ (món sàn huỷ, `pending_drop_qty > 0`, commerio-backend#205): `open` nhả phần giữ của các dòng đó rồi bỏ khỏi kiện, kiện về `reserved` với phần còn lại; mọi dòng chờ bỏ thì đi `open_cancel`, **không gọi repack** trên sàn (sàn đã huỷ gói); đơn đang huỷ mà mọi món đã huỷ, không còn kiện sống thì sang `cancelled` (`platform_cancel`, như lượt kéo đơn). Kiện chờ mở vì kiểm kê (`openPurpose = stocktake`, commerio-backend#238): `open` gỡ cờ cùng lần, kiện về `reserved`, rồi lượt phân hàng lấy lại phần giữ nếu tồn thực vẫn nhỏ hơn đang giữ (kiện về `backordered`) |
 | `self_deliver` | `packed` | `self_delivering` | `fulfillment.delivery.update` | Chỉ kiện tự giao (`carrier_delivery`); hàng rời kho như bàn giao |
 | `deliver` | `in_transit`, `self_delivering`, `delivery_failed` | `delivered` | `fulfillment.delivery.update` | Đơn sàn: `not_allowed_for_source` |
 | `fail` | `in_transit`, `self_delivering` | `delivery_failed` | `fulfillment.delivery.update`, bắt buộc lý do | như trên |
@@ -1644,7 +1711,7 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 
 Bổ sung ở commerio-backend#238, mở kiện do kiểm kê (15/11/2026):
 - Phiếu kiểm kê đếm thấp hơn hàng đang nằm trong kiện đã đóng (`25` mục 7.4), hoặc kiện đã đóng không giữ được hàng sau phiếu đầu kỳ: kiện bật cờ `needs_open` với `openPurpose = stocktake`, vào tab `needs_open`. Trước đó là cờ `needs_attention` kèm ghi chú "Dỡ kiện về kệ…"; kiện gắn trước ngày này còn mang dạng cũ tới khi cờ gỡ.
-- Kiện đang chờ mở vì lý do khác giữ mục đích cũ. Sàn huỷ kiện đang chờ mở vì kiểm kê: mục đích đổi sang `cancel`.
+- Kiện đang chờ mở vì lý do khác giữ mục đích cũ. Sàn huỷ cả kiện đang chờ mở vì kiểm kê: mục đích đổi sang `cancel`, mọi dòng chờ bỏ, kho mở ra là `open_cancel` (như kiện chờ mở để sửa, commerio-backend#205). Sàn huỷ một món của kiện đó: giữ mục đích `stocktake`, cờ không tự gỡ khi tồn đủ (kiện còn dòng chờ bỏ, lượt phân hàng không giữ hàng cho nó); kho mở kiện thì bỏ dòng chờ bỏ và gỡ cờ cùng lần.
 - Cờ tự gỡ, không cần kho thao tác: kiện giữ lại được hàng; hoặc mọi SKU kiện đang giữ có tồn thực không còn nhỏ hơn đang giữ; hoặc kiện rời nhóm đã đóng (bàn giao, sàn báo rời kho, huỷ).
 - Kiện `awaiting_pickup` mang cờ này chưa mở được (`open` trả 409 `invalid_transition`) tới khi làm phần sàn chia lại kiện của commerio-backend#238.
 
@@ -1660,6 +1727,16 @@ Bổ sung ở commerio-backend#199 phần c (10/11/2026):
 - Lazada nhận biết giao không thành qua `cancel_return_initiator = cancellation-failed Delivery` của món (`cancelKind = 'failed_delivery'`): kiện đã rời kho sang `returning`; mọi món của đơn như vậy thì đơn giữ trạng thái, bật cờ `platform_cancelled`, không huỷ.
 - Mốc `handed_over_at`, `pickup_confirmed_at`, `delivered_at` và lý do giao thất bại lấy theo hành trình của sàn khi có (Lazada `/logistic/order/trace`), không thì là giờ đồng bộ.
 
+Bổ sung ở commerio-backend#205 (14/11/2026, tách kiện; spec ở repo backend `docs/superpowers/specs/2026-11-14-205-tach-kien-design.md`):
+- Body `split`: `parts` 1–20 phần, mỗi phần 1–200 dòng, `variantId` không lặp trong một phần, `quantity` nguyên dương. Mỗi phần thành một kiện mới mang mã kiện app mới; kiện cũ giữ phần còn lại. Chọn dòng theo thứ tự dòng của kiện; đơn tay có dòng số lượng lớn hơn 1 thì chuyển một phần dòng.
+- Lỗi theo trường (422 `validation_failed`): `errors["parts.<i>.<j>.variantId"]` "SKU không có trong kiện"; `errors["parts.<i>.<j>.quantity"]` "Vượt số lượng trong kiện" (tính tổng qua các phần); `errors.parts` "Kiện cũ phải còn ít nhất một món" (dòng chưa ghép SKU ở lại kiện cũ và được tính là món).
+- Thứ tự kiểm: kiện có (404, kể cả công ty khác, id sai dạng) → trạng thái (409 `package_sealed`, hoặc `invalid_transition` kèm `current`) → `version` (409 `version_conflict` kèm `current`) → `splitLevel` (`none`: 422) → `parts` (422) → riêng `sku`: đơn đã có từ hai kiện chưa huỷ (422 `split_not_supported`), dòng thiếu mã đơn hay mã món sàn (409 `item_not_packable`) → gọi sàn.
+- Hàng đã giữ đi theo dòng, không gọi cổng tồn: kiện `reserved` tách ra thì mọi kiện con `reserved`, tổng đang giữ của SKU không đổi, không phát `allocation_done`. Kiện `backordered` tách ra thì chạy lượt phân hàng cho SKU của các kiện con: kiện đủ hàng sang `reserved` (mũi tên `hold`), phát `allocation_done`. Gian hàng chờ kiểm kê đầu kỳ vẫn tách được, các kiện con không giữ hàng.
+- Tách không là mũi tên của máy trạng thái: kiện mới ghi lịch sử `create` (người tách, lý do "Tách từ <mã kiện cũ>") và phát `package_status_changed` với `from: null`; kiện cũ ghi `split` với `from = to`, lý do liệt kê mã kiện mới.
+- `sku` (TikTok): gọi sàn một lần, nhóm đầu là phần ở lại kiện cũ, rồi từng kiện mới theo thứ tự `parts`; mã kiện sàn trả về ghi lên kiện cũ và các kiện mới theo thứ tự đó. Bước ghi sau khi sàn đã tách không so `version` (lượt kéo đơn vừa cập nhật vận đơn không làm lỡ lần ghi); kiện đã đóng gói hoặc đổi dòng trong lúc gọi sàn thì 409 `version_conflict` và kiện cũ bật Cần xử lý "Sàn đã tách kiện, app chưa ghi được: kiểm lại kiện trên sàn". Chỉ tách khi kiện là kiện chưa huỷ duy nhất của đơn, tới khi thử trên shop thử cho thấy sàn nhận nhóm chỉ phủ một phần đơn.
+- `unit` (Lazada) và đơn tay: không gọi sàn, kiện mới không có mã kiện sàn. Lượt kéo đơn gom món chưa có mã kiện sàn theo kiện app đang chứa món, nên cách chia của app giữ nguyên, không bật "Sàn chia lại kiện"; món của hai kiện app về chung một mã kiện sàn thì vẫn bật.
+- Dãy mã kiện `KH-` có thể có lỗ khi bước ghi lỗi (mã xin trước bước ghi).
+
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/fulfillment/packages` | `fulfillment.order.process` | `tab` (`backordered, reserved, packed, awaiting_pickup, shipping, delivery_failed, returning, needs_open`; mặc định `reserved`), `search` (mã kiện, mã đơn, mã vận đơn), `source`, `shopId`, phân trang | `Page<PackageSummary> & { counts: Record<tab, number> }`. Tab `reserved` chỉ gồm kiện của đơn `processing`; sắp theo `ship_by` tăng dần, null cuối, rồi mã kiện; `counts` theo `search`, `source`, `shopId`, không theo `tab` |
@@ -1670,7 +1747,7 @@ Bổ sung ở commerio-backend#199 phần c (10/11/2026):
 | POST | `/fulfillment/packages/hand-over` | `fulfillment.order.process` | `{ packages: { id, version }[] }` (1..50) | `{ handedOver: { id, code, issue: { id, number } \| null }[], failed: { packageId, code, detail }[] }`; từng kiện riêng, kiện lỗi không chặn kiện khác. `issue` là phiếu `XK`; null khi kiện chưa có dòng nào ghép SKU (trừ khi ghép muộn), hoặc khi kiện thuộc gian hàng chờ kiểm kê đầu kỳ (hoãn trừ tới khi phiếu đầu kỳ ghi sổ; thêm 09/11/2026, commerio-backend#199 phần b). `failed[].code`: `not_found, version_conflict, already_handed_over, invalid_transition, internal_error` |
 | POST | `/fulfillment/packages/:id/undo-handover` | `fulfillment.handover.revert` | `{ version, reason }` | `Package` |
 | POST | `/fulfillment/packages/:id/open` | `fulfillment.order.process` | `{ version }` | `Package`. Chỉ nhận kiện `packed` tới khi có commerio-backend#238; kiện `awaiting_pickup` trả 409 `invalid_transition`. Kiện chưa giữ đủ hàng thì thử giữ lại (422 `insufficient_stock`, 409 `shop_awaiting_stocktake`) |
-| POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn; `none` thì 422 `split_not_supported` (US-DH-19) |
+| POST | `/fulfillment/packages/:id/split` | `fulfillment.order.process` | `{ version, parts: { variantId, quantity }[][] }` | `Order`. Chỉ kiện `reserved`/`backordered` (đã đóng gói: 409 `package_sealed`); kiện cũ còn ít nhất một món; dòng chưa ghép SKU ở lại kiện cũ; kiện mới mang theo hàng đã giữ. Đơn sàn theo `capabilities.splitLevel` (mục 18.4): `unit` (Lazada) chỉ chia trong app, mỗi kiện đóng gói riêng trên sàn; `sku` (TikTok VN) gọi sàn tách trước, phần chia tách đôi cùng một SKU thì 422 `split_not_supported`, sàn từ chối thì 422 kèm câu của sàn, đơn đã có từ hai kiện chưa huỷ thì 422 `split_not_supported`, dòng thiếu mã món sàn thì 409 `item_not_packable`, bước ghi sau khi sàn đã tách không so `version`; `none` thì 422 `split_not_supported` (US-DH-19; chi tiết ở khối "Bổ sung ở commerio-backend#205" trên bảng) |
 | POST | `/fulfillment/packages/:id/self-deliver` | `fulfillment.delivery.update` | `{ version }` | `Package` |
 | POST | `/fulfillment/packages/:id/delivery` | `fulfillment.delivery.update` | `{ version, action: deliver \| fail \| redeliver \| return, reason? }` | `Package` |
 | POST | `/fulfillment/packages/:id/receive-return` | `fulfillment.order.process` | `{ version, code, lines?: { variantId, quantity }[] }`; `code` 1..100: mã kiện hoặc mã vận đơn, không phân biệt hoa thường; `lines` là số kho quét từng món lúc nhận, tuỳ chọn trong giai đoạn chuyển tiếp (mục 15.3; đổi 11/11/2026) | `Package`; kiện sang `returned`, phát `package_returned`. BE gộp `lines` với dòng kiện đã ghép SKU (món vắng: `scanned = 0`; món ngoài kiện: `expected = 0`) rồi gọi `receiveBack` (mục 11.1) kèm người quét: chờ xử lý tăng ngay theo số quét, phiếu kiểm hàng hoàn `KT` nháp có sẵn số quét. Mã không khớp: 422 `package_mismatch` (`errors.code`); kiện không ở `returning` (kể cả quét lần hai): 409 `invalid_transition`; lỗi `lines` theo bảng ở mục 15.3 |
@@ -1696,7 +1773,8 @@ Việc làm được trên Seller Center thì làm được trong app. Route `PO
 |---|---|---|---|---|
 | GET | `/sales/orders/:id/cancel-reasons` | `sales.order.cancel` | | `{ items: { id: string, label: string }[] }`. BE gọi validate của sàn; sàn không cho huỷ thì 409 `marketplace_rejected` kèm `platformMessage`. Đơn tay: 422 `not_allowed_for_source` |
 | POST | `/sales/orders/:id/platform-cancel` | `sales.order.cancel` | `{ version, reasonId }` | `{ order, pendingOpen }` như 19.1. Đơn mang cờ `cancelling` tới khi sàn xác nhận. `reasonId` không có trong danh sách: 422 `errors.reasonId` |
-| POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject' }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ |
+| POST | `/sales/orders/:id/cancel-request` | `sales.order.cancel` | `{ version, decision: 'accept' \| 'reject', rejectReasonId? }` | `Order`. Chỉ khi đơn có cờ `cancel_requested` (khách xin huỷ), không thì 409 `invalid_transition`. `accept` đi như huỷ; `reject` bỏ cờ. Đơn TikTok bắt buộc `rejectReasonId` khi `reject` (thiếu: 422 `errors.rejectReasonId`); đơn Lazada bỏ qua trường này (thêm 13/11/2026, commerio-backend#227). Id lý do không còn trong danh sách sàn thì sàn từ chối, trả 409 `marketplace_rejected`; FE chỉ gửi id lấy từ danh sách vừa tải (thêm 15/11/2026, commerio-backend#227) |
+| GET | `/sales/orders/:id/cancel-reject-reasons` | `sales.order.cancel` | | `{ items: { id, label }[] }` (giống `cancel-reasons`; sửa 15/11/2026, commerio-backend#227): lý do từ chối huỷ do sàn quy định, dùng cho `rejectReasonId` ở dòng trên (thêm 13/11/2026, commerio-backend#227). 409 `invalid_transition` khi đơn không có yêu cầu huỷ của người mua đang chờ; 422 `not_allowed_for_source` với đơn tạo tay; 409 `marketplace_rejected` khi sàn không cho từ chối (thêm 15/11/2026, commerio-backend#227) |
 | PUT | `/sales/orders/:id/invoice-number` | `sales.order.create` | `{ version, invoiceNumber }` (≤ 50 ký tự) | `Order` |
 | GET | `/fulfillment/packages/:id/carriers` | `fulfillment.order.process` | | `{ items: { code, name, isDefault }[] }`. Kiện đơn tay, kiện TikTok hoặc Lazada tự chọn nhà vận chuyển (`TFS`): `{ items: [] }` |
 | GET | `/fulfillment/packages/documents` | `fulfillment.order.process` | `ids` (phẩy, 1..50), `kind` (`awb`) | Một tệp PDF gộp nhiều kiện, gian hàng và sàn (mục 1.1 R10). Kiện chưa có mã kiện sàn: 409 `document_not_ready`, `detail` liệt kê mã kiện |
@@ -1799,19 +1877,19 @@ Xem sổ thu chi, lãi theo đơn, trạng thái tiền, lần đối soát, c�
 `LedgerLine`: `id, kind, amount, estimated, replacesId, replacedBy, occurredOn, shopId, orderId, orderCode, packageId, returnRequestId, configVersionId, txnId, externalOrderId, flags, source: { type, id } | null, reason, createdAt, bankMatch: { bankRef, by, at } | null`. `externalOrderId` là mã đơn sàn của khoản quyết toán; `flags` có `unknown_order` khi có mã đơn sàn mà đơn không có trong app (E140: dòng của gian hàng, không lập đơn mới; commerio-backend#250).
 
 - `amount` có dấu: tiền vào dương, ra âm. `occurredOn` là ngày (`YYYY-MM-DD`), không phải thời điểm.
-- `replacesId`: dòng thực tế trỏ về dòng ước tính nó thay; `replacedBy`: id dòng thực tế đã thay dòng ước tính này (null nếu chưa). `txnId`: mã giao dịch sàn của dòng quyết toán, chỉ có ở dòng thực tế.
+- `replacesId`, `replacedBy`: cặp ở bảng nối `ledger_replacements`; `replacedBy` null khi chưa thay hoặc khi dòng chỉ được thay theo nguồn (sàn quyết toán gộp cả kiện). `estimated` của `cogs`, `cogs_reversal` luôn `false`; `filter=actual` gồm cả giá vốn (thêm 13/11/2026, commerio-backend#231). `txnId`: mã giao dịch sàn của dòng quyết toán, chỉ có ở dòng thực tế.
 - `source.type` ∈ `package, return_request, supplier_return, settlement_batch, manual`.
 - `bankMatch` lưu ở bảng riêng (sổ chỉ thêm, không cập nhật dòng; #117).
 
 `kind` ∈ `revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, withdrawal, adjustment`. `cogs`, `cogs_reversal` không phải tiền mặt, không cộng vào thực nhận. `withdrawal` là chuyển từ ví sàn về ngân hàng, không vào lãi.
 
-Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực tế trỏ `replacesId` về dòng ước tính; sai thì thêm dòng `adjustment` (bắt buộc `reason`).
+Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực tế và ghi cặp (thực tế, ước tính) vào bảng nối, kể cả khi dòng ước tính ghi sau (thêm 13/11/2026, commerio-backend#231); sai thì thêm dòng `adjustment` (bắt buộc `reason`).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | GET | `/finance/ledger` | xem | `filter` (`all, estimated, actual, replaced`), `kind`, `shopId`, `orderId`, `from`, `to`, phân trang | `Page<LedgerLine> & { totals: { receivable, platformBalance, withdrawn, committedPurchase } }`; `committedPurchase` là `null` khi BE chưa tính, FE hiện "Chưa tính" thay vì 0 ₫ |
-| GET | `/finance/orders/profits` | xem | `from`, `to` (ngày giao), `shopId?`, `costMissing?`, `belowFloor?`, phân trang | `{ items: { orderId, code, shopId, deliveredAt, net, cogs, gross, marginPct, estimated, costMissing }[], totals: { net, cogs, gross }, total, page, pageSize }`. `totals` tính trên toàn bộ kết quả lọc, không chỉ trang (`25-vong-doi-ly-tuong.md` mục 10.2: lãi theo đơn) |
-| GET | `/finance/skus/profits` | xem | `from`, `to`, `shopId?`, phân trang | `{ items: { variantId, sku, productName, soldQty, net, cogs, gross, marginPct, costMissing }[], totals, total, page, pageSize }` (lãi theo SKU, `25` mục 10.2) |
+| GET | `/finance/orders/profits` | xem | `from`, `to` (ngày giao), `shopId?`, `costMissing?`, `belowFloor?`, phân trang | `{ items: { orderId, code, shopId, deliveredAt, net, cogs, gross, marginPct, estimated, costMissing, belowFloor }[], totals: { net, cogs, gross }, total, page, pageSize }`. `totals` tính trên toàn bộ kết quả lọc, không chỉ trang (`25-vong-doi-ly-tuong.md` mục 10.2: lãi theo đơn). `marginPct` = lãi gộp / thực nhận (%), `null` khi thực nhận ≤ 0 hoặc người xem không có `inventory.cost.view`. `deliveredAt` (ngày giao) = ngày kiện đầu tiên của đơn giao xong. `belowFloor` là cờ Dưới giá thấp nhất thực tế (`25-vong-doi-ly-tuong.md` mục 10.2), cùng nghĩa với tham số lọc `belowFloor`; người không có `inventory.cost.view` vẫn thấy cờ này nhưng không thấy giá vốn, như listing (mục 18.6.7) (thêm 13/11/2026, commerio-backend#231) |
+| GET | `/finance/skus/profits` | xem | `from`, `to`, `shopId?`, phân trang | `{ items: { variantId, sku, productName, soldQty, net, cogs, gross, marginPct, costMissing }[], totals, total, page, pageSize, excludedOrders }` (lãi theo SKU, `25` mục 10.2). `excludedOrders`: số đơn bị loại vì có kiện giao mà thiếu dòng hàng; làm tròn theo phần dư lớn nhất trong đơn, tổng các SKU của một đơn bằng lãi theo đơn; đơn có doanh thu dòng hàng 0 gom vào dòng `variantId` null; hoàn tiền chia cho mọi SKU của đơn (chưa có D3 theo dòng hàng) (thêm 15/11/2026, commerio-backend#231). `variantId`, `sku`, `productName` null cho dòng chưa ghép SKU (gộp một dòng); `from`, `to` là ngày giao của dòng hàng; thực nhận của đơn chia theo tỷ lệ doanh thu dòng hàng, `cogs_reversal` chia theo giá vốn; `totals: { net, cogs, gross }` tính trên toàn bộ kết quả lọc; xếp `net` giảm dần; `cogs`, `gross`, `marginPct` null khi không có `inventory.cost.view` (thêm 13/11/2026, commerio-backend#231) |
 | GET | `/finance/orders/:orderId/profit` | xem | | `{ net, cogs, gross, estimated: boolean, costMissing: boolean, lines: LedgerLine[] }`. Chỉ tính phần đã giao. `costMissing`: có dòng kiện đã giao không có giá vốn (kiện bàn giao trước thời điểm bắt đầu lấy đơn, §11.2), `cogs` và `gross` thiếu phần đó |
 | GET | `/finance/tax-warnings` | xem | | `{ regime, items: { milestone, ytdRevenue, over: boolean }[] }`, mốc 500 triệu và 3 tỷ, cảnh báo từ 90%. Mốc lấy từ phiên bản `tax_rules` đang áp dụng |
 | GET | `/finance/ledger/export` | `report.dashboard.export` | `from`, `to`, `format` (`misa`) | Tệp CSV UTF-8 có BOM (R10) |
@@ -1839,7 +1917,7 @@ Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực t
 | POST | `/finance/payments/:orderId/resolve` | `finance.settlement.resolve` | `{ version, reason }` | `OrderPayment` |
 | POST | `/finance/payments/:orderId/ceo-approve` | `finance.settlement.approve` | `{ version }` | `OrderPayment` |
 
-`OrderSummary` và `Order` (mục 19) thêm `paymentStatus` của sổ (`none, pending, settled, mismatch, resolved`), không chặn trạng thái đơn. Đơn `mismatch` thêm cờ `payment_mismatch`.
+`OrderSummary` và `Order` (mục 19) thêm `paymentStatus` của sổ (`none, pending, settled, mismatch, resolved`), không chặn trạng thái đơn. Đơn `mismatch` thêm cờ `payment_mismatch`. Cờ này không lọc ở danh sách đơn: `GET /sales/orders?flag=payment_mismatch` trả 422; muốn xem đơn lệch thì vào Tài chính › Trạng thái thanh toán (`/finance/payments?status=mismatch`) (thêm 13/11/2026, commerio-backend#234).
 
 ### 21.3 Đối soát (D4.3)
 
@@ -1863,7 +1941,7 @@ Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `f
 `kind` ∈ `fee, tax_regime, tax_rules, mismatch_threshold, min_margin`. `payload` theo `kind` (Zod kiểm):
 - `fee` → `{ fixedPct, transactionPct, servicePct, optionalPct, returnFee }`
 - `tax_regime` → `{ regime: 'company' | 'household' | 'individual' }`
-- `tax_rules` → `{ vatPct, pitPct, outputVatPct, milestones: number[] }`. `vatPct`, `pitPct`: thuế khoán của hộ kinh doanh tính trên doanh thu. `outputVatPct`: thuế suất GTGT đầu ra của doanh nghiệp; doanh thu không thuế = giá bán / (1 + `outputVatPct`/100) (`25-vong-doi-ly-tuong.md` mục 10.2, chốt 02/11/2026). Chờ GVHD trả lời câu hỏi thuế (`19` §7) về số cụ thể
+- `tax_rules` → `{ vatPct, pitPct, outputVatPct, milestones: number[] }`. `vatPct`, `pitPct`: thuế khoán của hộ kinh doanh tính trên doanh thu. `outputVatPct`: thuế suất GTGT đầu ra của doanh nghiệp; doanh thu không thuế = giá bán / (1 + `outputVatPct`/100) (`25-vong-doi-ly-tuong.md` mục 10.2, chốt 02/11/2026). Sổ thu chi ghi đủ giá bán (gồm GTGT); GTGT đầu ra chỉ trừ khi tính lãi, vì sàn trả tiền theo giá bán gồm GTGT, sổ ghi đủ thì số ước tính khớp quyết toán (thêm 13/11/2026, commerio-backend#230). Chờ GVHD trả lời câu hỏi thuế (`19` §7) về số cụ thể
 - `mismatch_threshold` → `{ abs, pct, resolveLimit }`
 - `min_margin` → `{ pct }`
 
@@ -1891,6 +1969,8 @@ Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hà
 | POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig` |
 | GET | `/channel/listings/pending-prices` | `channel.listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, configVersionId }>` |
 | POST | `/channel/listings/:id/confirm-price` | `channel.listing.manage` | `{ version }` | `ChannelListing` |
+
+Bản sửa lỗi (`isCorrection`, bắt buộc `supersedesId`) chỉ thay một bản đang áp dụng hoặc đã hết hiệu lực, chưa có bản sửa lỗi khác (422 `invalid_correction_target`; bản đang chờ hiệu lực thì huỷ rồi soạn bản mới), và phải cùng ngày hiệu lực với bản bị sửa (422 `correction_date_mismatch`). Kiểm lúc tạo, sửa nháp, gửi duyệt, duyệt (thêm 13/11/2026, commerio-backend#230).
 
 Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; không đi qua SSE.
 

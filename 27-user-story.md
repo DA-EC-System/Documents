@@ -122,9 +122,9 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-02 | Đăng nhập và chọn công ty | Mọi người | Có |
 | US-CT-03 | Biết việc cần làm khi vào công ty | Mọi người | Có |
 | US-CT-04 | Bật, tắt phân hệ | CEO | Có |
-| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | **Lệch**: BE có `POST /identity/invitations`; FE còn gọi `POST /identity/staff` (mời kèm mật khẩu tạm), BE không có route này. Sửa ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
-| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE có `/identity/join/*`; **FE chưa có trang**, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
-| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE có; FE chưa có danh sách chờ duyệt, làm ở [FE#109](https://github.com/DA-EC-System/FE/issues/109) |
+| US-CT-05 | Tạo link mời nhân viên | CEO, Admin | BE, FE có (FE#148). Huỷ link và tab "Link đã tạo" (AC 4–6) đang làm |
+| US-CT-06 | Tham gia công ty qua link mời | Người được mời | BE, FE có (`/tham-gia`, FE#148). Thư báo người duyệt (AC 9) đang làm |
+| US-CT-07 | Duyệt yêu cầu tham gia | CEO, Admin | BE, FE có (tab Chờ duyệt, FE#148). Thư báo kết quả (AC 6) đang làm |
 | US-CT-08 | Đổi vai trò, khoá nhân viên | CEO, Admin | Có |
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | Có |
@@ -215,14 +215,17 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | 1 | Admin chọn vai trò Sale | Tạo link | Nhận link `/tham-gia#<token>` hạn 72 giờ; nhật ký ghi `create` lời mời | `staff/invitations-admin.test.ts` AC-C1 |
 | 2 | Admin chọn vai trò có quyền Admin không có | Tạo link | 403 `forbidden` `permission_not_held` | `staff/invitations-admin.test.ts` AC-C2 |
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
+| 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
+| 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi `update`; người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
+| 6 | Yêu cầu đã nộp (`pending`) hoặc lệch `version` | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
 
-**Ghi chú:** FE đổi từ `POST /identity/staff` sang `POST /identity/invitations`, hiện link để sao chép ([FE#109](https://github.com/DA-EC-System/FE/issues/109)).
+**Ghi chú:** FE dùng `POST /identity/invitations`, hiện link để sao chép (FE#148, PR FE#237). Tab "Link đã tạo" đọc `GET /identity/invitations?status=open,claimed`.
 
 #### US-CT-06. Tham gia công ty qua link mời
 
 Là **người được mời**, tôi muốn mở link, xác minh email và đặt mật khẩu, để gửi yêu cầu vào công ty.
 
-- **Màn hình:** `/tham-gia#<token>` (**chưa có trang FE**, [FE#109](https://github.com/DA-EC-System/FE/issues/109))
+- **Màn hình:** `/tham-gia#<token>` (FE#148)
 - **Quyền:** công khai, chỉ cần token của link; giới hạn tần suất theo IP và email; không API nào trả 401
 - **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 3.1
 
@@ -237,12 +240,14 @@ Là **người được mời**, tôi muốn mở link, xác minh email và đ�
 | 5 | Email đã là thành viên | Nhập mã | 409 `already_member` | `staff/join-edge.test.ts` AC-C10 |
 | 6 | Nhập sai mã nhiều lần, hoặc xin mã liên tục |  | 429; bộ đếm theo email không bị người khác đốt | `staff/join-edge.test.ts` AC-C5, C6; `staff/join-limits.test.ts` |
 | 7 | Link hết hạn hoặc sai | Mở link | 410 hoặc 422; không trả 401 | `staff/join-edge.test.ts` AC-C3 |
+| 8 | Link đã bị Admin huỷ | Mở link, xin mã, nhập mã hoặc nộp | 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
+| 9 | Đã nhập đúng mã | Nộp yêu cầu | Thành viên `active` có quyền `identity.account.manage` nhận thư "có yêu cầu chờ duyệt" kèm link tab Chờ duyệt | `staff/invitation-mail.test.ts` |
 
 #### US-CT-07. Duyệt yêu cầu tham gia
 
 Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký qua link, để chỉ đúng người vào công ty.
 
-- **Màn hình:** `/admin/staff`, thêm tab "Chờ duyệt" (**chưa có**)
+- **Màn hình:** `/admin/staff?tab=pending`, tab "Chờ duyệt" (FE#148)
 - **Quyền:** `identity.account.manage` (duyệt), `identity.account.view` (xem)
 
 **Tiêu chí chấp nhận**
@@ -254,6 +259,7 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 | 3 | Link đã hết hạn | Duyệt | Vẫn duyệt được | `staff/invitations-admin.test.ts` (link quá 72 giờ) |
 | 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
+| 6 | Yêu cầu `pending` | Duyệt hoặc từ chối | Người đăng ký nhận thư báo kết quả (duyệt: kèm link đăng nhập); SMTP lỗi thì việc duyệt vẫn thành công | `staff/invitation-mail.test.ts` |
 
 #### US-CT-08. Đổi vai trò, khoá nhân viên
 
@@ -1123,14 +1129,14 @@ Là **Nhân viên kho**, tôi muốn tách một kiện chưa đóng gói thành
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | (chưa có ca) |
-| 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | (chưa có ca) |
-| 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | (chưa có ca) |
-| 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | (chưa có ca) |
-| 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | (chưa có ca) |
-| 6 | Đăng nhập Admin hoặc Sale | Tách | 403 `forbidden` | (chưa có ca) |
+| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | D2-S01, D2-S02 |
+| 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | D2-S03, D2-S04, D2-S05, D2-S12, D2-S13, D2-S14, D2-S15 |
+| 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | D2-S09 |
+| 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | D2-S11 |
+| 5 | Sau khi tách | Mở chi tiết đơn | Tổng số lượng các kiện bằng số lượng của từng dòng đơn; đơn hiện "x/2 kiện đã giao" | D2-S06, D2-S17 |
+| 6 | Đăng nhập Admin hoặc Sale | Tách | 403 `forbidden` | D2-S01q |
 
-**Ghi chú:** chốt 30/10/2026: tách kiện thuộc MVP (trước đó ghi ngoài MVP). BE làm ở [commerio-backend#177](https://github.com/DA-EC-System/commerio-backend/issues/177), việc đầu tiên là tra tài liệu Lazada xem seller có tự tách được không. FE đã có hộp thoại `SplitPackageDialog` trên mock. Tách kiện chưa là mũi tên trên sơ đồ D2 nên chưa có ca.
+**Ghi chú:** chốt 30/10/2026: tách kiện thuộc MVP (trước đó ghi ngoài MVP). BE làm ở [commerio-backend#177](https://github.com/DA-EC-System/commerio-backend/issues/177), việc đầu tiên là tra tài liệu Lazada xem seller có tự tách được không. FE đã có hộp thoại `SplitPackageDialog` trên mock. Phần app làm ở commerio-backend#205 (PR 1: commerio-backend#329, 14/11/2026). Tách kiện không là mũi tên trên sơ đồ D2, nên ca API mang mã `D2-Snn` ghi ở [26-ke-hoach-kiem-thu.md](26-ke-hoach-kiem-thu.md) §3.2, không có trong `kiem-thu/ca-theo-so-do.md`. TikTok (`sku`) tạm chỉ tách khi đơn có một kiện chưa huỷ; dòng chưa ghép SKU ở lại kiện cũ (FE đang lọc các dòng đó khỏi hộp thoại).
 
 ### 6.5 NH. Nhập hàng
 
@@ -1894,7 +1900,7 @@ Là **CEO**, tôi muốn lãi của đơn tự tính lại khi có hoàn tiền 
 | 3 | Kiểm hàng hoàn: hỏng 1 | Ghi sổ | Giá vốn của phần hỏng vẫn tính vào đơn | (chưa có ca) |
 | 4 | Yêu cầu đóng do khách không gửi hoặc rút |  | Không ghi hoàn tiền | (chưa có ca) |
 | 5 | Dòng tiền đã ghi | Có sai | Không sửa dòng cũ; ghi dòng điều chỉnh (T1) | (chưa có ca) |
-| 6 | Lãi gộp sau hoàn thấp hơn giá thấp nhất | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
+| 6 | Thực nhận thực tế (sau quyết toán, sau hoàn) của đơn thấp hơn giá thấp nhất (sửa 15/11/2026) | Xem đơn | Cờ "Dưới giá thấp nhất thực tế" | (chưa có ca) |
 
 **Ghi chú:** `finance/service/ledger.ts` có `recordReturnRefunded`, `recordReturnInspected`; chưa module nào phát sự kiện tương ứng. FE `OrderProfitCard` kiểm quyền `finance.ledger.view`, quyền này chưa có trong danh mục ([26-ke-hoach-kiem-thu.md](26-ke-hoach-kiem-thu.md) Q3).
 
@@ -1980,7 +1986,7 @@ Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để bi
 | 2 | Đơn đã quyết toán | Mở lãi theo đơn | Bỏ nhãn Ước tính, số theo dòng thực tế | (chưa có ca) |
 | 3 | Công ty là doanh nghiệp, GTGT 10%, giá bán 110.000đ | Tính lãi | Doanh thu thuần 100.000đ | (chưa có ca) |
 | 4 | Đơn có hoa hồng affiliate | Mở lãi theo đơn | Hoa hồng là một dòng phí riêng, không trừ thẳng vào doanh thu | (chưa có ca) |
-| 5 | Lãi gộp thực của đơn thấp hơn giá thấp nhất | Quyết toán về | Đơn mang cờ Dưới giá thấp nhất thực tế | (chưa có ca) |
+| 5 | Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu)) | Quyết toán về | Đơn mang cờ Dưới giá thấp nhất thực tế | (chưa có ca) |
 | 6 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
 **Ghi chú:** không tính quảng cáo vào lãi (quảng cáo ngoài MVP, mục 7).
@@ -2112,7 +2118,7 @@ Là **Admin**, tôi muốn soạn phiên bản mới cho cấu hình phí của 
 | 3 | Nháp chưa chạy thử | Gửi duyệt | 422 `dry_run_required` | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 4 | Nháp đã chạy thử | Gửi duyệt | Chờ duyệt, khoá sửa, kèm kết quả chạy thử lần cuối; CEO nhận nhắc việc | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Phiên bản đã duyệt | Sửa | Không sửa được; tạo phiên bản mới | (chưa có ca) |
-| 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | (chưa có ca) |
+| 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | `D44-O` (ca API, test BE) |
 | 7 | Phiên bản Chờ hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | [D44-07](kiem-thu/ca-theo-so-do.md#d44), [D44-07g](kiem-thu/ca-theo-so-do.md#d44) |
 | 8 | Đăng nhập Sale hoặc Kho | Soạn, chạy thử | 403 `forbidden` | [D44-01q](kiem-thu/ca-theo-so-do.md#d44) |
 
@@ -2135,7 +2141,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản c�
 | 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | [D44-02](kiem-thu/ca-theo-so-do.md#d44), [D44-04](kiem-thu/ca-theo-so-do.md#d44) |
 | 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [D44-02r](kiem-thu/ca-theo-so-do.md#d44), [D44-04r](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Kết quả chạy thử có listing rơi dưới giá thấp nhất | CEO duyệt | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới giá thấp nhất | (chưa có ca) |
-| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | `D44-03s` (ca API, test BE) |
+| 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | [D44-03s](kiem-thu/ca-theo-so-do.md#d44) |
 | 7 | Phiên bản do Admin soạn | Chính Admin đó duyệt | Không thấy nút; API 403 `forbidden` (Admin không có quyền duyệt) | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
 | 8 | Đăng nhập Sale hoặc Kho | Duyệt | 403 `forbidden` | [D44-03q](kiem-thu/ca-theo-so-do.md#d44) |
 
@@ -2159,7 +2165,7 @@ Là **Hệ thống**, tôi muốn kích hoạt phiên bản đúng ngày hiệu 
 | 4 | Phiên bản sửa lỗi hoặc luật hồi tố từ 01/11 | Có hiệu lực | Ghi dòng điều chỉnh cho mọi đơn từ 01/11, mỗi dòng ghi lý do; không sửa dòng cũ | (chưa có ca) |
 | 5 | | Người dùng gọi thẳng thao tác kích hoạt | 409 `invalid_transition` | [D44-08x](kiem-thu/ca-theo-so-do.md#d44) |
 
-**Ghi chú:** chốt 02/11/2026: trạng thái Hết hiệu lực là `superseded`, Chờ duyệt là `pending_approval`, ở cả [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4. BE cần đổi enum `expired` → `superseded` (migration).
+**Ghi chú:** chốt 02/11/2026: trạng thái Hết hiệu lực là `superseded`, Chờ duyệt là `pending_approval`, ở cả [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.4 và [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4. BE đã đổi ở commerio-backend#230.
 
 #### US-TI-14. Đặt loại hình thuế và theo dõi mốc doanh thu
 
@@ -2274,7 +2280,7 @@ Story ghi màn **chưa có** trên FE:
 
 | Story | Màn còn thiếu |
 |---|---|
-| US-CT-06, US-CT-07 | Trang `/tham-gia`, tab Chờ duyệt ở `/admin/staff` ([FE#109](https://github.com/DA-EC-System/FE/issues/109)) |
+| US-CT-05 | Tab "Link đã tạo", nút huỷ link ở `/admin/staff` |
 | US-SP-04 | Chế độ sửa bảng ở `/catalog` |
 | US-TI-09 | Khớp tiền về ngân hàng |
 | US-TI-11 | Soạn, chạy thử phiên bản cấu hình ([FE#79](https://github.com/DA-EC-System/FE/issues/79)) |
@@ -2285,8 +2291,8 @@ Story ghi màn **chưa có** trên FE:
 ### 8.2 Quyền
 
 - Mọi story có dòng **Quyền**. Mọi mã quyền trong story đều có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md).
-- 17 quyền trong ma trận không story nào dùng. 13 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 3 quyền còn lại ghi ở mục 8.8.
-  - Hộp thư, AI, cổng thanh toán: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`, `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`.
+- 13 quyền trong ma trận không story nào dùng. 10 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
+  - Hộp thư, AI: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`.
   - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `fulfillment.delivery.update`, `finance.voucher.create`.
 - Story ghi một vai trò dùng được màn nhưng FE hoặc backend đang chặn vai trò đó:
 
@@ -2355,7 +2361,7 @@ Chỗ dưới đây story đúng theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-t
 
 Các điểm dưới đây chưa đủ căn cứ để sửa trong lượt rà này. Nhóm xem lại khi làm tới phần tương ứng.
 
-- 3 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.update`, `report.dashboard.view`, `finance.reversal.create`.
+- 2 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.update`, `report.dashboard.view`.
 - US-TI-06, US-TI-07 cho Admin xem và chốt đối soát, nhưng backend chặn `/finance/settlements` bằng `finance.invoice.view`. Hoặc sửa backend cho Admin, hoặc bỏ Admin khỏi hai story.
 - [C1-02](kiem-thu/ca-theo-so-do.md#c1) (Đang kết nối mất uỷ quyền): máy FE có, backend không có. Chốt bên nào đúng rồi mới gắn ca.
 - Gắn [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) vào story ở mục 8.6, và thêm tiêu chí huỷ phiên bản cấu hình cho TI.
