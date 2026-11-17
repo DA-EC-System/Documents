@@ -1244,6 +1244,28 @@ Mã lỗi mới:
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm cập nhật tồn lên sàn | Chưa hỗ trợ cập nhật tồn lên sàn 0 khi ngắt |
 | 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1). Kèm `openOrders` (18.6.1) | Còn `openOrders` đơn chưa xong, đợi đơn xong rồi ngắt |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
+| 409 | `marketplace_unauthorized` (thêm 17/11/2026, FE#250) | `callback`, `token`: sàn coi mã uỷ quyền hoặc token là sai, hết hạn hay đã dùng (Lazada `InvalidCode`, `IllegalAccessToken`, `IllegalRefreshToken`, `InvalidRefreshToken`; TikTok `105002`, `36009005`, `101000`, `36009004` khi câu nói về token). Kèm `platformCode`, `platformMessage`. Không gian hàng nào được nối | Theo bảng câu theo ngữ cảnh dưới đây (`connect`, `token`) |
+| 409 | `marketplace_rejected` | `callback`, `token`: sàn từ chối vì lý do khác (TikTok mã uỷ quyền sai như "invalid auth code"; `platformCode: no_shop` khi lần uỷ quyền hoặc token không ra gian hàng nào; `missing_parameter` khi thiếu tham số adapter cần). Kèm `platformCode`, `platformMessage` (R9). Không gian hàng nào được nối | Theo bảng câu theo ngữ cảnh dưới đây |
+
+**Câu FE theo ngữ cảnh cho lỗi sàn chung** (thêm 17/11/2026, FE#250). `marketplace_rejected` và `marketplace_unauthorized` (R9) dùng chung cho mọi lời gọi sàn nên FE chọn câu theo việc người dùng đang làm, không dùng một câu cho mọi màn. `platformMessage` là câu gốc của sàn: ở form dán token, màn kết quả kết nối và ô lỗi đẩy listing, FE hiện trong khối "Chi tiết từ sàn" thu gọn; ở toast và dòng lỗi khác, FE nối sau câu chính dạng "Sàn báo: …". Màn không có trong bảng dùng câu mặc định.
+
+| `code` | Ngữ cảnh | FE báo |
+|---|---|---|
+| `marketplace_rejected` | Mặc định | Sàn từ chối thao tác này. |
+| `marketplace_rejected`, `marketplace_unauthorized` | Kết nối qua uỷ quyền (`callback`) | Sàn không nhận lần uỷ quyền này. Liên kết uỷ quyền chỉ dùng được một lần trong vài phút; bấm Kết nối lại từ đầu. |
+| `marketplace_rejected` với `platformCode: no_shop` | `callback`, `token` | Tài khoản này không có gian hàng nào trên sàn. Đăng nhập (hoặc lấy token) bằng tài khoản người bán có gian hàng. |
+| `marketplace_rejected`, `marketplace_unauthorized` | Dán token (`token`), Lazada | Sàn từ chối token này. Kiểm tra lại token hoặc lấy token mới ở Lazada Open Platform → Testing Tools → API Explorer. |
+| `marketplace_rejected`, `marketplace_unauthorized` | Dán token, TikTok | Sàn từ chối token này. Kiểm tra lại token hoặc lấy token mới ở TikTok Shop Partner Center → API Testing Tool. |
+| `marketplace_rejected`, `marketplace_unauthorized` | Dán token, sàn khác | Sàn từ chối token này. Kiểm tra lại token hoặc lấy token mới trên trang nhà phát triển của sàn. |
+| `marketplace_rejected` | Báo sàn sẵn sàng giao (`POST /fulfillment/packages/:id/ready`) | Sàn chưa nhận báo sẵn sàng giao của kiện này. Tải lại kiện để xem trạng thái trên sàn rồi thử lại. |
+| `marketplace_rejected` | Đẩy listing (`POST /channel/shops/:id/listings/push`) | Sàn từ chối đẩy sản phẩm. |
+| `marketplace_rejected` | Đọc SKU trên sàn (`remote-skus`, gợi ý của thiết lập) | Sàn chưa trả được danh sách SKU. Thử lại sau ít phút. `platformCode: too_many_products`: Gian hàng quá 10.000 sản phẩm, sàn không cho đọc hết danh sách. |
+| `marketplace_rejected` | Huỷ đơn, xử lý yêu cầu huỷ (mục 19.3) | Sàn không cho huỷ đơn này. |
+| `marketplace_unauthorized` | Mặc định | Sàn từ chối quyền truy cập của gian hàng. Kết nối lại gian hàng rồi thử lại. |
+
+Dán token mà gian hàng đang gắn công ty khác (409 `shop_connected_elsewhere`): FE hiện cùng màn kết quả `elsewhere` như khi nối qua uỷ quyền (18.7.4), không chỉ một dòng lỗi; bước hướng dẫn thứ hai nói dán token của đúng gian hàng thay cho đăng xuất trên sàn.
+
+Lỗi đẩy listing (`pushError`, 18.6.4) chỉ có `code`, `message`: FE dịch các câu sàn hay gặp bằng cách khớp `message` (tên sản phẩm TikTok ngoài 25–255 ký tự, thiếu ảnh bảng kích cỡ, thiếu thuộc tính bắt buộc của danh mục), câu gốc để trong "Chi tiết từ sàn"; câu không khớp hiện như cũ.
 
 `Shop` thêm `refreshExpiresAt` (ISO, null với sàn giả lập hoặc token dán tay), `tokenExpiringSoon` (boolean, BE tính), `region` (null được), `authExpiresAt` (ISO, null được: hạn uỷ quyền seller chọn trên sàn, Shopee 7–365 ngày; Lazada không có). `pendingJobs` là 0 tới khi có hàng chờ (#102). Một seller chỉ gắn một công ty tại một thời điểm; công ty khác nối được sau khi công ty đang gắn ngắt. Access token tự làm mới khi tới **ngưỡng adapter khai** (#102, commerio-backend#171; Lazada: còn dưới 24 giờ; Shopee: access chỉ sống 4 giờ). Lazada: refresh token hết hạn sau 50 ngày và không gia hạn được ("The refresh token cannot be refreshed using the RefreshAccessToken API", [Seller authorization introduction](https://open.lazada.com/apps/doc/doc?nodeId=10533&docId=108260), tra 03/11/2026), nên `refreshExpiresAt` là mốc phải kết nối lại; app ở trạng thái Testing có access token sống ngắn hơn, ngưỡng làm mới đo trên shop thử rồi ghi vào đây. Làm mới chạy trong khoá theo gian hàng, vì refresh token của một số sàn chỉ dùng được một lần. Nhãn "Sắp hết hạn" (`tokenExpiringSoon`) **tính theo hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt`, còn dưới 3 ngày**; FE dùng trường BE trả, không tự tính. Tới hạn đó thì chỉ người dùng kết nối lại được.
 
@@ -1759,6 +1781,10 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 | `found` | `lost` | `returned` | `fulfillment.order.process` | Như `receive_return`: chờ xử lý tăng theo số quét, sinh phiếu kiểm hàng hoàn |
 
 Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần (`stock_deducted`). Sàn báo đã giao cho ĐVVC mà kiện chưa giữ đủ (`backordered`): thử giữ trước; không đủ thì **bàn giao bắt buộc** (trừ tồn, tồn thực có thể âm, cờ Tồn âm, `25` mục 8.4). Lý do huỷ của sàn là "giao không thành công" hoặc "trả về người gửi" thì kiện sang `returning`, không `cancelled` (`25` mục 8.4). Còn lại gắn cờ `needs_attention`.
+
+Bổ sung ở commerio-backend#358 (17/11/2026):
+- Lazada `confirmed` (khách xác nhận đã nhận hàng, hoặc hết hạn bảo đảm) tính như `delivered`.
+- Kiện có cả món `delivered` (gồm `confirmed`) lẫn món `returned` thì là `delivered`: món `returned` lúc đó là khách trả sau khi nhận, đi theo yêu cầu trả (mục 20).
 
 Bổ sung ở commerio-backend#238, mở kiện do kiểm kê (15/11/2026):
 - Phiếu kiểm kê đếm thấp hơn hàng đang nằm trong kiện đã đóng (`25` mục 7.4), hoặc kiện đã đóng không giữ được hàng sau phiếu đầu kỳ: kiện bật cờ `needs_open` với `openPurpose = stocktake`, vào tab `needs_open`. Trước đó là cờ `needs_attention` kèm ghi chú "Dỡ kiện về kệ…"; kiện gắn trước ngày này còn mang dạng cũ tới khi cờ gỡ.
