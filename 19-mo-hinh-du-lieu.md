@@ -64,7 +64,7 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 | Bảng | | Ghi chú |
 |---|---|---|
 | `categories`, `attributes`, `attribute_values`, `product_images` | giữ | |
-| `products` | đổi | Không mang trạng thái: nhãn cha suy từ SKU (`21` mục 17.1); bỏ `archived_at`. Thêm `code` (mã sản phẩm cha, unique theo công ty, khoá sau khi có listing, `25` §5.4) |
+| `products` | đổi | Không mang trạng thái: nhãn cha suy từ SKU (`21` mục 17.1); bỏ `archived_at`. Thêm `code` (mã sản phẩm cha, unique theo công ty, khoá sau khi có listing, `25` §5.4; cách sinh ở `21` mục 17). Tên unique `(company_id, lower(name))` trên mọi sản phẩm, kể cả sản phẩm mọi SKU đã lưu trữ, thay index một phần chỉ xét sản phẩm chưa lưu trữ (commerio-backend#204 D4; migration đổi tên sản phẩm lưu trữ trùng tên bằng hậu tố ` (<code>)`) |
 | `product_variants` | đổi | Thêm `business_status` (selling, paused, discontinued, archived; mặc định selling), `standard_price`, `target_net_price` (giá muốn thực nhận), `min_margin_pct` (null thì lấy cấu hình), `weight_g`, `length_mm`, `width_mm`, `height_mm`, `source_request_line_id`. `CHECK (business_status = 'archived') = (archived_at IS NOT NULL)` |
 | `variant_attribute_values` | đổi | `CHECK position IN (1, 2)`: tối đa hai trục |
 | `product_channel_specs` | **mới** | `(product_id, platform)` unique; `external_category_id`, `attributes jsonb`. Danh mục và thuộc tính bắt buộc theo sàn (`25` §5.2). Chưa dùng: #104 ghép theo danh mục ở `channel.category_maps`; dùng bảng này khi cần đặt danh mục riêng cho một sản phẩm |
