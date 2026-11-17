@@ -626,7 +626,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   2. Kiện của đơn `processing`.
 - Trong mỗi nhóm, lấy kiện giữ **sau cùng** trước. Kiện bị lấy lại chuyển `backordered`.
 - Kiện từ `packed` trở đi không bị lấy lại, vì hàng đã nằm trong kiện đóng.
-- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Chờ dỡ kiện về kệ với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, commerio-backend#238).
+- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Chờ dỡ kiện về kệ với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, trừ khi kiện đang có báo thất lạc chờ người thứ hai xác nhận, commerio-backend#238).
 
 ### 7.5 Ngưỡng và vòng nhập lại [G]
 

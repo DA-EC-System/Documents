@@ -1712,7 +1712,7 @@ Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy t�
 Bổ sung ở commerio-backend#238, mở kiện do kiểm kê (15/11/2026):
 - Phiếu kiểm kê đếm thấp hơn hàng đang nằm trong kiện đã đóng (`25` mục 7.4), hoặc kiện đã đóng không giữ được hàng sau phiếu đầu kỳ: kiện bật cờ `needs_open` với `openPurpose = stocktake`, vào tab `needs_open`. Trước đó là cờ `needs_attention` kèm ghi chú "Dỡ kiện về kệ…"; kiện gắn trước ngày này còn mang dạng cũ tới khi cờ gỡ.
 - Kiện đang chờ mở vì lý do khác giữ mục đích cũ. Sàn huỷ cả kiện đang chờ mở vì kiểm kê: mục đích đổi sang `cancel`, mọi dòng chờ bỏ, kho mở ra là `open_cancel` (như kiện chờ mở để sửa, commerio-backend#205). Sàn huỷ một món của kiện đó: giữ mục đích `stocktake`, cờ không tự gỡ khi tồn đủ (kiện còn dòng chờ bỏ, lượt phân hàng không giữ hàng cho nó); kho mở kiện thì bỏ dòng chờ bỏ và gỡ cờ cùng lần.
-- Cờ tự gỡ, không cần kho thao tác: kiện giữ lại được hàng; hoặc mọi SKU kiện đang giữ có tồn thực không còn nhỏ hơn đang giữ; hoặc kiện rời nhóm đã đóng (bàn giao, sàn báo rời kho, huỷ).
+- Cờ tự gỡ, không cần kho thao tác: kiện giữ lại được hàng; hoặc mọi SKU kiện đang giữ có tồn thực không còn nhỏ hơn đang giữ; hoặc kiện rời nhóm đã đóng (bàn giao, sàn báo rời kho, huỷ). Hai cách đầu không áp khi kiện đang có báo thất lạc chờ xác nhận (`lostReport` khác null): cờ, người báo và mã khiếu nại giữ nguyên tới khi người thứ hai xử lý báo cáo (`confirm-lost`) hoặc kho mở kiện, vì báo thất lạc cần người thứ hai duyệt.
 - Kiện `awaiting_pickup` mang cờ này chưa mở được (`open` trả 409 `invalid_transition`) tới khi làm phần sàn chia lại kiện của commerio-backend#238.
 
 Bổ sung ở commerio-backend#238 (15/11/2026):
