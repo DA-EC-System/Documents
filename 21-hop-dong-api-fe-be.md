@@ -1024,9 +1024,11 @@ Không có `variantIds` thì áp cho mọi SKU con: SKU không có thao tác nà
 | `unpause` | `paused` | `selling` | Listing hiện lại |
 | `discontinue` | `selling`, `paused` | `discontinued` | Rời gợi ý nhập lại; từ `paused` thì listing hiện lại |
 | `reactivate` | `discontinued` | `selling` | |
-| `archive` | `discontinued` | `archived` | Gỡ mọi listing của SKU; chặn (`archive_blocked`) khi tồn thực, đang giữ, đang về hoặc chờ xử lý khác 0, hoặc còn đề nghị nhập chưa xong, phiếu nhận đang kiểm, phiếu trả NCC chưa có kết quả, phiếu kho nháp/chờ duyệt có SKU này, **đơn mở** (`pending`, `processing`) có SKU này, **yêu cầu trả đang mở**, hoặc listing đang `pushing` (`25-vong-doi-ly-tuong.md` mục 5.1) |
+| `archive` | `discontinued` | `archived` | Gỡ mọi listing của SKU; chặn (`archive_blocked`) khi tồn thực, đang giữ, đang về hoặc chờ xử lý khác 0, hoặc còn đề nghị nhập chưa xong, phiếu nhận đang kiểm, phiếu trả NCC chưa có kết quả, phiếu kho nháp/chờ duyệt có SKU này, **đơn mở** (`unpaid`, `processing`; dòng đơn chưa huỷ hết; commerio-backend#204 D9) có SKU này, **yêu cầu trả đang mở**, hoặc listing đang `pushing` (`25-vong-doi-ly-tuong.md` mục 5.1) |
 | `restore` | `archived` | `discontinued` | Giữ SKU cũ |
-| (hệ thống) | `archived` | `discontinued` | Có hàng vào tồn thực hoặc chờ xử lý (khách trả, NCC bù); bật cờ Cần xử lý |
+| (hệ thống) | `archived` | `discontinued` | Có hàng vào tồn thực hoặc chờ xử lý (khách trả, NCC bù); bật cờ Cần xử lý (cờ Cần xử lý chưa làm: chờ khung việc commerio-backend#209, commerio-backend#204 D6) |
+
+Ghi song song khi lưu trữ (commerio-backend#204 D10, 16/11/2026): giao dịch lưu trữ khoá dòng tồn của SKU trước khi kiểm, nên ghi sổ kho không chen vào được; đơn, yêu cầu trả, listing chỉ kiểm tại thời điểm lưu trữ. Đơn về ngay sau khi lưu trữ thì SKU tự khôi phục khi có hàng vào (dòng "(hệ thống)").
 
 Quy tắc liên phân hệ: `discontinued`, `archived` không vào gợi ý nhập lại (`belowMin = false`) và không thêm được vào đề nghị nhập (`errors.variantId = 'SKU đã ngừng nhập'`). `paused` vẫn nhập và giữ tồn bình thường.
 
