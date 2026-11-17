@@ -5270,11 +5270,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
           <path data-graph-role="automatic-crossover-underlay" d="M 810 158 L 810 268" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="live" data-edge-to="hidden" data-edge-label="tạm ngừng SP" data-edge-key="9" data-edge-id="t-live-hidden" data-composition-points="810,158;810,268" data-composition-crossover="halo" data-composition-independent="true" d="M 810 158 L 810 268" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="live" data-edge-to="hidden" data-edge-label="tạm ngừng SP / sàn đổi ngoài app" data-edge-key="9" data-edge-id="t-live-hidden" data-composition-points="810,158;810,268" data-composition-crossover="halo" data-composition-independent="true" d="M 810 158 L 810 268" class="a-default" data-animate="edge" style="--step:9" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:10">
           <path data-graph-role="automatic-crossover-underlay" d="M 834 268 L 834 158" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hidden" data-edge-to="live" data-edge-label="bỏ tạm ngừng" data-edge-key="10" data-edge-id="t-hidden-live" data-composition-points="834,268;834,158" data-composition-crossover="halo" data-composition-independent="true" d="M 834 268 L 834 158" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+          <path data-edge-from="hidden" data-edge-to="live" data-edge-label="bỏ tạm ngừng / CEO cho bán lại" data-edge-key="10" data-edge-id="t-hidden-live" data-composition-points="834,268;834,158" data-composition-crossover="halo" data-composition-independent="true" d="M 834 268 L 834 158" class="a-default" data-animate="edge" style="--step:10" stroke-width="1.2" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:11">
           <path data-graph-role="automatic-crossover-underlay" d="M 762 158 L 762 180 Q 762 192 750 192 L 629.3 192 Q 617.3 192 617.3 204 L 617.3 268" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -5305,6 +5305,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path data-edge-from="platform_hold" data-edge-to="delisted" data-edge-label="gỡ" data-edge-key="17" data-edge-id="t-hold-delisted" data-composition-points="617.3,332;617.3,366;1046.3,366;1046.3,332" data-composition-crossover="halo" data-composition-independent="true" d="M 617.3 332 L 617.3 354 Q 617.3 366 629.3 366 L 1034.3 366 Q 1046.3 366 1046.3 354 L 1046.3 332" class="a-dashed" data-animate="edge" style="--step:12" stroke-width="1.2" marker-end="url(#arrowhead-dashed)"/>
         </g>
 
+
+        <g data-graph-role="automatic-crossover" style="--step:18">
+          <path data-graph-role="automatic-crossover-underlay" d="M 160.3 300 L 26 300 Q 14 300 14 288 L 14 26 Q 14 14 26 14 L 854 14 Q 866 14 866 26 L 866 94" fill="none" stroke="var(--mask)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="push_failed" data-edge-to="live" data-edge-label="ghép tay SKU sàn có sẵn" data-edge-key="18" data-edge-id="t-failed-live" data-composition-points="160.3,300;14,300;14,14;866,14;866,94" data-composition-crossover="halo" data-composition-independent="true" d="M 160.3 300 L 26 300 Q 14 300 14 288 L 14 26 Q 14 14 26 14 L 854 14 Q 866 14 866 26 L 866 94" class="a-default" data-animate="edge" style="--step:18" stroke-width="1.2" marker-end="url(#arrowhead)"/>
+        </g>
 
         <!-- States -->
         <g id="node-not_listed" data-node-id="not_listed" data-node-label="Chưa đăng" tabindex="0" role="button" aria-label="Focus Chưa đăng, có trong app, Lifecycle state" aria-pressed="false" data-node-kind="start" data-node-sublabel="có trong app" data-node-tag="not_listed" data-node-context="Lifecycle state">
@@ -5384,15 +5389,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <text data-detail="fine" x="432.29999999999995" y="323" class="t-security" font-size="8" text-anchor="middle">rejected</text>
         </g>
 
-        <g id="node-hidden" data-node-id="hidden" data-node-label="Đã ẩn" tabindex="0" role="button" aria-label="Focus Đã ẩn, SKU tạm ngừng, Lifecycle state" aria-pressed="false" data-node-kind="waiting" data-node-sublabel="SKU tạm ngừng" data-node-tag="hidden" data-node-context="Lifecycle state">
-          <title>Đã ẩn · SKU tạm ngừng · Lifecycle state · hidden</title>
+        <g id="node-hidden" data-node-id="hidden" data-node-label="Đã ẩn" tabindex="0" role="button" aria-label="Focus Đã ẩn, SKU tạm ngừng hoặc sàn đổi ngoài app, Lifecycle state" aria-pressed="false" data-node-kind="waiting" data-node-sublabel="SKU tạm ngừng hoặc sàn đổi ngoài app" data-node-tag="hidden" data-node-context="Lifecycle state">
+          <title>Đã ẩn · SKU tạm ngừng hoặc sàn đổi ngoài app · Lifecycle state · hidden</title>
           <rect x="780.3" y="268" width="140" height="64" rx="8" class="c-mask"/>
           <rect x="780.3" y="268" width="140" height="64" rx="8" class="c-cloud" data-animate="node" style="--step:10" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="waiting" class="semantic-sigil s-cloud" transform="translate(786.3 274) scale(0.6875)">
             <path d="M4 2.5h8M4 13.5h8M5 3c0 2.8 2 3.2 3 5-1 1.8-3 2.2-3 5M11 3c0 2.8-2 3.2-3 5 1 1.8 3 2.2 3 5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="850.3" y="291" class="t-primary" font-size="12" font-weight="600" text-anchor="middle">Đã ẩn</text>
-          <text data-detail="context" x="850.3" y="308" class="t-muted" font-size="9" text-anchor="middle">SKU tạm ngừng</text>
+          <text data-detail="context" x="850.3" y="304" class="t-muted" font-size="9" text-anchor="middle">SKU tạm ngừng hoặc</text>
+          <text data-detail="context" x="850.3" y="315" class="t-muted" font-size="9" text-anchor="middle">sàn đổi ngoài app</text>
           <text data-detail="fine" x="850.3" y="323" class="t-cloud" font-size="8" text-anchor="middle">hidden</text>
         </g>
 
@@ -5461,13 +5467,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <rect x="676.25" y="56" width="84" height="16" rx="4" class="c-mask"/>
           <text x="718.25" y="67.5" class="t-muted" font-size="10" text-anchor="middle">sửa nội dung</text>
         </g>
-        <g data-detail="context" data-edge-from="live" data-edge-to="hidden" data-edge-label="tạm ngừng SP" data-edge-key="9" data-edge-id="t-live-hidden">
-          <rect x="720" y="215" width="84" height="16" rx="4" class="c-mask"/>
-          <text x="762" y="226.5" class="t-muted" font-size="10" text-anchor="middle">tạm ngừng SP</text>
+        <g data-detail="context" data-edge-from="live" data-edge-to="hidden" data-edge-label="tạm ngừng SP / sàn đổi ngoài app" data-edge-key="9" data-edge-id="t-live-hidden">
+          <rect x="668" y="213" width="138" height="28" rx="4" class="c-mask"/>
+          <text x="737" y="224.5" class="t-muted" font-size="10" text-anchor="middle">tạm ngừng SP</text>
+          <text x="737" y="236.5" class="t-muted" font-size="10" text-anchor="middle">/ sàn đổi ngoài app</text>
         </g>
-        <g data-detail="context" data-edge-from="hidden" data-edge-to="live" data-edge-label="bỏ tạm ngừng" data-edge-key="10" data-edge-id="t-hidden-live">
-          <rect x="840" y="205" width="84" height="16" rx="4" class="c-mask"/>
-          <text x="882" y="216.5" class="t-muted" font-size="10" text-anchor="middle">bỏ tạm ngừng</text>
+        <g data-detail="context" data-edge-from="hidden" data-edge-to="live" data-edge-label="bỏ tạm ngừng / CEO cho bán lại" data-edge-key="10" data-edge-id="t-hidden-live">
+          <rect x="842" y="203" width="122" height="28" rx="4" class="c-mask"/>
+          <text x="903" y="214.5" class="t-muted" font-size="10" text-anchor="middle">bỏ tạm ngừng</text>
+          <text x="903" y="226.5" class="t-muted" font-size="10" text-anchor="middle">/ CEO cho bán lại</text>
         </g>
         <g data-detail="context" data-edge-from="live" data-edge-to="platform_hold" data-edge-label="sàn tạm ẩn" data-edge-key="11" data-edge-id="t-live-hold">
           <rect x="696" y="167" width="60" height="16" rx="4" class="c-mask"/>
@@ -5496,6 +5504,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <g data-detail="context" data-edge-from="platform_hold" data-edge-to="delisted" data-edge-label="gỡ" data-edge-key="17" data-edge-id="t-hold-delisted">
           <rect x="819.8" y="358" width="24" height="16" rx="4" class="c-mask"/>
           <text x="831.8" y="369.5" class="t-edge-dashed" font-size="10" text-anchor="middle">gỡ</text>
+        </g>
+        <g data-detail="context" data-edge-from="push_failed" data-edge-to="live" data-edge-label="ghép tay SKU sàn có sẵn" data-edge-key="18" data-edge-id="t-failed-live">
+          <rect x="378" y="6" width="144" height="16" rx="4" class="c-mask"/>
+          <text x="450" y="17.5" class="t-muted" font-size="10" text-anchor="middle">ghép tay SKU sàn có sẵn</text>
         </g>
 
         <!-- Legend -->
@@ -5717,7 +5729,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <h3>Gỡ (delisted)</h3>
         </div>
         <ul>
-          <li>Từ mọi trạng thái trừ Đang đẩy: gỡ trong app, gỡ trên sàn, ngắt gian hàng, lưu trữ SP</li>
+          <li>Từ mọi trạng thái trừ Đang đẩy: gỡ trong app, gỡ trên sàn, ngắt gian hàng, lưu trữ SP; listing lỗi tự gỡ khi ghép SKU sàn có sẵn vào biến thể của nó</li>
           <li>Kết nối lại cùng shop: tạo listing mới ở live, liên kết listing cũ</li>
         </ul>
       </div>
@@ -5741,6 +5753,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <ul>
           <li>Lỗi tạm tự thử lại 5 lần, giãn cách; lỗi dữ liệu chờ người sửa</li>
           <li>SP đang tạm ngừng mà listing lên live thì tự ẩn ngay</li>
+          <li>Sàn tắt SKU hoặc sửa giá ngoài app: Đã ẩn kèm nhãn, thôi đẩy tồn, chờ CEO đẩy lại giá app, nhận giá sàn hoặc gỡ</li>
           <li>Ghép listing có sẵn trên sàn: tạo thẳng ở live, không đẩy lại</li>
         </ul>
       </div>

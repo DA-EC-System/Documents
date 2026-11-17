@@ -433,7 +433,7 @@ Công thức ở bước 5:
 | `under_review` | Chờ sàn duyệt | Sàn đang duyệt và chưa bán: lần đầu, hoặc sau khi sửa nội dung mà sàn ngừng bán bản cũ |
 | `rejected` | Sàn từ chối | Kèm lý do |
 | `live` | Đang hiển thị | Khách mua được |
-| `hidden` | Đã ẩn | Mình ẩn (sản phẩm tạm ngừng) |
+| `hidden` | Đã ẩn | Mình ẩn (sản phẩm tạm ngừng), hoặc app dừng bán vì sàn đổi listing ngoài app, chờ CEO quyết |
 | `platform_hold` | Sàn tạm ẩn | Sàn ẩn do vi phạm, kèm lý do |
 | `delisted` | Đã gỡ | Kết thúc |
 
@@ -441,12 +441,15 @@ Công thức ở bước 5:
 |---|---|
 | `not_listed`, `push_failed`, `rejected`, `platform_hold` → `pushing` | Người dùng đẩy hoặc đẩy lại |
 | `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
+| `push_failed` chưa có mã sàn → `live` | Ghép tay SKU sàn có sẵn vào biến thể có lần đẩy hỏng (sàn có thể đã tạo sản phẩm dù báo lỗi): dùng lại listing đó, không đẩy lại. Đổi SKU người bán mà đã có đơn mang SKU người bán cũ thì cần CEO duyệt (mục 11) |
 | `under_review` → `live` hoặc `rejected` | Sàn duyệt xong |
 | `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại **và ngừng bán bản cũ** trong lúc duyệt. Sàn vẫn bán bản cũ trong lúc duyệt bản sửa (TikTok Shop, gọi thật 09/11/2026) thì listing giữ `live` và ghi bản sửa đang chờ (`pendingRevision`): duyệt qua thì xoá, trượt thì giữ bản cũ kèm lý do. Theo trạng thái sàn trả về, không gắn cứng theo sàn. Đổi tồn hoặc giá **không** đổi trạng thái |
-| `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm |
+| `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm. Listing đang dừng vì sàn đổi ngoài app thì bỏ tạm ngừng **không** đưa về `live` |
+| `live` → `hidden` | Lượt đồng bộ thấy sàn đổi listing ngoài app: sàn tắt SKU (nhãn "Sàn tắt ngoài app"), hoặc giá gốc trên sàn khác giá app đẩy thành công lần cuối (nhãn "Giá trên sàn bị sửa"). App tắt SKU trên sàn, sàn không tắt riêng phân loại được thì đưa tồn trên sàn về 0, và thôi đẩy số có thể bán |
+| `hidden` → `live` | CEO quyết listing bị sàn đổi: đẩy lại giá app và bật bán lại, hoặc nhận giá sàn làm giá của listing rồi bật bán lại. Chọn gỡ thì đi `→ delisted` như dưới |
 | `live`, `hidden` → `platform_hold` | Sàn báo khoá |
 | `platform_hold` → `live` | Sàn gỡ khoá, không cần đẩy lại |
-| Mọi trạng thái còn trên sàn trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm. `not_listed` chưa có bản ghi nên không gỡ. "Gỡ trên sàn" áp cho mọi listing còn mã sàn, kể cả `rejected`, `push_failed`. Sàn xoá sản phẩm thì bỏ mã sàn và ảnh, giữ SellerSku; đẩy lại tạo sản phẩm mới (Lazada nhận lại cùng SellerSku, gọi thật 11/11/2026, commerio-backend#219) |
+| Mọi trạng thái còn trên sàn trừ `pushing` → `delisted` | Gỡ trong app, gỡ trên sàn (sàn báo về), ngắt gian hàng, hoặc lưu trữ sản phẩm. `not_listed` chưa có bản ghi nên không gỡ. "Gỡ trên sàn" áp cho mọi listing còn mã sàn, kể cả `rejected`, `push_failed`. Sàn xoá sản phẩm thì bỏ mã sàn và ảnh, giữ SellerSku; đẩy lại tạo sản phẩm mới (Lazada nhận lại cùng SellerSku, gọi thật 11/11/2026, commerio-backend#219). Ghép SKU sàn đã có listing sang biến thể còn listing lỗi đẩy chưa có mã sàn thì listing lỗi tự gỡ. |
 
 ```
  not_listed ─▶ pushing ─▶ under_review ─▶ live ⇄ hidden
@@ -455,6 +458,7 @@ Công thức ở bước 5:
  platform_hold ─┼────┘     rejected      │ ▼
                 ▼                        └─ platform_hold
            push_failed       pushing ─▶ live (sàn báo đang bán ngay)
+ push_failed ─▶ live (ghép tay SKU sàn có sẵn)
  Mọi trạng thái trừ pushing ─▶ delisted
 ```
 
@@ -462,6 +466,8 @@ Công thức ở bước 5:
 - **Lỗi đẩy:**
   - Lỗi tạm (mạng, giới hạn tần suất): tự thử lại tối đa 5 lần, giãn cách tăng dần.
   - Lỗi dữ liệu: chờ người sửa.
+  - Sàn báo lỗi nhưng vẫn tạo sản phẩm: ghép tay SKU sàn đó vào listing lỗi, không đẩy lại.
+  - Tạo mới mà sàn đã có sẵn đúng một sản phẩm cùng SellerSku chưa ghép: nhận về và ghi dữ liệu của app lên, không tạo trùng.
 - **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU.
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
@@ -474,6 +480,11 @@ Công thức ở bước 5:
   - Giá trị: `Đã đồng bộ`, `Chờ`, `Lỗi`.
   - Tách riêng cho tồn và cho giá.
   - Kèm thời điểm đồng bộ thành công cuối.
+- **Sàn đổi listing ngoài app** (người bán sửa trên Seller Center):
+  - Lượt đối chiếu 15 phút đọc trạng thái và giá gốc của SKU trên sàn cùng một lần. Chỉ so giá gốc, không so giá khuyến mãi (6.5 bước 3, E32). So với giá đã đẩy thành công lần cuối, không so với giá app đang chờ đẩy.
+  - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì chỉ gắn nhãn, giữ `hidden`; bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
+  - Nhận giá sàn đi qua kiểm giá thấp nhất như giá ghi đè tay (6.2): dưới giá thấp nhất thì không nhận được, CEO chọn đẩy lại giá app hoặc gỡ.
+  - Nhãn và lý do giữ tới khi CEO quyết; quyết xong thì xoá.
 
 ### 6.5 Đồng bộ tồn và giá
 
@@ -493,6 +504,7 @@ Công thức ở bước 5:
 - Giá mới (6.2) chờ người dùng duyệt rồi mới đẩy.
 - Đơn đã đặt giữ nguyên giá.
 - Sàn từ chối giá (thường do khuyến mãi): giữ giá cũ và báo người dùng.
+- Giá gốc trên sàn khác giá app đã đẩy (người bán sửa ngoài app): không tự đẩy đè. Listing dừng bán, gắn nhãn "Giá trên sàn bị sửa", chờ CEO quyết (6.4).
 
 ## 7. Tồn kho
 
@@ -749,7 +761,8 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - **Cần xử lý**.
 - **Chưa ghép SKU** (trên dòng).
 - **Đang yêu cầu huỷ**.
-- **Sắp trễ hạn**.
+- **Sắp trễ hạn** (còn kiện chưa bàn giao và còn ≤ 25% thời gian tới hạn chuẩn bị hàng của sàn, 8.5).
+- **Trễ hạn** (còn kiện chưa bàn giao mà đã qua hạn chuẩn bị hàng của sàn). Hai cờ không bật cùng lúc: qua hạn thì tắt Sắp trễ hạn, bật Trễ hạn.
 - **Có yêu cầu trả**.
 - **Sàn đã huỷ**.
 - **Đang huỷ** (đã có lệnh huỷ, còn kiện chờ mở).
@@ -816,7 +829,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | `reserved` → `packed` | Kho | Đơn đã `processing`. Quét đủ từng món của kiện. Kiện trong nhóm gói (8.1): mọi kiện của nhóm cùng đủ điều kiện | |
 | `packed`, `awaiting_pickup` → `reserved` | Kho | Xác nhận đã dỡ kiện về kệ (xem Dỡ kiện về kệ bên dưới); kiện còn món | Giữ phần còn lại, trả phần bị bỏ |
 | `packed` → `awaiting_pickup` | Kho | Theo đúng thứ tự của sàn: báo sàn sẵn sàng giao (Shopee `ship_order`, TikTok arrange), lấy vận đơn, in nhãn, dán. Lỗi thì thử lại; kiện ở lại `packed` kèm cờ Lỗi lấy vận đơn. Sau bước này shop thường không còn tự huỷ hay tách kiện được | |
-| `packed` → `self_delivering` | Kho hoặc Sale | Gian hàng được sàn cho tự vận chuyển | **Bàn giao kiện** |
+| `packed` → `self_delivering` | Kho | Gian hàng được sàn cho tự vận chuyển | **Bàn giao kiện** |
 | `awaiting_pickup` → `in_transit` | Sàn báo đã lấy, **hoặc** kho quét bàn giao, tính lần tới trước | Kho quét mà sàn chưa xác nhận lấy sau 24 giờ: bật cờ "Chưa thấy sàn xác nhận lấy" | **Bàn giao kiện** (đúng một lần) |
 | `in_transit` → `awaiting_pickup` | Kho, **CEO duyệt** | Chỉ khi kiện vào `in_transit` do kho quét, sàn vẫn chưa xác nhận lấy, và hàng còn ở kho. Đơn đã có cờ Đang huỷ hoặc Sàn đã huỷ thì tự tạo việc Dỡ kiện về kệ ngay sau đó | Huỷ bàn giao nhầm: tồn thực và đang giữ cộng lại |
 
@@ -914,7 +927,7 @@ Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ v�
 | Phiếu nhận ở Đang kiểm quá 24 giờ | Nhắc kho và CEO (4.1) |
 | Phiếu nhận ở Giao thiếu quá 7 ngày | Nhắc kho (4.1) |
 | Phiếu trả NCC ở `sent` quá 14 ngày | Nhắc kho hoặc CEO chốt kết quả |
-| Hạn chuẩn bị hàng của sàn | Còn 25% thời gian, xét từng kiện chưa bàn giao. Quá hạn thì sàn thường tự huỷ; kéo về như đơn huỷ |
+| Hạn chuẩn bị hàng của sàn | Còn 25% thời gian, xét từng kiện chưa bàn giao (cờ Sắp trễ hạn). Quá hạn mà còn kiện chưa bàn giao thì đơn đổi sang cờ Trễ hạn; sàn tự huỷ thì kéo về như đơn huỷ |
 | Dòng chưa ghép SKU | Ngay khi xuất hiện |
 | Kiện `backordered` | Ngay khi vào, và khi sắp quá hạn chuẩn bị |
 | Kiện `self_delivering` quá 2 ngày | Nhắc người giao |
@@ -996,7 +1009,7 @@ Tiền đi theo một chiều:
 | Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
-| Hoàn tiền khách | ra | Yêu cầu trả `refund_only` hoặc đã nhận hàng trả (9) | Yêu cầu sang trạng thái đó |
+| Hoàn tiền khách | ra | Yêu cầu trả `refund_only` hoặc đã nhận hàng trả (9); tối đa bằng doanh thu đã ghi của các dòng trả | Yêu cầu sang trạng thái đó |
 | Phí khi hoàn, trả: phí không được hoàn, ship chiều về | ra | Cấu hình "phí khi hoàn" của gian hàng | Kiện `returned`, yêu cầu trả đóng |
 | Bồi thường thất lạc, hư hỏng | vào | Không ước tính | Sàn báo duyệt bồi thường |
 | Phạt, điều chỉnh khác của sàn | ra | Không ước tính | Chỉ có từ quyết toán (10.3) |
@@ -1014,6 +1027,9 @@ Tiền đi theo một chiều:
 - Đơn huỷ khi chưa kiện nào bàn giao: không phát sinh khoản nào.
 - Kiện hoàn về (`returned`): không có doanh thu cho phần đó. Phí đã thu có thể không được hoàn: ví dụ phí xử lý đơn của Lazada không hoàn; phí giao dịch của Shopee không hoàn, trừ lý do "chưa nhận được hàng". Ước tính theo cấu hình "phí khi hoàn", số thật lấy từ quyết toán.
 - Trả hàng sau khi nhận: ghi hoàn tiền khách. Giá vốn của phần trả được ghi giảm nếu hàng bán lại được (7.1); hỏng hoặc xuất huỷ thì giá vốn vẫn tính vào đơn.
+  - Phí của phần trả: giữ các dòng phí ước tính đã ghi lúc giao, app không tự ghi hoàn phí. Sàn hoàn phí nào thì lấy theo quyết toán (10.3).
+  - Thuế sàn khấu trừ của phần trả: không ghi ước tính, lấy theo quyết toán của sàn (10.3, 10.4).
+- Sàn báo hoàn tiền mà đơn chưa có doanh thu cho phần trả (kiện chưa giao, hoặc kiện COD hoàn về nên chưa thu): chỉ ghi hoàn tiền tới mức doanh thu đã ghi của các dòng trả. Phần vượt không ghi; yêu cầu trả bật cờ Cần xử lý để người dùng đối chiếu với sàn. Ví dụ: đơn COD hoàn về, sàn vẫn báo đã hoàn 110.000 ₫; doanh thu đã ghi của dòng trả là 0 nên sổ không có dòng hoàn tiền nào, Phải thu sàn và lãi theo đơn không âm.
 
 **Phí tham khảo** (10/2026, nguồn thứ cấp; dùng để soạn cấu hình, luôn đối chiếu Seller Center):
 
@@ -1180,7 +1196,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 
 ## 11. Vai trò và quy tắc người duyệt khác người làm
 
-**CEO có mọi quyền thao tác.** Bảng dưới là phần việc thường ngày của từng vai trò.
+**CEO có mọi quyền thao tác.** Bảng dưới là phần việc thường ngày của từng vai trò. Người có quyền quản lý tài khoản (CEO, Admin) gán và mời được vai trò có sẵn Sale, Nhân viên kho (không gán được CEO), kể cả khi vai đó có quyền mình không có. Với vai trò Admin và vai trò tự tạo thì chỉ thêm hay gỡ được vai gồm những quyền mình đang có, để không ai leo quyền qua vai Admin hay vai tự tạo.
 
 | Việc | Vai trò |
 |---|---|
@@ -1196,9 +1212,10 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | Lập phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý | Nhân viên kho |
 | Hoàn thiện sản phẩm, soạn cấu hình phí | Admin |
 | Đẩy lên sàn, duyệt giá mới, tạm ngừng, ngừng nhập, lưu trữ | Admin |
+| Quyết listing bị sàn đổi ngoài app: đẩy lại giá app và bán lại, nhận giá sàn, hoặc gỡ | CEO |
 | Ghép SKU (quyền riêng `channel.listing.match`, chốt 05/11/2026) | Admin, Sale |
 | Xử lý cờ Cần xử lý, huỷ đơn phía shop, trả lời yêu cầu huỷ | Admin, Sale |
-| Tự giao, báo kết quả tự giao | Sale hoặc Nhân viên kho |
+| Tự giao, báo kết quả tự giao | Nhân viên kho |
 | Xác nhận đã nhận tiền COD tự giao | Người khác người giao: kho hoặc CEO |
 | Kết nối, ngắt gian hàng | CEO, Admin |
 | Duyệt loại hình thuế, mức lệch cho phép quyết toán | CEO |
@@ -1284,6 +1301,8 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E31 | API lỗi, giới hạn tần suất | Hàng chờ, thử lại giãn cách (6.4) |
 | E32 | Sàn khoá giá khuyến mãi | Giữ giá cũ, báo người dùng (6.5) |
 | E33 | Ngắt gian hàng khi còn listing, còn đơn | Còn đơn chưa `completed` hoặc `cancelled` thì không cho ngắt (409 `shop_has_open_orders`); hết đơn mở thì hỏi đặt tồn về 0 rồi ngắt (6.1) |
+| E175 | Người bán tắt SKU trên Seller Center | Listing `live → hidden`, nhãn "Sàn tắt ngoài app", thôi đẩy tồn; CEO bật bán lại hoặc gỡ (6.4) |
+| E176 | Người bán sửa giá trên Seller Center | Listing `live → hidden`, nhãn "Giá trên sàn bị sửa", app tắt SKU hoặc đưa tồn sàn về 0; CEO đẩy lại giá app, nhận giá sàn hoặc gỡ (6.4, 6.5) |
 
 ### Tồn và đơn
 
@@ -1304,7 +1323,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E46 | Khách yêu cầu huỷ, shop phải chọn đồng ý hay không | Dùng cờ, không lùi trạng thái (8.3) |
 | E47 | Huỷ một dòng, hoặc khách sửa đơn khi đã đóng gói | Kiện chưa đóng: trả phần giữ ngay. Kiện đã đóng: qua Dỡ kiện về kệ rồi `→ reserved` hoặc `cancelled`. Mọi kiện huỷ thì đơn huỷ (8.2, 8.3) |
 | E48 | Sàn báo huỷ sau khi đã có kiện bàn giao | Kiện đã bàn giao chạy theo sàn; lý do huỷ là giao không thành công thì sang `returning` ngay; kiện chưa bàn giao huỷ; đơn mang cờ "Sàn đã huỷ" (8.2, 8.4) |
-| E49 | Quá hạn chuẩn bị hàng | Nhắc; sàn tự huỷ thì kéo về như đơn huỷ (8.5) |
+| E49 | Quá hạn chuẩn bị hàng | Cờ Trễ hạn thay Sắp trễ hạn, nhắc; sàn tự huỷ thì kéo về như đơn huỷ (8.2, 8.5) |
 | E50 | Hai đơn mỗi đơn giữ một nửa | Không xảy ra vì giữ nguyên kiện (7.4) |
 | E51 | Kiện đầu hàng đợi không đủ hàng, kiện sau thì đủ | Bỏ qua kiện đầu, giữ cho kiện sau (7.4) |
 | E52 | Kiểm kê hoặc nhặt hàng thấy thiếu | Lấy lại phần giữ của kiện `reserved`: đơn `unpaid` trước, đơn `processing` sau (7.4) |
@@ -1411,6 +1430,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E133 | Luật thuế mới ban hành, hiệu lực tháng sau | Soạn phiên bản quy tắc mới, chạy thử, CEO duyệt, tự kích hoạt ngày hiệu lực (10.4) |
 | E134 | Luật thuế hồi tố | Dòng điều chỉnh cho các đơn trong khoảng hồi tố, không sửa dòng cũ (10.4) |
 | E135 | Sàn trừ thuế theo mức khác app | Cờ Lệch thuế ở đối soát; số sàn trừ là số thật (10.3, 10.4) |
+| E174 | Sàn báo hoàn tiền cho đơn chưa có doanh thu (COD hoàn về, kiện chưa giao) | Chỉ ghi hoàn tiền tới mức doanh thu đã ghi của các dòng trả; phần vượt không ghi, yêu cầu trả bật cờ Cần xử lý (10.1) |
 
 ### Thanh toán và đối soát
 

@@ -67,7 +67,7 @@ Bản đầy đủ của story này ở mục 6.5. Dòng 4 thuộc bước duy�
 |---|---|---|
 | CEO | Chủ công ty, người đăng ký | Có mọi quyền. Duyệt đề nghị nhập, phiếu kho, phiếu trả NCC, cấu hình phí, mức lệch cho phép |
 | Admin | Quản lý do CEO mời | Hoàn thiện sản phẩm, đẩy lên sàn, giá, ghép SKU, kết nối gian hàng, nhân viên, xử lý lệch quyết toán |
-| Sale | Nhân viên bán hàng | Xử lý đơn cần chú ý, huỷ đơn, yêu cầu trả, tự giao |
+| Sale | Nhân viên bán hàng | Xử lý đơn cần chú ý, huỷ đơn, yêu cầu trả |
 | Nhân viên kho | Người ở kho | Lập đề nghị nhập, làm việc với NCC, nhận hàng, phiếu trả NCC, đóng gói, bàn giao kiện, nhận hàng hoàn, lập phiếu kho |
 | Quản trị nền tảng | Người vận hành Commerio (cờ `is_platform_admin`), không thuộc công ty nào | Xem, khoá công ty, xem nhật ký; không thấy dữ liệu kinh doanh |
 | Hệ thống | Tiến trình nền | Lấy đơn, đồng bộ tồn và giá, cập nhật trạng thái giao, nhắc hạn |
@@ -213,7 +213,7 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Admin chọn vai trò Sale | Tạo link | Nhận link `/tham-gia#<token>` hạn 72 giờ; nhật ký ghi `create` lời mời | `staff/invitations-admin.test.ts` AC-C1 |
-| 2 | Admin chọn vai trò có quyền Admin không có | Tạo link | 403 `forbidden` `permission_not_held` | `staff/invitations-admin.test.ts` AC-C2 |
+| 2 | Admin chọn vai trò **tự tạo** có quyền Admin không có | Tạo link | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì tạo được link như dòng 1 | `staff/invitations-admin.test.ts` AC-C2 |
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
 | 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
 | 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi `update`; người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
@@ -277,6 +277,7 @@ Là **Admin**, tôi muốn đổi vai trò hoặc khoá một nhân viên, để
 | 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `forbidden` `protected_account` | `staff/members.test.ts` AC-B4 |
 | 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | `staff/members.test.ts` AC-B6 |
 | 4 | Nhân viên còn phiếu đang làm | Khoá | Phiếu vẫn còn, người có quyền khác làm tiếp | (chưa có ca) |
+| 5 | Vai trò tự tạo có quyền Admin không có | Admin thêm hoặc gỡ vai đó cho nhân viên | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì lưu được (dòng 1) | (chưa có ca) |
 
 #### US-CT-09. Tạo vai trò tuỳ biến
 
@@ -663,7 +664,7 @@ Là **Hệ thống**, tôi muốn đọc trạng thái listing trên sàn và c�
 
 Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commerio, và biết SKU nào đẩy lỗi, để không bán quá số hàng có và không bán sai giá.
 
-- **Màn hình:** `/channel/shops/:id` (nhãn "Cập nhật tồn lên sàn lỗi", "Đẩy giá lỗi", "Giá đã đổi, chưa đẩy"); `/channel/shops` (nút Đồng bộ)
+- **Màn hình:** `/channel/shops/:id` (nhãn "Cập nhật tồn lên sàn lỗi", "Đẩy giá lỗi", "Giá đã đổi, chưa đẩy", "Sàn tắt ngoài app", "Giá trên sàn bị sửa"); `/channel/shops` (nút Đồng bộ)
 - **Quyền:** `channel.shop.sync` cho nút đồng bộ tay; đẩy định kỳ là bước của hệ thống; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5 (Đồng bộ)
 
@@ -676,6 +677,9 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 | 3 | Đối chiếu 15 phút: tồn trên sàn cao hơn số có thể bán | Đối chiếu | Đẩy giảm ngay | (chưa có ca) |
 | 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai liền nhau vẫn thấp hơn thì đẩy tăng và bật cờ "Lệch tồn" ngay ở lần đó | (chưa có ca) |
 | 5 | Gian hàng Cần kết nối lại | Có thể bán đổi | Việc đẩy vào hàng chờ, chạy khi kết nối lại | (chưa có ca) |
+| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Sàn tắt ngoài app"; thôi đẩy tồn | (chưa có ca) |
+| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá trên sàn bị sửa"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
+| 8 | Listing có nhãn sàn đổi ngoài app | CEO chọn đẩy lại giá app, nhận giá sàn hoặc gỡ | Về Đang hiển thị với giá đã chọn, hoặc Đã gỡ; Admin không thấy nút, API 403 `forbidden` | (chưa có ca) |
 
 **Ghi chú:** đồng bộ định kỳ chờ việc nền [commerio-backend#102](https://github.com/DA-EC-System/commerio-backend/issues/102); trước đó chạy bằng nút đồng bộ tay.
 
@@ -715,7 +719,7 @@ Là **Admin**, tôi muốn khi tạm ngừng bán một SKU thì listing của n
 |---|---|---|---|---|
 | 1 | Listing Đang hiển thị, gian hàng có `hideBy = deactivate` | Admin tạm ngừng SKU | Listing sang Đã ẩn, sản phẩm tắt trên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Gian hàng có `hideBy = zero_stock` | Admin tạm ngừng SKU | Listing sang Đã ẩn, cập nhật tồn lên sàn 0 lên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đã ẩn | Admin bỏ tạm ngừng | Về Đang hiển thị, đẩy lại số có thể bán | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đã ẩn (không có nhãn sàn đổi ngoài app) | Admin bỏ tạm ngừng | Về Đang hiển thị, đẩy lại số có thể bán; listing có nhãn sàn đổi ngoài app thì vẫn Đã ẩn, chờ CEO quyết | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Người dùng gọi thẳng `hide`, `unhide` | | 409 `invalid_transition` | [C2-13x](kiem-thu/ca-theo-so-do.md#c2), [C2-14x](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-11. Gỡ listing khỏi sàn
@@ -848,7 +852,7 @@ Là **Sale**, tôi muốn xem mọi đơn của các gian hàng ở một chỗ,
 |---|---|---|---|---|
 | 1 | Đơn Đang xử lý, hai kiện: một Đang giao, một Đã đóng gói | Sale mở danh sách | Giai đoạn hiện theo kiện đi chậm nhất (Đã đóng gói), kèm "0/2 kiện đã giao" | (chưa có ca) |
 | 2 | Đơn có kiện Giao thất bại | Mở danh sách | Giai đoạn hiện Giao thất bại, ưu tiên hơn kiện khác | (chưa có ca) |
-| 3 | Đơn mang cờ (Chưa ghép SKU, Đang yêu cầu huỷ, Sắp trễ hạn, Cần xử lý…) | Sale lọc theo cờ | Chỉ hiện đơn có cờ đó | (chưa có ca) |
+| 3 | Đơn mang cờ (Chưa ghép SKU, Đang yêu cầu huỷ, Sắp trễ hạn, Trễ hạn, Cần xử lý…) | Sale lọc theo cờ | Chỉ hiện đơn có cờ đó; đơn đã qua hạn chuẩn bị hàng hiện Trễ hạn, không hiện Sắp trễ hạn | (chưa có ca) |
 | 4 | Đơn sàn | Mở chi tiết | Hiện trạng thái gốc của sàn để đối chiếu, các kiện, lịch sử chuyển trạng thái | (chưa có ca) |
 | 5 | Đăng nhập Kho | Mở `/sales/orders` | Không thấy menu; API 403 `forbidden` | (chưa có ca) |
 
