@@ -1753,6 +1753,10 @@ Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng
 
 Sàn đẩy trạng thái kiện: chuyển có trong bảng thì áp; nhảy tới trên đường chính `reserved → packed → awaiting_pickup → in_transit → delivered` thì áp và bù tồn một lần (`stock_deducted`). Sàn báo đã giao cho ĐVVC mà kiện chưa giữ đủ (`backordered`): thử giữ trước; không đủ thì **bàn giao bắt buộc** (trừ tồn, tồn thực có thể âm, cờ Tồn âm, `25` mục 8.4). Lý do huỷ của sàn là "giao không thành công" hoặc "trả về người gửi" thì kiện sang `returning`, không `cancelled` (`25` mục 8.4). Còn lại gắn cờ `needs_attention`.
 
+Bổ sung ở commerio-backend#358 (17/11/2026):
+- Lazada `confirmed` (khách xác nhận đã nhận hàng, hoặc hết hạn bảo đảm) tính như `delivered`.
+- Kiện có cả món `delivered` (gồm `confirmed`) lẫn món `returned` thì là `delivered`: món `returned` lúc đó là khách trả sau khi nhận, đi theo yêu cầu trả (mục 20).
+
 Bổ sung ở commerio-backend#238, mở kiện do kiểm kê (15/11/2026):
 - Phiếu kiểm kê đếm thấp hơn hàng đang nằm trong kiện đã đóng (`25` mục 7.4), hoặc kiện đã đóng không giữ được hàng sau phiếu đầu kỳ: kiện bật cờ `needs_open` với `openPurpose = stocktake`, vào tab `needs_open`. Trước đó là cờ `needs_attention` kèm ghi chú "Dỡ kiện về kệ…"; kiện gắn trước ngày này còn mang dạng cũ tới khi cờ gỡ.
 - Kiện đang chờ mở vì lý do khác giữ mục đích cũ. Sàn huỷ cả kiện đang chờ mở vì kiểm kê: mục đích đổi sang `cancel`, mọi dòng chờ bỏ, kho mở ra là `open_cancel` (như kiện chờ mở để sửa, commerio-backend#205). Sàn huỷ một món của kiện đó: giữ mục đích `stocktake`, cờ không tự gỡ khi tồn đủ (kiện còn dòng chờ bỏ, lượt phân hàng không giữ hàng cho nó); kho mở kiện thì bỏ dòng chờ bỏ và gỡ cờ cùng lần.
