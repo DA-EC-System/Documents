@@ -370,7 +370,7 @@ Người dùng nhập **giá muốn bán**: số tiền muốn **thực nhận**
 |---|---|---|
 | 1 | Giá gốc | Lấy giá muốn bán |
 | 2 | Bù phí sàn | `P = (giá muốn bán + phí cố định mỗi món) / (1 − tổng phí %)` |
-| 3 | Điều chỉnh | Nhân hệ số hoặc cộng thêm theo gian hàng, theo danh mục (tuỳ chọn) |
+| 3 | Điều chỉnh | Nhân hệ số hoặc cộng thêm theo gian hàng, theo danh mục (tuỳ chọn). MVP chưa làm bước này (chốt 17/11/2026, commerio-backend#225) |
 | 4 | Làm tròn | Làm tròn **lên** tới số gần nhất có đuôi theo bậc đã cấu hình, ví dụ đuôi 9.000: 236.047 → 239.000 |
 | 5 | Chặn giá thấp nhất | Thực nhận phải ≥ giá thấp nhất (công thức dưới bảng). Không đạt thì chặn dòng đó |
 | 6 | Ghi đè | Người dùng sửa tay giá một listing. Giá sửa tay vẫn phải qua bước 5 |
