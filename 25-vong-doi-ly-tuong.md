@@ -482,7 +482,7 @@ Công thức ở bước 5:
   - Kèm thời điểm đồng bộ thành công cuối.
 - **Sàn đổi listing ngoài app** (người bán sửa trên Seller Center):
   - Lượt đối chiếu 15 phút đọc trạng thái và giá gốc của SKU trên sàn cùng một lần. Chỉ so giá gốc, không so giá khuyến mãi (6.5 bước 3, E32). So với giá đã đẩy thành công lần cuối, không so với giá app đang chờ đẩy.
-  - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì chỉ gắn nhãn, giữ `hidden`; bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
+  - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì giữ `hidden`; chỉ gắn nhãn khi giá bị sửa (sàn báo tắt là do chính app tắt), và khi đã có nhãn thì bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
   - Nhận giá sàn đi qua kiểm giá thấp nhất như giá ghi đè tay (6.2): dưới giá thấp nhất thì không nhận được, CEO chọn đẩy lại giá app hoặc gỡ.
   - Nhãn và lý do giữ tới khi CEO quyết; quyết xong thì xoá.
 
