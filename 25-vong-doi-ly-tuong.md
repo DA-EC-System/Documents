@@ -370,7 +370,7 @@ Người dùng nhập **giá muốn bán**: số tiền muốn **thực nhận**
 |---|---|---|
 | 1 | Giá gốc | Lấy giá muốn bán |
 | 2 | Bù phí sàn | `P = (giá muốn bán + phí cố định mỗi món) / (1 − tổng phí %)` |
-| 3 | Điều chỉnh | Nhân hệ số hoặc cộng thêm theo gian hàng, theo danh mục (tuỳ chọn) |
+| 3 | Điều chỉnh | Nhân hệ số hoặc cộng thêm theo gian hàng, theo danh mục (tuỳ chọn). MVP chưa làm bước này (chốt 17/11/2026, commerio-backend#225) |
 | 4 | Làm tròn | Làm tròn **lên** tới số gần nhất có đuôi theo bậc đã cấu hình, ví dụ đuôi 9.000: 236.047 → 239.000 |
 | 5 | Chặn giá thấp nhất | Thực nhận phải ≥ giá thấp nhất (công thức dưới bảng). Không đạt thì chặn dòng đó |
 | 6 | Ghi đè | Người dùng sửa tay giá một listing. Giá sửa tay vẫn phải qua bước 5 |
@@ -471,9 +471,9 @@ Công thức ở bước 5:
 - **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU.
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
-  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn.
-  - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại.
-  - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều `hidden` thì ẩn cả sản phẩm trên sàn.
+  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại.
+  - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại; sàn vẫn bán bản cũ thì giữ `live` kèm `pendingRevision` (6.4).
+  - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều do app ẩn (không có phân loại chờ quyết sàn đổi ngoài app) thì ẩn cả sản phẩm trên sàn.
   - Gỡ phân loại cuối cùng thì gỡ cả sản phẩm trên sàn.
 - **Ràng buộc duy nhất** (SKU, gian hàng) chỉ áp cho listing chưa `delisted`.
 - **Trạng thái đồng bộ** là trường riêng, không phải trạng thái listing:
@@ -482,7 +482,7 @@ Công thức ở bước 5:
   - Kèm thời điểm đồng bộ thành công cuối.
 - **Sàn đổi listing ngoài app** (người bán sửa trên Seller Center):
   - Lượt đối chiếu 15 phút đọc trạng thái và giá gốc của SKU trên sàn cùng một lần. Chỉ so giá gốc, không so giá khuyến mãi (6.5 bước 3, E32). So với giá đã đẩy thành công lần cuối, không so với giá app đang chờ đẩy.
-  - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì chỉ gắn nhãn, giữ `hidden`; bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
+  - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì giữ `hidden`; chỉ gắn nhãn khi giá bị sửa (sàn báo tắt là do chính app tắt), và khi đã có nhãn thì bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
   - Nhận giá sàn đi qua kiểm giá thấp nhất như giá ghi đè tay (6.2): dưới giá thấp nhất thì không nhận được, CEO chọn đẩy lại giá app hoặc gỡ.
   - Nhãn và lý do giữ tới khi CEO quyết; quyết xong thì xoá.
 
@@ -638,7 +638,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   2. Kiện của đơn `processing`.
 - Trong mỗi nhóm, lấy kiện giữ **sau cùng** trước. Kiện bị lấy lại chuyển `backordered`.
 - Kiện từ `packed` trở đi không bị lấy lại, vì hàng đã nằm trong kiện đóng.
-- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại.
+- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Chờ dỡ kiện về kệ với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, trừ khi kiện đang có báo thất lạc chờ người thứ hai xác nhận, commerio-backend#238).
 
 ### 7.5 Ngưỡng và vòng nhập lại [G]
 
@@ -735,7 +735,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | (mới) → `cancelled` hoặc `completed` | Lấy đơn | Đơn về muộn đã ở trạng thái kết thúc (8.1) | Lập kiện theo sàn, xử lý tồn theo 8.1 |
 | (mới), `unpaid` → `processing` | Lấy đơn | Đã thanh toán, hoặc COD đã được sàn xác nhận; hết thời gian khách được huỷ | Lập kiện nếu chưa có. Kiện `reserved` vào danh sách chờ đóng gói |
 | `unpaid`, `processing` → `cancelled` | Sàn hoặc khách, sàn tự huỷ (quá hạn), hoặc shop huỷ kèm lý do | Chưa kiện nào bàn giao, **và không kiện nào đang chờ mở** | Mọi kiện → `cancelled` (8.3) |
-| `processing` (giữ nguyên, cờ **Đang huỷ**) | Như dòng trên | Lệnh huỷ tới khi còn kiện đã đóng | Kiện đã đóng qua Dỡ kiện về kệ. Mọi kiện đã `cancelled` thì đơn → `cancelled`. Có kiện hoá ra đã bàn giao (sàn báo đã lấy, hoặc không tìm thấy kiện) thì đi theo "Sàn huỷ đơn khi đã có kiện bàn giao" |
+| `processing` (giữ nguyên, cờ **Đang huỷ**) | Như dòng trên | Lệnh huỷ tới khi còn kiện đã đóng | Kiện đã đóng qua Dỡ kiện về kệ. Mọi kiện đã `cancelled` thì đơn → `cancelled`. Có kiện hoá ra đã bàn giao (sàn báo đã lấy, hoặc không tìm thấy kiện) thì đi theo "Sàn huỷ đơn khi đã có kiện bàn giao": cờ Đang huỷ gỡ khi không còn kiện chờ mở, đơn mang cờ Sàn đã huỷ (commerio-backend#238) |
 | `processing` → `cancelled` | Hệ thống | Mọi kiện đều đã `cancelled` (ví dụ huỷ dòng làm hết món, hoặc cờ Đang huỷ đã mở xong mọi kiện) | |
 | `processing` → `completed` | Hệ thống | (1) Mọi kiện đã **dừng**: `delivered`, `returned`, `lost` hoặc `cancelled`, và có ít nhất một kiện không `cancelled`. (2) Có kiện `delivered` thì đã hết hạn trả hàng của sàn, tính từ kiện giao sau cùng. Sàn không trả hạn trả (Lazada) thì hạn = mốc giao + số ngày cấu hình cho gian hàng; sàn có trạng thái hết quyền trả (TikTok `COMPLETED`) thì theo trạng thái đó (`21` mục 19). (3) Không còn yêu cầu trả đang mở (`rejected` không tính là mở). (4) Mọi kiện tự giao có thu COD đã được xác nhận số thực thu | Ghi **kết quả đơn** (bên dưới) |
 
@@ -1290,7 +1290,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E20 | Đẩy được sàn A, lỗi sàn B | Trạng thái riêng từng listing; chỉ thử lại B (6.4) |
 | E21 | Việc đẩy chết giữa chừng | `pushing` quá 30 phút thì sang `push_failed` (6.4) |
 | E22 | Sàn từ chối, khoá rồi gỡ khoá listing | `rejected` hoặc `platform_hold`, rồi `platform_hold → live` (6.4) |
-| E23 | Sửa nội dung listing đang bán | `live → under_review` (6.4) |
+| E23 | Sửa nội dung listing đang bán | `live → under_review`, hoặc giữ `live` kèm `pendingRevision` khi sàn vẫn bán bản cũ (6.4) |
 | E24 | Shop tự gỡ sản phẩm trên sàn | Sàn báo về thì listing chuyển `delisted` (6.4) |
 | E25 | Sản phẩm tạm ngừng mà listing vừa được sàn duyệt | Tự ẩn ngay (5.1) |
 | E26 | Listing đang chờ duyệt mang tồn cũ | Cập nhật tồn lên sàn cho mọi listing đã có trên sàn (6.5) |

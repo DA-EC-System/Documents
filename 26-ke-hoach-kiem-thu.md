@@ -91,12 +91,12 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phải trùng bảng FE. Lệch thì sửa một chỗ theo sơ đồ, rồi chạy lại script.
 
-**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-21, C2-21q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
+**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay, trừ các ca #293 ghi ở cuối mục C2; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-21, C2-21q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
 
 | Ca | Cách xử lý | Lý do |
 |---|---|---|
 | C2-X05, C2-X06, C2-X09, thao tác `push` | Kiểm bằng mã theo dòng trong `PushResult` (HTTP 200), không phải 409: `pushing` → `push_in_progress`; `live` → `already_listed`; `delisted` → tạo listing mới (`21-hop-dong-api-fe-be.md` mục 18.5, 18.6.4). Các thao tác còn lại của ba ca giữ 409 `invalid_transition`, kiểm bằng unit test máy trạng thái | Route `push` trả kết quả theo từng SKU |
-| C2-21, C2-21x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219. #293 kiểm thêm nhánh giữ `live` kèm `pendingRevision` (`21-hop-dong-api-fe-be.md` mục 18.3 dòng `update_content`) |
+| C2-21, C2-21x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219. #293 kiểm thêm nhánh giữ `live` kèm `pendingRevision` (`21-hop-dong-api-fe-be.md` mục 18.3 dòng `update_content`) bằng ca C2-22 đến C2-28, C2-22q, C2-22g; C2-21 chạy qua C2-23 (`request_review` sau `update_content` khi sàn trả `PENDING`) |
 
 **Ca tách kiện của D2** (commerio-backend#205, chốt 14/11/2026). Tách kiện (`POST /fulfillment/packages/:id/split`) không là mũi tên của máy kiện: kiện cũ giữ trạng thái, kiện mới sinh ra ở cùng trạng thái. Vì vậy bộ sinh không tạo ca và `ca-theo-so-do.md` không có mục này; ca API mang mã `D2-Snn` viết ở đây. Hai ca chung của §3.1 (`version` cũ, hai người bấm cùng lúc) vẫn áp dụng. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 19.2 (khối "Bổ sung ở commerio-backend#205").
 
@@ -191,12 +191,12 @@ Test BE (commerio-backend#237): `test/integration/order/sales/sku-mapping.test.t
 
 ## 4. Phân quyền và cô lập công ty
 
-`kiem-thu/ma-tran-quyen.md`: 50 quyền × 4 vai trò có sẵn (CEO 50, Admin 35, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
+`kiem-thu/ma-tran-quyen.md`: 51 quyền × 4 vai trò có sẵn (CEO 51, Admin 36, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
 
 Cách kiểm:
 - Mỗi route có `authorize`: vai trò không có quyền nhận 403 `forbidden`. FE ẩn nút và menu tương ứng, không chỉ chặn ở API.
 - Tắt phân hệ thì quyền thuộc phân hệ đó hết hiệu lực, kể cả với CEO.
-- Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`.
+- Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`, `platform.company.manage`.
 - Cô lập công ty: dùng id bản ghi của công ty A khi đang ở công ty B thì nhận 404 `not_found`, không phải 403, để không lộ việc bản ghi tồn tại. Đã có test RLS ở `test/integration` và FE `e2e/mock/p2/cach-ly-cong-ty.spec.ts`; mỗi module mới thêm một ca.
 
 **Lệch phát hiện khi soạn (28/10/2026), chủ module quyết:**
