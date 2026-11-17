@@ -286,7 +286,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
    | | `FAILED` | `reject`, `rejectReason` ghép từ `audit_failed_reasons[].reasons` và `suggestions` |
    | Đồng bộ, từ `live`, `hidden` | `PLATFORM_DEACTIVATED`, `FREEZE` | `hold` |
    | Đồng bộ, từ `platform_hold` | về `ACTIVATE` | `release` |
-   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app thì không đổi trạng thái (21 mục 18.3); cờ lệch làm ở commerio-backend#293 |
+   | Đồng bộ | `SELLER_DEACTIVATED` | Adapter đọc SKU ra `inactive`. Listing đang `hidden` (app tự ẩn) thì giữ nguyên; tắt ngoài app khi listing `live` thì `outside_hold`: listing sang `hidden`, gắn `outsideChange`, chờ CEO quyết (21 mục 18.3, sửa 17/11/2026 theo commerio-backend#360) |
    | Đồng bộ | `DELETED` | Adapter ra `deleted` → `delist` (21 mục 18.3, commerio-backend#219, #294) |
 
 3. **Sửa nội dung: đã chốt 11/11/2026 (commerio-backend#294), làm ở #293.** Hợp đồng hiện tại (21 mục 18.3 dòng `update_content`, 25 mục 6.4): sửa nội dung mà sàn đòi duyệt lại thì listing sang `under_review`. Gọi thử cho thấy bản cũ vẫn `ACTIVATE` và vẫn bán trong lúc bản sửa `AUDITING`; duyệt trượt thì giữ bản cũ (docv2 Partial Edit). Đã chốt:

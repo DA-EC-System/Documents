@@ -181,7 +181,7 @@ Code hiện có 4 vai trò có sẵn trong công ty: **CEO, Admin, Sale, Nhân v
 1. Được CEO mời vào công ty.
 2. Có quyền quản nhân viên và vai trò, sản phẩm, giá, kết nối sàn, đơn, báo cáo.
 3. **Không** có quyền duyệt nhập, bật/tắt phân hệ, xem giá vốn, xử lý đóng gói.
-4. Không đổi được vai trò của CEO và của chính mình, không cấp được quyền mình không có.
+4. Không đổi được vai trò của CEO và của chính mình. Gán được vai trò có sẵn Sale, Nhân viên kho; vai trò Admin và vai trò tự tạo thì chỉ gán được vai gồm quyền mình có (`25-vong-doi-ly-tuong.md` mục 11).
 
 ### 6.3 Nhân viên (Sale, Nhân viên kho)
 
