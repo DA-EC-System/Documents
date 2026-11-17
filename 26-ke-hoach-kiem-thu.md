@@ -175,12 +175,12 @@ Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.t
 
 ## 4. Phân quyền và cô lập công ty
 
-`kiem-thu/ma-tran-quyen.md`: 50 quyền × 4 vai trò có sẵn (CEO 50, Admin 35, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
+`kiem-thu/ma-tran-quyen.md`: 51 quyền × 4 vai trò có sẵn (CEO 51, Admin 36, Sale 14, Kho 10), sinh từ `BUILTIN_ROLES`.
 
 Cách kiểm:
 - Mỗi route có `authorize`: vai trò không có quyền nhận 403 `forbidden`. FE ẩn nút và menu tương ứng, không chỉ chặn ở API.
 - Tắt phân hệ thì quyền thuộc phân hệ đó hết hiệu lực, kể cả với CEO.
-- Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`.
+- Vai trò tuỳ biến không được mang `platform.module.manage`, `platform.audit.view`, `platform.company.manage`.
 - Cô lập công ty: dùng id bản ghi của công ty A khi đang ở công ty B thì nhận 404 `not_found`, không phải 403, để không lộ việc bản ghi tồn tại. Đã có test RLS ở `test/integration` và FE `e2e/mock/p2/cach-ly-cong-ty.spec.ts`; mỗi module mới thêm một ca.
 
 **Lệch phát hiện khi soạn (28/10/2026), chủ module quyết:**

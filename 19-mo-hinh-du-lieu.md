@@ -48,9 +48,10 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 
 | Bảng | | Ghi chú |
 |---|---|---|
-| `companies`, `company_modules` | giữ | |
+| `companies` | đổi | Thêm `address` (địa chỉ đăng ký), `responsible_name`, `responsible_address` (tổ chức chịu trách nhiệm hàng hoá), kiểu `text`, null = theo công ty (commerio-backend#292; `21` mục 4, M7) |
+| `company_modules` | giữ | |
 | `accounts`, `memberships`, `invitations`, `refresh_tokens` | giữ | |
-| `roles`, `permissions`, `role_permissions`, `member_roles` | giữ | Bốn vai trò có sẵn CEO, Admin, Sale, Kho; **không có vai trò Mua hàng** (chốt 02/11/2026: việc nhập hàng do Kho và CEO làm). Seed các quyền mới của `21` mục 15–20 (`inventory.document.approve`, `purchasing.request.manage/approve`, `purchasing.receipt.manage`, `purchasing.return.manage`, `fulfillment.handover.revert`, `fulfillment.delivery.update`, `sales.return.view/process`, `finance.config.manage/approve`, `finance.settlement.resolve/approve`) |
+| `roles`, `permissions`, `role_permissions`, `member_roles` | giữ | Bốn vai trò có sẵn CEO, Admin, Sale, Kho; **không có vai trò Mua hàng** (chốt 02/11/2026: việc nhập hàng do Kho và CEO làm). Seed các quyền mới của `21` mục 15–20 (`inventory.document.approve`, `purchasing.request.manage/approve`, `purchasing.receipt.manage`, `purchasing.return.manage`, `fulfillment.handover.revert`, `fulfillment.delivery.update`, `sales.return.view/process`, `finance.config.manage/approve`, `finance.settlement.resolve/approve`); `platform.company.manage` (CEO, Admin; commerio-backend#292) |
 | `audit_logs` | giữ | Chỉ thêm |
 | `files` | giữ | |
 | `attachments` | **mới** | `file_id`, `entity_type`, `entity_id`, `purpose`. Ảnh phiếu giao, video mở thùng, biên bản (`21` mục 14.3) |
