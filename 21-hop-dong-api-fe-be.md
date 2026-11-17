@@ -1998,8 +1998,8 @@ Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hà
 | PUT | `/finance/configs/:id` | `finance.config.manage` | `{ version, payload, effectiveFrom }` | `FinanceConfig`; chỉ `draft` |
 | POST | `/finance/configs/:id/dry-run` | `finance.config.manage` | `{ version }` | `FinanceConfig` có `dryRun`; không ghi sổ |
 | POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig` |
-| GET | `/channel/listings/pending-prices` | `channel.listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListingSummary, price, pendingPrice, belowFloor, netReceived, feeWarning, configVersionId }>` |
-| POST | `/channel/listings/:id/confirm-price` | `channel.listing.manage` | `{ version }` (`version` của listing) | `ChannelListing`. Bản chờ dưới giá thấp nhất: 422 `below_floor` (thêm 17/11/2026, commerio-backend#225) |
+| GET | `/channel/listings/pending-prices` | `channel.listing.manage` | `shopId`, phân trang | `Page<{ listing: ChannelListing, shopId, variantId, price, pendingPrice, belowFloor, netReceived, feeWarning, configVersionId }>`: `price` là giá đang bán, `belowFloor` và `netReceived` là của giá chờ; không trả giá vốn |
+| POST | `/channel/listings/:id/confirm-price` | `channel.listing.manage` | `{ version }` (`version` của listing) | `ChannelListing`. Giá chờ thành giá đang bán (`priceSource = 'shop'`), bỏ giá ghi đè tay, `priceSync = pending`. Không có bản chờ: 409 `invalid_transition`. Bản chờ dưới giá thấp nhất: 422 `below_floor` (thêm 17/11/2026, commerio-backend#225) |
 
 Bản sửa lỗi (`isCorrection`, bắt buộc `supersedesId`) chỉ thay một bản đang áp dụng hoặc đã hết hiệu lực, chưa có bản sửa lỗi khác (422 `invalid_correction_target`; bản đang chờ hiệu lực thì huỷ rồi soạn bản mới), và phải cùng ngày hiệu lực với bản bị sửa (422 `correction_date_mismatch`). Kiểm lúc tạo, sửa nháp, gửi duyệt, duyệt (thêm 13/11/2026, commerio-backend#230).
 
