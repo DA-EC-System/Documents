@@ -471,9 +471,9 @@ Công thức ở bước 5:
 - **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU.
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
-  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn.
+  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại.
   - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại; sàn vẫn bán bản cũ thì giữ `live` kèm `pendingRevision` (6.4).
-  - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều `hidden` thì ẩn cả sản phẩm trên sàn.
+  - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều do app ẩn (không có phân loại chờ quyết sàn đổi ngoài app) thì ẩn cả sản phẩm trên sàn.
   - Gỡ phân loại cuối cùng thì gỡ cả sản phẩm trên sàn.
 - **Ràng buộc duy nhất** (SKU, gian hàng) chỉ áp cho listing chưa `delisted`.
 - **Trạng thái đồng bộ** là trường riêng, không phải trạng thái listing:
