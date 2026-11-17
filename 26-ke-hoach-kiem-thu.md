@@ -123,6 +123,22 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 
 Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.ts`, `split-sync.test.ts`, `constraints.test.ts` (D2-S17), `test/unit/modules/order/fulfillment/domain/split.test.ts`. D2-S04 (và việc đóng gói từng kiện ra hai `package_id`, hai vận đơn) còn phải thử thật trên shop thử Lazada sau khi lên staging.
 
+**Ca ghép SKU áp lên đơn đã về của D2** (commerio-backend#237 PR 1, spec `docs/superpowers/specs/2026-11-17-237-ghep-sku-dong-don-design.md` của backend). Ghép SKU có hiệu lực (`POST /channel/shops/:id/listings/match` 200, `mapping/approve`) áp lên dòng chưa ghép của đơn đã nhận; kiện không đổi trạng thái theo mũi tên mới, chỉ ghi lịch sử `remap` (`from = to`), nên bộ sinh không tạo ca; ca mang mã `D2-Gnn` viết ở đây. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 18.3, 19.1. Đổi ghép đã dùng (US-DH-05 dòng 3) là PR 2, chưa có ca.
+
+| Mã ca | Cho | Khi | Kết quả đúng | US-DH-05 |
+|---|---|---|---|---|
+| D2-G01 | Hai đơn của một gian hàng có dòng chưa ghép cùng SKU sàn, kiện `backordered`, đủ tồn | Sale ghép với biến thể (200) | Dòng đơn, dòng kiện có biến thể; cờ `unmapped_sku` tắt; mỗi đơn một `sales.order_status_changed`; có việc `fulfillment.allocation` | dòng 1 |
+| D2-G02 | Đơn của gian hàng khác cùng SKU người bán; dòng đã ghép khác của cùng đơn | Ghép | Không đổi | dòng 1 |
+| D2-G03 | Kiện đã rời kho (kể cả bàn giao bắt buộc, đơn đã hoàn tất) có dòng chưa ghép | Ghép | Một phiếu `XK` mới chỉ gồm dòng đó, giá vốn bình quân lúc ghép; kiện `delivered` chưa báo giao thì báo đúng một lần, đã báo thì không báo lại | dòng 1 |
+| D2-G04 | Kiện `returned`, kiện `before_cutoff`, kiện rời kho trước mốc kéo đơn, hoặc gian hàng chờ kiểm kê đầu kỳ | Ghép | Dòng có biến thể, không phiếu `XK`; chờ kiểm kê thì phiếu đầu kỳ ghi sổ mới trừ | dòng 1 |
+| D2-G05 | Kiện `reserved` có dòng chưa ghép, biến thể mới hết hàng | Ghép | Nhả cả kiện về `backordered` (lịch sử `reclaim`), xếp lượt phân hàng; đủ hàng thì kiện vẫn `reserved`, giữ dòng mới | dòng 1 |
+| D2-G06 | Dòng chưa ghép là quà tặng | Sale ghép "không quản tồn" (202), CEO duyệt | Trước duyệt đơn không đổi, cờ còn; sau duyệt dòng đơn, dòng kiện `stock_untracked`, cờ tắt; kiện chỉ còn dòng đó sang `reserved` không qua kho | dòng 2 |
+| D2-G07 | Listing "không quản tồn" đã duyệt (hoặc chỉ đang chờ duyệt) | Đơn mới về | Đã duyệt: dòng `stock_untracked`, không cờ, kiện chỉ có dòng đó lập ở `reserved`, `package_delivered` mang `variantId: null`, `unitCost: null`; chờ duyệt: dòng chưa ghép, có cờ | dòng 2 |
+| D2-G08 | Ghép đã đúng từ trước, đơn cũ còn dòng chưa ghép | Bấm ghép lại cùng biến thể | Đơn được áp; bấm lần nữa không phiếu, không sự kiện, không lịch sử mới | dòng 1 |
+| D2-G09 | Cổng tồn lỗi giữa lúc áp | Ghép | 500; listing và đơn không đổi | dòng 1 |
+
+Test BE (commerio-backend#237): `test/integration/order/sales/sku-mapping.test.ts`, `test/integration/channel/channel/listing-match-orders.test.ts`, `test/integration/order/fulfillment/remap.test.ts`, `platform-delivery.test.ts`, `test/integration/order/sales/ingest.test.ts`, `test/integration/channel/channel/order-pull.test.ts`, `test/unit/modules/order/fulfillment/domain/remap.test.ts`.
+
 ### 3.3 Sơ đồ chưa có bảng chuyển trong code
 
 **B2 Tồn kho (`ton-kho.html`).** Không phải máy trạng thái; kiểm bất biến của `25` §7.1 sau mỗi chứng từ:

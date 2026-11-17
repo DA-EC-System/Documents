@@ -886,8 +886,8 @@ Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Dòng đơn có cờ Chưa ghép SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | (chưa có ca) |
-| 2 | Dòng là quà tặng của sàn | Admin ghép sang "không quản tồn" | Chờ CEO duyệt; duyệt xong dòng không trừ tồn, hiện trên báo cáo | (chưa có ca) |
+| 1 | Dòng đơn có cờ Chưa ghép SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | D2-G01, D2-G02, D2-G03, D2-G04, D2-G05, D2-G08, D2-G09 |
+| 2 | Dòng là quà tặng của sàn | Admin ghép sang "không quản tồn" | Chờ CEO duyệt; duyệt xong dòng không trừ tồn, hiện trên báo cáo | D2-G06, D2-G07 (báo cáo riêng cho xuất hàng "không quản tồn" chưa có) |
 | 3 | Kiện đã đóng gói | Đổi ghép | Phải dỡ kiện về kệ trước (US-DH-15) | (chưa có ca) |
 
 #### US-DH-06. Đóng gói kiện
