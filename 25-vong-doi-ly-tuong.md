@@ -279,9 +279,11 @@ Các chuyển:
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
 | Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
-| Theo sàn | Danh mục sàn, các thuộc tính bắt buộc của danh mục đó, số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
+| Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
+
+Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đổi 18/11/2026, Thành chốt; thay ghép danh mục nội bộ sang danh mục sàn): chọn lúc đẩy sản phẩm lên sàn, hoặc đọc từ sản phẩm trên sàn khi ghép SKU có sẵn; mỗi sàn một bộ, mọi gian hàng của sàn dùng chung; lưu ở module channel (`channel.product_specs`, `19-mo-hinh-du-lieu.md` mục 3.3; route ở `21-hop-dong-api-fe-be.md` mục 18.5). Việc đẩy, quyền bán category (TikTok) và trạng thái listing vẫn tính theo gian hàng. Danh mục nội bộ không quyết định category sàn.
 
 ### 5.3 Hỗ trợ điền hàng loạt
 
@@ -291,7 +293,7 @@ Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
   - Có lịch sử bán: `tốc độ bán/ngày × số ngày chờ hàng + tồn an toàn`.
   - Sản phẩm mới: lấy mặc định theo danh mục.
 - SKU mới thêm vào sản phẩm cha có sẵn: lấy trường chung từ cha; cân nặng, kích thước, giá chép từ SKU anh em gần nhất.
-- Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.
+- ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy. Gợi ý theo sản phẩm tương tự làm sau.
 - Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel.
 - Giá trị gợi ý luôn hiện là "gợi ý"; người dùng xác nhận thì mới lưu.
 
@@ -309,7 +311,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 | Ở sản phẩm cha (dùng chung) | Ở SKU (riêng từng biến thể) |
 |---|---|
-| Tên chung, mô tả, danh mục nội bộ, danh mục sàn và thuộc tính sàn, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
+| Tên chung, mô tả, danh mục nội bộ, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
 
 - **Ảnh phân loại** gắn vào giá trị của một trục do người dùng chọn (thuộc tính gắn ảnh, ví dụ Màu), không gắn vào từng SKU: áo 3 màu × 4 size có 3 ảnh, hai SKU cùng màu luôn cùng ảnh, thêm size mới không phải tải lại. Lý do: TikTok chỉ cho gắn ảnh vào một sales attribute và bắt đủ ảnh cho mọi giá trị của nó; Lazada chỉ nhận ảnh ở Variation1 (commerio-backend#340, chốt 18/11/2026). Đổi thuộc tính gắn ảnh thì bỏ hết ảnh của thuộc tính cũ, có hỏi xác nhận (`21-hop-dong-api-fe-be.md` mục 17.2).
 

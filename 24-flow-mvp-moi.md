@@ -240,6 +240,6 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 - Lấy sẵn từ yêu cầu nhập: tên, số lượng, giá nhập, nhà cung cấp.
 - **Giá muốn bán** = giá nhập × hệ số lãi theo danh mục, làm tròn.
 - **Ngưỡng tồn**: sản phẩm đã có lịch sử thì `tốc độ bán trung bình/ngày × số ngày chờ hàng về + tồn an toàn`; sản phẩm mới dùng mặc định theo danh mục.
-- Thuộc tính, cân nặng, danh mục sàn: chép từ sản phẩm cùng danh mục gần nhất.
+- Thuộc tính, cân nặng~~, danh mục sàn~~: chép từ sản phẩm cùng danh mục gần nhất. Category sàn (đổi 18/11/2026): chọn theo từng sản phẩm lúc đẩy, gợi ý bằng API của sàn (`25-vong-doi-ly-tuong.md` mục 5.2, 5.3).
 - Sửa nhiều sản phẩm cùng lúc dạng bảng tính, và nhập từ Excel.
 - Mô tả sản phẩm do AI gợi ý: tuỳ chọn, để sau MVP.
