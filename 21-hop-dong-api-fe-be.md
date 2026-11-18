@@ -2098,7 +2098,7 @@ David (BE) và Khoa (FE) sửa trực tiếp mục này khi thiết kế màn h�
 
 `ProductImport`: `id, code (NF-000001), fileName, status (uploaded, parsing, review, committed, failed, cancelled), progress { done, total } | null, error: string | null, groups: ImportGroup[], unprocessed: ImportSourceRow[], stats { products, skus, lowConfidence, aiInferred, missingImages }, version, statusHistory`.
 
-- `ImportGroup`: `id, action ('create' | 'update'), existingProductId, name, category { appId, lazadaId } | null, axes: string[], missingAttributes: string[], images: Attachment[], skus: ImportSku[]`.
+- `ImportGroup`: `id, action ('create' | 'update'), existingProductId, name, category { appId } | null, axes: string[], images: Attachment[], skus: ImportSku[]`. Bỏ `category.lazadaId` và `missingAttributes` (thuộc tính Lazada còn thiếu) ngày 18/11/2026: category và attribute của sàn chọn theo từng sản phẩm lúc đẩy lên sàn, lưu ở `channel.product_specs` (mục 18.5), nhập từ file chỉ gợi ý danh mục Commerio.
 - `ImportSku`: `id, action, existingVariantId, sku, axisValues: Record<string, string>, price, cost, stock, barcode, images: Attachment[], fields: Record<string, ImportField>, skipped: boolean`.
 - `ImportField`: `{ value, source: string | null (ví dụ "Sheet1!B12"), raw: string | null (ô gốc), confidence: number (0..1), aiInferred: boolean }`. FE tô ô khi `confidence < 0.7` hoặc `aiInferred`.
 
