@@ -168,6 +168,7 @@ npm run smoke:lazada -- call GET /seller/get
 | `/category/tree/get` | GET | `language_code=vi_VN` | Cây danh mục: `category_id`, `name`, `leaf`, `children` |
 | `/category/attributes/get` | GET | `primary_category_id`, `language_code` | Thuộc tính của danh mục: `name`, `label`, `input_type`, `is_mandatory`, `is_sale_prop` (thuộc tính phân loại) |
 | `/category/brands/query` | GET | `startRow`, `pageSize` | Thương hiệu: `brand_id`, `name`, `global_identifier` |
+| `/product/category/suggestion/get` (`GetCategorySuggestion`) | GET | `product_name`, `image_url` (cả hai bắt buộc) | `categorySuggestions[]` tối đa 5: `categoryId`, `categoryName`, `categoryPath` (tiếng Anh, nối bằng `>`). Không đoán được: lỗi `701` |
 
 Lazada không trả tổng số SKU của gian hàng: SKU chỉ có trong `products[].skus[]`, muốn đếm phải đọc hết các trang (50 sản phẩm mỗi trang; 50 sản phẩm đầu của shop thử có 125 SKU). Vì vậy lúc nối BE trả `remoteProductCount` = `total_products` (một lời gọi, `limit=1`) và `remoteSkuCount: null` (`21` mục 18.7.4).
 
@@ -182,6 +183,21 @@ Trường của một SKU trong `skus[]`, dùng để ghép SKU và đồng bộ
 | `multiWarehouseInventories[]` | Tồn theo kho: `sellableQuantity`, `occupyQuantity`, `withholdQuantity`, `warehouseCode` |
 | `package_weight`, `package_length`, `package_width`, `package_height` | Cân nặng, kích thước gói (sàn tính phí ship) |
 | `saleProp` | Giá trị phân loại, vd `color_family`, `size` |
+
+**Gợi ý category** (gọi thật trên shop thử 18/11/2026): 8/8 ca đề xuất đầu đúng, kể cả tên không dấu và tên ngắn.
+
+| Tên sản phẩm | Đề xuất đầu |
+|---|---|
+| Áo thun nam cotton cổ tròn tay ngắn Basic | `7930` Men's Clothing>Tops>T-Shirts & Tanks |
+| Giày sneaker nam vải canvas đế cao su Classic | `6371` Men's Shoes>Sneakers |
+| Son thỏi lì mịn môi Velvet màu đỏ cam đất | `4640` Beauty>Makeup>Lips>Lipsticks |
+| Cốc sứ men lam vẽ tay 350ml có quai cầm | `12787` Kitchenware & Tableware>Tableware>Drinkware>Cups, Mugs & Saucers |
+| Ốp lưng iPhone 15 silicon chống sốc trong suốt | `15182` Electronics Parts & Accessories>Mobile & Tablet Accessories>Cases & Covers |
+| Ví vải canvas nữ cầm tay mini nhiều ngăn | `14295` Bags and Travel>Women Bags>Wallets |
+| Ao thun nu form rong oversize in hinh cute (không dấu) | `7932` Women's Clothing>Tops>T-Shirts |
+| Áo thun Oversize (16 ký tự) | `7932` Women's Clothing>Tops>T-Shirts |
+
+Đường dẫn trả về bằng tiếng Anh, khác tên tiếng Việt của `/category/tree/get` với `language_code=vi_VN`: app hiện đường dẫn theo cây đã đồng bộ, ghép bằng `categoryId`.
 
 ```powershell
 npm run smoke:lazada -- call GET /products/get filter=live limit=50 offset=0

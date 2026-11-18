@@ -163,7 +163,7 @@ Tham số chung: `app_key`, `timestamp`, `sign`, `shop_cipher` trong query; head
 **2. Danh mục.** Shop VN phải gửi `category_version=v2` (cây 7 cấp). Trả 2692 nút, 2369 lá. Mỗi nút có `id`, `parent_id` (`"0"` là gốc), `local_name` tiếng Việt, `is_leaf`, `permission_statuses`.
 - Chỉ tạo sản phẩm ở lá (`is_leaf: true`).
 - Danh mục **có giới hạn theo shop** qua `permission_statuses`: `AVAILABLE` dùng được; `INVITE_ONLY` cần xin quyền ở Qualification Center; `NON_MAIN_CATEGORY` ngoài phạm vi shop; `PROHIBITED` cấm (SEA có áp dụng). Shop thử: cả 2369 lá đều `AVAILABLE`, nên chưa thấy giới hạn thật. Shop thật có thể khác: app phải lọc theo shop, không dùng chung một cây cho mọi gian hàng.
-- Có `POST /product/202309/categories/recommend` gợi ý danh mục theo tiêu đề, chưa thử.
+- Có `POST /product/202309/categories/recommend` gợi ý danh mục theo tiêu đề, ~~chưa thử~~ gọi thật trên shop thử 18/11/2026 (`product_title`, `category_version: v2`): 7/7 ca tên hợp lệ trả leaf đúng (vd "Cốc sứ men lam vẽ tay 350ml có quai cầm" → `600042` Cốc có quai; "Giày sneaker nam vải canvas…" → `601357` Giày thể thao thường ngày; "Son thỏi lì mịn môi…" → `601534` Son môi & Son bóng), kèm `categories[]` cả đường dẫn có `permission_statuses`; tên dưới 25 ký tự ("Áo thun Oversize") lỗi `12052051`; thỉnh thoảng sàn trả `unavailable`, gọi lại thì được.
 
 **3. Thuộc tính** (danh mục 600042 "Đồ dùng nhà bếp > Đồ dùng uống nước > Cốc có quai"). Mỗi thuộc tính có `id`, `name`, `type`, `is_requried` (sàn viết sai), `is_multiple_selection`, `is_customizable`, `values[]` (`id`, `name`), có khi `value_data_format` (vd `POSITIVE_INT_OR_DECIMAL`) và `requirement_conditions`.
 - `type: PRODUCT_PROPERTY` là thuộc tính sản phẩm. Bắt buộc ở danh mục này: `100149` Quốc gia xuất xứ (203 giá trị, Việt Nam = `1000854`), `101489` Tên tổ chức chịu trách nhiệm hàng hoá, `101490` Địa chỉ tổ chức chịu trách nhiệm (hai thuộc tính sau không có giá trị sẵn, tự nhập). 13 thuộc tính còn lại tuỳ chọn.
@@ -256,7 +256,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 
 | Trường | TikTok | Lazada | Commerio hiện có |
 |---|---|---|---|
-| Danh mục | Lá v2, lọc theo `permission_statuses` của từng shop | Lá theo cây chung | `category_maps` ghép một danh mục sàn cho mọi gian hàng |
+| Danh mục | Lá v2, lọc theo `permission_statuses` của từng shop | Lá theo cây chung | ~~`category_maps` ghép một danh mục sàn cho mọi gian hàng~~ Từ 18/11/2026: category chọn theo sản phẩm, một bộ mỗi sàn (`channel.product_specs`); quyền category theo gian hàng ở `channel.shop_category_permissions` (`19-mo-hinh-du-lieu.md` mục 3.3) |
 | Thuộc tính bắt buộc | Theo danh mục; VN thường đòi xuất xứ, tên và địa chỉ tổ chức chịu trách nhiệm | Theo danh mục | Có, nhưng chỉ thuộc tính luôn bắt buộc; bỏ `requirement_conditions` |
 | Thông tin tổ chức chịu trách nhiệm | Hai thuộc tính tự nhập, giống nhau cho mọi sản phẩm của công ty | Không | **Thiếu**: nên lấy từ hồ sơ công ty, điền tự động |
 | Thương hiệu | `brand_id` tuỳ chọn | `brand` (thường "No Brand") | Chốt 18/11/2026: cột `catalog.products.brand` (tuỳ chọn, tối đa 100 ký tự, null hoặc rỗng là không thương hiệu; `21` mục 17.2, commerio-backend#340), dùng chung mọi sàn; chưa có trong code |
@@ -308,7 +308,7 @@ Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `D
 | Adapter: `idempotency_key` ổn định qua các lần thử lại, xử lý `12052996` (tra `seller_sku`, Search trễ thì giữ `pushing`), cho phép gọi lại `createProduct` | BE | S | #219 | Thành |
 | Đọc `status`, `audit.status`, `audit_failed_reasons` khi tạo và khi đồng bộ, ánh xạ theo bảng 4.5 mục 2 | BE | M | #219 | Thành |
 | Kiểm `prerequisites` của gian hàng, `rules` của danh mục, thử `listing_check` trước khi đẩy; lọc danh mục theo `permission_statuses` từng gian hàng | BE | S | #219 | Thành |
-| Thuộc tính bắt buộc theo điều kiện (`requirement_conditions`) ở màn ghép danh mục | BE + FE | M | #219 (FE trang gian hàng: FE#135, Khoa) | Thành, Khoa |
+| Thuộc tính bắt buộc theo điều kiện (`requirement_conditions`) ở ~~màn ghép danh mục~~ bước Attributes của trang đẩy (cột `required_when`, đổi 18/11/2026) | BE + FE | M | #219 (FE trang gian hàng: FE#135, Khoa) | Thành, Khoa |
 | Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | #292 | Chưa phân |
 | Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #340 (catalog), phần ánh xạ ở #295 | Thành |
 | Trục biến thể (Màu sắc, Cỡ) và ảnh phân loại theo giá trị của thuộc tính gắn ảnh ở catalog | BE + FE | M | #204 (trục), #340 (ảnh) | Khang |
