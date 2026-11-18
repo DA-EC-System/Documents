@@ -29,7 +29,7 @@ Số ca sinh từ bảng chuyển ở `ca-theo-so-do.md` (26 §3.2); D4 lấy t�
 
 | Sơ đồ | Ca đúng | Đã tự động | Ca bị chặn | Đã tự động | Bằng | Còn thiếu |
 |---|---|---|---|---|---|---|
-| A1 Đề nghị nhập | 18 | 13 | 44 | 29 | Hộp đen `a1-de-nghi-nhap.test.ts`; integration `a1-ca-so-do.test.ts` (#122) | A1-08..A1-11, A1-13 cần phiếu nhận (#109); ca chặn `g` theo dòng |
+| A1 Đề nghị nhập | 18 | 13 | 44 | 29 | Hộp đen `a1-de-nghi-nhap.test.ts`; integration `a1-ca-so-do.test.ts` (#122) | A1-08..A1-11, A1-12 cần phiếu nhận (#109); ca chặn `g` theo dòng |
 | D4.1 Sổ thu chi | 4 bất biến (26 §3.3) | 4 | — | 2 | Integration `ledger.test.ts` (#116), `settlement-runs.test.ts` (#117: dòng thực tế thay dòng ước tính, chạy lại không ghi trùng); hộp đen D41 | Xuất kiểu MISA chưa làm |
 | D4.2 Trạng thái tiền | 8 | 8 | — | 6 | Integration `settlement-runs.test.ts`, unit `settlement.test.ts` (`late_adjust`); hộp đen D42 | Cờ `payment_mismatch` trên đơn (D42-03) chưa làm; lệch tiền thật trên staging cần sàn giả lập #115 |
 | D4.3 Đối soát | 2 | 2 | — | 4 | Như trên; hộp đen D43 | Chưa có ca `not_bank_matchable`; nhập từ tệp chưa làm |
