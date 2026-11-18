@@ -25,6 +25,7 @@ Thuộc MVP từ 03/11/2026 (cùng Lazada). File này ghi cách thử và các d
 
 - Sau khi giao: `status: DELIVERED`, có `delivery_time` (mốc giao); dòng hàng `package_status: COMPLETED`. Không có trường hạn trả.
 - Tài liệu `GET /order/202507/orders`: "`COMPLETED`: The order is completed, and no further returns or refunds are allowed." Vậy đơn sang `COMPLETED` là hết hạn trả. Adapter khai `returnWindow: 'platform_status'` (`21` §18.4, §19).
+- Gọi thật 19/11/2026 (`npm run smoke:tiktok -- orders 1`, request_id `202611190418006BC7E952AF7AC30C913D`): đơn 586945714962334730 giao 2026-11-03T09:16Z (`delivery_time`), đang `COMPLETED`, `update_time` 2026-11-18T17:31:25Z (sau mốc giao 15 ngày). Đơn sang `COMPLETED` thì `update_time` tăng, nên lượt kéo theo `update_time` thấy. Adapter báo `returnWindowEndedAt = update_time` khi đơn `COMPLETED` hoặc `CANCELLED` (commerio-backend#236 PR 2).
 - `GET /return_refund/202309/orders/{order_id}/aftersale_eligibility` chỉ cho biết người bán được mở yêu cầu gì (REFUND được; RETURN_AND_REFUND bị chặn "not in allowlist"; CANCEL bị chặn sau khi đã gửi), không phải hạn trả của người mua.
 - `POST /return_refund/202309/returns/search`: mỗi yêu cầu có `return_id`, `order_id`, `return_status`, `return_type`, `role`, `refund_amount`, `create_time`, `update_time`, `return_line_items`, `return_reason`; không có trường hạn trả.
 
