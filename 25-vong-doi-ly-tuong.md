@@ -278,7 +278,7 @@ Các chuyển:
 
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
-| Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, cân nặng, kích thước gói | Tính độ hoàn thiện |
+| Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
 | Theo sàn | Danh mục sàn, các thuộc tính bắt buộc của danh mục đó, số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
@@ -309,7 +309,9 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 | Ở sản phẩm cha (dùng chung) | Ở SKU (riêng từng biến thể) |
 |---|---|
-| Tên chung, mô tả, danh mục nội bộ, danh mục sàn và thuộc tính sàn, ảnh chung, trục phân loại | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại |
+| Tên chung, mô tả, danh mục nội bộ, danh mục sàn và thuộc tính sàn, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
+
+- **Ảnh phân loại** gắn vào giá trị của một trục do người dùng chọn (thuộc tính gắn ảnh, ví dụ Màu), không gắn vào từng SKU: áo 3 màu × 4 size có 3 ảnh, hai SKU cùng màu luôn cùng ảnh, thêm size mới không phải tải lại. Lý do: TikTok chỉ cho gắn ảnh vào một sales attribute và bắt đủ ảnh cho mọi giá trị của nó; Lazada chỉ nhận ảnh ở Variation1 (commerio-backend#340, chốt 18/11/2026). Đổi thuộc tính gắn ảnh thì bỏ hết ảnh của thuộc tính cũ, có hỏi xác nhận (`21-hop-dong-api-fe-be.md` mục 17.2).
 
 - Tồn, giá vốn, giữ hàng, chứng từ và listing **vẫn tính theo SKU**. Sản phẩm cha không có số tồn riêng; màn hình chỉ cộng gộp để xem.
 - Độ hoàn thiện (5.1): SKU `Sẵn sàng` khi đủ trường của nó **và** đủ trường chung của cha. Cha thiếu trường chung thì mọi SKU con cùng `Chờ hoàn thiện`.
