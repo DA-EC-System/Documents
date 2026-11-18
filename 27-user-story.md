@@ -217,7 +217,8 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
 | 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
 | 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi `update`; người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
-| 6 | Yêu cầu đã nộp (`pending`) hoặc lệch `version` | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
+| 6 | Yêu cầu đã nộp (`pending`), đã duyệt, đã từ chối hoặc đã huỷ | Admin huỷ link | 409 `invalid_transition` kèm `current` (lời mời, trạng thái hiện tại); không đổi gì | `staff/invitations-revoke.test.ts` |
+| 7 | Lệch `version` (người được mời vừa xin mã hay nộp, Admin khác vừa huỷ) | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
 
 **Ghi chú:** FE dùng `POST /identity/invitations`, hiện link để sao chép (FE#148, PR FE#237). Tab "Link đã tạo" đọc `GET /identity/invitations?status=open,claimed`.
 
@@ -260,6 +261,7 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 | 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
 | 6 | Yêu cầu `pending` | Duyệt hoặc từ chối | Người đăng ký nhận thư báo kết quả (duyệt: kèm link đăng nhập); SMTP lỗi thì việc duyệt vẫn thành công | `staff/invitation-mail.test.ts` |
+| 7 | Lời mời chưa nộp (`open`, `claimed`) hoặc đã quyết định | Duyệt hoặc từ chối | 409 `invalid_transition` kèm `current`; câu báo nói lời mời đang ở bước nào | `staff/invitations-admin.test.ts` AC-C17 |
 
 #### US-CT-08. Đổi vai trò, khoá nhân viên
 
@@ -277,7 +279,8 @@ Là **Admin**, tôi muốn đổi vai trò hoặc khoá một nhân viên, để
 | 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `forbidden` `protected_account` | `staff/members.test.ts` AC-B4 |
 | 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | `staff/members.test.ts` AC-B6 |
 | 4 | Nhân viên còn phiếu đang làm | Khoá | Phiếu vẫn còn, người có quyền khác làm tiếp | (chưa có ca) |
-| 5 | Vai trò tự tạo có quyền Admin không có | Admin thêm hoặc gỡ vai đó cho nhân viên | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì lưu được (dòng 1) | (chưa có ca) |
+| 5 | Vai trò tự tạo có quyền Admin không có | Admin thêm hoặc gỡ vai đó cho nhân viên | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì lưu được (dòng 1) | `staff/members.test.ts` AC-B3 |
+| 6 | Nhân viên đang bị khoá (hoặc đang hoạt động) | Khoá (hoặc mở khoá) | 409 `invalid_transition` kèm `current` (nhân viên); không ghi nhật ký | `staff/members.test.ts` AC-B6 |
 
 #### US-CT-09. Tạo vai trò tuỳ biến
 
@@ -2315,9 +2318,9 @@ Story ghi màn **chưa có** trên FE:
 ### 8.2 Quyền
 
 - Mọi story có dòng **Quyền**. Mọi mã quyền trong story đều có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md).
-- 13 quyền trong ma trận không story nào dùng. 10 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
+- 13 quyền trong ma trận không story nào dùng. 9 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); `fulfillment.delivery.update` dùng cho tự giao kiện sàn, thuộc MVP nhưng backend chưa có route (mục 8.6); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
   - Hộp thư, AI: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`.
-  - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `fulfillment.delivery.update`, `finance.voucher.create`.
+  - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `finance.voucher.create`.
 - Story ghi một vai trò dùng được màn nhưng FE hoặc backend đang chặn vai trò đó:
 
 | Story | Màn | Đang chặn bằng | Tình trạng |
@@ -2366,7 +2369,8 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | Ca | Mũi tên | Lý do |
 |---|---|---|
 | [D1-01](kiem-thu/ca-theo-so-do.md#d1), [D1-04](kiem-thu/ca-theo-so-do.md#d1), [D1-05](kiem-thu/ca-theo-so-do.md#d1) | Xác nhận, huỷ đơn tạo tay | Đơn ngoài sàn, ngoài MVP; với đơn sàn các mũi tên này bị chặn (`not_allowed_for_source`) |
-| [D2-13](kiem-thu/ca-theo-so-do.md#d2)…[D2-23](kiem-thu/ca-theo-so-do.md#d2) | Tự giao, đã giao, giao thất bại, giao lại, hoàn về do người bấm | Chỉ cho đơn tạo tay, ngoài MVP. Với đơn sàn, sàn báo các bước này (US-DH-10, mục 8.7) |
+| [D2-13](kiem-thu/ca-theo-so-do.md#d2), [D2-20](kiem-thu/ca-theo-so-do.md#d2) | Tự giao, giao lại tự giao | Thuộc MVP: gian hàng được sàn cho tự vận chuyển (`25-vong-doi-ly-tuong.md` mục 8, Nhân viên kho làm theo mục 11; ca Lazada 18/11/2026 gặp đơn "Shop tự giao"). Backend chưa có route `self-deliver`; thêm story và ca khi có route (commerio-backend#351) |
+| [D2-14](kiem-thu/ca-theo-so-do.md#d2)…[D2-19](kiem-thu/ca-theo-so-do.md#d2), [D2-21](kiem-thu/ca-theo-so-do.md#d2)…[D2-23](kiem-thu/ca-theo-so-do.md#d2) | Đã giao, giao thất bại, giao lại qua ĐVVC, hoàn về do người bấm | Chỉ cho đơn tạo tay, ngoài MVP. Với đơn sàn, sàn báo các bước này (US-DH-10, mục 8.7) |
 | [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) | Hệ thống huỷ kiện Thiếu hàng, Đã giữ hàng | Xảy ra khi đơn huỷ (US-DH-13 dòng 2, US-DH-14 dòng 5), nhưng hai dòng đó đang trỏ ca của đơn (D1) |
 | [C1-02](kiem-thu/ca-theo-so-do.md#c1) | Gian hàng Đang kết nối mất uỷ quyền | Máy FE có mũi tên này, backend chỉ cho `lose_auth` từ `active` (`domain/shop.ts`). Xem mục 8.8 |
 | [D44-05](kiem-thu/ca-theo-so-do.md#d44), [D44-06](kiem-thu/ca-theo-so-do.md#d44) | Huỷ phiên bản cấu hình Nháp, Chờ duyệt | US-TI-11, US-TI-12 chưa có tiêu chí huỷ |

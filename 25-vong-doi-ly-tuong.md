@@ -1207,7 +1207,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 
 ## 11. Vai trò và quy tắc người duyệt khác người làm
 
-**CEO có mọi quyền thao tác.** Bảng dưới là phần việc thường ngày của từng vai trò. Người có quyền quản lý tài khoản (CEO, Admin) gán và mời được vai trò có sẵn Sale, Nhân viên kho (không gán được CEO), kể cả khi vai đó có quyền mình không có. Với vai trò Admin và vai trò tự tạo thì chỉ thêm hay gỡ được vai gồm những quyền mình đang có, để không ai leo quyền qua vai Admin hay vai tự tạo.
+**CEO có mọi quyền thao tác.** Bảng dưới là phần việc thường ngày của từng vai trò. Người có quyền quản lý tài khoản (`identity.account.manage`: CEO, Admin, hoặc vai tự tạo được cấp quyền này) gán và mời được vai trò có sẵn Sale, Nhân viên kho (không gán được CEO), kể cả khi vai đó có quyền mình không có. Với vai trò Admin và vai trò tự tạo thì chỉ thêm hay gỡ được vai gồm những quyền mình đang có, để không ai leo quyền qua vai Admin hay vai tự tạo.
 
 | Việc | Vai trò |
 |---|---|
