@@ -216,7 +216,7 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | 2 | Admin chọn vai trò **tự tạo** có quyền Admin không có | Tạo link | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì tạo được link như dòng 1 | `staff/invitations-admin.test.ts` AC-C2 |
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
 | 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
-| 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi `update`; người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
+| 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi "Huỷ link" (`update`, `operation` `revoke`); người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
 | 6 | Yêu cầu đã nộp (`pending`) hoặc lệch `version` | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
 
 **Ghi chú:** FE dùng `POST /identity/invitations`, hiện link để sao chép (FE#148, PR FE#237). Tab "Link đã tạo" đọc `GET /identity/invitations?status=open,claimed`.
@@ -257,7 +257,7 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 | 1 | Yêu cầu `pending` | Duyệt | Tạo tài khoản (nếu mới), membership, gán vai trò của link; người đó đăng nhập được | `staff/invitations-admin.test.ts` AC-C13, C14 |
 | 2 | Vai trò của link đã bị xoá | Duyệt | 409 `invitation_outdated` | `staff/invitations-admin.test.ts` AC-C16 |
 | 3 | Link đã hết hạn | Duyệt | Vẫn duyệt được | `staff/invitations-admin.test.ts` (link quá 72 giờ) |
-| 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi `update` | `staff/invitations-admin.test.ts` AC-C15 |
+| 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi "Từ chối" (`update`, `operation` `reject`) | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
 | 6 | Yêu cầu `pending` | Duyệt hoặc từ chối | Người đăng ký nhận thư báo kết quả (duyệt: kèm link đăng nhập); SMTP lỗi thì việc duyệt vẫn thành công | `staff/invitation-mail.test.ts` |
 
@@ -273,7 +273,7 @@ Là **Admin**, tôi muốn đổi vai trò hoặc khoá một nhân viên, để
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Nhân viên Sale | Admin thêm vai trò Kho | Lưu theo `version`; nhật ký ghi vai trò trước và sau | `staff/members.test.ts` AC-B2 |
+| 1 | Nhân viên Sale | Admin thêm vai trò Kho | Lưu theo `version`; nhật ký ghi "Đổi vai trò" và tên vai trước, sau | `staff/members.test.ts` AC-B2 |
 | 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `forbidden` `protected_account` | `staff/members.test.ts` AC-B4 |
 | 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | `staff/members.test.ts` AC-B6 |
 | 4 | Nhân viên còn phiếu đang làm | Khoá | Phiếu vẫn còn, người có quyền khác làm tiếp | (chưa có ca) |
@@ -306,7 +306,7 @@ Là **CEO**, tôi muốn xem ai làm gì, lúc nào, để truy được sai só
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Có thao tác ghi | Mở nhật ký | Thấy người làm, thời gian (giờ Việt Nam), đối tượng, trước/sau | `audit/logs.test.ts` |
+| 1 | Có thao tác ghi | Mở nhật ký | Thấy người làm, thời gian (giờ Việt Nam), thao tác cụ thể (Tạm khoá, Mở khoá, Đổi vai trò, Huỷ link, bước duyệt…), đối tượng bằng tên (nhân viên "Họ tên (email)", số chứng từ, tên gian hàng; không tên bảng, không mã id), trước/sau (vai trò bằng tên) | `audit/logs.test.ts` |
 | 2 | CEO tự duyệt phiếu mình lập | Xem nhật ký | Dòng đó có nhãn tự duyệt | `core/platform/self-approval.test.ts` (nhật ký) |
 | 3 | Sale | Mở trang | Không thấy menu; API 403 `forbidden` | `audit/logs.test.ts` (Sale 403 `forbidden`) |
 
