@@ -217,7 +217,8 @@ Là **Admin**, tôi muốn tạo link mời kèm vai trò sẽ gán, để nhân
 | 3 | Bất kỳ | Chọn vai trò CEO | 403 `forbidden` `protected_account` | `staff/invitations-admin.test.ts` AC-C2 |
 | 4 | Link `open` hoặc `claimed` | Admin xem tab "Link đã tạo" | Thấy link chưa nộp: vai trò, người tạo, hạn, email (khi `claimed`) | `staff/invitations-revoke.test.ts` |
 | 5 | Link `open` hoặc `claimed` | Admin huỷ link | Lời mời sang `revoked`; nhật ký ghi "Huỷ link" (`update`, `operation` `revoke`); người cầm link mở lại thì 410 `invitation_invalid` | `staff/invitations-revoke.test.ts` |
-| 6 | Yêu cầu đã nộp (`pending`) hoặc lệch `version` | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
+| 6 | Yêu cầu đã nộp (`pending`), đã duyệt, đã từ chối hoặc đã huỷ | Admin huỷ link | 409 `invalid_transition` kèm `current` (lời mời, trạng thái hiện tại); không đổi gì | `staff/invitations-revoke.test.ts` |
+| 7 | Lệch `version` (người được mời vừa xin mã hay nộp, Admin khác vừa huỷ) | Admin huỷ link | 409 `version_conflict` kèm `current` | `staff/invitations-revoke.test.ts` |
 
 **Ghi chú:** FE dùng `POST /identity/invitations`, hiện link để sao chép (FE#148, PR FE#237). Tab "Link đã tạo" đọc `GET /identity/invitations?status=open,claimed`.
 
@@ -260,6 +261,7 @@ Là **Admin**, tôi muốn duyệt hoặc từ chối người đã đăng ký q
 | 4 | Yêu cầu `pending` | Từ chối | Không tạo gì; nhật ký ghi "Từ chối" (`update`, `operation` `reject`) | `staff/invitations-admin.test.ts` AC-C15 |
 | 5 | Cầm link nhưng chưa được duyệt | Đăng nhập | Không vào được công ty | (chưa có ca) |
 | 6 | Yêu cầu `pending` | Duyệt hoặc từ chối | Người đăng ký nhận thư báo kết quả (duyệt: kèm link đăng nhập); SMTP lỗi thì việc duyệt vẫn thành công | `staff/invitation-mail.test.ts` |
+| 7 | Lời mời chưa nộp (`open`, `claimed`) hoặc đã quyết định | Duyệt hoặc từ chối | 409 `invalid_transition` kèm `current`; câu báo nói lời mời đang ở bước nào | `staff/invitations-admin.test.ts` AC-C17 |
 
 #### US-CT-08. Đổi vai trò, khoá nhân viên
 
@@ -277,7 +279,8 @@ Là **Admin**, tôi muốn đổi vai trò hoặc khoá một nhân viên, để
 | 2 | Đích là CEO hoặc chính mình | Đổi vai trò, khoá | 403 `forbidden` `protected_account` | `staff/members.test.ts` AC-B4 |
 | 3 | Hai Admin sửa cùng lúc | Người sau lưu | 409 `version_conflict` kèm bản mới nhất | `staff/members.test.ts` AC-B6 |
 | 4 | Nhân viên còn phiếu đang làm | Khoá | Phiếu vẫn còn, người có quyền khác làm tiếp | (chưa có ca) |
-| 5 | Vai trò tự tạo có quyền Admin không có | Admin thêm hoặc gỡ vai đó cho nhân viên | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì lưu được (dòng 1) | (chưa có ca) |
+| 5 | Vai trò tự tạo có quyền Admin không có | Admin thêm hoặc gỡ vai đó cho nhân viên | 403 `forbidden` `permission_not_held`; vai trò có sẵn Sale, Nhân viên kho thì lưu được (dòng 1) | `staff/members.test.ts` AC-B3 |
+| 6 | Nhân viên đang bị khoá (hoặc đang hoạt động) | Khoá (hoặc mở khoá) | 409 `invalid_transition` kèm `current` (nhân viên); không ghi nhật ký | `staff/members.test.ts` AC-B6 |
 
 #### US-CT-09. Tạo vai trò tuỳ biến
 
@@ -752,10 +755,10 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-20](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-17](kiem-thu/ca-theo-so-do.md#c2)…[C2-22](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-20q](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-17q](kiem-thu/ca-theo-so-do.md#c2)…[C2-22q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 
@@ -1203,9 +1206,9 @@ Là **Nhân viên kho**, tôi muốn rút đề nghị đang chờ duyệt về 
 | 1 | Đề nghị Chờ duyệt | Kho bấm "Rút lại" | Về Nháp, sửa được | [A1-02](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Cần sửa, có lý do của CEO | Kho sửa rồi bấm "Gửi lại" | Sang Chờ duyệt | [A1-03](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | Đề nghị Cần sửa đã bị xoá hết dòng | Gửi lại | 409 `empty_document` | [A1-03g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Nháp, Cần sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1), [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Nháp, Cần sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-13](kiem-thu/ca-theo-so-do.md#a1), [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị Chờ duyệt | Sửa dòng | 409 `not_draft`; phải rút lại trước | (chưa có ca) |
-| 6 | Đăng nhập Admin hoặc Sale | Rút lại, gửi lại hoặc huỷ | 403 `forbidden` | [A1-02q](kiem-thu/ca-theo-so-do.md#a1), [A1-03q](kiem-thu/ca-theo-so-do.md#a1), [A1-14q](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đăng nhập Admin hoặc Sale | Rút lại, gửi lại hoặc huỷ | 403 `forbidden` | [A1-02q](kiem-thu/ca-theo-so-do.md#a1), [A1-03q](kiem-thu/ca-theo-so-do.md#a1), [A1-13q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-03. Duyệt đề nghị nhập
 
@@ -1260,11 +1263,11 @@ Là **CEO**, tôi muốn huỷ đề nghị đã duyệt hoặc đã đặt khi 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-18](kiem-thu/ca-theo-so-do.md#a1) |
-| 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-17g](kiem-thu/ca-theo-so-do.md#a1), [A1-18g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-17r](kiem-thu/ca-theo-so-do.md#a1), [A1-18r](kiem-thu/ca-theo-so-do.md#a1) |
-| 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-17q](kiem-thu/ca-theo-so-do.md#a1), [A1-18q](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-16g](kiem-thu/ca-theo-so-do.md#a1), [A1-17g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
+| 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-16q](kiem-thu/ca-theo-so-do.md#a1), [A1-17q](kiem-thu/ca-theo-so-do.md#a1) |
 | 6 | NCC đòi tăng giá sau khi đã đặt | Kho tìm cách sửa giá trên đề nghị | Không có thao tác sửa giá; CEO huỷ (chưa nhận lần nào) hoặc đóng do giao thiếu, rồi Kho lập đề nghị mới theo giá mới | (chưa có ca) |
 
 #### US-NH-06. Lập phiếu nhận khi hàng tới
@@ -1367,13 +1370,13 @@ Là **CEO**, tôi muốn đóng đề nghị khi NCC không giao nốt phần c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đóng do giao thiếu; dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-13](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đóng do giao thiếu; dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-12](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Đã nhận một phần, có phiếu nhận Giao thiếu | CEO đóng do giao thiếu | Sang Đóng do giao thiếu; phiếu Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
 | 2b | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận nào | CEO tìm nút đóng do giao thiếu | Không có nút; dùng Huỷ kèm lý do (US-NH-05). Đóng do giao thiếu chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
-| 3 | Còn phiếu nhận Đang kiểm | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-13g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-13r](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Còn phiếu nhận Đang kiểm | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-12r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị đã Đóng do giao thiếu, NCC lại giao tiếp | Kho lập phiếu nhận | Bị chặn; trả người giao hoặc lập đề nghị mới | [A1-X09](kiem-thu/ca-theo-so-do.md#a1) |
-| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-13q](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-12q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-11. Đề nghị tự chuyển theo phiếu nhận
 
@@ -2315,9 +2318,9 @@ Story ghi màn **chưa có** trên FE:
 ### 8.2 Quyền
 
 - Mọi story có dòng **Quyền**. Mọi mã quyền trong story đều có trong [kiem-thu/ma-tran-quyen.md](kiem-thu/ma-tran-quyen.md).
-- 13 quyền trong ma trận không story nào dùng. 10 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
+- 13 quyền trong ma trận không story nào dùng. 9 quyền thuộc phần ngoài MVP; `sales.order.create` dùng cho số hoá đơn của đơn sàn (mục 8.1); `fulfillment.delivery.update` dùng cho tự giao kiện sàn, thuộc MVP nhưng backend chưa có route (mục 8.6); 2 quyền còn lại ghi ở mục 8.8. Ngày 13/11/2026 bỏ khỏi ma trận `payment.gateway.manage`, `payment.link.create`, `payment.transaction.view`, `finance.reversal.create` (commerio-backend#235).
   - Hộp thư, AI: `inbox.conversation.view`, `inbox.conversation.reply`, `inbox.conversation.assign`, `assistant.chat.use`, `assistant.document.manage`.
-  - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `fulfillment.delivery.update`, `finance.voucher.create`.
+  - Đơn ngoài sàn, bảng giá, chứng từ thu chi: `sales.customer.view`, `pricing.pricelist.view`, `pricing.pricelist.manage`, `finance.voucher.create`.
 - Story ghi một vai trò dùng được màn nhưng FE hoặc backend đang chặn vai trò đó:
 
 | Story | Màn | Đang chặn bằng | Tình trạng |
@@ -2366,7 +2369,8 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | Ca | Mũi tên | Lý do |
 |---|---|---|
 | [D1-01](kiem-thu/ca-theo-so-do.md#d1), [D1-04](kiem-thu/ca-theo-so-do.md#d1), [D1-05](kiem-thu/ca-theo-so-do.md#d1) | Xác nhận, huỷ đơn tạo tay | Đơn ngoài sàn, ngoài MVP; với đơn sàn các mũi tên này bị chặn (`not_allowed_for_source`) |
-| [D2-13](kiem-thu/ca-theo-so-do.md#d2)…[D2-23](kiem-thu/ca-theo-so-do.md#d2) | Tự giao, đã giao, giao thất bại, giao lại, hoàn về do người bấm | Chỉ cho đơn tạo tay, ngoài MVP. Với đơn sàn, sàn báo các bước này (US-DH-10, mục 8.7) |
+| [D2-13](kiem-thu/ca-theo-so-do.md#d2), [D2-20](kiem-thu/ca-theo-so-do.md#d2) | Tự giao, giao lại tự giao | Thuộc MVP: gian hàng được sàn cho tự vận chuyển (`25-vong-doi-ly-tuong.md` mục 8, Nhân viên kho làm theo mục 11; ca Lazada 18/11/2026 gặp đơn "Shop tự giao"). Backend chưa có route `self-deliver`; thêm story và ca khi có route (commerio-backend#351) |
+| [D2-14](kiem-thu/ca-theo-so-do.md#d2)…[D2-19](kiem-thu/ca-theo-so-do.md#d2), [D2-21](kiem-thu/ca-theo-so-do.md#d2)…[D2-23](kiem-thu/ca-theo-so-do.md#d2) | Đã giao, giao thất bại, giao lại qua ĐVVC, hoàn về do người bấm | Chỉ cho đơn tạo tay, ngoài MVP. Với đơn sàn, sàn báo các bước này (US-DH-10, mục 8.7) |
 | [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) | Hệ thống huỷ kiện Thiếu hàng, Đã giữ hàng | Xảy ra khi đơn huỷ (US-DH-13 dòng 2, US-DH-14 dòng 5), nhưng hai dòng đó đang trỏ ca của đơn (D1) |
 | [C1-02](kiem-thu/ca-theo-so-do.md#c1) | Gian hàng Đang kết nối mất uỷ quyền | Máy FE có mũi tên này, backend chỉ cho `lose_auth` từ `active` (`domain/shop.ts`). Xem mục 8.8 |
 | [D44-05](kiem-thu/ca-theo-so-do.md#d44), [D44-06](kiem-thu/ca-theo-so-do.md#d44) | Huỷ phiên bản cấu hình Nháp, Chờ duyệt | US-TI-11, US-TI-12 chưa có tiêu chí huỷ |

@@ -4,20 +4,20 @@
 
 | Sơ đồ | Chứng từ | Trạng thái | Mũi tên | Ca đúng | Ca bị chặn |
 |---|---|---|---|---|---|
-| [A1](#a1) | Đề nghị nhập | 10 | 12 | 18 | 47 |
+| [A1](#a1) | Đề nghị nhập | 10 | 12 | 17 | 44 |
 | [A2](#a2) | Phiếu nhận hàng | 5 | 5 | 5 | 18 |
 | [B1](#b1) | Trạng thái kinh doanh sản phẩm | 4 | 6 | 8 | 13 |
-| [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 11 |
+| [B3a](#b3a) | Phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý) | 5 | 4 | 4 | 15 |
 | [B3b](#b3b) | Phiếu kiểm hàng về | 3 | 4 | 4 | 14 |
 | [B4](#b4) | Phiếu trả NCC | 7 | 7 | 8 | 26 |
 | [C1](#c1) | Gian hàng | 4 | 5 | 10 | 14 |
-| [C2](#c2) | Listing | 9 | 12 | 28 | 32 |
+| [C2](#c2) | Listing | 9 | 14 | 30 | 34 |
 | [D1](#d1) | Đơn bán | 4 | 7 | 10 | 32 |
 | [D2](#d2) | Kiện hàng | 12 | 22 | 36 | 92 |
 | [D3](#d3) | Yêu cầu trả hàng | 6 | 9 | 10 | 22 |
 | [D42](#d42) | Trạng thái thanh toán của đơn (BE) | 5 | 7 | 7 | 15 |
 | [D44](#d44) | Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE) | 7 | 7 | 9 | 25 |
-| | **Tổng** | | | **157** | **361** |
+| | **Tổng** | | | **158** | **364** |
 
 Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.
 
@@ -37,18 +37,17 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | A1-04 | `pending_approval` | Duyệt (`approve`) | `approved` | CEO | quyền `purchasing.request.approve`; khác người lập; điều kiện: `all_lines_excluded` |
 | A1-05 | `pending_approval` | Trả về (`request_changes`) | `changes_requested` | CEO | quyền `purchasing.request.approve`; khác người lập; bắt buộc lý do |
 | A1-06 | `pending_approval` | Từ chối (`reject`) | `rejected` | CEO | quyền `purchasing.request.approve`; khác người lập; bắt buộc lý do |
-| A1-07 | `approved` | Đã đặt NCC (`order`) | `ordered` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-07 | `approved` | Đã đặt nhà cung cấp (`order`) | `ordered` | CEO, Kho | quyền `purchasing.request.manage` |
 | A1-08 | `ordered` | Nhận một phần (`receive_partial`) | `partially_received` | Hệ thống / sàn | — |
 | A1-09 | `partially_received` | Nhận một phần (`receive_partial`) | `partially_received` | Hệ thống / sàn | — |
 | A1-10 | `ordered` | Nhận xong (`receive_all`) | `received` | Hệ thống / sàn | — |
 | A1-11 | `partially_received` | Nhận xong (`receive_all`) | `received` | Hệ thống / sàn | — |
-| A1-12 | `ordered` | Đóng thiếu (`close_short`) | `closed_short` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `receipt_counting` |
-| A1-13 | `partially_received` | Đóng thiếu (`close_short`) | `closed_short` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `receipt_counting` |
-| A1-14 | `draft` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
-| A1-15 | `changes_requested` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
-| A1-16 | `pending_approval` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
-| A1-17 | `approved` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
-| A1-18 | `ordered` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
+| A1-12 | `partially_received` | Đóng thiếu (`close_short`) | `closed_short` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `receipt_counting` |
+| A1-13 | `draft` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-14 | `changes_requested` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-15 | `pending_approval` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO, Kho | quyền `purchasing.request.manage` |
+| A1-16 | `approved` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
+| A1-17 | `ordered` | Huỷ đề nghị (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do; điều kiện: `has_receipts` |
 
 **Ca bị chặn**
 
@@ -76,27 +75,24 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | A1-09x | `partially_received` | Người dùng gọi `receive_partial` (bước của hệ thống) | 409 `invalid_transition` |
 | A1-10x | `ordered` | Người dùng gọi `receive_all` (bước của hệ thống) | 409 `invalid_transition` |
 | A1-11x | `partially_received` | Người dùng gọi `receive_all` (bước của hệ thống) | 409 `invalid_transition` |
-| A1-12q | `ordered` | Admin, Sale, Kho gọi `close_short` | 403 `forbidden` |
-| A1-12r | `ordered` | Đóng thiếu không ghi lý do | 422 `reason_required` |
-| A1-12g | `ordered` | Đóng thiếu khi vi phạm điều kiện | 409 `receipt_counting` |
-| A1-13q | `partially_received` | Admin, Sale, Kho gọi `close_short` | 403 `forbidden` |
-| A1-13r | `partially_received` | Đóng thiếu không ghi lý do | 422 `reason_required` |
-| A1-13g | `partially_received` | Đóng thiếu khi vi phạm điều kiện | 409 `receipt_counting` |
-| A1-14q | `draft` | Admin, Sale gọi `cancel` | 403 `forbidden` |
-| A1-15q | `changes_requested` | Admin, Sale gọi `cancel` | 403 `forbidden` |
-| A1-16q | `pending_approval` | Admin, Sale gọi `cancel` | 403 `forbidden` |
-| A1-17q | `approved` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
-| A1-17r | `approved` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
-| A1-17g | `approved` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
-| A1-18q | `ordered` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
-| A1-18r | `ordered` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
-| A1-18g | `ordered` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
+| A1-12q | `partially_received` | Admin, Sale, Kho gọi `close_short` | 403 `forbidden` |
+| A1-12r | `partially_received` | Đóng thiếu không ghi lý do | 422 `reason_required` |
+| A1-12g | `partially_received` | Đóng thiếu khi vi phạm điều kiện | 409 `receipt_counting` |
+| A1-13q | `draft` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-14q | `changes_requested` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-15q | `pending_approval` | Admin, Sale gọi `cancel` | 403 `forbidden` |
+| A1-16q | `approved` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
+| A1-16r | `approved` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
+| A1-16g | `approved` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
+| A1-17q | `ordered` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
+| A1-17r | `ordered` | Huỷ đề nghị không ghi lý do | 422 `reason_required` |
+| A1-17g | `ordered` | Huỷ đề nghị khi vi phạm điều kiện | 409 `has_receipts` |
 | A1-X01 | `draft` | Gọi `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X02 | `pending_approval` | Gọi `submit`, `resubmit`, `order`, `receive_partial`, `receive_all`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X03 | `changes_requested` | Gọi `submit`, `withdraw`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X04 | `approved` | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `receive_partial`, `receive_all`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X05 | `rejected` (cuối) | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
-| A1-X06 | `ordered` | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order` | 409 `invalid_transition`, trạng thái không đổi |
+| A1-X06 | `ordered` | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `close_short` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X07 | `partially_received` | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X08 | `received` (cuối) | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
 | A1-X09 | `closed_short` (cuối) | Gọi `submit`, `withdraw`, `resubmit`, `approve`, `request_changes`, `reject`, `order`, `receive_partial`, `receive_all`, `close_short`, `cancel` | 409 `invalid_transition`, trạng thái không đổi |
@@ -183,8 +179,8 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | Mã ca | Từ | Thao tác | Đến | Ai làm | Kiểm kèm |
 |---|---|---|---|---|---|
 | B3a-01 | `draft` | Gửi duyệt (`submit`) | `pending` | CEO, Kho | quyền `inventory.receipt.create`; điều kiện: `empty_document` |
-| B3a-02 | `pending` | Duyệt và ghi sổ (`approve`) | `posted` | CEO | quyền `inventory.document.approve` |
-| B3a-03 | `pending` | Từ chối (`reject`) | `rejected` | CEO | quyền `inventory.document.approve`; bắt buộc lý do |
+| B3a-02 | `pending` | Duyệt và ghi sổ (`approve`) | `posted` | CEO | quyền `inventory.document.approve`; khác người lập |
+| B3a-03 | `pending` | Từ chối (`reject`) | `rejected` | CEO | quyền `inventory.document.approve`; khác người lập; bắt buộc lý do |
 | B3a-04 | `draft` | Huỷ phiếu (`cancel`) | `cancelled` | CEO, Kho | quyền `inventory.receipt.create` |
 
 **Ca bị chặn**
@@ -194,7 +190,11 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | B3a-01q | `draft` | Admin, Sale gọi `submit` | 403 `forbidden` |
 | B3a-01g | `draft` | Gửi duyệt khi vi phạm điều kiện | 409 `empty_document` |
 | B3a-02q | `pending` | Admin, Sale, Kho gọi `approve` | 403 `forbidden` |
+| B3a-02p | `pending` | Người lập (không phải CEO, công ty nhiều người) tự làm "Duyệt và ghi sổ" | 409 `second_person_required` |
+| B3a-02s | `pending` | CEO tự soạn rồi tự làm "Duyệt và ghi sổ" | Được, `posted`, ghi `selfApproved` |
 | B3a-03q | `pending` | Admin, Sale, Kho gọi `reject` | 403 `forbidden` |
+| B3a-03p | `pending` | Người lập (không phải CEO, công ty nhiều người) tự làm "Từ chối" | 409 `second_person_required` |
+| B3a-03s | `pending` | CEO tự soạn rồi tự làm "Từ chối" | Được, `rejected`, ghi `selfApproved` |
 | B3a-03r | `pending` | Từ chối không ghi lý do | 422 `reason_required` |
 | B3a-04q | `draft` | Admin, Sale gọi `cancel` | 403 `forbidden` |
 | B3a-X01 | `draft` | Gọi `approve`, `reject` | 409 `invalid_transition`, trạng thái không đổi |
@@ -246,9 +246,9 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | B4-01 | `draft` | Gửi duyệt (`submit`) | `pending_approval` | CEO, Kho | quyền `purchasing.return.manage`; điều kiện: `empty_document`, `supplier_required` |
 | B4-02 | `pending_approval` | Trả về (`send_back`) | `draft` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 | B4-03 | `pending_approval` | Duyệt và gửi (`approve_send`) | `sent` | CEO | quyền `purchasing.request.approve` |
-| B4-04 | `sent` | NCC hoàn tiền (`record_refund`) | `refunded` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
-| B4-05 | `sent` | NCC bù hàng (`record_replaced`) | `replaced` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
-| B4-06 | `sent` | NCC không nhận (`record_rejected`) | `returned_to_us` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
+| B4-04 | `sent` | Nhà cung cấp hoàn tiền (`record_refund`) | `refunded` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
+| B4-05 | `sent` | Nhà cung cấp bù hàng (`record_replaced`) | `replaced` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
+| B4-06 | `sent` | Nhà cung cấp không nhận (`record_rejected`) | `returned_to_us` | CEO, Kho | quyền `purchasing.return.manage`; khác người lập |
 | B4-07 | `draft` | Huỷ phiếu (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 | B4-08 | `pending_approval` | Huỷ phiếu (`cancel`) | `cancelled` | CEO | quyền `purchasing.request.approve`; bắt buộc lý do |
 
@@ -263,14 +263,14 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | B4-02r | `pending_approval` | Trả về không ghi lý do | 422 `reason_required` |
 | B4-03q | `pending_approval` | Admin, Sale, Kho gọi `approve_send` | 403 `forbidden` |
 | B4-04q | `sent` | Admin, Sale gọi `record_refund` | 403 `forbidden` |
-| B4-04p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC hoàn tiền" | 409 `second_person_required` |
-| B4-04s | `sent` | CEO tự soạn rồi tự làm "NCC hoàn tiền" | Được, `refunded`, ghi `selfApproved` |
+| B4-04p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "Nhà cung cấp hoàn tiền" | 409 `second_person_required` |
+| B4-04s | `sent` | CEO tự soạn rồi tự làm "Nhà cung cấp hoàn tiền" | Được, `refunded`, ghi `selfApproved` |
 | B4-05q | `sent` | Admin, Sale gọi `record_replaced` | 403 `forbidden` |
-| B4-05p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC bù hàng" | 409 `second_person_required` |
-| B4-05s | `sent` | CEO tự soạn rồi tự làm "NCC bù hàng" | Được, `replaced`, ghi `selfApproved` |
+| B4-05p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "Nhà cung cấp bù hàng" | 409 `second_person_required` |
+| B4-05s | `sent` | CEO tự soạn rồi tự làm "Nhà cung cấp bù hàng" | Được, `replaced`, ghi `selfApproved` |
 | B4-06q | `sent` | Admin, Sale gọi `record_rejected` | 403 `forbidden` |
-| B4-06p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "NCC không nhận" | 409 `second_person_required` |
-| B4-06s | `sent` | CEO tự soạn rồi tự làm "NCC không nhận" | Được, `returned_to_us`, ghi `selfApproved` |
+| B4-06p | `sent` | Người lập (không phải CEO, công ty nhiều người) tự làm "Nhà cung cấp không nhận" | 409 `second_person_required` |
+| B4-06s | `sent` | CEO tự soạn rồi tự làm "Nhà cung cấp không nhận" | Được, `returned_to_us`, ghi `selfApproved` |
 | B4-07q | `draft` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
 | B4-07r | `draft` | Huỷ phiếu không ghi lý do | 422 `reason_required` |
 | B4-08q | `pending_approval` | Admin, Sale, Kho gọi `cancel` | 403 `forbidden` |
@@ -323,7 +323,7 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 
 ## C2
 
-**Listing.** Sơ đồ `so-do-vong-doi/listing.html`: 9 trạng thái, 12 mũi tên.
+**Listing.** Sơ đồ `so-do-vong-doi/listing.html`: 9 trạng thái, 14 mũi tên.
 
 **Ca đúng**
 
@@ -343,20 +343,22 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-12 | `platform_hold` | Sàn gỡ khoá (`release`) | `live` | Hệ thống / sàn | — |
 | C2-13 | `live` | Ẩn (`hide`) | `hidden` | Hệ thống / sàn | — |
 | C2-14 | `hidden` | Hiện lại (`unhide`) | `live` | Hệ thống / sàn | — |
-| C2-15 | `live` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-16 | `hidden` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-17 | `under_review` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-18 | `platform_hold` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-19 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-20 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
-| C2-21 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
-| C2-22 | `live` | Sửa nội dung (`update_content`), sàn vẫn bán bản cũ | `live`, `pendingRevision.status = 'auditing'` | CEO, Admin | quyền `channel.listing.manage`; lịch sử `live → live` `update_content` |
-| C2-23 | `live` | Sửa nội dung (`update_content`), sàn trả `PENDING` | `under_review`, không có `pendingRevision` | CEO, Admin rồi Hệ thống / sàn | lịch sử `update_content` rồi `request_review` |
-| C2-24 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn qua duyệt, hoặc sàn báo không còn bản đang duyệt | `live`, `pendingRevision = null` | Hệ thống / sàn | — |
-| C2-25 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn trượt | `live`, `pendingRevision.status = 'failed'` kèm `rejectReason` | Hệ thống / sàn | sàn không nêu lý do thì câu mặc định như `reject` |
-| C2-26 | `live`, bản sửa `auditing` hoặc `failed` | Sửa lại nội dung (`update_content`) | `live`, `pendingRevision.status = 'auditing'`, `at` mới, `rejectReason` null | CEO, Admin | quyền `channel.listing.manage` |
-| C2-27 | `live`, bản sửa `auditing` | Ẩn (`hide`) hoặc sàn khoá (`hold`) | `hidden` hoặc `platform_hold`, giữ `pendingRevision` | Hệ thống / sàn | — |
-| C2-28 | `live`, `hidden` hoặc `platform_hold`, bản sửa `auditing` | Gỡ khỏi sàn (`delist`: tay, sàn xoá, ngắt gian hàng) | `delisted`, `pendingRevision = null` | CEO, Admin / Hệ thống | ba cột bản sửa null |
+| C2-15 | `live` | Sàn đổi ngoài app (`outside_hold`) | `hidden` | Hệ thống / sàn | — |
+| C2-16 | `hidden` | CEO quyết thay đổi ngoài app (`outside_resolve`) | `live` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-17 | `live` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-18 | `hidden` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-19 | `under_review` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-20 | `platform_hold` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-21 | `rejected` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-22 | `push_failed` | Gỡ khỏi sàn (`delist`) | `delisted` | CEO, Admin | quyền `channel.listing.manage` |
+| C2-23 | `live` | Sàn duyệt lại nội dung (`request_review`) | `under_review` | Hệ thống / sàn | — |
+| C2-24 | `live` | Sửa nội dung (`update_content`), sàn vẫn bán bản cũ | `live`, `pendingRevision.status = 'auditing'` | CEO, Admin | quyền `channel.listing.manage`; lịch sử `live → live` `update_content` |
+| C2-25 | `live` | Sửa nội dung (`update_content`), sàn trả `PENDING` | `under_review`, không có `pendingRevision` | CEO, Admin rồi Hệ thống / sàn | lịch sử `update_content` rồi `request_review` |
+| C2-26 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn qua duyệt, hoặc sàn báo không còn bản đang duyệt | `live`, `pendingRevision = null` | Hệ thống / sàn | — |
+| C2-27 | `live`, bản sửa `auditing` | Đồng bộ thấy sàn trượt | `live`, `pendingRevision.status = 'failed'` kèm `rejectReason` | Hệ thống / sàn | sàn không nêu lý do thì câu mặc định như `reject` |
+| C2-28 | `live`, bản sửa `auditing` hoặc `failed` | Sửa lại nội dung (`update_content`) | `live`, `pendingRevision.status = 'auditing'`, `at` mới, `rejectReason` null | CEO, Admin | quyền `channel.listing.manage` |
+| C2-29 | `live`, bản sửa `auditing` | Ẩn (`hide`) hoặc sàn khoá (`hold`) | `hidden` hoặc `platform_hold`, giữ `pendingRevision` | Hệ thống / sàn | — |
+| C2-30 | `live`, `hidden` hoặc `platform_hold`, bản sửa `auditing` | Gỡ khỏi sàn (`delist`: tay, sàn xoá, ngắt gian hàng) | `delisted`, `pendingRevision = null` | CEO, Admin / Hệ thống | ba cột bản sửa null |
 
 **Ca bị chặn**
 
@@ -376,26 +378,28 @@ D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên kh
 | C2-12x | `platform_hold` | Người dùng gọi `release` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-13x | `live` | Người dùng gọi `hide` (bước của hệ thống) | 409 `invalid_transition` |
 | C2-14x | `hidden` | Người dùng gọi `unhide` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-15q | `live` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-16q | `hidden` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-17q | `under_review` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-18q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-19q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-20q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
-| C2-21x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
-| C2-22q | `live` | Sale, Kho gọi `update_content` | 403 `forbidden` |
-| C2-22g | `live` | Gọi `update_content` khi vi phạm điều kiện: listing không gắn sản phẩm Commerio; sản phẩm trên sàn có nhiều SKU | 409 `listing_unmanaged`; 409 `shared_remote_product`; listing không đổi |
-| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X05 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X06 | `live` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `unhide` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X07 | `under_review` | Gọi `push`, `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X08 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
-| C2-X09 | `delisted` (cuối) | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-15x | `live` | Người dùng gọi `outside_hold` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-16q | `hidden` | Sale, Kho gọi `outside_resolve` | 403 `forbidden` |
+| C2-17q | `live` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-18q | `hidden` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-19q | `under_review` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-20q | `platform_hold` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-21q | `rejected` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-22q | `push_failed` | Sale, Kho gọi `delist` | 403 `forbidden` |
+| C2-23x | `live` | Người dùng gọi `request_review` (bước của hệ thống) | 409 `invalid_transition` |
+| C2-24q | `live` | Sale, Kho gọi `update_content` | 403 `forbidden` |
+| C2-24g | `live` | Gọi `update_content` khi vi phạm điều kiện: listing không gắn sản phẩm Commerio; sản phẩm trên sàn có nhiều SKU | 409 `listing_unmanaged`; 409 `shared_remote_product`; listing không đổi |
+| C2-X01 | `not_listed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X02 | `push_failed` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X03 | `rejected` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X04 | `platform_hold` | Gọi `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X05 | `pushing` | Gọi `push`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X06 | `live` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `unhide`, `outside_resolve` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X07 | `under_review` | Gọi `push`, `go_live`, `send_review`, `fail`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X08 | `hidden` | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `release`, `hide`, `outside_hold`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
+| C2-X09 | `delisted` (cuối) | Gọi `push`, `go_live`, `send_review`, `fail`, `approve`, `reject`, `hold`, `release`, `hide`, `unhide`, `outside_hold`, `outside_resolve`, `delist`, `request_review`, `update_content` | 409 `invalid_transition`, trạng thái không đổi |
 
-C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` thêm tay theo commerio-backend#293 (bản sửa nội dung, `21-hop-dong-api-fe-be.md` mục 18.3), chưa có trong bảng chuyển của FE. Sinh lại file thì giữ các dòng này.
+C2-24 đến C2-30, C2-24q, C2-24g và `update_content` trong các dòng `C2-X` thêm tay theo commerio-backend#293 (bản sửa nội dung, `21-hop-dong-api-fe-be.md` mục 18.3), chưa có trong bảng chuyển của FE. Sinh lại file thì giữ các dòng này.
 
 ## D1
 
@@ -473,17 +477,17 @@ C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` 
 | D2-10 | `awaiting_pickup` | Mở kiện, huỷ (`open_cancel`) | `cancelled` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-11 | `backordered` | Huỷ kiện (`cancel`) | `cancelled` | Hệ thống / sàn | — |
 | D2-12 | `reserved` | Huỷ kiện (`cancel`) | `cancelled` | Hệ thống / sàn | — |
-| D2-13 | `packed` | Tự giao (`self_deliver`) | `self_delivering` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `carrier_delivery` |
-| D2-14 | `in_transit` | Đã giao (`deliver`) | `delivered` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-15 | `self_delivering` | Đã giao (`deliver`) | `delivered` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-16 | `delivery_failed` | Đã giao (`deliver`) | `delivered` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-17 | `in_transit` | Giao thất bại (`fail`) | `delivery_failed` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-18 | `self_delivering` | Giao thất bại (`fail`) | `delivery_failed` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-19 | `delivery_failed` | Giao lại (`redeliver`) | `in_transit` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `self_delivery` |
-| D2-20 | `delivery_failed` | Giao lại (`redeliver_self`) | `self_delivering` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `carrier_delivery` |
-| D2-21 | `in_transit` | Hoàn về (`return`) | `returning` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-22 | `delivery_failed` | Hoàn về (`return`) | `returning` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
-| D2-23 | `self_delivering` | Hoàn về (`return`) | `returning` | CEO, Sale, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-13 | `packed` | Tự giao (`self_deliver`) | `self_delivering` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `carrier_delivery` |
+| D2-14 | `in_transit` | Đã giao (`deliver`) | `delivered` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-15 | `self_delivering` | Đã giao (`deliver`) | `delivered` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-16 | `delivery_failed` | Đã giao (`deliver`) | `delivered` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-17 | `in_transit` | Giao thất bại (`fail`) | `delivery_failed` | CEO, Kho | quyền `fulfillment.delivery.update`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-18 | `self_delivering` | Giao thất bại (`fail`) | `delivery_failed` | CEO, Kho | quyền `fulfillment.delivery.update`; bắt buộc lý do; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-19 | `delivery_failed` | Giao lại (`redeliver`) | `in_transit` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `self_delivery` |
+| D2-20 | `delivery_failed` | Giao lại (`redeliver_self`) | `self_delivering` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `carrier_delivery` |
+| D2-21 | `in_transit` | Hoàn về (`return`) | `returning` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-22 | `delivery_failed` | Hoàn về (`return`) | `returning` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
+| D2-23 | `self_delivering` | Hoàn về (`return`) | `returning` | CEO, Kho | quyền `fulfillment.delivery.update`; điều kiện: `marketplace`, `not_allowed_for_source` |
 | D2-24 | `returning` | Quét nhận hàng hoàn (`receive_return`) | `returned` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-25 | `awaiting_pickup` | Xác nhận thất lạc (`lose`) | `lost` | CEO, Kho | quyền `fulfillment.order.process`; khác người lập; bắt buộc lý do |
 | D2-26 | `in_transit` | Xác nhận thất lạc (`lose`) | `lost` | CEO, Kho | quyền `fulfillment.order.process`; khác người lập; bắt buộc lý do |
@@ -519,36 +523,36 @@ C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` 
 | D2-10q | `awaiting_pickup` | Admin, Sale gọi `open_cancel` | 403 `forbidden` |
 | D2-11x | `backordered` | Người dùng gọi `cancel` (bước của hệ thống) | 409 `invalid_transition` |
 | D2-12x | `reserved` | Người dùng gọi `cancel` (bước của hệ thống) | 409 `invalid_transition` |
-| D2-13q | `packed` | Admin gọi `self_deliver` | 403 `forbidden` |
+| D2-13q | `packed` | Admin, Sale gọi `self_deliver` | 403 `forbidden` |
 | D2-13g | `packed` | Tự giao khi vi phạm điều kiện | 409 `carrier_delivery` |
-| D2-14q | `in_transit` | Admin gọi `deliver` | 403 `forbidden` |
+| D2-14q | `in_transit` | Admin, Sale gọi `deliver` | 403 `forbidden` |
 | D2-14g | `in_transit` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-14g | `in_transit` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-15q | `self_delivering` | Admin gọi `deliver` | 403 `forbidden` |
+| D2-15q | `self_delivering` | Admin, Sale gọi `deliver` | 403 `forbidden` |
 | D2-15g | `self_delivering` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-15g | `self_delivering` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-16q | `delivery_failed` | Admin gọi `deliver` | 403 `forbidden` |
+| D2-16q | `delivery_failed` | Admin, Sale gọi `deliver` | 403 `forbidden` |
 | D2-16g | `delivery_failed` | Đã giao khi vi phạm điều kiện | 409 `marketplace` |
 | D2-16g | `delivery_failed` | Đã giao khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-17q | `in_transit` | Admin gọi `fail` | 403 `forbidden` |
+| D2-17q | `in_transit` | Admin, Sale gọi `fail` | 403 `forbidden` |
 | D2-17r | `in_transit` | Giao thất bại không ghi lý do | 422 `reason_required` |
 | D2-17g | `in_transit` | Giao thất bại khi vi phạm điều kiện | 409 `marketplace` |
 | D2-17g | `in_transit` | Giao thất bại khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-18q | `self_delivering` | Admin gọi `fail` | 403 `forbidden` |
+| D2-18q | `self_delivering` | Admin, Sale gọi `fail` | 403 `forbidden` |
 | D2-18r | `self_delivering` | Giao thất bại không ghi lý do | 422 `reason_required` |
 | D2-18g | `self_delivering` | Giao thất bại khi vi phạm điều kiện | 409 `marketplace` |
 | D2-18g | `self_delivering` | Giao thất bại khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-19q | `delivery_failed` | Admin gọi `redeliver` | 403 `forbidden` |
+| D2-19q | `delivery_failed` | Admin, Sale gọi `redeliver` | 403 `forbidden` |
 | D2-19g | `delivery_failed` | Giao lại khi vi phạm điều kiện | 409 `self_delivery` |
-| D2-20q | `delivery_failed` | Admin gọi `redeliver_self` | 403 `forbidden` |
+| D2-20q | `delivery_failed` | Admin, Sale gọi `redeliver_self` | 403 `forbidden` |
 | D2-20g | `delivery_failed` | Giao lại khi vi phạm điều kiện | 409 `carrier_delivery` |
-| D2-21q | `in_transit` | Admin gọi `return` | 403 `forbidden` |
+| D2-21q | `in_transit` | Admin, Sale gọi `return` | 403 `forbidden` |
 | D2-21g | `in_transit` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-21g | `in_transit` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-22q | `delivery_failed` | Admin gọi `return` | 403 `forbidden` |
+| D2-22q | `delivery_failed` | Admin, Sale gọi `return` | 403 `forbidden` |
 | D2-22g | `delivery_failed` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-22g | `delivery_failed` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
-| D2-23q | `self_delivering` | Admin gọi `return` | 403 `forbidden` |
+| D2-23q | `self_delivering` | Admin, Sale gọi `return` | 403 `forbidden` |
 | D2-23g | `self_delivering` | Hoàn về khi vi phạm điều kiện | 409 `marketplace` |
 | D2-23g | `self_delivering` | Hoàn về khi vi phạm điều kiện | 409 `not_allowed_for_source` |
 | D2-24q | `returning` | Admin, Sale gọi `receive_return` | 403 `forbidden` |
