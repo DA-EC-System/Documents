@@ -752,10 +752,10 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-15](kiem-thu/ca-theo-so-do.md#c2)…[C2-20](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-17](kiem-thu/ca-theo-so-do.md#c2)…[C2-22](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-15q](kiem-thu/ca-theo-so-do.md#c2)…[C2-20q](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-17q](kiem-thu/ca-theo-so-do.md#c2)…[C2-22q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
 
@@ -1203,9 +1203,9 @@ Là **Nhân viên kho**, tôi muốn rút đề nghị đang chờ duyệt về 
 | 1 | Đề nghị Chờ duyệt | Kho bấm "Rút lại" | Về Nháp, sửa được | [A1-02](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Cần sửa, có lý do của CEO | Kho sửa rồi bấm "Gửi lại" | Sang Chờ duyệt | [A1-03](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | Đề nghị Cần sửa đã bị xoá hết dòng | Gửi lại | 409 `empty_document` | [A1-03g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Nháp, Cần sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1), [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Nháp, Cần sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-13](kiem-thu/ca-theo-so-do.md#a1), [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị Chờ duyệt | Sửa dòng | 409 `not_draft`; phải rút lại trước | (chưa có ca) |
-| 6 | Đăng nhập Admin hoặc Sale | Rút lại, gửi lại hoặc huỷ | 403 `forbidden` | [A1-02q](kiem-thu/ca-theo-so-do.md#a1), [A1-03q](kiem-thu/ca-theo-so-do.md#a1), [A1-14q](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đăng nhập Admin hoặc Sale | Rút lại, gửi lại hoặc huỷ | 403 `forbidden` | [A1-02q](kiem-thu/ca-theo-so-do.md#a1), [A1-03q](kiem-thu/ca-theo-so-do.md#a1), [A1-13q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-03. Duyệt đề nghị nhập
 
@@ -1260,11 +1260,11 @@ Là **CEO**, tôi muốn huỷ đề nghị đã duyệt hoặc đã đặt khi 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-18](kiem-thu/ca-theo-so-do.md#a1) |
-| 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-17g](kiem-thu/ca-theo-so-do.md#a1), [A1-18g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-17r](kiem-thu/ca-theo-so-do.md#a1), [A1-18r](kiem-thu/ca-theo-so-do.md#a1) |
-| 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-17q](kiem-thu/ca-theo-so-do.md#a1), [A1-18q](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-16g](kiem-thu/ca-theo-so-do.md#a1), [A1-17g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
+| 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-16q](kiem-thu/ca-theo-so-do.md#a1), [A1-17q](kiem-thu/ca-theo-so-do.md#a1) |
 | 6 | NCC đòi tăng giá sau khi đã đặt | Kho tìm cách sửa giá trên đề nghị | Không có thao tác sửa giá; CEO huỷ (chưa nhận lần nào) hoặc đóng do giao thiếu, rồi Kho lập đề nghị mới theo giá mới | (chưa có ca) |
 
 #### US-NH-06. Lập phiếu nhận khi hàng tới
@@ -1367,13 +1367,13 @@ Là **CEO**, tôi muốn đóng đề nghị khi NCC không giao nốt phần c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đóng do giao thiếu; dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-13](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đóng do giao thiếu; dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-12](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Đã nhận một phần, có phiếu nhận Giao thiếu | CEO đóng do giao thiếu | Sang Đóng do giao thiếu; phiếu Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
 | 2b | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận nào | CEO tìm nút đóng do giao thiếu | Không có nút; dùng Huỷ kèm lý do (US-NH-05). Đóng do giao thiếu chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
-| 3 | Còn phiếu nhận Đang kiểm | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-13g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-13r](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Còn phiếu nhận Đang kiểm | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-12r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị đã Đóng do giao thiếu, NCC lại giao tiếp | Kho lập phiếu nhận | Bị chặn; trả người giao hoặc lập đề nghị mới | [A1-X09](kiem-thu/ca-theo-so-do.md#a1) |
-| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-13q](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-12q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-11. Đề nghị tự chuyển theo phiếu nhận
 
