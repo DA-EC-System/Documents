@@ -154,7 +154,7 @@ StaffMember = {
 Invitation = {
   id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected' | 'revoked',
   expired: boolean,             // suy ra từ expiresAt khi open, claimed
-  email, fullName,              // null khi open
+  email, fullName,              // null khi chưa qua OTP: open, và revoked huỷ từ open (BE xoá luôn trong DB, commerio-backend#403)
   roles: { id, name }[],
   outdated: boolean,            // có vai trò đã bị xoá sau khi tạo link
   existingAccount: boolean,     // email đã có tài khoản; không lộ công ty nào
