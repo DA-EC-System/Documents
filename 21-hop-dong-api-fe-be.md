@@ -154,7 +154,7 @@ StaffMember = {
 Invitation = {
   id, status: 'open' | 'claimed' | 'pending' | 'approved' | 'rejected' | 'revoked',
   expired: boolean,             // suy ra từ expiresAt khi open, claimed
-  email, fullName,              // null khi open
+  email, fullName,              // null khi chưa qua OTP: open, và revoked huỷ từ open (BE xoá luôn trong DB, commerio-backend#403)
   roles: { id, name }[],
   outdated: boolean,            // có vai trò đã bị xoá sau khi tạo link
   existingAccount: boolean,     // email đã có tài khoản; không lộ công ty nào
@@ -169,7 +169,7 @@ Invitation = {
 |---|---|---|---|---|
 | `GET /identity/staff` | `identity.account.view` | `search` (≤ 100 ký tự, tìm theo tên, email, không phân biệt hoa thường), `status`, `roleId`, `page`, `pageSize` (1–100, mặc định 20) | 200 `{ items: StaffMember[], total, page, pageSize }` | 403, 422 |
 | `PUT /identity/staff/:accountId/roles` | `identity.account.manage` | `{ roleIds: uuid[1..20], version }` | 200 `StaffMember` | 404 → 403 `protected_account` (đích là CEO hoặc chính mình) → 409 `version_conflict` kèm `current` → 422 `errors.roleIds` (không tồn tại, của công ty khác) → 403 `protected_account` (gán CEO) → 403 `permission_not_held` (vai trò Admin hoặc vai trò **tự tạo** thêm hoặc gỡ có quyền người gọi không có; vai trò có sẵn Sale, Nhân viên kho không xét, I5) |
-| `POST /identity/staff/:accountId/lock`, `/unlock` | `identity.account.manage` | `{ version }` | 200 `StaffMember` | 404 → 403 `protected_account` → 409 `version_conflict` (lệch, hoặc đã ở trạng thái đích) |
+| `POST /identity/staff/:accountId/lock`, `/unlock` | `identity.account.manage` | `{ version }` | 200 `StaffMember` | 404 → 403 `protected_account` → 409 `invalid_transition` kèm `current` (đã ở trạng thái đích) → 409 `version_conflict` kèm `current` (lệch version) |
 
 Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm nhất khi token hết hạn (mục 13.1).
 
@@ -179,9 +179,9 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 |---|---|---|---|---|
 | `POST /identity/invitations` | `identity.account.manage` | `{ roleIds: uuid[1..20] }` | 201 `{ id, link, expiresAt }`. Link chỉ trả lần này, BE không lưu token | 422 `errors.roleIds` → 403 `protected_account` (có vai trò CEO) → 403 `permission_not_held` (có vai trò Admin hoặc vai trò tự tạo mang quyền người gọi không có, I5) |
 | `GET /identity/invitations` | `identity.account.view` | `status` (mặc định `pending`; nhiều trạng thái cách nhau bằng dấu phẩy, vd `open,claimed`), `page`, `pageSize` | 200 `{ items: Invitation[], total, page, pageSize }` | 403, 422 |
-| `POST /identity/invitations/:id/approve` | `identity.account.manage` | `{ version }` | 200 `{ invitation, member: StaffMember }` | 404 → 409 `version_conflict` kèm `current` (kể cả không còn `pending`) → 409 `invitation_outdated` (vai trò đã bị xoá) → 403 `protected_account` → 403 `permission_not_held` (vai trò Admin hoặc vai trò tự tạo, I5) → 409 `already_member` → 409 `email_taken` |
-| `POST /identity/invitations/:id/reject` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` | 404 → 409 `version_conflict` kèm `current` |
-| `POST /identity/invitations/:id/revoke` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` (`status: 'revoked'`) | 404 → 409 `version_conflict` kèm `current` (lệch version, hoặc không còn `open`, `claimed`) |
+| `POST /identity/invitations/:id/approve` | `identity.account.manage` | `{ version }` | 200 `{ invitation, member: StaffMember }` | 404 → 409 `invalid_transition` kèm `current` (không còn `pending`) → 409 `version_conflict` kèm `current` → 409 `invitation_outdated` (vai trò đã bị xoá) → 403 `protected_account` → 403 `permission_not_held` (vai trò Admin hoặc vai trò tự tạo, I5) → 409 `already_member` → 409 `email_taken` |
+| `POST /identity/invitations/:id/reject` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` | 404 → 409 `invalid_transition` kèm `current` (không còn `pending`) → 409 `version_conflict` kèm `current` |
+| `POST /identity/invitations/:id/revoke` | `identity.account.manage` | `{ version }` | 200 `{ invitation }` (`status: 'revoked'`) | 404 → 409 `invalid_transition` kèm `current` (không còn `open`, `claimed`: đã nộp, đã quyết định hay đã huỷ) → 409 `version_conflict` kèm `current` (lệch version) |
 
 **Tham gia, phía người được mời** (công khai, có rate limit, token trong body)
 
@@ -201,7 +201,7 @@ Khoá có hiệu lực ngay với API (D1); kênh SSE đang mở đóng chậm n
 | `invitation_outdated` | 409 | Lúc duyệt, một vai trò của lời mời đã bị xoá; Admin từ chối rồi tạo link mới |
 | `registration_expired` | 410 | `registrationToken` sai hoặc quá 30 phút; FE đưa về bước nhập OTP |
 
-Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `too_many_requests`, `not_found`, `forbidden`, `validation_failed`.
+Dùng lại: `protected_account`, `permission_not_held`, `already_member`, `email_taken`, `version_conflict`, `invalid_transition` (mục 14, kèm `current` là lời mời hoặc nhân viên), `too_many_requests`, `not_found`, `forbidden`, `validation_failed`.
 
 **Ngữ nghĩa**
 

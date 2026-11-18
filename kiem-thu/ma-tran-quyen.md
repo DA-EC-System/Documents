@@ -35,7 +35,7 @@
 |  | `sales.return.view` | Xem yêu cầu trả hàng | ✓ | ✓ | ✓ | ✓ |
 |  | `sales.return.process` | Lập, chấp nhận, từ chối yêu cầu trả hàng | ✓ | ✓ | ✓ |  |
 | fulfillment | `fulfillment.order.process` | Đóng gói, bàn giao kiện, nhận hàng hoàn, báo thất lạc | ✓ |  |  | ✓ |
-|  | `fulfillment.delivery.update` | Cập nhật trạng thái giao | ✓ |  | ✓ | ✓ |
+|  | `fulfillment.delivery.update` | Cập nhật trạng thái giao | ✓ |  |  | ✓ |
 |  | `fulfillment.handover.revert` | Đảo bàn giao kiện | ✓ |  |  |  |
 | finance | `finance.invoice.view` | Xem sổ tiền, trạng thái tiền, đối soát, cấu hình tiền | ✓ |  |  |  |
 |  | `finance.voucher.create` | Nhập bảng kê đối soát TikTok (bản cũ, #30) | ✓ |  |  |  |
@@ -57,4 +57,4 @@
 |  | `assistant.document.manage` | Quản lý tài liệu nội bộ | ✓ | ✓ |  |  |
 | report | `report.dashboard.view` | Xem báo cáo | ✓ | ✓ |  |  |
 |  | `report.dashboard.export` | Xuất báo cáo ra tệp | ✓ | ✓ |  |  |
-| | | **Số quyền** | **51** | **36** | **14** | **10** |
+| | | **Số quyền** | **51** | **36** | **13** | **10** |
