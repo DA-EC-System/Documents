@@ -667,7 +667,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 - **Dòng đơn** giữ đúng độ chi tiết của sàn: mỗi dòng đơn ứng với một mã dòng của sàn (TikTok có thể tách mỗi đơn vị hàng thành một dòng; app không gộp theo SKU).
 - Một kiện chứa **nhiều món**, có thể từ nhiều dòng đơn. Mỗi phần của dòng đơn nằm trong kiện là một **dòng kiện** (dòng đơn, số lượng).
 - Một dòng đơn có thể chia ra nhiều kiện.
-- **Bất biến:** với mỗi dòng đơn, tổng số lượng trên các kiện **đang hiệu lực** = số lượng còn hiệu lực của dòng (sau khi trừ phần huỷ dòng). Kiện đang hiệu lực là kiện chưa huỷ, trừ các phần đang chờ bỏ khi dỡ kiện về kệ (8.3) và trừ kiện mới đang chờ thay kiện cũ (8.1).
+- **Bất biến:** với mỗi dòng đơn, tổng số lượng trên các kiện **đang hiệu lực** = số lượng còn hiệu lực của dòng (sau khi trừ phần huỷ dòng). Kiện đang hiệu lực là kiện chưa huỷ, trừ các phần đang chờ bỏ khi dỡ kiện về kệ (8.3). Kiện mới đang chờ thay kiện cũ (8.1) **có tính**: phần tương ứng ở kiện cũ đã thành chờ bỏ (commerio-backend#238, sửa câu "không tính kiện chờ thay" trước đây).
 - **CSDL ép bất biến**, không dựa vào bên gọi (commerio-backend#205): constraint trigger trên dòng kiện, kiểm **lúc commit** vì trong một giao dịch dòng kiện đi qua trạng thái trung gian (tách kiện chuyển dòng, sàn chia lại). Đi hai bước: bước 1 chặn tổng **vượt** số lượng dòng đơn (món bị nhân đôi trên hai kiện); bước 2 siết thành kiểm **bằng** khi có huỷ dòng (`cancelled_qty`) và phần chờ bỏ (`pending_drop_qty`).
 
 **MVP:** app lập **một kiện chứa cả đơn**. Kho **tách được** kiện chưa đóng gói thành nhiều kiện để gửi phần có hàng trước (commerio-backend#177; chốt 30/10/2026). Sàn đã chia (shop tách trên app của sàn, hoặc sàn tự tách) thì app nhận đúng theo sàn.
@@ -690,18 +690,22 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   - Chỉ đóng gói khi mọi kiện trong nhóm `reserved` và mọi đơn của nhóm đã `processing`.
   - Báo sàn, lấy vận đơn, bàn giao và cập nhật trạng thái áp cho cả nhóm.
   - Một đơn trong nhóm bị huỷ thì sàn tách gói: gói đã đóng thì cả nhóm qua Dỡ kiện về kệ (8.3). Sau khi mở, mỗi kiện đi theo quy tắc kết quả dỡ kiện về kệ (8.3).
-- **Khớp kiện** mỗi khi danh sách kiện của sàn đổi, áp cho mọi kiện chưa bàn giao (kể cả kiện tạm): so tập (mã dòng sàn, số lượng). Khớp đúng thì chỉ gắn lại mã kiện sàn, không đổi gì khác (sàn đổi mã gói, arrange lại). Chỉ phần không khớp mới xử lý như "sàn chia lại kiện" bên dưới.
+- **Khớp kiện** mỗi khi danh sách kiện của sàn đổi, áp cho mọi kiện chưa bàn giao (kể cả kiện tạm): so tập (mã dòng sàn, số lượng). Khớp đúng thì chỉ gắn lại mã kiện sàn, không đổi gì khác (sàn đổi mã gói, arrange lại). Chỉ phần không khớp mới xử lý như "sàn chia lại kiện" bên dưới. Ba luật thêm (commerio-backend#238):
+  - Nhóm của sàn mang mã của một kiện còn sống mà các món của nhóm nằm trọn trong kiện đó: **kiện đó giữ nhóm** (sàn giữ mã cũ cho phần còn lại), các món khác của kiện đi theo nhóm của chúng.
+  - Nhóm mang mã của một kiện còn sống mà có món ngoài kiện đó (sàn gộp món vào mã kiện cũ), hoặc một món nằm ở hai nhóm: app **không tự xử lý**, giữ nguyên, đơn bật Cần xử lý.
+  - Mã nhóm đang nằm ở kiện đã huỷ (hay kiện không nhận nhóm đó) thì gỡ khỏi kiện đó trước khi gắn.
 - Kiện vừa lập thử giữ hàng ngay (7.4), kể cả khi đơn còn `unpaid`.
 
 **Sàn chia lại kiện** (danh sách kiện của sàn khác danh sách trong app):
 - Kiện cũ **chưa đóng** (`backordered`, `reserved`), xử lý trong một giao dịch:
-  1. Kiện cũ chuyển `cancelled`, phần đã giữ trả về số có thể bán.
-  2. Lập kiện mới theo sàn.
+  1. Kiện cũ mất mọi món thì chuyển `cancelled`; còn món (sàn giữ mã cũ cho phần còn lại) thì chỉ bớt các món chuyển đi. Phần đã giữ của món chuyển đi trả về số có thể bán.
+  2. Lập kiện mới theo sàn ở `backordered`, rồi áp trạng thái sàn như kiện đã có (nhảy cóc, bàn giao bù); không đi luật "kiện lần đầu thấy" (6.1, mốc bắt đầu lấy đơn) vì hàng của nó đã nằm trong kho.
   3. Chạy phân hàng cho kiện (7.4) ngay, **xét kiện mới của đơn này trước** các kiện `backordered` khác. Vì cùng giao dịch nên đơn khác không chen vào được phần vừa trả.
   4. Kiện mới nào không giữ đủ (giữ nguyên kiện) thì ở `backordered`.
-- Kiện cũ **đã đóng nhưng chưa bàn giao** (`packed`, `awaiting_pickup`): **không tự xử lý**. Kiện cũ giữ nguyên, vẫn giữ hàng, bật cờ Cần xử lý và tạo việc "Dỡ kiện về kệ" (8.3). Kiện mới theo sàn được lập ngay (để cập nhật của sàn theo mã mới có chỗ áp) nhưng **chờ thay**: ở `backordered`, không tham gia phân hàng cho kiện, không tính vào bất biến. Kho mở xong thì kiện cũ huỷ (theo quy tắc kết quả dỡ kiện về kệ, 8.3) và các bước 1–4 ở trên chạy cho kiện mới.
+- Kiện cũ **đã đóng nhưng chưa bàn giao** (`packed`, `awaiting_pickup`): kiện cũ giữ nguyên trạng thái, vẫn giữ hàng; các món chuyển đi thành **chờ bỏ**, kiện bật cờ Chờ dỡ kiện về kệ với mục đích "chia lại" (8.3; không bật Cần xử lý). Kiện mới theo sàn được lập ngay (để cập nhật của sàn theo mã mới có chỗ áp) nhưng **chờ thay**: ở `backordered` (sàn báo đã đóng gói thì theo trạng thái sàn), không giữ hàng, không tham gia phân hàng cho kiện; tính vào bất biến (phần ở kiện cũ đã chờ bỏ). "Chờ thay" suy từ dòng chờ bỏ của kiện cũ đang đóng, không lưu cờ: kiện cũ mở xong, bị xác nhận mất, hay rời kho thì kiện mới tự hết chờ thay. Kho mở xong thì kiện cũ đi theo quy tắc kết quả dỡ kiện về kệ (8.3) và kiện thay của cùng đơn **giữ hàng ngay**, trước mọi kiện `backordered` khác, rồi phần dư mới phân cho kiện khác.
+  - Mục đích mở khi kiện đang chờ mở vì lý do khác: chia lại thắng sửa (huỷ dòng) và kiểm kê; huỷ thắng chia lại (sàn huỷ cả kiện, hay huỷ cả đơn khi mọi món đã sang kiện thay: đơn ở Đang huỷ tới khi kho mở kiện cũ).
   - Nếu sàn báo **kiện chờ thay đã được ĐVVC lấy** trước khi kho dỡ kiện về kệ cũ: chuyển phần giữ của kiện cũ sang kiện mới, huỷ kiện cũ, rồi bàn giao kiện mới như thường; **không** chạy bàn giao bắt buộc. Kiện cũ đã có kiện thay thì không bao giờ tự ghi bàn giao. (Shopee sau khi đã báo sàn sẵn sàng thường không cho tách nữa, nên trường hợp này hiếm.)
-- Kiện **đã bàn giao** không chia lại được. Sàn báo khác đi thì giữ nguyên trong app và bật cờ Cần xử lý.
+- Kiện **đã bàn giao** không chia lại được. Sàn báo khác đi thì giữ nguyên trong app và bật cờ Cần xử lý (trên kiện và trên đơn).
 
 **Đơn mới về, lần đầu app thấy, đã ở trạng thái muộn:**
 - Đơn đã huỷ (chưa kiện nào bàn giao): lưu lại, không tác động tồn.
@@ -851,10 +855,13 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | `lost`, `returning` → `in_transit` hoặc `delivered` | Sàn | Chỉ khi trạng thái hiện tại do **người chuyển tay**. Bật cờ Cần xử lý | Không đổi |
 | `backordered`, `reserved` → `cancelled` | Hệ thống | Đơn huỷ; sàn chia lại kiện (8.1); hoặc huỷ dòng làm kiện hết món | Trả phần đã giữ |
 | `packed`, `awaiting_pickup` → `cancelled` | Kho | Đã xác nhận dỡ kiện về kệ; lý do như dòng trên | Trả phần đã giữ |
+| `packed`, `awaiting_pickup` → `cancelled` | Sàn | Kiện thay đã được ĐVVC lấy trước khi kho dỡ kiện cũ, kiện cũ hết món (8.1; thao tác `replaced`, commerio-backend#238) | Phần giữ chuyển sang kiện thay |
 
 **Dỡ kiện về kệ** (kiện `packed` hoặc `awaiting_pickup` cần huỷ, huỷ dòng, hay đóng lại theo sàn):
 - Hệ thống không đổi trạng thái kiện ngay. Kiện bật cờ **Chờ dỡ kiện về kệ**, kho nhận việc "dỡ kiện về kệ, đưa hàng về kệ"; kiện **vẫn giữ hàng** cho tới khi kho xác nhận, vì hàng vẫn nằm trong kiện. Phần sẽ bị bỏ được đánh dấu **chờ bỏ** trên dòng kiện, không tính vào bất biến dòng kiện (8).
-- Kiện `awaiting_pickup` đã có vận đơn hiệu lực trên sàn: **giữ vận đơn**, trừ khi sàn xác nhận đã huỷ yêu cầu lấy hàng. Đóng lại xong thì `packed → awaiting_pickup` dùng lại vận đơn cũ, chỉ in lại nhãn, không gọi lại API báo sẵn sàng.
+- Kiện `awaiting_pickup` đã có vận đơn hiệu lực trên sàn: **giữ vận đơn**, trừ khi sàn xác nhận đã huỷ yêu cầu lấy hàng. Đóng lại xong thì `packed → awaiting_pickup` dùng lại vận đơn cũ, chỉ in lại nhãn, không gọi lại API báo sẵn sàng. Mở kiện như vậy không gọi đóng gói lại (repack) trên sàn; đóng lại cũng không gọi đóng gói của sàn (commerio-backend#238: cột `waybill_kept`, tắt khi kiện báo sẵn sàng lại hay sàn đổi mã kiện).
+- Kiện đang chờ dỡ kiện về kệ **không báo sẵn sàng, không quét bàn giao** được: mở kiện trước (commerio-backend#238), vì bàn giao lúc đó sẽ trừ cả phần chờ bỏ.
+- Sàn báo kiện đã rời kho (ĐVVC lấy) khi kho chưa dỡ: đi theo sàn, bàn giao trừ **mọi** món trong kiện kể cả phần chờ bỏ (hộp rời kho còn nguyên món); cờ Chờ dỡ kiện về kệ gỡ. Kiện chờ dỡ để huỷ, sửa hay chia lại thì bật Cần xử lý "Sàn báo kiện rời kho khi còn chờ dỡ kiện về kệ" để người xem (có thể xuất thêm một lần nếu kho đã gỡ món ra mà chưa bấm mở; lệch thì kiểm kê); chờ dỡ vì kiểm kê thì gỡ cờ, không báo. Kiện thay (nếu có) hết chờ thay, đi phân hàng như kiện `backordered` thường.
 - **Kết quả dỡ kiện về kệ** (một quy tắc chung cho huỷ, huỷ dòng, chia lại kiện, tách gói gộp), khi kho xác nhận đã mở:
   - Kiện còn món **và** mã kiện sàn vẫn còn trong danh sách của sàn → `reserved`.
   - Kiện hết món, đơn bị huỷ, hoặc mã kiện sàn đã bị sàn bỏ → `cancelled`; kiện thay (nếu có) chạy các bước 1–4 của 8.1.
@@ -874,7 +881,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ vì giao không thành là kiện hoàn về, không phải huỷ dòng):
 - Xét theo từng kiện chứa món; kiện đã rời kho thì không đổi gì (E96).
 - Kiện chưa đóng: xoá dòng kiện, trả phần giữ của dòng, xếp lượt phân hàng cho SKU của kiện; kiện giữ trạng thái, lịch sử ghi một dòng "Sàn huỷ n món".
-- Kiện đã đóng: dòng **chờ bỏ** (`pending_drop_qty`), kiện chờ mở để sửa, vẫn giữ hàng; kho mở kiện thì bỏ dòng và trả phần giữ. Chưa có Dỡ kiện về kệ (#238) nên kiện `awaiting_pickup` chưa mở được.
+- Kiện đã đóng: dòng **chờ bỏ** (`pending_drop_qty`), kiện chờ mở để sửa, vẫn giữ hàng; kho mở kiện thì bỏ dòng và trả phần giữ. Kiện `awaiting_pickup` mở được từ commerio-backend#238 (giữ vận đơn, 8.3).
 - Kiện hết món: đường huỷ cả kiện (kiện đã đóng thì mọi dòng chờ bỏ, mở kiện là huỷ kiện, rồi đơn → `cancelled`).
 - Đơn lần đầu về app đã có món huỷ: món đó không vào kiện (kiện chưa rời kho).
 - Số đã huỷ ghi trên dòng đơn (`cancelled_qty`); CSDL ép bằng: số còn hiệu lực trên các kiện chưa huỷ = số còn hiệu lực của dòng đơn (§8 trên, `19` §3.4).
@@ -1379,7 +1386,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | # | Tình huống | Xử lý |
 |---|---|---|
 | E89 | Shop tách đơn trên app của sàn | Kéo về thấy danh sách kiện khác: huỷ kiện cũ chưa đóng, lập kiện mới, phân hàng cho kiện ưu tiên kiện mới của đơn này trong cùng giao dịch (8.1) |
-| E90 | Sàn chia lại khi kiện cũ đã đóng | Không tự xử lý; cờ Cần xử lý và việc Dỡ kiện về kệ; kiện mới lập ngay ở dạng chờ thay; mở xong mới huỷ kiện cũ và phân hàng cho kiện (8.1, 8.3) |
+| E90 | Sàn chia lại khi kiện cũ đã đóng | Kiện cũ vẫn giữ hàng, món chuyển đi chờ bỏ, việc Dỡ kiện về kệ mục đích chia lại; kiện mới lập ngay ở dạng chờ thay; mở xong thì kiện cũ huỷ hoặc về `reserved` với phần còn lại, kiện thay giữ hàng trước kiện khác (8.1, 8.3) |
 | E91 | Sàn báo chia lại kiện đã bàn giao | Giữ nguyên trong app, cờ Cần xử lý (8.1) |
 | E92 | Một kiện đủ hàng, kiện kia thiếu | Kiện đủ giữ và đóng gửi trước; kiện thiếu ở `backordered` (7.4) |
 | E93 | Kiện A đã giao, kiện B đang giao | Đơn hiện "Đang giao", nhãn "1/2 kiện đã giao" (8.2) |
