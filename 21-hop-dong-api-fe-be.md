@@ -1266,6 +1266,7 @@ Mã lỗi mới:
 | 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1). Kèm `openOrders` (18.6.1) | Còn `openOrders` đơn chưa xong, đợi đơn xong rồi ngắt |
 | 409 | `shop_not_disconnected` | Xoá gian hàng chưa `disconnected` (18.6.12). Kèm `current: Shop` | Chỉ xoá được gian hàng đã ngắt kết nối |
 | 409 | `shop_has_finance_data` | Xoá gian hàng đã có dữ liệu tiền (18.6.12). Kèm `financeData` | Gian hàng đã có dữ liệu tiền (sổ tiền, đối soát, chứng từ), không xoá được |
+| 409 | `shop_has_open_inspection` | Xoá gian hàng còn phiếu kiểm hàng hoàn nháp, chờ duyệt đã quét (18.6.12). Kèm `documents` | Gian hàng còn phiếu kiểm hàng hoàn chưa ghi sổ, ghi sổ xong mới xoá được |
 | 409 | `shop_busy` | Xoá gian hàng khi việc nền của nó đang chạy quá 3 giây (18.6.12) | Gian hàng đang có việc nền chạy, thử lại sau ít phút |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
 | 409 | `marketplace_unauthorized` (thêm 17/11/2026, FE#250) | `callback`, `token`: sàn coi mã uỷ quyền hoặc token là sai, hết hạn hay đã dùng (Lazada `InvalidCode`, `IllegalAccessToken`, `IllegalRefreshToken`, `InvalidRefreshToken`; TikTok `105002`, `36009005`, `101000`, `36009004` khi câu nói về token). Kèm `platformCode`, `platformMessage`. Không gian hàng nào được nối | Theo bảng câu theo ngữ cảnh dưới đây (`connect`, `token`) |
@@ -1554,6 +1555,7 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 2. 409 `shop_not_disconnected` kèm `current: Shop`: chỉ xoá gian hàng `disconnected` (token đã xoá, lịch việc đã bỏ, listing đã gỡ theo luồng ngắt 18.6.1).
 3. 409 `version_conflict` kèm `current: Shop`.
 4. 409 `shop_has_finance_data` kèm `financeData: { ledgerEntries, ledgerPackageLines, settlementStatements, settlementBatches, orderSettlements, documents, payments }` (số dòng theo nhóm, đếm theo `shop_id` hoặc đơn của gian hàng). `orderSettlements` chỉ đếm trạng thái tiền khác `none`; `documents` là hoá đơn, phiếu thu, phiếu chi của đơn; `payments` là trạng thái tiền, mã thanh toán, giao dịch cổng của đơn. Có nhóm > 0 thì không xoá gì (sổ tiền chỉ thêm, MVP).
+5. 409 `shop_has_open_inspection` kèm `documents: { id, number }[]`: còn phiếu kiểm hàng hoàn (`KT`) nháp hoặc chờ duyệt đã cộng chờ xử lý (kho đã quét). Thẻ kho chỉ thêm nên không xoá được phiếu đó; kho ghi sổ phiếu rồi xoá lại (review commerio-backend#398).
 
 Việc nền của gian hàng (làm mới token, tải lại SKU sàn) giữ khoá quá 3 giây: 409 `shop_busy`, thử lại sau.
 
@@ -1561,7 +1563,7 @@ Xoá trong một giao dịch, dưới khoá phiên `channel.token:<id>` và `cha
 
 Quyết định (Khang chốt 19/11/2026 khi viết plan):
 
-- Phiếu kho thuộc gian hàng: `shop_id` của gian hàng, kiểm kê đầu kỳ (`source_type = 'shop_setup'`), phiếu theo kiện, yêu cầu trả, kiện trả lạc của gian hàng, hoặc `order_id` thuộc đơn của gian hàng. Nháp, chờ duyệt: xoá. Trạng thái khác: giữ, `shop_id` = null, thêm ghi chú "Gian hàng <tên> đã xoá"; `source_id`, `order_id` giữ nguyên (trỏ tới chứng từ đã xoá). **Cần Bình duyệt.**
+- Phiếu kho thuộc gian hàng: `shop_id` của gian hàng, kiểm kê đầu kỳ (`source_type = 'shop_setup'`), phiếu theo kiện, yêu cầu trả, kiện trả lạc của gian hàng, hoặc `order_id` thuộc đơn của gian hàng. Nháp, chờ duyệt: xoá (trừ phiếu đã có thẻ kho trỏ tới: chặn bằng `shop_has_open_inspection`). Trạng thái khác: giữ, `shop_id` = null, thêm ghi chú "Gian hàng <tên> đã xoá"; `source_id`, `order_id` giữ nguyên (trỏ tới chứng từ đã xoá). **Cần Bình duyệt.**
 - Không xoá: `core.state_transitions`, `core.audit_logs` (chỉ thêm, giữ làm nhật ký), `core.attachments` (chưa gắn vào đơn, yêu cầu trả, kiện; issue gắn tệp tự thêm phần xoá), thẻ kho, `channel.api_usage`, `channel.webhook_events`, `channel.category_maps`.
 - Nhật ký: một dòng `core.audit_logs` `delete` `channel.shops`, nhãn là tên gian hàng, không `operation`; `before` = `{ shopName, platform, externalShopId, status }`, `after` = `ShopDeleteResult`.
 - Việc pg-boss còn chờ của gian hàng đã xoá tự bỏ qua, không vào trang việc lỗi. Chưa phát `channel.shop_deleted` (PR riêng).
