@@ -261,7 +261,7 @@ Response (`code` 0, 0,85 giây, request_id `202611091630328AD7019D436A9802CA6E`)
 | Thông tin tổ chức chịu trách nhiệm | Hai thuộc tính tự nhập, giống nhau cho mọi sản phẩm của công ty | Không | **Thiếu**: nên lấy từ hồ sơ công ty, điền tự động |
 | Thương hiệu | `brand_id` tuỳ chọn | `brand` (thường "No Brand") | **Thiếu** trường thương hiệu ở sản phẩm |
 | Biến thể | Một sản phẩm nhiều SKU qua `sales_attributes` (tên thuộc tính + giá trị) | Một sản phẩm nhiều SKU qua thuộc tính SKU | Đẩy mỗi SKU thành một sản phẩm riêng; **thiếu** tên trục biến thể (Màu sắc, Cỡ) và giá trị theo trục |
-| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh theo biến thể (catalog mới lưu ảnh theo sản phẩm, `21` mục 5.2) |
+| Ảnh biến thể | `sku_img.uri` cho từng SKU; có một SKU dùng thì mọi SKU phải có | Ảnh theo SKU | **Thiếu** ảnh phân loại (catalog mới lưu ảnh theo sản phẩm, `21` mục 5.2). Chốt 18/11/2026: lưu theo giá trị của một thuộc tính gắn ảnh, không theo SKU (`21` mục 17.2, commerio-backend#340) |
 | Kích thước, cân nặng gói | `package_weight` kg, `package_dimensions` cm (số nguyên). VN: kích thước tuỳ chọn, cân nặng bắt buộc | Bắt buộc | Có |
 | Chứng nhận, bảng size | Theo `rules` của danh mục | Ít gặp | **Thiếu**; MVP có thể chặn đẩy danh mục đòi chứng nhận và báo người dùng |
 
@@ -311,7 +311,7 @@ Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `D
 | Thuộc tính bắt buộc theo điều kiện (`requirement_conditions`) ở màn ghép danh mục | BE + FE | M | #219 (FE trang gian hàng: FE#135, Khoa) | Thành, Khoa |
 | Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | #292 | Chưa phân |
 | Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #204 (catalog), phần ánh xạ ở #219 | Khang, Thành |
-| Trục biến thể (Màu sắc, Cỡ) và ảnh theo biến thể ở catalog | BE + FE | M | #204 | Khang |
+| Trục biến thể (Màu sắc, Cỡ) và ảnh phân loại theo giá trị của thuộc tính gắn ảnh ở catalog | BE + FE | M | #204 (trục), #340 (ảnh) | Khang |
 | Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (theo 4.5 mục 3, đã chốt 11/11/2026) | BE + FE | M | #293 | Thành |
 | Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 (xong 11/11/2026) | Tài liệu | S | #294 | Thành |
 | Gom biến thể thành một sản phẩm sàn qua `sales_attributes` (theo 25 mục 5.4) | BE + FE | L | #295, sau #204 | Chưa phân |
