@@ -91,7 +91,7 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phải trùng bảng FE. Lệch thì sửa một chỗ theo sơ đồ, rồi chạy lại script.
 
-**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay, trừ các ca #293 ghi ở cuối mục C2; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-23, C2-23q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
+**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay, trừ các ca #293 ghi ở cuối mục C2; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-21, C2-21q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
 
 | Ca | Cách xử lý | Lý do |
 |---|---|---|
