@@ -466,7 +466,7 @@ C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` 
 | D2-03 | `reserved` | Đóng gói (`pack`) | `packed` | CEO, Kho | quyền `fulfillment.order.process`; điều kiện: `processing`, `order_not_processing` |
 | D2-04 | `packed` | Báo sàn sẵn sàng (`mark_ready`) | `awaiting_pickup` | CEO, Kho | quyền `fulfillment.order.process`; điều kiện: `self_delivery` |
 | D2-05 | `awaiting_pickup` | Bàn giao (`hand_over`) | `in_transit` | CEO, Kho | quyền `fulfillment.order.process` |
-| D2-06 | `in_transit` | Đảo bàn giao (`undo_handover`) | `awaiting_pickup` | CEO | quyền `fulfillment.handover.revert`; bắt buộc lý do; điều kiện: `pickup_confirmed` |
+| D2-06 | `in_transit` | Đảo bàn giao (`undo_handover`) | `awaiting_pickup` | CEO | quyền `fulfillment.handover.revert`; bắt buộc lý do; điều kiện: `handover_confirmed_by_platform` |
 | D2-07 | `packed` | Mở kiện (`open`) | `reserved` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-08 | `awaiting_pickup` | Mở kiện (`open`) | `reserved` | CEO, Kho | quyền `fulfillment.order.process` |
 | D2-09 | `packed` | Mở kiện, huỷ (`open_cancel`) | `cancelled` | CEO, Kho | quyền `fulfillment.order.process` |
@@ -512,7 +512,7 @@ C2-22 đến C2-28, C2-22q, C2-22g và `update_content` trong các dòng `C2-X` 
 | D2-05q | `awaiting_pickup` | Admin, Sale gọi `hand_over` | 403 `forbidden` |
 | D2-06q | `in_transit` | Admin, Sale, Kho gọi `undo_handover` | 403 `forbidden` |
 | D2-06r | `in_transit` | Đảo bàn giao không ghi lý do | 422 `reason_required` |
-| D2-06g | `in_transit` | Đảo bàn giao khi vi phạm điều kiện | 409 `pickup_confirmed` |
+| D2-06g | `in_transit` | Đảo bàn giao khi vi phạm điều kiện | 409 `handover_confirmed_by_platform` |
 | D2-07q | `packed` | Admin, Sale gọi `open` | 403 `forbidden` |
 | D2-08q | `awaiting_pickup` | Admin, Sale gọi `open` | 403 `forbidden` |
 | D2-09q | `packed` | Admin, Sale gọi `open_cancel` | 403 `forbidden` |
