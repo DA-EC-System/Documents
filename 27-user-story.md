@@ -597,22 +597,40 @@ Là **Admin** hoặc **Sale**, tôi muốn tự ghép SKU trên sàn với biế
 
 **Ghi chú:** chốt 05/11/2026, thay chốt 30/10/2026 (chỉ CEO, Admin): Sale cũng ghép được, qua quyền riêng `channel.listing.match` chỉ dùng để ghép. Quyền `channel.listing.manage` (đẩy, gỡ, đổi giá trên sàn) vẫn chỉ CEO, Admin. Rủi ro ghép sai (đơn trừ nhầm tồn) giữ ở mức chấp nhận được vì đổi ghép đã có đơn và ghép sang "không quản tồn" vẫn chờ CEO duyệt. [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 11 sửa theo.
 
-#### US-GH-05. Ghép danh mục với danh mục sàn
+#### US-GH-05. Chọn category và attribute khi đẩy sản phẩm lên sàn
 
-Là **Admin**, tôi muốn ghép mỗi danh mục Commerio với một danh mục lá của sàn và điền thuộc tính bắt buộc một lần, để mọi sản phẩm trong danh mục đẩy lên được mà không phải khai lại.
+~~Là **Admin**, tôi muốn ghép mỗi danh mục Commerio với một danh mục lá của sàn và điền thuộc tính bắt buộc một lần, để mọi sản phẩm trong danh mục đẩy lên được mà không phải khai lại.~~ (đổi 18/11/2026: bỏ ghép danh mục Commerio → danh mục sàn, Thành chốt)
 
-- **Màn hình:** `/channel/shops/:id` (khu Ghép danh mục).
-- **Quyền:** `channel.listing.manage`; xem màn gian hàng cần `channel.shop.view`
-- **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5 (Ghép danh mục)
+Là **Admin**, tôi muốn chọn category và điền attribute của sàn cho từng sản phẩm ngay lúc đẩy lên sàn, với gợi ý category của chính sàn, để sản phẩm lên đúng category mà không phải khai lại cho từng gian hàng cùng sàn.
+
+- **Màn hình:** ~~`/channel/shops/:id` (khu Ghép danh mục).~~ Trang đẩy sản phẩm lên sàn, 4 bước: Category · Attributes · Variants · Xem lại & ảnh (đổi 18/11/2026). Trang "Danh mục & thuộc tính", tab Lazada, TikTok để xem cây và attribute (chỉ đọc).
+- **Quyền:** `channel.listing.manage`; xem màn gian hàng, xem category và spec cần `channel.shop.view`
+- **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5 (~~Ghép danh mục~~ Category và attribute của sàn); [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 5.2, 5.3; [19-mo-hinh-du-lieu.md](19-mo-hinh-du-lieu.md) mục 3.3 (`product_specs`)
 
 **Tiêu chí chấp nhận**
 
+~~| 1 | Lazada | Admin gõ tìm danh mục sàn | Hiện tối đa 50 danh mục lá, tên là cả đường dẫn | (chưa có ca) |~~
+~~| 2 | Đã chọn danh mục lá | Admin điền đủ thuộc tính bắt buộc, lưu | Lưu ghép; sản phẩm thuộc danh mục hết lỗi `category_unmapped` | (chưa có ca) |~~
+~~| 3 | Thiếu thuộc tính bắt buộc hoặc chọn ngoài danh sách | Lưu | 422, báo đúng thuộc tính | (chưa có ca) |~~
+~~| 4 | Người khác vừa sửa ghép này | Lưu bằng `version` cũ | 409, nhận bản mới nhất | (chưa có ca) |~~
+(bốn tiêu chí trên bỏ 18/11/2026, thay bằng bảng dưới)
+
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada | Admin gõ tìm danh mục sàn | Hiện tối đa 50 danh mục lá, tên là cả đường dẫn | (chưa có ca) |
-| 2 | Đã chọn danh mục lá | Admin điền đủ thuộc tính bắt buộc, lưu | Lưu ghép; sản phẩm thuộc danh mục hết lỗi `category_unmapped` | (chưa có ca) |
-| 3 | Thiếu thuộc tính bắt buộc hoặc chọn ngoài danh sách | Lưu | 422, báo đúng thuộc tính | (chưa có ca) |
-| 4 | Người khác vừa sửa ghép này | Lưu bằng `version` cũ | 409, nhận bản mới nhất | (chưa có ca) |
+| 1 | Sản phẩm chưa có spec Lazada, có tên và ảnh | Admin mở bước Category | Hiện tối đa 5 gợi ý của Lazada (`GetCategorySuggestion`), đề xuất đầu chọn sẵn, mỗi dòng cả đường dẫn | (chưa có ca) |
+| 2 | Gian hàng TikTok, tên sản phẩm từ 25 ký tự | Admin mở bước Category | Hiện 1 leaf gợi ý của TikTok (`Recommend Category`) kèm quyền bán của gian hàng; leaf không `available` thì báo, không cho chọn | (chưa có ca) |
+| 3 | Gian hàng TikTok, tên sản phẩm dưới 25 ký tự | Admin mở bước Category | Báo `product_name_too_short` (cần ít nhất 25 ký tự), vẫn cho tìm hoặc duyệt cây | (chưa có ca) |
+| 4 | Gợi ý sai hoặc sàn không đoán được (Lazada `701`) | Admin gõ tìm có dấu hoặc không dấu, hoặc duyệt cây | Hiện tối đa 50 leaf `active`, tên là cả đường dẫn; chọn được leaf bất kỳ | (chưa có ca) |
+| 5 | Đã chọn leaf | Admin mở bước Attributes | Attribute chia ba tab: Category attributes (lưu theo sản phẩm × sàn), Product info (xuất xứ, thương hiệu của sản phẩm), Company info (tổ chức chịu trách nhiệm, điền sẵn từ hồ sơ công ty); attribute bắt buộc, bắt buộc theo điều kiện được đánh dấu | (chưa có ca) |
+| 6 | Sản phẩm có trục phân loại (vd Màu, Cỡ) | Admin mở bước Variants | Mỗi trục ánh xạ sang một sales attribute của sàn hoặc tên trục tự đặt; mỗi giá trị chọn giá trị chuẩn của sàn, bỏ trống thì gửi giá trị tự đặt | (chưa có ca) |
+| 7 | Thiếu attribute bắt buộc, chọn ngoài danh sách khi sàn không cho tự nhập, hoặc trục chưa ánh xạ | Lưu spec | 422, báo đúng attribute hoặc trục | (chưa có ca) |
+| 8 | Spec đủ | Admin ở bước Xem lại & ảnh, chọn một hay nhiều gian hàng cùng sàn, bấm Đẩy | Lưu spec một lần cho sàn; mỗi gian hàng một dòng đẩy (US-GH-06); gian hàng TikTok không được bán category đó báo `category_not_permitted`, gian hàng khác vẫn đẩy | (chưa có ca) |
+| 9 | Sản phẩm đã có spec Lazada | Admin đẩy lên gian hàng Lazada thứ hai | Mở sẵn spec cũ, không phải chọn lại category, attribute | (chưa có ca) |
+| 10 | Người khác vừa sửa spec này | Lưu bằng `version` cũ | 409, nhận bản mới nhất | (chưa có ca) |
+| 11 | Ghép SKU sàn có sẵn vào biến thể của sản phẩm chưa có spec của sàn đó (US-GH-04, thiết lập gian hàng) | Ghép thành công | Lưu spec nguồn "ghép" với category, attribute đọc từ sản phẩm trên sàn (Lazada `GetProductItem`, TikTok Get Product); attribute không khớp danh sách thì hiện là còn thiếu | (chưa có ca) |
+| 12 | Người bán đổi category của sản phẩm trên Seller Center | Lượt đồng bộ listing chạy | Listing ghi category mới; spec lấy từ listing đó báo "Category đã đổi", chặn đẩy mới bằng `spec_incomplete` tới khi lưu lại spec; tồn, giá vẫn đẩy | (chưa có ca) |
+
+**Ghi chú:** gợi ý category theo sản phẩm tương tự (mô hình AI) làm sau; trước mắt chỉ dùng API gợi ý của sàn (gọi thật 18/11/2026: 8/8 ca Lazada, 7/7 ca TikTok tên hợp lệ đề xuất đầu đúng; [tich-hop-san/lazada.md](tich-hop-san/lazada.md) mục 7.2, [tich-hop-san/tiktok.md](tich-hop-san/tiktok.md)).
 
 #### US-GH-06. Đẩy sản phẩm lên sàn
 
@@ -626,10 +644,10 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, danh mục đã ghép | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, ~~danh mục đã ghép~~ sản phẩm có spec đủ của sàn (US-GH-05; đổi 18/11/2026) | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hiển thị | [C2-05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Gian hàng có `listingReview` | Sàn trả kết quả | Listing sang Chờ sàn duyệt | [C2-06](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Dòng thiếu giá, ảnh, kích thước hoặc chưa ghép danh mục | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing` hoặc `category_unmapped`; các dòng khác vẫn đẩy | (chưa có ca) |
+| 4 | Dòng thiếu giá, ảnh, kích thước hoặc ~~chưa ghép danh mục~~ sản phẩm chưa có spec của sàn, spec còn thiếu (đổi 18/11/2026) | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing`~~ hoặc `category_unmapped`~~, `category_unmapped` (chưa chọn category sàn) hoặc `spec_incomplete`; các dòng khác vẫn đẩy | (chưa có ca) |
 | 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Lỗi đẩy, hiện nguyên văn câu của sàn | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
 | 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Lỗi đẩy | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
 | 7 | Listing Đang đẩy | Đẩy lại | Dòng báo `push_in_progress` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
