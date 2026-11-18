@@ -1226,6 +1226,7 @@ Hiện diện của SKU (mục 17.1) suy từ listing chưa `delisted`: `live` >
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
 | POST | `/channel/shops/:id/disconnect` | `shop.disconnect` | `{ version, zeroStock }` | `Shop`. `zeroStock` khi gian hàng không gọi được sàn: 422 `zero_stock_unavailable` |
+| DELETE | `/channel/shops/:id` | `shop.disconnect` + vai trò CEO | `{ confirm: "XOA", version }` | `ShopDeleteResult` (18.6.12). Chỉ gian hàng `disconnected` không có dữ liệu tiền (commerio-backend#398) |
 | POST | `/channel/shops/:id/listings/:variantId/delist` | `listing.manage` | `{ version }` | `ChannelListing`. Sai trạng thái: 409 `invalid_transition` |
 | POST | `/channel/shops/:id/listings/:listingId/update-content` | `listing.manage` | `{ version }` | `ChannelListing`. Đưa nội dung mới của sản phẩm lên sàn (`update_content` ở trên, commerio-backend#293). BE dựng nội dung từ catalog như lúc đẩy: tên, mô tả, thuộc tính bắt buộc của danh mục, kể cả thuộc tính điền từ hồ sơ công ty; không đổi ảnh, SKU, giá, tồn. Gọi sàn trong request, không chạy nền. Lỗi: listing không `live`: 409 `invalid_transition`; `version` cũ: 409 `version_conflict` kèm `current`; listing không gắn sản phẩm Commerio ("không quản tồn"): 409 `listing_unmanaged`; sản phẩm trên sàn có nhiều SKU: 409 `shared_remote_product`; ~~danh mục chưa ghép~~ sản phẩm chưa có spec của sàn: 409 `category_unmapped`; spec thiếu hoặc category đổi (18.5): 409 `spec_incomplete` (đổi 18/11/2026); sàn từ chối, kể cả ~~danh mục của sản phẩm trên sàn khác danh mục đã ghép~~ category của sản phẩm trên sàn khác category trong spec: 409 `marketplace_rejected` kèm câu sàn, listing không đổi; sàn lỗi tạm: 503 `marketplace_unavailable`; sàn chưa hỗ trợ (Lazada): 422 `marketplace_unsupported` |
 | POST | `/channel/shops/:id/listings/:listingId/take-over-content` | `listing.manage` + vai trò CEO | `{ version }` | 202 `ChannelListing` (`pushing`). Ghi tên, mô tả, ảnh, danh mục, thuộc tính, giá của Commerio lên sản phẩm người bán đã ghép; nội dung đang có trên sàn mất, không hoàn tác (FE hỏi lại: "Ghi tên, mô tả, ảnh của Commerio lên sản phẩm này? Nội dung đang có trên sàn sẽ mất."). Ghi nhật ký thao tác. Lỗi: không phải CEO 403 `forbidden`; gian hàng chưa `active`, chờ kiểm kê, chờ phân hàng, hết token: 409 `shop_not_active`, `shop_awaiting_stocktake`, `shop_awaiting_allocation`, `shop_not_connected` (như `push`); listing `app`, chưa có mã sàn, `hidden`, trạng thái khác, đang có `outsideChange`: 409 `invalid_transition` kèm `current`; đang chờ duyệt ghép: 409 `mapping_pending`; `version` cũ: 409 `version_conflict` kèm `current`; sản phẩm trên sàn có nhiều SKU (theo bản sao SKU sàn): 409 `shared_remote_product`; thiếu dữ liệu để đẩy: 409 mã chặn của 18.5. `update-content` với listing `contentSource = 'platform'`: 409 `invalid_transition` kèm `current` ("Nội dung sản phẩm này là của người bán trên sàn; CEO dùng Ghi nội dung Commerio lên sàn"), kiểm trước khi gọi sàn (commerio-backend#399) |
@@ -1263,6 +1264,9 @@ Mã lỗi mới:
 | 409 | `shop_mismatch` | `state` (hoặc body `token`) có `shopId` nhưng mã seller sàn trả về khác gian hàng đó (đăng nhập nhầm tài khoản trên sàn, dán nhầm token). Kèm `expected`, `actual` (`{ name, externalShopId }`; `actual.name` null khi seller chưa có trong công ty). BE bỏ token vừa nhận, không đổi trạng thái gian hàng nào. Seller sàn trả đang gắn công ty khác cũng là `shop_mismatch` (`actual.name` null, không lộ tên gian hàng của công ty khác), không phải `shop_connected_elsewhere` | Bạn vừa đăng nhập `actual`, không phải `expected`. Đăng xuất trên sàn, đăng nhập đúng tài khoản rồi kết nối lại |
 | 422 | `marketplace_unsupported` | `zeroStock: true` khi ngắt, trước khi #104 làm cập nhật tồn lên sàn | Chưa hỗ trợ cập nhật tồn lên sàn 0 khi ngắt |
 | 409 | `shop_has_open_orders` | Ngắt gian hàng còn đơn chưa `completed` hoặc `cancelled` (`25` mục 6.1). Kèm `openOrders` (18.6.1) | Còn `openOrders` đơn chưa xong, đợi đơn xong rồi ngắt |
+| 409 | `shop_not_disconnected` | Xoá gian hàng chưa `disconnected` (18.6.12). Kèm `current: Shop` | Chỉ xoá được gian hàng đã ngắt kết nối |
+| 409 | `shop_has_finance_data` | Xoá gian hàng đã có dữ liệu tiền (18.6.12). Kèm `financeData` | Gian hàng đã có dữ liệu tiền (sổ tiền, đối soát, chứng từ), không xoá được |
+| 409 | `shop_busy` | Xoá gian hàng khi việc nền của nó đang chạy quá 3 giây (18.6.12) | Gian hàng đang có việc nền chạy, thử lại sau ít phút |
 | 409 | `shop_not_active` | Đẩy listing khi gian hàng chưa `active` | Hoàn tất thiết lập gian hàng trước khi đẩy |
 | 409 | `marketplace_unauthorized` (thêm 17/11/2026, FE#250) | `callback`, `token`: sàn coi mã uỷ quyền hoặc token là sai, hết hạn hay đã dùng (Lazada `InvalidCode`, `IllegalAccessToken`, `IllegalRefreshToken`, `InvalidRefreshToken`; TikTok `105002`, `36009005`, `101000`, `36009004` khi câu nói về token). Kèm `platformCode`, `platformMessage`. Không gian hàng nào được nối | Theo bảng câu theo ngữ cảnh dưới đây (`connect`, `token`) |
 | 409 | `marketplace_rejected` | `callback`, `token`: sàn từ chối vì lý do khác (TikTok mã uỷ quyền sai như "invalid auth code"; `platformCode: no_shop` khi lần uỷ quyền hoặc token không ra gian hàng nào; `missing_parameter` khi thiếu tham số adapter cần). Kèm `platformCode`, `platformMessage` (R9). Không gian hàng nào được nối | Theo bảng câu theo ngữ cảnh dưới đây |
@@ -1543,6 +1547,44 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
   - Phiếu hiện tại còn `draft` hoặc `pending`: 409 `opening_stocktake_open`, problem body thêm `number`, `status`.
   - Hai lần gọi đua: lần sau thấy phiếu mới ở `draft` nên nhận 409 `opening_stocktake_open`.
 - FE: thanh báo chờ kiểm kê (18.6.2) có nút "Lập lại phiếu kiểm kê" khi `openingStocktake.status` là `rejected` hoặc `cancelled`, chỉ hiện cho người có `shop.connect`. Thành công thì cập nhật gian hàng theo `shop` trả về và link tới phiếu mới. Bước `opening_stock` của 18.7.7 vẫn `pending`.
+
+#### 18.6.12 Xoá gian hàng đã ngắt (commerio-backend#398, thêm 19/11/2026)
+
+`DELETE /channel/shops/:id` body `{ confirm: "XOA", version }`. Quyền `channel.shop.disconnect` **và** vai trò CEO (như duyệt ghép SKU), kiểm trước body: không đủ là 403 trước 422. `confirm` khác đúng chuỗi `XOA` (kể cả `xoa`, `XOA ` có khoảng trắng) hoặc thiếu: 422 `validation_failed`, `errors.confirm` = "Gõ đúng XOA để xác nhận xoá". Kiểm theo thứ tự, dừng ở lỗi đầu tiên:
+
+1. 404 `not_found` (không có, công ty khác, id sai dạng).
+2. 409 `shop_not_disconnected` kèm `current: Shop`: chỉ xoá gian hàng `disconnected` (token đã xoá, lịch việc đã bỏ, listing đã gỡ theo luồng ngắt 18.6.1).
+3. 409 `version_conflict` kèm `current: Shop`.
+4. 409 `shop_has_finance_data` kèm `financeData: { ledgerEntries, ledgerPackageLines, settlementStatements, settlementBatches, orderSettlements, documents, payments }` (số dòng theo nhóm, đếm theo `shop_id` hoặc đơn của gian hàng). `orderSettlements` chỉ đếm trạng thái tiền khác `none`; `documents` là hoá đơn, phiếu thu, phiếu chi của đơn; `payments` là trạng thái tiền, mã thanh toán, giao dịch cổng của đơn. Có nhóm > 0 thì không xoá gì (sổ tiền chỉ thêm, MVP).
+
+Việc nền của gian hàng (làm mới token, tải lại SKU sàn) giữ khoá quá 3 giây: 409 `shop_busy`, thử lại sau.
+
+Xoá trong một giao dịch, dưới khoá phiên `channel.token:<id>` và `channel.remote_skus:<id>` và khoá dòng gian hàng: kiện của đơn (kiện còn giữ hàng thì nhả, số Đang giữ giảm, tồn thực không đổi, không ghi thẻ kho), kiện trả lạc gắn yêu cầu trả của gian hàng, đơn, dòng đơn, yêu cầu trả, dòng yêu cầu trả, trạng thái tiền `none`, phiên bản cấu hình phí của gian hàng, số liệu theo ngày của gian hàng, kênh hộp thư của gian hàng (hội thoại, tin nhắn, ghi chú, nhãn gắn), listing, lần tính giá, đơn gốc, SKU sàn, thư báo uỷ quyền, gian hàng.
+
+Quyết định (Khang chốt 19/11/2026 khi viết plan):
+
+- Phiếu kho thuộc gian hàng: `shop_id` của gian hàng, kiểm kê đầu kỳ (`source_type = 'shop_setup'`), phiếu theo kiện, yêu cầu trả, kiện trả lạc của gian hàng, hoặc `order_id` thuộc đơn của gian hàng. Nháp, chờ duyệt: xoá. Trạng thái khác: giữ, `shop_id` = null, thêm ghi chú "Gian hàng <tên> đã xoá"; `source_id`, `order_id` giữ nguyên (trỏ tới chứng từ đã xoá). **Cần Bình duyệt.**
+- Không xoá: `core.state_transitions`, `core.audit_logs` (chỉ thêm, giữ làm nhật ký), `core.attachments` (chưa gắn vào đơn, yêu cầu trả, kiện; issue gắn tệp tự thêm phần xoá), thẻ kho, `channel.api_usage`, `channel.webhook_events`, `channel.category_maps`.
+- Nhật ký: một dòng `core.audit_logs` `delete` `channel.shops`, nhãn là tên gian hàng, không `operation`; `before` = `{ shopName, platform, externalShopId, status }`, `after` = `ShopDeleteResult`.
+- Việc pg-boss còn chờ của gian hàng đã xoá tự bỏ qua, không vào trang việc lỗi. Chưa phát `channel.shop_deleted` (PR riêng).
+- Nối lại cùng seller sau khi xoá tạo gian hàng mới, thiết lập lại từ đầu.
+
+`ShopDeleteResult` (200):
+
+```ts
+interface ShopDeleteResult {
+  deleted: {
+    orders: number; orderLines: number; returnRequests: number; returnRequestLines: number;
+    packages: number; packageLines: number; returnParcels: number;
+    listings: number; priceCalculations: number; rawOrders: number; remoteSkus: number;
+    stockDocuments: number;   // phiếu kho nháp, chờ duyệt đã xoá
+    configVersions: number; orderSettlements: number; reportRows: number; messageChannels: number;
+  };
+  detached: { stockDocuments: number };  // phiếu kho giữ lại, đã cắt shop_id
+}
+```
+
+FE (FE#297): nút Xoá ở gian hàng tab Đã ngắt, hộp xác nhận bắt gõ `XOA`, báo lại số dòng đã xoá.
 
 ### 18.7 Bổ sung đợt 2 theo Test_UI (FE#163, FE#188; commerio-backend#200, #198; 06/11/2026)
 
