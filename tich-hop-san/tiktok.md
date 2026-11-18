@@ -310,7 +310,7 @@ Số issue trong bảng là của `DA-EC-System/commerio-backend` (FE#135 là `D
 | Kiểm `prerequisites` của gian hàng, `rules` của danh mục, thử `listing_check` trước khi đẩy; lọc danh mục theo `permission_statuses` từng gian hàng | BE | S | #219 | Thành |
 | Thuộc tính bắt buộc theo điều kiện (`requirement_conditions`) ở ~~màn ghép danh mục~~ bước Attributes của trang đẩy (cột `required_when`, đổi 18/11/2026) | BE + FE | M | #219 (FE trang gian hàng: FE#135, Khoa) | Thành, Khoa |
 | Hồ sơ công ty có tên, địa chỉ tổ chức chịu trách nhiệm; channel đọc qua cổng (21 mục 11) để tự điền 101489, 101490 | BE + FE | S | #292 | Chưa phân |
-| Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #340 (catalog), phần ánh xạ ở #295 | Thành |
+| Thương hiệu (tuỳ chọn) ở sản phẩm; channel ánh xạ `brand_id` TikTok, `brand` Lazada | BE + FE | S | #340 (catalog), phần ánh xạ ở ~~#295~~ #400 (chốt 18/11/2026) | Thành |
 | Trục biến thể (Màu sắc, Cỡ) và ảnh phân loại theo giá trị của thuộc tính gắn ảnh ở catalog | BE + FE | M | #204 (trục), #340 (ảnh) | Khang |
 | Sửa nội dung sản phẩm đã đẩy qua `partial_edit` 202509 và `pendingRevision` (theo 4.5 mục 3, đã chốt 11/11/2026) | BE + FE | M | #293 | Thành |
 | Sửa `Documents/25` mục 6.4, `Documents/21` mục 18.3, 18.5 theo 4.5 mục 3 và các chuyển còn thiếu ở 4.5 mục 2 (xong 11/11/2026) | Tài liệu | S | #294 | Thành |

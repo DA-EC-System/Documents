@@ -337,6 +337,7 @@ Kết luận: adapter khai `returnWindow: 'days'`; hạn trả = `event_time` c�
 - `/order/fulfill/pack` với một dòng thì đóng gói được dòng đó: ra `package_id` và vận đơn riêng; dòng còn lại vẫn `pending`. Đóng gói tiếp dòng thứ hai ra kiện thứ hai (đơn thử 533770542880318, 530304044880318).
 - Vậy người bán tách được đến từng đơn vị, kể cả cùng SKU, bằng cách chọn dòng khi đóng gói. Không có API "split" riêng. Adapter khai `splitLevel: 'unit'`.
 - Sàn chia lại kiện: phát hiện qua `package_id` theo dòng ở `/order/items/get`.
+- **Thử trọn luồng app trên staging (18/11/2026, commerio-backend#205):** đơn thử 530885642680318 (Create Test Case, 2 món: DEMO-0004-DEN, DEMO-0005-DEN, gói `standard`, COD) về app thành một kiện KH-000224 đã giữ hàng. Tách DEMO-0005-DEN sang KH-000225 trong app (không gọi sàn). Đóng gói KH-000224: `/order/items/get` thấy món DEMO-0004-DEN `packed`, `package_id` FP070211667900517, vận đơn JNTMP0043826585VNA; món còn lại vẫn `pending`, chưa có kiện (request_id 2140eb3e17950128297566171). Lượt kéo đơn sau đó (đơn đã đổi `updated_at`) giữ nguyên hai kiện, không bật Cần xử lý (D2-S04). Đóng gói KH-000225 ra FP070211667894485, vận đơn JNTMP0043826738VNA (214ee32317950129844055781). Báo sẵn sàng giao từng kiện: hai món `ready_to_ship`; `/order/package/document/get` cho hai kiện trả `pdf_url` (d742e42a17950130968936273).
 
 ### 11.3 Huỷ một phần
 

@@ -121,7 +121,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 | D2-S16 | Gian hàng `sku`, sàn đã tách, bước ghi của app lỗi | Tách | Trả lỗi gốc (vd 409 `version_conflict`); kiện cũ bật Cần xử lý "Sàn đã tách kiện, app chưa ghi được: kiểm lại kiện trên sàn" | |
 | D2-S17 | Dòng kiện chèn trùng làm tổng vượt số lượng dòng đơn | Commit | CSDL từ chối, `23514` `package_lines_line_total` | dòng 5 |
 
-Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.ts`, `split-sync.test.ts`, `constraints.test.ts` (D2-S17), `test/unit/modules/order/fulfillment/domain/split.test.ts`. D2-S04 (và việc đóng gói từng kiện ra hai `package_id`, hai vận đơn) còn phải thử thật trên shop thử Lazada sau khi lên staging.
+Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.ts`, `split-sync.test.ts`, `constraints.test.ts` (D2-S17), `test/unit/modules/order/fulfillment/domain/split.test.ts`. D2-S04 và việc đóng gói từng kiện ra hai `package_id`, hai vận đơn đã thử thật trên shop thử Lazada qua staging ngày 18/11/2026 (đơn 530885642680318, `tich-hop-san/lazada.md` §11.2).
 
 **Ca ghép SKU áp lên đơn đã về của D2** (commerio-backend#237 PR 1, spec `docs/superpowers/specs/2026-11-17-237-ghep-sku-dong-don-design.md` của backend). Ghép SKU có hiệu lực (`POST /channel/shops/:id/listings/match` 200, `mapping/approve`) áp lên dòng chưa ghép của đơn đã nhận; kiện không đổi trạng thái theo mũi tên mới, chỉ ghi lịch sử `remap` (`from = to`), nên bộ sinh không tạo ca; ca mang mã `D2-Gnn` viết ở đây. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 18.3, 19.1. Đổi ghép đã dùng (US-DH-05 dòng 3) là PR 2, chưa có ca.
 
