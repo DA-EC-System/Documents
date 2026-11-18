@@ -278,7 +278,7 @@ Các chuyển:
 
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
-| Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại cho mọi giá trị đang dùng của thuộc tính gắn ảnh (khi sản phẩm có trục phân loại; 5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
+| Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
 | Theo sàn | Danh mục sàn, các thuộc tính bắt buộc của danh mục đó, số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
