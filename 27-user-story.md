@@ -946,10 +946,13 @@ Là **Nhân viên kho**, tôi muốn báo sàn kiện đã sẵn sàng và in v�
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Lazada, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Gọi sàn theo đúng thứ tự, nhận mã vận đơn; kiện sang Chờ ĐVVC lấy | [D2-04](kiem-thu/ca-theo-so-do.md#d2) |
-| 2 | Chọn 1–50 kiện đã có mã kiện sàn | In vận đơn | Nhận một tệp PDF in được | (chưa có ca) |
-| 3 | Kiện chưa có mã kiện sàn | In | 409 `document_not_ready`, liệt kê mã kiện | (chưa có ca) |
+| 2 | Chọn 1–50 kiện sàn đã cấp vận đơn (có mã kiện sàn và mã vận đơn: Lazada từ lúc đóng gói, TikTok sau khi báo sẵn sàng giao) | In vận đơn | Nhận một tệp PDF in được | (chưa có ca) |
+| 3 | Kiện chưa có mã kiện sàn hoặc chưa có mã vận đơn | In | 409 `document_not_ready`, liệt kê mã kiện, không gọi sàn | (chưa có ca) |
 | 4 | Sàn lỗi khi lấy vận đơn | Sẵn sàng giao | Kiện ở lại Đã đóng gói, cờ Lỗi lấy vận đơn, thử lại được | (chưa có ca) |
 | 5 | Kiện tự giao | Sẵn sàng giao | 409 `self_delivery` | [D2-04g](kiem-thu/ca-theo-so-do.md#d2) |
+| 6 | Đơn có cờ khách xin huỷ (hoặc sàn báo khách đang xin huỷ) | Sẵn sàng giao | 409 `cancel_requested`, kiện ở lại Đã đóng gói, không bật cờ Lỗi lấy vận đơn; chờ Sale trả lời | (chưa có ca) |
+| 7 | TikTok, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Kiện sang Chờ ĐVVC lấy kèm mã vận đơn sàn vừa cấp (sàn chưa cấp thì lượt kéo đơn điền) | (chưa có ca) |
+| 8 | Lazada, kiện người bán tự giao (SOF) | In vận đơn | 409 `document_not_supported` (sàn không cấp vận đơn cho đơn SOF) | (chưa có ca) |
 
 #### US-DH-08. Bàn giao kiện cho đơn vị vận chuyển
 
