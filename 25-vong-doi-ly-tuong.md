@@ -21,7 +21,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
 | N5 | Mọi thao tác ghi, dù từ người hay từ sàn, đều **chống trùng**: thao tác của người mang `version` (khoá lạc quan, N7); dữ liệu sàn có ràng buộc duy nhất theo mã của sàn; việc nền có khoá chống chạy đôi; bên nhận sự kiện ghi sự kiện đã xử lý (`19-mo-hinh-du-lieu.md` D5). Sự kiện phát ra qua **outbox** (ghi cùng giao dịch, gửi ít nhất một lần) | Bấm hai lần hay dữ liệu sàn tới hai lần thì kết quả như một lần. Lệnh tạo mới (`POST` lập phiếu) chưa có `version`: FE khoá nút trong lúc gửi; lỡ ra hai bản nháp thì huỷ một bản |
 | N6 | **Sàn** là nguồn sự thật cho trạng thái giao vận của đơn và kiện sàn. **App** là nguồn sự thật cho tồn và giá | Đơn chạy theo sàn; tồn và giá do app đẩy lên, có điều kiện an toàn (6.5) |
 | N7 | Sửa đồng thời dùng khoá lạc quan (`version`) | Người sửa sau nhận lỗi 409 kèm bản mới nhất |
-| N8 | Dữ liệu đã có trong chứng từ thì không xoá, chỉ lưu trữ | Không xoá sản phẩm, NCC, gian hàng đã có giao dịch |
+| N8 | Dữ liệu đã có trong chứng từ thì không xoá, chỉ lưu trữ | Không xoá sản phẩm, NCC, gian hàng đã có giao dịch. Ngoại lệ: gian hàng đã ngắt, không có dữ liệu tiền (sổ tiền, đối soát, chứng từ, thanh toán): CEO xoá được kèm đơn, kiện, yêu cầu trả (commerio-backend#398, chốt 19/11/2026); phiếu kho đã ghi sổ và thẻ kho giữ lại |
 | N9 | **Quy tắc người duyệt khác người làm bắt buộc**: không một người nào đi trọn một vòng tiền–hàng | Xem mục 11 |
 
 ## 1. Bức tranh tổng
@@ -472,7 +472,7 @@ Công thức ở bước 5:
   - Lỗi dữ liệu: chờ người sửa.
   - Sàn báo lỗi nhưng vẫn tạo sản phẩm: ghép tay SKU sàn đó vào listing lỗi, không đẩy lại.
   - Tạo mới mà sàn đã có sẵn đúng một sản phẩm cùng SellerSku chưa ghép: nhận về và ghi dữ liệu của app lên, không tạo trùng.
-- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU.
+- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU. Nội dung (tên, mô tả, ảnh, danh mục) vẫn là của người bán: gỡ rồi đẩy lại chỉ bật lại phân loại và đẩy giá, tồn; app không ghi nội dung của mình lên trừ khi CEO chọn ghi đè (thao tác riêng, có xác nhận vì mất nội dung đang có). Đẩy SKU mà sàn đã có sản phẩm người bán mang cùng SKU người bán thì báo lỗi, người dùng ghép thay vì đẩy (commerio-backend#399).
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
   - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại.
@@ -1371,7 +1371,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E73 | Hai người sửa cùng chứng từ | Khoá lạc quan, lỗi 409 (N7) |
 | E74 | Tiến trình nền chết giữa chừng | Outbox, gửi ít nhất một lần; bên nhận chống trùng (N5) |
 | E75 | Nhân viên bị khoá khi còn phiếu đang làm | Phiếu vẫn còn; người có quyền khác làm tiếp |
-| E76 | Xoá dữ liệu đã có giao dịch | Chỉ lưu trữ (N8) |
+| E76 | Xoá dữ liệu đã có giao dịch | Chỉ lưu trữ (N8); ngoại lệ gian hàng đã ngắt không có dữ liệu tiền (N8, `21` mục 18.6.12) |
 | E77 | CEO tự lập phiếu cần duyệt | Tự duyệt, gắn nhãn nhật ký (11) |
 | E78 | Một người tự lập, tự nhận, tự huỷ hàng | Bị chặn bởi quy tắc người duyệt khác người làm (11) |
 | E79 | Giờ giấc | Lưu UTC, hiển thị giờ Việt Nam; hạn của sàn lưu đúng mốc sàn trả về |
