@@ -43,6 +43,11 @@ OAS trong skill `tts-openapi-guide` chỉ có bản 202309 cho Cancel Order, Sea
 | Trả lời khách xin huỷ | `POST /return_refund/202309/cancellations/{cancel_id}/approve`, `.../reject` (`reject_reason` bắt buộc) |
 | Lý do từ chối yêu cầu huỷ | `GET /return_refund/202601/decision_eligibility?return_or_cancel_id=&check_decisions=REJECT_REQUEST_CANCEL` → `available_reject_reasons[] { name, text }` |
 | Kéo yêu cầu trả | `POST /return_refund/202602/returns/search`, lọc `update_time_ge` (tính cả mốc), `sort_field=update_time`, `page_size` 50, lật `page_token` |
+| Đồng ý trả hàng, hoàn tiền | `POST /return_refund/202309/returns/{return_id}/approve` `{ decision }`: `APPROVE_RETURN` (đồng ý trả hàng; kèm `buyer_keep_item: true` là hoàn tiền cho khách giữ hàng), `APPROVE_REFUND` (yêu cầu chỉ hoàn tiền) |
+| Báo sàn đã nhận hàng trả | Như trên, `decision = APPROVE_RECEIVED_PACKAGE`. Theo docv2 nghĩa là người bán đã kiểm hàng xong và **đồng ý hoàn tiền** |
+| Từ chối | `POST /return_refund/202606/returns/{return_id}/reject` `{ decision, reject_reason, comment }`; `decision` `REJECT_RETURN` (yêu cầu trả hàng) hoặc `REJECT_REFUND` (chỉ hoàn tiền); `reject_reason` bắt buộc |
+| Lý do từ chối yêu cầu trả | `GET /return_refund/202601/decision_eligibility?return_or_cancel_id=&check_decisions=REJECT_RETURN\|REJECT_REFUND&locale=vi-VN` → `decisions[] { decision, eligible, ineligible_code, ineligible_reason, available_reject_reasons[] { name, text } }`. Reject Return 202606 ghi lấy lý do ở đây, và đọc lại ngay trước khi từ chối vì lý do đổi theo trạng thái |
+| Lịch sử yêu cầu trả | `GET /return_refund/202309/returns/{return_id}/records?locale=vi-VN` → `records[] { create_time, role, description, reason_text, note, images[], videos[] }`, không có trạng thái |
 
 #### Kết quả gọi thật trên shop thử VN (07/11/2026, chỉ đọc)
 
@@ -51,6 +56,12 @@ OAS trong skill `tts-openapi-guide` chỉ có bản 202309 cho Cancel Order, Sea
 - Aftersale Eligibility (người bán, CANCEL): đơn đã giao trả `eligible: false`, 25011050 "seller can't cancel non-cod order after shipped"; đơn đã huỷ trả 25001010 "there are completed reverse order exists". `available_reason_names` có thể trùng tên trong một danh sách.
 - Decision Eligibility: trả `decisions[]` theo từng quyết định; với lần huỷ đã xong trả `{}`.
 - TikTok VN không huỷ từng món (Cancel Order 202602: chỉ US, UK); adapter chặn khi bên gọi chỉ đưa một phần món.
+
+#### Gọi thật ngày 19/11/2026 (chỉ đọc, `npm run smoke:tiktok -- return-records|return-reasons`)
+
+- Shop thử có 3 yêu cầu trả, đều `RETURN_OR_REFUND_REQUEST_COMPLETE`.
+- Get Return Records (yêu cầu 4043112067747775498, `RETURN_AND_REFUND`): 4 bản ghi theo thời gian, `role` `BUYER`/`SELLER`, `description` tiếng Việt khi `locale=vi-VN` (vd "Khách hàng đã gửi yêu cầu trả hàng", "Người bán đã phê duyệt kiện hàng trả"), `reason_text` có ở bản ghi khách mở yêu cầu.
+- Get Decision Eligibility `REJECT_RETURN` với yêu cầu đã duyệt: `eligible: false`, 25011011 "Aftersales has been approved and cannot be rejected." App báo lại câu của sàn, không gọi Reject Return.
 
 #### Yêu cầu trả: `return_status` + `return_type` → trạng thái app
 
@@ -73,6 +84,7 @@ Lưu ý cho máy trạng thái (#202):
 - Trạng thái app cao nhất từ sàn là `received`; `closed` sau kiểm hàng hoàn (D3-08) do app quyết. Sàn báo `received` (hoặc `SUCCESS`) mà app còn `awaiting_return` nghĩa là hàng được xử lý ngoài app: bật Cần xử lý, không tự nhận hàng (nhận phải qua quét, sinh phiếu kiểm hàng hoàn).
 - `REFUND_OR_RETURN_REQUEST_REJECT` → `RETURN_OR_REFUND_REQUEST_CANCEL` (người bán thắng khiếu nại hoặc khách không khiếu nại): máy trạng thái không có `rejected` → `closed`, giữ `rejected`.
 - `REJECT_RECEIVE_PACKAGE` → `RETURN_OR_REFUND_REQUEST_SUCCESS` (sàn xử cho khách sau khi người bán từ chối hàng về): app đã `received`, giữ nguyên.
+- Kho đã quét (`received`) hay đã kiểm hàng và đóng (`closed`, `inspected`) mà sàn còn báo `BUYER_SHIPPED_ITEM` (người bán chưa báo sàn đã nhận, hoặc báo lỗi đang thử lại): app đi trước sàn, không bật Cần xử lý. Sàn báo trạng thái app không đi tới được thì bật Cần xử lý với câu "Sàn báo …"; lượt sau sàn khớp lại thì tự gỡ (lỗi TRA-B04 test đêm 18/11/2026; commerio-backend#364, #392).
 - `arbitration_status = IN_PROGRESS` → `disputeInProgress` (`ReturnRequest.platform.disputeInProgress`, 21 §20.1).
 - `role`: `BUYER` → buyer, `SELLER` → seller, `SYSTEM`, `OPERATOR` → platform.
 - Tiền: `refund_amount.refund_total` (VND, chuỗi, theo đồng như gọi thật); theo món ở `return_line_items[].refund_amount.refund_total`; món gắn dòng đơn qua `order_line_item_id`.
@@ -371,3 +383,8 @@ Truy cập 11/11/2026 (tổng sản phẩm, mục 2.5):
 
 Truy cập 13/11/2026 (mục 5):
 - [Rate limits](https://partner.tiktokshop.com/docv2/page/rate-limits)
+
+Truy cập 19/11/2026 (commerio-backend#392):
+- [Reject Return 202606](https://partner.tiktokshop.com/docv2/page/reject-return-202606)
+- [Get Return Records 202309](https://partner.tiktokshop.com/docv2/page/get-return-records-202309)
+- Approve Return 202309 (OAS cục bộ của skill `tts-openapi-guide`)
