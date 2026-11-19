@@ -1112,8 +1112,8 @@ Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn tất khi mọi
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Mọi kiện đã dừng, có kiện Đã giao, đã qua hạn trả tính từ kiện giao sau cùng, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất, ghi kết quả Giao đủ (mọi kiện không huỷ đều Đã giao) hoặc Giao một phần | [D1-03](kiem-thu/ca-theo-so-do.md#d1) |
-| 1b | Mọi kiện không huỷ đều Đã hoàn hoặc Thất lạc, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất ngay, không chờ hạn trả; kết quả Không giao được | (chưa có ca) |
-| 2 | Còn trong hạn trả hoặc còn yêu cầu trả mở | Việc chạy | Đơn chưa hoàn tất, chi tiết đơn hiện lý do đang chờ | (chưa có ca) |
+| 1b | Mọi kiện không huỷ đều Đã hoàn hoặc Thất lạc, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất ngay, không chờ hạn trả; kết quả Không giao được | [D1-R](kiem-thu/ca-theo-so-do.md#d1) |
+| 2 | Còn trong hạn trả hoặc còn yêu cầu trả mở | Việc chạy | Đơn chưa hoàn tất, chi tiết đơn hiện lý do đang chờ | [D1-W](kiem-thu/ca-theo-so-do.md#d1) |
 | 3 | Đơn Hoàn tất, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn tất, bật cờ Cần xử lý | [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
 | 3b | Mọi kiện của đơn đều Đã huỷ | Việc hoàn tất chạy | Đơn không hoàn tất mà sang Đã huỷ | [D1-10](kiem-thu/ca-theo-so-do.md#d1), [D1-10x](kiem-thu/ca-theo-so-do.md#d1) |
 | 4 | Người dùng gọi thẳng `complete` | | 409 `invalid_transition` | [D1-03x](kiem-thu/ca-theo-so-do.md#d1) |

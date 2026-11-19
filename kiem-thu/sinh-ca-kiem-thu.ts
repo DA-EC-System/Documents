@@ -60,6 +60,27 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
   { id: 'D44', name: 'Phiên bản cấu hình phí, thuế, ngưỡng lệch (BE)', diagram: 'phien-ban-cau-hinh.html', machine: configMachine },
 ];
 
+/**
+ * Ca API không gắn mũi tên (luật của bước hệ thống, không nằm trong `guard` của máy), viết tay ở đây để sinh lại không
+ * mất. Mã chữ theo máy như `D44-V`.
+ */
+const API_CASES: Record<string, readonly { id: string; given: string; then: string; story: string }[]> = {
+  D1: [
+    {
+      id: 'D1-R',
+      given: 'Đơn `processing`, mọi kiện không huỷ `returned` hoặc `lost`, không còn yêu cầu trả mở',
+      then: 'Việc hoàn tất chạy: `completed` ngay, không chờ hạn trả; `outcome = none`, `returnWindowEndsAt` null',
+      story: 'US-DH-16 dòng 1b',
+    },
+    {
+      id: 'D1-W',
+      given: 'Đơn `processing`, mọi kiện dừng, đã qua hạn trả mà còn yêu cầu trả `requested`',
+      then: 'Việc hoàn tất chạy: đơn chưa hoàn tất; chi tiết đơn `completionBlocker = return_requested`',
+      story: 'US-DH-16 dòng 2',
+    },
+  ],
+};
+
 const fromList = (t: Transition) => (typeof t.from === 'string' ? [t.from] : [...t.from]);
 /** Mã lỗi guard trả về, đọc từ thân hàm (guard chỉ trả chuỗi hằng; Vite đổi nháy đơn thành nháy kép). */
 const guardCodes = (t: Transition) =>
@@ -141,6 +162,16 @@ for (const { id, name, diagram, machine } of MACHINES) {
     '|---|---|---|---|',
     ...blocked,
     '',
+    ...(API_CASES[id]
+      ? [
+          '**Ca API không gắn mũi tên**',
+          '',
+          '| Mã ca | Cho | Kết quả đúng | Căn cứ |',
+          '|---|---|---|---|',
+          ...API_CASES[id].map((c) => `| ${c.id} | ${c.given} | ${c.then} | ${c.story} |`),
+          '',
+        ]
+      : []),
   );
 }
 
@@ -158,7 +189,7 @@ writeFileSync(
     '',
     'Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.',
     '',
-    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D4.2, D4.4 dùng hậu tố chữ (`D42-L`, `D44-V`, `D44-Q`, `D44-O`).',
+    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D1, D4.2, D4.4 dùng hậu tố chữ (`D1-R`, `D1-W`, `D42-L`, `D44-V`, `D44-Q`, `D44-O`); của D1 liệt kê cuối mục D1 (`API_CASES` trong `sinh-ca-kiem-thu.ts`).',
     '',
     ...sections,
   ].join('\n'),
