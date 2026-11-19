@@ -2032,10 +2032,10 @@ Sàn giả lập (mục 14) thêm sự kiện:
 `POST /returns/:id/:action` (mục 20) với yêu cầu từ sàn:
 - Body thêm `reasonId`, `comment` (≤ 500), `attachmentIds` (tệp đã tải lên theo mục 14.3).
 - `reject` bắt buộc `reasonId` thay cho `reason`. Lý do có `requiresImage` mà thiếu ảnh: 422 `errors.attachmentIds`.
-- Không thêm action `confirm-delivery`: quét nhận hàng trả (`POST /returns/receive`) khớp yêu cầu từ sàn thì BE báo sàn đã nhận (`confirmDelivery`). FE#75 bỏ nút riêng.
+- Không thêm action `confirm-delivery`. BE báo sàn theo bước của sàn: sàn có bước "đã nhận" riêng (Lazada `confirmDelivery`) thì báo lúc quét nhận khớp yêu cầu (`POST /returns/receive`); sàn coi "đã nhận" là đồng ý hoàn tiền (TikTok `APPROVE_RECEIVED_PACKAGE`) thì báo sau khi phiếu kiểm hàng hoàn ghi sổ, phiếu có khiếu nại thì không báo và yêu cầu bật `needsAttention` (commerio-backend#392). FE#75 bỏ nút riêng.
 
 `ReturnRequest` thêm:
-- `platform: { reverseStatus, ofcStatus, disputeInProgress: boolean, returnTo: 'warehouse' | 'merchant' | null } | null`, `null` với yêu cầu tạo tay. Giá trị gốc của sàn, chỉ để hiện (R11).
+- `platform: { reverseStatus, ofcStatus, disputeInProgress: boolean, returnTo: 'warehouse' | 'merchant' | null, respondBy: string | null } | null`, `null` với yêu cầu tạo tay. Giá trị gốc của sàn, chỉ để hiện (R11). `respondBy` (thêm 19/11/2026, commerio-backend#392): hạn người bán phải trả lời của sàn (ISO), Lazada `null`.
 - `rejectReason: { id, label } | null`, `attachments: Attachment[]` (mục 14.3).
 - `needsAttention: boolean` (thêm 17/11/2026, commerio-backend#355): cờ Cần xử lý của yêu cầu (cột `return_requests.needs_attention`), bật khi sàn báo hoàn tiền vượt doanh thu đã ghi của các dòng trả (mục 11.3 `flagReturnForReview`).
 
