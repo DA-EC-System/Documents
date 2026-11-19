@@ -16,7 +16,7 @@
 |  | `identity.role.manage` | Tạo, sửa, xoá vai trò tuỳ biến | ✓ | ✓ |  |  |
 | catalog | `catalog.product.view` | Xem, tra cứu sản phẩm | ✓ | ✓ | ✓ | ✓ |
 |  | `catalog.product.manage` | Thêm, sửa sản phẩm và biến thể | ✓ | ✓ |  |  |
-|  | `catalog.category.manage` | Danh mục, thuộc tính, quy tắc SKU | ✓ | ✓ |  |  |
+|  | `catalog.group.manage` | Nhóm hàng, thuộc tính, cài đặt sản phẩm (quy tắc SKU, gợi ý); tên cũ `catalog.category.manage`, đổi 19/11/2026 | ✓ | ✓ |  |  |
 | pricing | `pricing.pricelist.view` | Xem bảng giá | ✓ | ✓ | ✓ |  |
 |  | `pricing.pricelist.manage` | Tạo bảng giá, sửa giá | ✓ | ✓ |  |  |
 | inventory | `inventory.stock.view` | Xem tồn kho | ✓ | ✓ |  | ✓ |
