@@ -493,14 +493,14 @@ Công thức ở bước 5:
 ### 6.5 Đồng bộ tồn và giá
 
 **Cập nhật tồn lên sàn:**
-- Số đẩy lên = số có thể bán của SKU. MVP dùng một kho tồn chung, không có tồn đệm.
+- Số đẩy lên = số có thể bán của SKU. MVP dùng một kho tồn chung, không có tồn đệm. Sàn có nhiều kho (Lazada): app chỉ đọc và đẩy tồn ở kho bán mặc định của người bán; kho khác app không đọc, không đẩy, không nhận đơn xuất từ đó (commerio-backend#430, chốt 19/11/2026).
 - Đẩy cho **mọi listing đã có trên sàn**: `under_review`, `live`, `hidden`, `platform_hold`. Lúc listing chuyển sang `live` cũng đẩy ngay.
 - Đẩy khi số có thể bán thay đổi. Việc đẩy luôn đọc số mới nhất tại lúc chạy.
 
 **Đối chiếu tồn mỗi 15 phút**, đúng thứ tự:
 1. Lấy đơn mới của gian hàng (8.1), kể cả đơn chưa thanh toán.
 2. Đọc tồn trên sàn và so với số có thể bán:
-   - **Sàn cao hơn app:** đẩy giảm ngay.
+   - **Sàn cao hơn app:** đẩy giảm ngay. Đã đẩy đúng số mà lượt liền sau sàn vẫn cao hơn: vẫn đẩy và bật cờ "Lệch tồn" (commerio-backend#430).
    - **Sàn thấp hơn app:** chưa đẩy tăng. Đợi lần đối chiếu sau (đã lấy đơn thêm một lần); vẫn lệch mới đẩy tăng, và bật cờ "Lệch tồn" ngay ở lần thứ hai đó (`21` mục 18.6.6: hai lượt đối chiếu liền).
 3. Listing đang trong khuyến mãi mà sàn tạm ẩn tồn hoặc giá: không ghi đè, chỉ báo.
 
@@ -1473,7 +1473,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 
 ## 13. Ngoài phạm vi MVP
 
-- Nhiều kho và chuyển kho.
+- Nhiều kho và chuyển kho, kể cả quản nhiều kho trên sàn (chọn kho, chia tồn theo kho).
 - Combo trừ tồn theo thành phần. MVP ghép combo vào "không quản tồn".
 - Lô và hạn dùng.
 - Tồn đệm, chia tồn riêng theo sàn.
