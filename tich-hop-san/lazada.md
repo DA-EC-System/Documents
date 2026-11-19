@@ -153,7 +153,9 @@ Gọi bằng shop thử `VN33WH4M4S`, ngày 27/10/2026, tất cả trả `code: 
 |---|---|---|---|
 | `/seller/get` | GET | | `seller_id`, `short_code`, `name`, `email`, `location`, `status`, `verified`, `cb` (bán xuyên biên giới) |
 | `/seller/metrics/get` | GET | | `main_category_id`, `main_category_name`, `response_rate` |
-| `/rc/warehouse/get` | GET | | Danh sách kho, địa chỉ lấy hàng và trả hàng: `code` (vd `dropshipping`, `customerreturn`), `name`, `detailAddress`, `defaultAddress`, `status` |
+| `/rc/warehouse/get` | GET | | Danh sách kho, địa chỉ lấy hàng và trả hàng: `code` (vd `dropshipping`, `customerreturn`), `name`, `detailAddress`, `defaultAddress`, `status` (nằm trong `result.module[]`) |
+
+App chỉ quản kho bán có `defaultAddress` (kho `customerreturn` không tính), không có thì `dropshipping` (commerio-backend#430): đọc tồn theo `multiWarehouseInventories` của đúng kho đó, đẩy tồn bằng `MultiWarehouseInventories` chỉ kho đó, bỏ món đơn có `warehouse_code` khác. Gọi thật 19/11/2026 trên shop thử (request_id 0be7128717950864111474526): 27 kho `ACTIVE`, `customerreturn` và `dropshipping` cùng `defaultAddress: true`, 25 kho khác `false`.
 
 ```powershell
 npm run smoke:lazada -- call GET /seller/get

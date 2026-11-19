@@ -1468,13 +1468,19 @@ Nhãn FE trên trang listing, chỉ đọc trường BE trả:
 
 | Điều kiện | Nhãn |
 |---|---|
-| `stockSync = 'error'` | Lệch tồn (sàn lệch app hai lượt đối chiếu liền) |
+| `stockSync = 'error'` | Lệch tồn (sàn thấp hơn app hai lượt đối chiếu liền, hoặc đã đẩy đúng số mà sàn vẫn cao hơn) |
 | `stockSyncError` khác null | Cập nhật tồn lên sàn lỗi, tooltip là `stockSyncError.message` |
 | `priceSyncError` khác null | Đẩy giá lỗi (thường do sàn đang khuyến mãi), tooltip là `priceSyncError.message` |
 | `priceSync = 'pending'` | Giá đã đổi, chưa đẩy |
 | `status = 'hidden'` và `hiddenBy = 'zero_stock'` | Đang ẩn bằng tồn 0 |
 | `outsideChange.kind = 'disabled'` | Sàn tắt ngoài app (chờ CEO quyết) |
 | `outsideChange.kind = 'price_changed'` | Giá trên sàn bị sửa: {platformPrice} (chờ CEO quyết) |
+
+**Kho của gian hàng trên sàn** (commerio-backend#430, chốt 19/11/2026): MVP một kho, app chỉ quản kho bán mặc định của người bán trên sàn (`25` mục 6.5); kho khác người bán dùng việc riêng, app không đọc, không đẩy, không nhận đơn xuất từ đó. Trang gian hàng hiện đủ các kho, không cho chọn.
+
+| Method | Đường dẫn | Quyền | Response |
+|---|---|---|---|
+| GET | `/channel/shops/:id/warehouses` | `channel.shop.view` | `{ items: { code, name, address: string \| null, kind: 'sales' \| 'return', isDefault: boolean, managed: boolean }[] }`. Gọi sàn mỗi lần (Lazada GetWarehouseBySellerId). `managed`: kho app quản (đúng một kho, hoặc không kho nào khi sàn chưa có kho bán). Sàn chỉ một kho bán (TikTok): `items: []`. Lỗi: 404 gian hàng; 409 `shop_not_connected`, `marketplace_rejected`; 503 `marketplace_unavailable` |
 
 `priceSync` trả `pending` cả khi cột lưu `synced` mà giá đang bán khác `lastPushedPrice` (đổi giá chuẩn, xác nhận giá gian hàng), tính lúc đọc (commerio-backend#360).
 
