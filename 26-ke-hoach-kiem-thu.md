@@ -123,7 +123,7 @@ Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phả
 
 Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.ts`, `split-sync.test.ts`, `constraints.test.ts` (D2-S17), `test/unit/modules/order/fulfillment/domain/split.test.ts`. D2-S04 và việc đóng gói từng kiện ra hai `package_id`, hai vận đơn đã thử thật trên shop thử Lazada qua staging ngày 18/11/2026 (đơn 530885642680318, `tich-hop-san/lazada.md` §11.2).
 
-**Ca ghép SKU áp lên đơn đã về của D2** (commerio-backend#237 PR 1, spec `docs/superpowers/specs/2026-11-17-237-ghep-sku-dong-don-design.md` của backend). Ghép SKU có hiệu lực (`POST /channel/shops/:id/listings/match` 200, `mapping/approve`) áp lên dòng chưa ghép của đơn đã nhận; kiện không đổi trạng thái theo mũi tên mới, chỉ ghi lịch sử `remap` (`from = to`), nên bộ sinh không tạo ca; ca mang mã `D2-Gnn` viết ở đây. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 18.3, 19.1. Đổi ghép đã dùng (US-DH-05 dòng 3) là PR 2, chưa có ca.
+**Ca ghép SKU áp lên đơn đã về của D2** (commerio-backend#237 PR 1, spec `docs/superpowers/specs/2026-11-17-237-ghep-sku-dong-don-design.md` của backend). Ghép SKU có hiệu lực (`POST /channel/shops/:id/listings/match` 200, `mapping/approve`) áp lên dòng chưa ghép của đơn đã nhận; kiện không đổi trạng thái theo mũi tên mới, chỉ ghi lịch sử `remap` (`from = to`), nên bộ sinh không tạo ca; ca mang mã `D2-Gnn` viết ở đây. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 18.3, 19.1. Đổi ghép đã dùng (US-DH-05 dòng 3) là PR 2, ca D2-G10 trở đi ở bảng dưới.
 
 | Mã ca | Cho | Khi | Kết quả đúng | US-DH-05 |
 |---|---|---|---|---|
@@ -138,6 +138,22 @@ Test BE (commerio-backend#329): `test/integration/order/fulfillment/split.test.t
 | D2-G09 | Cổng tồn lỗi giữa lúc áp | Ghép | 500; listing và đơn không đổi | dòng 1 |
 
 Test BE (commerio-backend#237): `test/integration/order/sales/sku-mapping.test.ts`, `test/integration/channel/channel/listing-match-orders.test.ts`, `test/integration/order/fulfillment/remap.test.ts`, `platform-delivery.test.ts`, `test/integration/order/sales/ingest.test.ts`, `test/integration/channel/channel/order-pull.test.ts`, `test/unit/modules/order/fulfillment/domain/remap.test.ts`.
+
+**Ca đổi ghép SKU đã có đơn dùng của D2** (commerio-backend#237 PR 2, cùng spec, mục 5.5 bảng 2, 3 và 5.6; US-DH-05 dòng 3). Đổi ghép có hiệu lực (CEO tự duyệt, CEO duyệt ghép chờ) áp lên dòng đã ghép của đơn còn mở. Kiện không đổi trạng thái theo mũi tên mới trừ `reclaim` và `open` có sẵn, nên ca viết ở đây. Hợp đồng ở `21` mục 18.3, 19.2 (mục bổ sung commerio-backend#237 PR 2).
+
+| Mã ca | Cho | Khi | Kết quả đúng | US |
+|---|---|---|---|---|
+| D2-G10 | Kiện `reserved` giữ A (hay `backordered` giữ một phần A); B đủ hoặc thiếu | CEO đổi ghép A → B | Nhả A, giữ B, kiện vẫn `reserved`; B thiếu thì mọi dòng nhả, kiện `backordered` (`reclaim`); dòng đơn, dòng kiện là B; việc phân hàng gồm A | US-DH-05 dòng 3 |
+| D2-G11 | Kiện `packed`/`awaiting_pickup` giữ A (kể cả đang Cần mở `stocktake`) | Đổi ghép A → B, bấm lại cùng B | Dòng giữ A, `remapPending`, `needs_open` + `remap` (`stocktake` thành `remap`); `ready` 409 `awaiting_open`, quét bàn giao `awaiting_open`; lượt phân hàng không lấy, không gỡ cờ; bấm lại không ghi gì | US-DH-05 dòng 3, US-DH-15 dòng 6 |
+| D2-G12 | Kiện ở D2-G11 | Đổi về A; đổi một trong hai SKU về như cũ; kiện thay được lấy (`resplit` gỡ); sàn chia lại, sàn huỷ kiện | Hết dấu thì mục đích `stocktake`, lượt phân hàng gỡ cờ khi đủ (không gỡ khi còn dòng chờ bỏ, báo thất lạc chờ xác nhận); còn dấu thì giữ `remap`; `resplit` gỡ mà còn dấu thì thành `remap`; `resplit`, `cancel` thắng `remap`; `open_cancel` xoá dấu | US-DH-15 dòng 6 |
+| D2-G13 | Kiện ở D2-G11, hoặc kiện đã đóng mà ghép đã đổi từ trước (không dấu), hoặc kiện chưa giữ A mà A hết hàng | Kho mở kiện | Kiện `reserved`, dòng đơn và dòng kiện là B, giữ B (thiếu thì `backordered`, mở vẫn 200), cờ gỡ, dấu xoá, lịch sử `open` rồi `remap`; ghép hiện hành là chưa ghép thì dòng giữ A; ghép đổi giữa lúc mở mà đổi dấu thì 409 `version_conflict` | US-DH-15 dòng 6 |
+| D2-G14 | Kiện ở D2-G11 sàn báo rời kho; kiện `in_transit` đã trừ A; kiện huỷ cùng dòng đơn; đơn đã dừng | Đổi ghép / sàn báo | Trừ theo A, dòng giữ A, cờ gỡ, Cần xử lý "Sàn báo kiện rời kho khi còn chờ dỡ kiện về kệ"; kiện đã rời kho, đơn đã dừng không đổi; kiện huỷ không chặn dòng đơn đổi | US-DH-05 dòng 3 |
+| D2-G15 | Kiện `reserved` giữ A; dòng "không quản tồn" ở kiện `backordered`, `packed`, `reserved` (cả gian hàng chờ kiểm kê) | CEO đổi sang "không quản tồn" / sang biến thể | Nhả A, dòng `stock_untracked`, kiện vẫn `reserved`; "không quản tồn" → B: dòng có B, kiện đã đóng không phải dỡ; chờ kiểm kê thì không gọi kho | US-DH-05 dòng 3 |
+| D2-G16 | Cổng tồn lỗi giữa lúc đổi ghép | Đổi ghép | 500; listing, dòng đơn, dòng kiện, cờ không đổi | US-DH-05 dòng 3 |
+| D2-G17 | Kiện ở D2-G11 | `GET /fulfillment/packages/:id` | `openPurpose = remap`, `lines[].remapPending` đúng (false khi kiện đã rời kho), `lines[].untracked` đúng | US-DH-15 dòng 6 |
+| D2-G18 | Kiện thay (#238) có dòng chờ thay A | Đổi ghép; rồi kiện thay được lấy; kho mở kiện thay đã đóng | Dòng chờ thay giữ A, kiện thay không sang `reserved`; khi được lấy thì phần giữ A chuyển đúng dòng, trừ A một lần; mở kiện thay: dòng chờ thay giữ A, dòng khác áp ghép mới | US-DH-05 dòng 3 |
+
+Test BE (commerio-backend#237 PR 2): `test/unit/modules/order/fulfillment/domain/remap.test.ts`, `open-purpose.test.ts`; `test/integration/order/fulfillment/remap.test.ts`, `open-remap.test.ts`, `resplit-sync.test.ts`, `line-cancel.test.ts`, `platform-handover.test.ts`, `packages-read.test.ts`, `packing-wiring.test.ts`; `test/integration/order/sales/sku-mapping.test.ts`; `test/integration/channel/channel/listing-match-orders.test.ts`.
 
 ### 3.3 Sơ đồ chưa có bảng chuyển trong code
 

@@ -912,7 +912,7 @@ Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị 
 |---|---|---|---|---|
 | 1 | Dòng đơn có cờ Chưa ghép SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | D2-G01, D2-G02, D2-G03, D2-G04, D2-G05, D2-G08, D2-G09 |
 | 2 | Dòng là quà tặng của sàn | Admin ghép sang "không quản tồn" | Chờ CEO duyệt; duyệt xong dòng không trừ tồn, hiện trên báo cáo | D2-G06, D2-G07 (báo cáo riêng cho xuất hàng "không quản tồn" chưa có) |
-| 3 | Kiện đã đóng gói | Đổi ghép | Phải dỡ kiện về kệ trước (US-DH-15) | (chưa có ca) |
+| 3 | Đơn còn mở đã dùng ghép cũ | CEO đổi ghép | Kiện chưa đóng gói nhả SKU cũ, giữ SKU mới; kiện đã đóng gói phải dỡ kiện về kệ trước (Cần mở "Đổi ghép SKU", US-DH-15), mở ra mới áp; kiện đã bàn giao không đổi | D2-G10, D2-G11, D2-G14, D2-G15, D2-G16, D2-G18 |
 
 #### US-DH-06. Đóng gói kiện
 
@@ -1089,7 +1089,7 @@ Là **Sale**, tôi muốn trả lời yêu cầu huỷ của khách trong hạn 
 
 #### US-DH-15. Dỡ kiện về kệ đã đóng
 
-Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã đóng khi đơn bị huỷ hay sàn chia lại kiện, và xác nhận khi đã đưa hàng về kệ, để tồn chỉ trả lại khi hàng thật đã về kệ.
+Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã đóng khi đơn bị huỷ, sàn chia lại kiện hay ghép SKU của món trong kiện đổi, và xác nhận khi đã đưa hàng về kệ, để tồn chỉ trả lại khi hàng thật đã về kệ.
 
 - **Màn hình:** `/fulfillment/packages?tab=needs_open`, `/fulfillment/packages/:id` (Dỡ kiện về kệ)
 - **Quyền:** `fulfillment.order.process`
@@ -1104,6 +1104,7 @@ Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã
 | 3 | Đơn huỷ hoặc kiện hết món | Kho xác nhận đã mở | Kiện sang Đã huỷ, trả hàng giữ | [D2-09](kiem-thu/ca-theo-so-do.md#d2), [D2-10](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Kho không tìm thấy kiện, sàn không báo đã lấy | Kho báo, người duyệt khác xác nhận | Ghi bàn giao rồi chuyển Thất lạc | [D2-32](kiem-thu/ca-theo-so-do.md#d2), [D2-32p](kiem-thu/ca-theo-so-do.md#d2), [D2-32r](kiem-thu/ca-theo-so-do.md#d2), [D2-32q](kiem-thu/ca-theo-so-do.md#d2) |
 | 5 | Đăng nhập Admin hoặc Sale | Dỡ kiện về kệ | 403 `forbidden` | [D2-07q](kiem-thu/ca-theo-so-do.md#d2)…[D2-10q](kiem-thu/ca-theo-so-do.md#d2) |
+| 6 | Kiện Đã đóng gói hoặc Chờ ĐVVC lấy mà CEO đổi ghép SKU của một món trong kiện | Kho dỡ kiện về kệ | Trước khi dỡ: kiện ở tab Cần mở với lý do "Đổi ghép SKU", món phải đổi có dấu, không báo sẵn sàng hay quét bàn giao được; dỡ xong: món mang SKU mới, giữ hàng theo SKU mới (thiếu thì kiện về Thiếu hàng) | D2-G11, D2-G12, D2-G13, D2-G17 |
 
 #### US-DH-16. Đơn tự hoàn tất
 
