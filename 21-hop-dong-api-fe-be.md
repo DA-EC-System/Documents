@@ -544,7 +544,7 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D8 | Cột ERD còn thiếu | Thêm `stock_moves.on_hand_after`, `done_by`, bảng `inventory.doc_counters`, `variant_attribute_values.position` | PR chuẩn bị |
 | D9 | Ảnh, xoá sản phẩm, SKU trùng | Gửi ảnh trước khi #14 xong: 422. `product_has_active_orders` N/A tới khi #24 xong. Hai danh mục sinh trùng SKU: nhảy số kế tiếp. `renderSku` theo đúng hành vi FE | #12 |
 | D10 | Danh sách tồn, nhập hoàn | Gọi `catalog.getVariants` qua `index.ts`, lọc và phân trang trong bộ nhớ. Phiếu nhập hàng hoàn thuộc #16. Đơn mua nháp khi dưới ngưỡng để #35 | #16 |
-| D11 | Xác thực SSE | Bearer qua `fetch` (không dùng `EventSource`); stream đóng khi token hết hạn, FE nối lại bằng token mới. Sự kiện → quyền: đơn và thanh toán `sales.order.view` (thanh toán thêm `finance.invoice.view`), tồn `inventory.stock.view`, đơn mua `purchasing.order.approve`. Không lưu lịch sử thông báo | #33, FE#15 |
+| D11 | Xác thực SSE | Bearer qua `fetch` (không dùng `EventSource`); stream đóng khi token hết hạn, FE nối lại bằng token mới. Sự kiện → quyền: đơn `sales.order.view`; kiện `sales.order.view` hoặc `fulfillment.order.process`; yêu cầu trả `sales.return.view`; gian hàng, listing `channel.shop.view`; tồn `inventory.stock.view`; đề nghị nhập `purchasing.request.approve` (19/11/2026, commerio-backend#216). Không lưu lịch sử thông báo | #33, FE#15 |
 | D12 | Staging | ~~`deploy/staging/compose.yaml` (api, worker, realtime, Redis, Kafka, Caddy); chạy local trước; deploy SSH chờ VPS~~ Đổi 20/10 (commerio-backend#82, FE#50): chạy trên Kubernetes (bản phân phối k3s) ở VPS, `deploy/k8s/overlays/vps`; bỏ compose của staging. FE là image riêng (`ghcr.io/da-ec-system/commerio-fe`), Deployment `fe`. FE và `/api` chung domain qua Caddy, không bật CORS (V38); `trust proxy`. DB staging Supabase; image build amd64 + arm64 đẩy GHCR. Merge vào `develop` thì CI SSH vào tài khoản `ci-deploy` chỉ gửi tag `sha-…`, VPS chạy `kubectl set image` bằng ServiceAccount chỉ có quyền đổi image; bí mật của app nằm trên VPS, CI không gửi. Seed chỉ dữ liệu P1 | #37 |
 | D13 | Kubernetes, giám sát | Kustomize, thử trên Kubernetes của Docker Desktop, lên VPS dùng k3s. Prometheus + Grafana có dashboard. Migration chạy từ runner CI (V36), sửa `deploy/CLAUDE.md` | #36 |
 | D14 | Schema chung, lỗi ERD tài chính | PR chuẩn bị tạo toàn bộ schema còn lại theo ERD (sales, fulfillment, channel, payment, finance, report…). `sales_invoices` bỏ unique `order_id`; `payment_vouchers` cho số âm; `payment_code` unique toàn hệ thống. #17, #24 bỏ phần schema | PR chuẩn bị, #17, #24 |
@@ -681,6 +681,8 @@ Thay bằng mục 21. Bản cũ xem lịch sử git.
 
 > **28/10/2026.** Sự kiện vòng đời ở mục 11.2 thêm vào luật thông báo khi issue phát chúng làm; `fulfillment.order_status_changed` cũ (vẫn còn trong code) bỏ khi đơn 4 trạng thái làm ở commerio-backend#105.
 
+> **19/11/2026.** Đã làm ở commerio-backend#216 (thay #134, #105): luật thông báo có bảy sự kiện của mô hình mới (đơn, kiện, kiện giao không thành công, kiện thất lạc, yêu cầu trả, gian hàng, listing); bỏ `fulfillment.order_status_changed` và `payment.succeeded`.
+
 > Thành chốt 18/10/2026 theo D11 (mục 10.8) và CỔNG C của #33 (A1 = "hoặc"). Nguồn: `src/modules/notification/` (backend#33), `.claude/issues/backend-33/plan.md`. Đổi hợp đồng thì sửa mục này trước.
 
 ### 13.1 Kết nối
@@ -712,26 +714,27 @@ data: {"eventId":"3f6c…","type":"sales.order_created","occurredAt":"2026-10-18
 | Thông báo | `event` | Ai nhận (có **một** trong các quyền) | `payload` |
 |---|---|---|---|
 | Đơn mới | `sales.order_created` | `sales.order.view` | `orderId`, `code`, `source`, `total` |
-| Đơn đổi trạng thái / đơn thiếu hàng | `fulfillment.order_status_changed` | `sales.order.view` | `orderId`, `from`, `to`, `isShortStock` (`true` = đơn thiếu hàng) |
 | Tồn dưới ngưỡng | `inventory.below_threshold` | `inventory.stock.view` | `variantId`, `available`, `minQty` |
 | Hàng nhập về | `inventory.receipt_posted` | `inventory.stock.view` | `receiptId`, `number`, `kind` |
 | Đề nghị nhập chờ duyệt | `purchasing.request_submitted` | `purchasing.request.approve` | `requestId`, `number` |
 
-Quyền của phân hệ đang tắt không tính. Vai trò có sẵn: CEO nhận cả năm; Admin, Sale nhận đơn (Admin thêm tồn, nhập hàng); Nhân viên kho nhận tồn và nhập hàng. Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
+Quyền của phân hệ đang tắt không tính. Vai trò có sẵn (gồm cả bảng "Sự kiện của mô hình mới" dưới đây): CEO nhận mọi loại; Admin, Sale nhận đơn, kiện, yêu cầu trả, gian hàng, listing (Admin thêm tồn, nhập hàng); Nhân viên kho nhận kiện, yêu cầu trả, tồn, nhập hàng (không nhận đơn, gian hàng, listing). Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
 
-#### Sự kiện của mô hình mới (commerio-backend#134, FE#81; 28/10/2026)
+#### Sự kiện của mô hình mới (commerio-backend#216, FE#81; 28/10/2026, làm 19/11/2026)
 
-Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự kiện dưới đây. Dòng `fulfillment.order_status_changed` ở bảng trên **bỏ** khi #134 xong. Payload chỉ mang id, `from`/`to` và cờ: FE dùng để làm mới dữ liệu (gọi lại `GET`), không dựng màn hình từ payload.
+Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự kiện dưới đây. Payload chỉ mang id, `from`/`to` và cờ: FE dùng để làm mới dữ liệu (gọi lại `GET`), không dựng màn hình từ payload.
 
 | Sự kiện | `event` | Ai nhận | `payload` | FE làm mới |
 |---|---|---|---|---|
 | Đơn đổi trạng thái hoặc cờ | `sales.order_status_changed` | `sales.order.view` | `orderId`, `code`, `from`, `to`, `flags` (mảng cờ hiện tại của đơn) | nhóm `sales`, `fulfillment`, `tasks` |
 | Kiện đổi trạng thái | `fulfillment.package_status_changed` | `sales.order.view` hoặc `fulfillment.order.process` | `packageId`, `orderId`, `from`, `to` | `fulfillment`, `sales`, `tasks` |
-| Yêu cầu trả đổi trạng thái | `sales.return_status_changed` | `sales.return.view` | `returnId`, `orderId`, `from`, `to` | `returns`, `sales` |
+| Kiện giao không thành công | `fulfillment.package_delivery_failed` | `sales.order.view` hoặc `fulfillment.order.process` | `packageId`, `orderId`, `reason` | `fulfillment`, `sales`, `tasks`; toast |
+| Kiện thất lạc | `fulfillment.package_lost` | `sales.order.view` hoặc `fulfillment.order.process` | `packageId`, `orderId`, `claimCode` | `fulfillment`, `sales`, `tasks`; toast |
+| Yêu cầu trả đổi trạng thái hoặc thông tin hiện trên màn | `sales.return_status_changed` | `sales.return.view` | `returnId`, `orderId`, `from`, `to` (`from = to` khi trạng thái giữ nguyên mà cờ Cần xử lý hay thông tin sàn đổi: trạng thái sàn, tranh chấp, tiền hoàn, vận đơn trả; như dòng đơn) | `returns`, `sales` |
 | Gian hàng đổi trạng thái | `channel.shop_status_changed` | `channel.shop.view` | `shopId`, `from`, `to` | `shops` |
-| Đồng bộ listing đổi | `channel.listing_sync_changed` | `channel.shop.view` | `shopId`, `listingId`, `stockSync`, `priceSync`, `status` | `shops` |
+| Đồng bộ listing đổi | `channel.listing_sync_changed` | `channel.shop.view` | `shopId`, `listingId`, `stockSync`, `priceSync`, `status`: giá trị **sau khi đổi**. Phát khi một trong `status`, `stockSync`, `priceSync` đổi (kể cả do hệ thống); đổi khác (nội dung lỗi, cờ tên trên sàn) không phát. Ngắt gian hàng không phát cho từng listing: FE làm mới nhóm `shops` theo `channel.shop_status_changed` | `shops` |
 
-`sales.order_created` giữ như bảng trên; FE hiện thông báo "Có đơn mới {code}". `from` là `null` khi bản ghi mới tạo. Đổi tên hay thêm trường payload là đổi hợp đồng (mục 1.1).
+Hai dòng kiện giao không thành công, kiện thất lạc mang thêm `reason`/`claimCode` (mục 11.2) để FE dựng câu toast: ngoại lệ của luật "chỉ id, `from`/`to`, cờ". `sales.order_created` giữ như bảng trên; FE hiện thông báo "Có đơn mới {code}". `from` là `null` khi bản ghi mới tạo. Đổi tên hay thêm trường payload là đổi hợp đồng (mục 1.1).
 
 ### 13.3 Mã lỗi (trước khi mở stream, Problem Details như mục 1)
 
@@ -747,6 +750,7 @@ Mô hình đơn, kiện, trả, gian hàng ở mục 18–20 dùng các sự ki�
 ### 13.4 Kéo theo
 
 - Bên phát (#16 tồn, #24/#25 đơn, #35 đơn mua) phát đúng loại ở 13.2.
+- #216: sales phát `sales.return_status_changed` (yêu cầu trả); channel phát `channel.shop_status_changed` (gian hàng) và `channel.listing_sync_changed` (listing). Đơn, kiện đã phát từ #199, #202, #219.
 
 ## 14. Vòng đời: nền dùng chung (FE#55, đề xuất 27/10/2026)
 
