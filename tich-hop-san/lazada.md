@@ -397,6 +397,50 @@ Mẫu `result.module[0].package_detail_info_list[0].logistic_detail_info_list` (
 
 Kết luận: công thức tiền ship của `package_delivered` (`21` §11.2) đúng với Lazada: `shippingIncome = shipping_fee` (khách trả), `shippingCost = shipping_fee_original`, trợ ship sàn vào `platformSubsidy`. Shop trợ ship thì `shipping_fee_discount_seller` là phần shop chịu, không cộng vào `platformSubsidy`. Chưa gặp đơn trợ ship một phần; đẳng thức trên đúng cho mọi đơn đã xem.
 
+### 11.8 Đóng gói, RTS, vận đơn và đơn SOF (19/11/2026, commerio-backend#239)
+
+Gọi bằng `npm run smoke:lazada -- call`, shop thử `VN33WH4M4S`, hai đơn tạo bằng Create Test Case (ô Item nhận **mã sản phẩm**; nhập mã SKU thì `F_IC_SERVICE_QUERY_002`). Gọi thẳng API, không qua app; staging kéo hai đơn về ở lượt sau.
+
+**Đơn thường** 534360999580318 (DEMO-0004-DEN, món 534360999680318, `shipping_provider_type: standard`, `delivery_option_sof: 0`):
+
+| Bước | Kết quả | request_id |
+|---|---|---|
+| `/order/shipment/providers/get` | `shipping_allocate_type: TFS`, `shipment_providers: []` | d742e42a17950931074446797 |
+| `/order/fulfill/pack` (TFS, `dropship`) | kiện FP070211667966964, vận đơn JNTMP0043843683VNA, J&T VN | 2101559517950931202192027 |
+| `/order/package/document/get` **trước RTS** | `success: true`, có `pdf_url` | 0babf4c817950931301642182 |
+| `/order/package/rts` | `packages[].item_err_code: "0"` | 0b803a6517950931598665643 |
+| `/order/package/document/get` sau RTS | `success: true`, có `pdf_url` | 0bb4a98017950931630596360 |
+
+Mẫu `result` của pack (một món):
+
+```json
+{
+  "data": {
+    "pack_order_list": [{
+      "order_id": 534360999580318,
+      "order_item_list": [{
+        "order_item_id": 534360999680318, "msg": "success", "item_err_code": "0",
+        "tracking_number": "JNTMP0043843683VNA", "shipment_provider": "J&T VN",
+        "package_id": "FP070211667966964", "retry": false
+      }]
+    }]
+  },
+  "success": true
+}
+```
+
+Mẫu `result` của RTS: `{ "data": { "packages": [{ "msg": "success", "item_err_code": "0", "package_id": "FP070211667966964", "retry": false }] }, "success": true }`. Vận đơn: `{ "data": { "file": "<base64 của một iframe trỏ tới PDF>", "pdf_url": "https://sellercenter.lazada.vn/oss/galaxy/proxy/…/PDF/<uuid>?<ký>", "doc_type": "PDF" }, "success": true }`. `order_id`, `order_item_id` là số (tài liệu ghi chuỗi).
+
+Kết luận: vận đơn có ngay khi đóng gói, in được trước RTS; app in theo "kiện có mã kiện sàn và mã vận đơn" (`21` §19.3), không bắt báo sẵn sàng giao trước.
+
+**Đơn SOF** 534378300880318 (TT-0021-TRA-VAI, sản phẩm 13517112185, `shipping_provider_type: seller_own_fleet`, `delivery_option_sof: 1`): nhà vận chuyển TFS; pack ra kiện FP070211668018387 với vận đơn `SOF_FP070211668018387`, `shipment_provider: "Delivered by Seller"` (0baf8cf917950932593821906); RTS thành công (0b803a6517950932751354758). `/order/package/document/get` bị từ chối ở mọi bước:
+
+```json
+{ "result": { "error_msg": "not support operation for  sof order", "data": {}, "success": false, "error_code": "50008" }, "code": "0" }
+```
+
+Trước RTS 0bb4a98017950932714583794, sau RTS 0bafca0117950932788822131, đơn SOF đã giao 530326804480318 (§11.1) 0bb4a58b17950929694468551. Lazada không cấp vận đơn cho đơn SOF (người bán tự giao, in phiếu giao của shop); app đổi 50008 sang 409 `document_not_supported`, chỉ ở in vận đơn (`21` §19.3). Đây là lỗi kho gặp ở KH-000123 (test đêm 18/11/2026, KH-B03).
+
 ## Nguồn
 
 Truy cập 27/10/2026:

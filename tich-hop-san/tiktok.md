@@ -144,6 +144,10 @@ Kéo đơn mỗi 5 phút như Lazada, không dùng webhook (`21` §14.5).
 
 `GET /fulfillment/202309/packages/{package_id}/shipping_documents` (docv2 `get-package-shipping-document-202309`) nhận `document_type=SHIPPING_LABEL`, `document_size=A6`, `document_format=PDF`. Trả `doc_url` có hạn 24 giờ và `tracking_number`. Kiện đã báo giao, chưa bị lấy hàng và chưa huỷ mới in được. Mã `21042104` (chưa giao), `21023035` (chưa arrange), `11034037` (ĐVVC đang tạo tệp) trả `document_not_ready`. Mã `21042102` (đã lấy hàng) và `21023059` (đã huỷ) trả `package_status_not_allowed`. `21011001` là không tìm thấy kiện.
 
+**Mã vận đơn sau khi báo giao** (commerio-backend#239, KH-B02): Ship Package không trả mã vận đơn, app gọi ngay `GET /fulfillment/202309/packages/{package_id}` (docv2 Get Package Detail, tra 19/11/2026): mã ở `shipping_info[0].tracking_number` (trường mới), rỗng thì `tracking_number` phẳng (dữ liệu cũ), cả hai rỗng là sàn chưa cấp. Đọc lỗi chỉ ghi log, lượt kéo đơn điền mã. Test đêm 18/11/2026 thấy sàn cấp mã ngay khi báo giao (app hiện mã sau lượt kéo khoảng 2 phút). **Chưa gọi thật** Get Package Detail từ app: chờ smoke `npm run smoke:tiktok -- ship <kiện>` rồi `package <kiện>`.
+
+**Khách đang xin huỷ khi báo giao**: Ship Package trả `21042061` "pending cancellation" (thấy ở test đêm 18/11/2026, KH-B07); app đổi sang 409 `cancel_requested`, không bật cờ Lỗi lấy vận đơn (`21` §19.3). Chưa gọi lại bằng smoke.
+
 ## 4. Đăng sản phẩm (gọi thử 09/11/2026, commerio-backend#283)
 
 Gọi thật trên shop thử VN của test seller `Commerio_Testing_Acc` (app Custom), ký bằng `createTiktokClient` của adapter (`backend/src/modules/channel/channel/service/marketplaces/tiktok-client.ts`). Token, cipher, app secret không ghi ở đây. Mã kho và `uri` ảnh rút gọn bằng `…`. Phiên bản API chọn theo cách của skill `tts-openapi-guide`: OAS cục bộ làm mốc, rồi tra docv2 xem có bản mới hơn (tra 09/11/2026 qua `https://partner.tiktokshop.com/api/v1/document/detail?document_id=<slug>&workspace_id=3`).
