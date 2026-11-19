@@ -343,7 +343,7 @@ Giáp ranh với epic khác:
 
 | Mã | Story | Vai trò | Hiện trạng |
 |---|---|---|---|
-| US-SP-01 | Thiết lập danh mục, quy tắc SKU, thuộc tính | CEO, Admin | Có |
+| US-SP-01 | Thiết lập nhóm hàng, thuộc tính, quy tắc SKU của công ty | CEO, Admin | Có |
 | US-SP-02 | Tạo sản phẩm có biến thể | CEO, Admin | Có; giới hạn 2 trục mới chặn ở DB (`position in (0, 1)`), service chưa trả lỗi rõ |
 | US-SP-03 | Hoàn thiện thông tin sản phẩm | Admin | Có nhãn Chờ hoàn thiện; cần kiểm đủ trường bắt buộc [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 5.2 |
 | US-SP-04 | Điền hàng loạt có gợi ý | Admin | **Chưa có** (bảng tính, Excel, giá trị gợi ý) |
@@ -358,18 +358,19 @@ Giáp ranh với epic khác:
 - Nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121), [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 22): thuộc MVP nhưng chưa viết story.
 - Xoá hẳn SKU "Chờ hoàn thiện" chưa có chứng từ ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 5.1): BE chưa có route xoá hẳn, `DELETE` hiện là lưu trữ.
 
-#### US-SP-01. Thiết lập danh mục, quy tắc SKU, thuộc tính
+#### US-SP-01. Thiết lập nhóm hàng, thuộc tính, quy tắc SKU của công ty
 
-Là **Admin**, tôi muốn tạo danh mục kèm quy tắc sinh mã SKU và các thuộc tính (màu, size), để sản phẩm tạo sau có mã đồng nhất và biến thể chọn từ danh sách sẵn.
+Là **Admin**, tôi muốn sắp sản phẩm theo nhóm hàng, đặt một mẫu mã SKU cho cả công ty và quản thuộc tính (màu, size), để sản phẩm có mã đồng nhất và lọc được theo nhóm (đổi 19/11/2026: thay danh mục giữ quy tắc SKU).
 
 - **Màn hình:** `/catalog/setup` (`CatalogSetupPage`, `CategoryFormDialog`, `AttributeFormDialog`)
-- **Quyền:** `catalog.category.manage`
+- **Quyền:** `catalog.group.manage` (tên cũ `catalog.category.manage`)
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Danh mục "Áo" có quy tắc `AO-{SEQ}-{VAL}` (cú pháp ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 5.1) | Tạo áo trắng size M thuộc "Áo" | Mã SKU sinh theo quy tắc, ví dụ `AO-0001-TRANG-M` | (chưa có ca) |
+| 1 | Công ty có mẫu `AO-{SEQ}-{VAL}` (cú pháp ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 5.1) | Tạo áo trắng size M | Mã SKU sinh theo mẫu, ví dụ `AO-0001-TRANG-M` | (chưa có ca) |
+| 1a | Nhóm "Áo" còn 3 sản phẩm | Xoá nhóm | Pop-up danh sách sản phẩm; chuyển hết sang nhóm khác thì mới xoá được | (chưa có ca) |
 | 2 | Thuộc tính đang dùng ở biến thể | Xoá | Bị chặn | (chưa có ca) |
 | 3 | Sale | Mở trang | Không thấy nút sửa; API 403 `forbidden` | (chưa có ca) |
 
@@ -387,7 +388,9 @@ Là **Admin**, tôi muốn tạo một sản phẩm cha với tối đa 2 trục
 |---|---|---|---|---|
 | 1 | Trục Màu (Đỏ, Xanh) × Size (S, M, L) | Lưu | 1 sản phẩm cha, 6 SKU, mỗi SKU ở `selling` | (chưa có ca) |
 | 2 | Mặt hàng không biến thể | Lưu | Sản phẩm cha có đúng 1 SKU, giao diện không hiện lớp cha | (chưa có ca) |
-| 3 | Thêm trục thứ ba | Lưu | 422 `too_many_axes` (tối đa 2 trục) | (chưa có ca) |
+| 3 | Thêm trục thứ ba | Lưu | Nút thêm nhóm phân loại bị khoá, câu "tối đa 2" (giới hạn của Lazada); API 422 `errors.axes` | (chưa có ca) |
+| 3a | Gõ tên trục "Hoạ tiết" chưa có, giá trị "Kẻ caro" | Lưu | Thuộc tính, giá trị tạo cùng sản phẩm; trục gắn nhãn "Tự đặt" | (chưa có ca) |
+| 3b | Tên trục 16 ký tự hoặc giá trị 21 ký tự | Rời ô | Báo lỗi ngay tại ô (luật Lazada 15/20) | (chưa có ca) |
 | 4 | Hai SKU trùng tổ hợp giá trị | Lưu | 409 `variant_exists` | (chưa có ca) |
 | 5 | Không ai chọn trạng thái | Tạo | SKU mặc định `selling` | (chưa có ca) |
 
@@ -404,7 +407,7 @@ Là **Admin**, tôi muốn thấy SKU nào còn thiếu thông tin và điền c
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | SKU thiếu cân nặng | Xem danh sách | Nhãn phụ "Chờ hoàn thiện"; mở ra thấy trường còn thiếu | (chưa có ca) |
-| 2 | Điền đủ tên, SKU, danh mục, giá muốn bán, ngưỡng tồn, 1 ảnh, cân nặng, kích thước gói | Lưu | SKU "Sẵn sàng" | (chưa có ca) |
+| 2 | Điền đủ tên, SKU, nhóm hàng, giá muốn bán, ngưỡng tồn, 1 ảnh, cân nặng, kích thước gói | Lưu | SKU "Sẵn sàng" | (chưa có ca) |
 | 3 | Sản phẩm cha thiếu trường chung | Xem | Mọi SKU con "Chờ hoàn thiện" | (chưa có ca) |
 | 4 | Hàng đã về mà sản phẩm chưa hoàn thiện | Ghi sổ phiếu nhận | Vẫn ghi sổ; báo "có tồn mà chưa bán" | (chưa có ca) |
 | 5 | Thiếu danh mục sàn của Lazada | Xem trước đẩy lên Lazada | Chỉ chặn Lazada, sàn khác vẫn đẩy được | (chưa có ca) |

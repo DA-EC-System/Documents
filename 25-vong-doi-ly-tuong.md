@@ -274,11 +274,13 @@ Các chuyển:
 - **Hết hàng không phải là trạng thái** (7.2).
 - Ghép listing có sẵn (6.4) không phụ thuộc độ hoàn thiện. Sản phẩm thiếu thông tin vẫn bán; hệ thống nhắc hoàn thiện.
 
+**Nhóm hàng** (đổi 19/11/2026, thay danh mục nội bộ): phân loại để quản lý, lọc và đặt gợi ý giá, ngưỡng tồn trong app; một cấp, bắt buộc, không ghép sang sàn. Công ty mới có sẵn 12 nhóm; người dùng tạo nhóm mới ngay trong form sản phẩm, đề nghị nhập; đổi nhóm của sản phẩm được, xoá nhóm phải chuyển hết sản phẩm sang nhóm khác. Mã SKU sinh theo **mẫu của công ty**, không theo nhóm. Lý do: trước đây công ty mới phải tạo danh mục trước mới thêm được sản phẩm, danh mục giữ quy tắc SKU nên không đổi danh mục được, còn category sàn đã chọn theo từng sản phẩm lúc đẩy (18/11/2026) nên danh mục nội bộ không còn dùng để lên sàn.
+
 ### 5.2 Thông tin bắt buộc
 
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
-| Chung | Tên, SKU, danh mục nội bộ, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
+| Chung | Tên, SKU, nhóm hàng, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
 | Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
@@ -288,12 +290,12 @@ Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đ
 ### 5.3 Hỗ trợ điền hàng loạt
 
 - **Lấy sẵn từ đề nghị nhập:** tên, giá nhập, NCC.
-- **Giá muốn bán** = giá nhập × hệ số lãi theo danh mục, có làm tròn.
+- **Giá muốn bán** = giá nhập × hệ số lãi (nhóm hàng đặt riêng, không thì theo công ty; đổi 19/11/2026), có làm tròn.
 - **Ngưỡng tồn:**
   - Có lịch sử bán: `tốc độ bán/ngày × số ngày chờ hàng + tồn an toàn`.
-  - Sản phẩm mới: lấy mặc định theo danh mục.
+  - Sản phẩm mới: lấy mặc định theo nhóm hàng, không thì theo công ty.
 - SKU mới thêm vào sản phẩm cha có sẵn: lấy trường chung từ cha; cân nặng, kích thước, giá chép từ SKU anh em gần nhất.
-- ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy. Gợi ý theo sản phẩm tương tự làm sau.
+- ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy; kèm category công ty đã dùng gần đây trên sàn đó (thêm 19/11/2026). Gợi ý theo sản phẩm tương tự làm sau.
 - Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel.
 - Giá trị gợi ý luôn hiện là "gợi ý"; người dùng xác nhận thì mới lưu.
 
@@ -304,14 +306,14 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Cấu trúc:**
 - Mỗi SKU thuộc đúng một sản phẩm cha.
 - Mặt hàng không có biến thể: sản phẩm cha có đúng một SKU, tạo tự động, giao diện không bắt người dùng nhìn thấy lớp cha.
-- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn chung của TikTok Shop và Shopee. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
+- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn của Lazada (`VARIATION_SIZE_LIMIT` 2; TikTok cho 3; ~~theo giới hạn chung của TikTok Shop và Shopee~~ sửa lý do 19/11/2026). Tên trục tối đa 15 ký tự, giá trị tối đa 20, mỗi trục tối đa 50 giá trị (luật Lazada, chặt hơn TikTok). Trục tự đặt tên được cả hai sàn nhận (Lazada `customize: true`, TikTok tên sales attribute tự đặt), nhưng người mua chỉ lọc được theo Màu sắc, Kích cỡ chuẩn của sàn; vì vậy công ty có sẵn hai thuộc tính chuẩn sàn này và form tạo sản phẩm đưa chúng lên đầu. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
 - Mỗi sản phẩm cha có mã riêng, duy nhất, khoá sau khi có listing (giống mã SKU).
 
 **Trường nằm ở đâu:**
 
 | Ở sản phẩm cha (dùng chung) | Ở SKU (riêng từng biến thể) |
 |---|---|
-| Tên chung, mô tả, danh mục nội bộ, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
+| Tên chung, mô tả, nhóm hàng, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
 
 - **Ảnh phân loại** gắn vào giá trị của một trục do người dùng chọn (thuộc tính gắn ảnh, ví dụ Màu), không gắn vào từng SKU: áo 3 màu × 4 size có 3 ảnh, hai SKU cùng màu luôn cùng ảnh, thêm size mới không phải tải lại. Lý do: TikTok chỉ cho gắn ảnh vào một sales attribute và bắt đủ ảnh cho mọi giá trị của nó; Lazada chỉ nhận ảnh ở Variation1 (commerio-backend#340, chốt 18/11/2026). Đổi thuộc tính gắn ảnh thì bỏ hết ảnh của thuộc tính cũ, có hỏi xác nhận (`21-hop-dong-api-fe-be.md` mục 17.2).
 
