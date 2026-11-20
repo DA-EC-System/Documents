@@ -166,9 +166,9 @@ Code hiện có 4 vai trò có sẵn trong công ty: **CEO, Admin, Sale, Nhân v
 
 ### 6.1 CEO
 
-1. Vào `/register` và đăng ký. `POST /identity/register` tạo **trong một transaction**: công ty, tài khoản CEO, các phân hệ, gán vai trò CEO, ghi nhật ký.
-2. Đăng nhập: bằng mật khẩu (`/login`) hoặc Google (`/google`). Google chỉ đăng nhập được tài khoản đã có, không tạo tài khoản mới.
-3. Vào `/select-company` để chọn công ty, nhận token gắn với công ty đó, rồi vào khu làm việc `/c/:companyId`.
+1. Vào `/register`, nhập tên công ty, mã số thuế, họ tên, email, mật khẩu. BE gửi mã 6 số tới email, chưa tạo gì. Mã số thuế đã có công ty dùng thì báo ngay ở bước này.
+2. Nhập mã. Mã đúng thì BE tạo **trong một transaction**: công ty, tài khoản CEO, các phân hệ (lõi gồm cả Kênh bán; Nhập hàng bật sẵn), gán vai trò CEO, ghi nhật ký; rồi trả phiên đã gắn công ty mới. CEO vào thẳng `/c/:companyId`, không qua `/login`, `/select-company`. Hợp đồng ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1 (commerio-backend#459, 20/11/2026).
+3. Lần sau: đăng nhập bằng mật khẩu (`/login`) hoặc Google (`/google`), rồi chọn công ty như mục 6.3. Google chỉ đăng nhập được tài khoản đã có, không tạo tài khoản mới. Google tự liên kết vào tài khoản cùng email (`core/identity/service/google.ts`), nên email phải được xác minh bằng mã lúc đăng ký: không thì người lạ đăng ký trước bằng email của chủ thật rồi chờ chủ thật bấm Google.
 4. Thiết lập ban đầu. Trên FE đã có trang cho từng việc, nhưng **chưa có hướng dẫn từng bước**:
    - bật hoặc tắt phân hệ (`/admin/modules`);
    - mời nhân viên, gán vai trò (`/admin/staff`, `/admin/roles`);
