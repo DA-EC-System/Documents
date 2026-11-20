@@ -138,17 +138,28 @@ Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
 Là **chủ shop**, tôi muốn đăng ký một công ty trên Commerio, để bắt đầu quản lý hàng và gian hàng của mình.
 
-- **Màn hình:** `/register`
+- **Màn hình:** `/register` (form, rồi bước nhập mã xác minh), xong vào thẳng `/c/:companyId`
 - **Quyền:** công khai, có giới hạn tần suất
-- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 1
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 1; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1
+
+Giới hạn hiện tại: chỉ email chưa có tài khoản mới đăng ký được công ty, nên một tài khoản chỉ đăng ký được một công ty. Muốn dùng thêm công ty thì đăng ký bằng email khác, hoặc được công ty đó mời (US-CT-06).
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`RegisterPage`; [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 2 là đăng nhập) | `identity/auth.test.ts` AC-1, 2, 3 |
-| 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì | `identity/auth.test.ts` AC-5; `identity/register-race.test.ts` |
-| 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang | `identity/auth.test.ts` AC-21 |
+| 1 | Form hợp lệ (tên công ty, mã số thuế, họ tên, email, mật khẩu) | Gửi form | Gửi mã 6 số tới email; chưa tạo công ty hay tài khoản | (chưa có ca) |
+| 2 | Đã nhận mã | Nhập đúng mã | Một giao dịch tạo công ty, tài khoản, phân hệ mặc định, gán vai trò CEO, ghi nhật ký; vào thẳng Tổng quan của công ty mới, không qua `/login`, `/select-company` | (chưa có ca) |
+| 3 | Đã nhận mã | Nhập sai, mã quá 5 phút, hoặc sai 5 lần | Không tạo gì; báo mã sai hoặc hết hạn, xin mã mới được sau 60 giây, tối đa 5 lần gửi; hết lượt gửi thì báo đăng ký lại từ đầu | (chưa có ca) |
+| 4 | Email đã có tài khoản | Gửi form | Màn và thời gian phản hồi như ca 1; thư gửi tới email báo email đã có tài khoản, chỉ cách đăng nhập (tối đa một thư mỗi 24 giờ); không có mã nào đúng, không tạo gì | (chưa có ca) |
+| 5 | Mã số thuế sai định dạng (sau khi bỏ khoảng trắng, dấu chấm, dấu gạch: không phải 10, 12 hay 13 số) | Gửi form | 422, báo ở ô mã số thuế | (chưa có ca) |
+| 6 | Mã số thuế đã có công ty dùng (so sau chuẩn hoá) | Gửi form | 409, báo "Mã số thuế này đã có công ty đăng ký. Nếu đây là doanh nghiệp của bạn, liên hệ hỗ trợ."; không tạo gì. Công ty khác vừa dùng mã này trong lúc chờ mã: báo như vậy ở bước nhập mã, quay về form | (chưa có ca) |
+| 7 | Một email đã gửi form 3 lần còn hạn, hoặc đã nhận 5 thư trong một giờ | Gửi form lần nữa | 429, báo thử lại sau; như nhau dù email có tài khoản hay không | (chưa có ca) |
+| 8 | Email đang có yêu cầu tham gia công ty khác chờ duyệt (chưa có tài khoản) | Đăng ký và nhập đúng mã | Tạo công ty và tài khoản như ca 2; yêu cầu tham gia vẫn chờ, được duyệt thì gắn vào tài khoản vừa tạo (mục 3.1 của 21) | (chưa có ca) |
+| 9 | Hai lần gửi cùng một mã đúng cùng lúc | Nhập mã | Chỉ một công ty được tạo; lần kia báo phiên đăng ký đã hết hạn | (chưa có ca) |
+| 10 | Bước nào trong giao dịch lỗi | Nhập mã | Không còn công ty hay tài khoản dở dang | `identity/auth.test.ts` AC-21 |
+
+Ca 5 nhận 12 số vì từ 01/07/2025 hộ, cá nhân kinh doanh dùng số định danh cá nhân làm mã số thuế (Thông tư 86/2024/TT-BTC khoản 2 Điều 38; nguồn ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1).
 
 #### US-CT-02. Đăng nhập và chọn công ty
 
@@ -163,10 +174,12 @@ Là **người dùng**, tôi muốn đăng nhập bằng mật khẩu hoặc Goo
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Tài khoản thuộc hai công ty | Đăng nhập | Hiện danh sách công ty; chọn xong nhận token gắn công ty đó | `identity/auth.test.ts` AC-9 |
-| 2 | Tài khoản thuộc một công ty | Đăng nhập | Vào thẳng `/` (trang chủ công ty) | (chưa có ca) |
+| 2 | Tài khoản chỉ có một công ty dùng được | Đăng nhập | Vào thẳng trang chủ công ty đó (`/c/:companyId`), không qua danh sách | FE `auth/companyEntry.test.ts` |
 | 3 | Email Google chưa có tài khoản | Đăng nhập Google | Từ chối; Google không tự tạo tài khoản | `identity/google-login.test.ts` AC-A3 |
 | 4 | Membership bị khoá | Gọi API bất kỳ | 403 `forbidden` `account_locked`, có hiệu lực ngay (không chờ token hết hạn) | `access/roles.test.ts` AC-5; `identity/auth.test.ts` AC-10 |
 | 5 | Tài khoản quản trị nền tảng | Đăng nhập | Vào `/platform`, không có khu công ty | (chưa có ca) |
+| 6 | Tài khoản thuộc hai công ty, một công ty bị khoá hoặc tài khoản bị khoá ở công ty đó | Đăng nhập | Vào thẳng công ty còn dùng được; hiện một lần thông báo gộp mọi chỗ bị khoá, vd "X đang bị khoá, dữ liệu vẫn giữ nguyên; tài khoản của bạn bị khoá ở Y. Liên hệ CEO công ty đó." | FE `auth/companyEntry.test.ts` |
+| 7 | Mọi công ty của tài khoản đều bị khoá | Đăng nhập | Danh sách hiện mờ, không chọn được, kèm lời nhắn liên hệ CEO công ty hoặc quản trị nền tảng; gọi `select-company` vẫn bị chặn 403 `company_locked` / `account_locked` | FE `auth/companyEntry.test.ts`; `identity/auth.test.ts` AC-10, 18 |
 
 #### US-CT-03. Biết việc cần làm khi vào công ty
 
@@ -196,7 +209,7 @@ Là **CEO**, tôi muốn bật hoặc tắt từng phân hệ, để nhân viên
 | 1 | Phân hệ đang bật | CEO tắt | Menu và route của phân hệ ẩn với mọi người; API của phân hệ từ chối | `platform/modules.test.ts` (tắt phân hệ: 403 `forbidden` `module_disabled`) |
 | 2 | Admin | Mở trang phân hệ | Không thấy nút bật/tắt; API 403 `forbidden` | `platform/modules.test.ts` (Admin 403 `forbidden`) |
 | 3 | Phân hệ đã có dữ liệu | Tắt | 409 `module_has_data`, không tắt | `platform/modules.test.ts` (`module_has_data`) |
-| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê phân hệ tuỳ chọn | `platform/modules.test.ts` (`module_not_found`) |
+| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn; Kênh bán là phân hệ lõi từ 20/11/2026, commerio-backend#459) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê bốn phân hệ tuỳ chọn: Nhập hàng, Hộp thư chung, Trợ lý AI, Báo cáo | `platform/modules.test.ts` (`module_not_found`) |
 | 5 | Phiên khác vừa đổi | Bấm lại | 409 `module_state_changed` kèm trạng thái mới | `platform/modules.test.ts` (`module_state_changed`) |
 
 #### US-CT-05. Tạo link mời nhân viên
@@ -327,6 +340,7 @@ Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công
 | 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại | `platform/admin.test.ts` (khoá công ty) |
 | 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn | `platform/admin.test.ts` (token không có công ty) |
 | 3 | Người dùng công ty | Mở `/platform` | Không vào được | `platform/admin.test.ts` (không có cờ: 403 `forbidden`) |
+| 4 | Công ty giữ mã số thuế không phải của mình | Quản trị nền tảng gỡ mã số thuế, kèm lý do | Công ty đó không còn mã số thuế, CEO nhận thư báo kèm lý do và tự nhập lại mã đúng ở hồ sơ công ty; doanh nghiệp đúng đăng ký được bằng mã này; nhật ký nền tảng ghi lại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1) | (chưa có ca) |
 
 #### US-CT-12. Được dẫn thiết lập ngay sau đăng ký
 
