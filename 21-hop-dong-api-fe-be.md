@@ -1549,17 +1549,17 @@ Gỡ rồi đẩy lại cùng SKU: BE tạo bản ghi listing mới; `ListingRow
 
 #### 18.6.6 Đồng bộ tồn, giá, ẩn hiện (commerio-backend#223, #224, #226; đợt 4, TikTok đợt 5)
 
-Nhãn FE trên trang listing, chỉ đọc trường BE trả:
+Nhãn FE trên trang listing, chỉ đọc trường BE trả. Chữ theo FE main (FE#312 gộp tồn và giá thành một dòng đồng bộ; sửa theo FE ngày 20/11/2026, commerio-backend#223):
 
 | Điều kiện | Nhãn |
 |---|---|
-| `stockSync = 'error'` | Lệch tồn (sàn thấp hơn app hai lượt đối chiếu liền, hoặc đã đẩy đúng số mà sàn vẫn cao hơn) |
-| `stockSyncError` khác null | Cập nhật tồn lên sàn lỗi, tooltip là `stockSyncError.message` |
-| `priceSyncError` khác null | Đẩy giá lỗi (thường do sàn đang khuyến mãi), tooltip là `priceSyncError.message` |
-| `priceSync = 'pending'` | Giá đã đổi, chưa đẩy |
-| `status = 'hidden'` và `hiddenBy = 'zero_stock'` | Đang ẩn bằng tồn 0 |
-| `outsideChange.kind = 'disabled'` | Sàn tắt ngoài app (chờ CEO quyết) |
-| `outsideChange.kind = 'price_changed'` | Giá trên sàn bị sửa: {platformPrice} (chờ CEO quyết) |
+| `stockSync = 'error'` | Lệch tồn: sàn {platformStock} (sàn thấp hơn app hai lượt đối chiếu liền, hoặc đã đẩy đúng số mà sàn vẫn cao hơn) |
+| `stockSyncError` khác null | Đồng bộ tồn lỗi, tooltip là `stockSyncError.message` kèm giờ |
+| `priceSyncError` khác null | Đồng bộ giá lỗi (thường do sàn đang khuyến mãi), tooltip là `priceSyncError.message` kèm giờ |
+| `priceSync = 'pending'` | Dòng đồng bộ dưới nhãn trạng thái: "Chờ đồng bộ giá mới, sàn đang {lastPushedPrice}"; cùng chờ tồn thì "Chờ đồng bộ giá (sàn đang {lastPushedPrice}) và tồn" |
+| `status = 'hidden'` và `hiddenBy = 'zero_stock'` | Tạm ẩn (đặt tồn 0) |
+| `outsideChange.kind = 'disabled'` | Bị tắt trên Seller Center · chờ CEO |
+| `outsideChange.kind = 'price_changed'` | Giá bị sửa trên Seller Center: {platformPrice} · chờ CEO |
 
 **Kho của gian hàng trên sàn** (commerio-backend#430, chốt 19/11/2026): MVP một kho, app chỉ quản kho bán mặc định của người bán trên sàn (`25` mục 6.5); kho khác người bán dùng việc riêng, app không đọc, không đẩy, không nhận đơn xuất từ đó. Trang gian hàng hiện đủ các kho, không cho chọn.
 
