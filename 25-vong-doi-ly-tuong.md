@@ -230,7 +230,8 @@ Sản phẩm có ba lớp trạng thái riêng, để không mâu thuẫn với 
 
 **1. Độ hoàn thiện** (hệ thống tự tính):
 - `Chờ hoàn thiện`: thiếu trường bắt buộc chung.
-- `Sẵn sàng`: đủ trường bắt buộc chung.
+- `Sẵn sàng`: đủ trường bắt buộc chung, gồm cả thông số bắt buộc của mẫu nhóm hàng (5.2; thêm 21/11/2026).
+- Thiếu không chặn lưu (sản phẩm sinh từ đề nghị nhập, từ SKU sàn chưa có thông số); chặn đẩy như mọi trường chung (6.3 bước 1), không chặn ghép listing có sẵn (quy tắc khác dưới).
 
 **2. Trạng thái kinh doanh** (được lưu):
 
@@ -274,14 +275,14 @@ Các chuyển:
 - **Hết hàng không phải là trạng thái** (7.2).
 - Ghép listing có sẵn (6.4) không phụ thuộc độ hoàn thiện. Sản phẩm thiếu thông tin vẫn bán; hệ thống nhắc hoàn thiện.
 
-**Nhóm hàng** (đổi 19/11/2026, thay danh mục nội bộ): phân loại để quản lý, lọc và đặt gợi ý giá, ngưỡng tồn trong app; một cấp, bắt buộc, không ghép sang sàn. Công ty mới có sẵn 12 nhóm; người dùng tạo nhóm mới ngay trong form sản phẩm, đề nghị nhập; đổi nhóm của sản phẩm được, xoá nhóm phải chuyển hết sản phẩm sang nhóm khác. Mã SKU sinh theo **mẫu của công ty**, không theo nhóm. Lý do: trước đây công ty mới phải tạo danh mục trước mới thêm được sản phẩm, danh mục giữ quy tắc SKU nên không đổi danh mục được, còn category sàn đã chọn theo từng sản phẩm lúc đẩy (18/11/2026) nên danh mục nội bộ không còn dùng để lên sàn.
+**Nhóm hàng** (đổi 19/11/2026, thay danh mục nội bộ): phân loại để quản lý, lọc và đặt gợi ý giá, ngưỡng tồn trong app; một cấp, bắt buộc, không ghép sang category sàn. **Mẫu nhóm** (thêm 21/11/2026): mỗi nhóm có tối đa hai trục phân loại chuẩn (form tạo sản phẩm chọn sẵn, đổi được trước khi tạo) và danh sách thông số lấy từ thư viện thông số của công ty, mỗi thông số bắt buộc hoặc tuỳ chọn. Thông số là của sản phẩm cha (vd Chất liệu, Kiểu cổ); ánh xạ sang attribute của từng sàn đặt một lần trên thông số, nên đẩy lên sàn nào cũng tự điền (6.3). Đổi mẫu không sửa sản phẩm, chỉ đổi độ hoàn thiện; đổi nhóm của sản phẩm giữ giá trị thông số cũ. 12 nhóm có sẵn mang mẫu theo nghiên cứu thị trường. Công ty mới có sẵn 12 nhóm; người dùng tạo nhóm mới ngay trong form sản phẩm, đề nghị nhập; đổi nhóm của sản phẩm được, xoá nhóm phải chuyển hết sản phẩm sang nhóm khác. Mã SKU sinh theo **mẫu của công ty**, không theo nhóm. Lý do: trước đây công ty mới phải tạo danh mục trước mới thêm được sản phẩm, danh mục giữ quy tắc SKU nên không đổi danh mục được, còn category sàn đã chọn theo từng sản phẩm lúc đẩy (18/11/2026) nên danh mục nội bộ không còn dùng để lên sàn.
 
 ### 5.2 Thông tin bắt buộc
 
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
-| Chung | Tên, SKU, nhóm hàng, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
-| Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
+| Chung | Tên, SKU, nhóm hàng, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói, thông số đánh dấu bắt buộc trong mẫu nhóm hàng của sản phẩm (thêm 21/11/2026; chỉ thông số mà quy định nhãn hoặc mọi sàn đều đòi, `21-hop-dong-api-fe-be.md` mục 5.5) | Tính độ hoàn thiện |
+| Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn; sales attribute bắt buộc của category (có ở một số category Lazada), số trục không vượt số sàn cho ở category đó, ảnh phân loại đủ mọi giá trị nếu đã gắn (thêm 21/11/2026, `tich-hop-san/goi-thu-bien-the-thong-so.md`). App tự kiểm hết trước khi đẩy vì có sàn mỗi lần chỉ báo một lỗi | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
 
@@ -296,6 +297,8 @@ Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đ
   - Sản phẩm mới: lấy mặc định theo nhóm hàng, không thì theo công ty.
 - SKU mới thêm vào sản phẩm cha có sẵn: lấy trường chung từ cha; cân nặng, kích thước, giá chép từ SKU anh em gần nhất.
 - ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy; kèm category công ty đã dùng gần đây trên sàn đó (thêm 19/11/2026). Gợi ý theo sản phẩm tương tự làm sau.
+- **Sản phẩm mới theo mẫu nhóm** (thêm 21/11/2026): chọn nhóm thì form chọn sẵn trục chuẩn và hiện thông số của nhóm; điền một lần, dùng cho mọi sàn. Category và attribute riêng của từng sàn không hỏi lúc tạo, mà ở tab sàn của trang sản phẩm hoặc lúc đẩy.
+- Category sàn còn gợi ý thêm category mà sản phẩm **cùng nhóm hàng** đã dùng trên sàn đó, xếp theo số sản phẩm (thêm 21/11/2026).
 - Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel.
 - Giá trị gợi ý luôn hiện là "gợi ý"; người dùng xác nhận thì mới lưu.
 
@@ -306,14 +309,14 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Cấu trúc:**
 - Mỗi SKU thuộc đúng một sản phẩm cha.
 - Mặt hàng không có biến thể: sản phẩm cha có đúng một SKU, tạo tự động, giao diện không bắt người dùng nhìn thấy lớp cha.
-- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn của Lazada (`VARIATION_SIZE_LIMIT` 2; TikTok cho 3; ~~theo giới hạn chung của TikTok Shop và Shopee~~ sửa lý do 19/11/2026). Tên trục tối đa 15 ký tự, giá trị tối đa 20, mỗi trục tối đa 50 giá trị (luật Lazada, chặt hơn TikTok). Trục tự đặt tên được cả hai sàn nhận (Lazada `customize: true`, TikTok tên sales attribute tự đặt), nhưng người mua chỉ lọc được theo Màu sắc, Kích cỡ chuẩn của sàn; vì vậy công ty có sẵn hai thuộc tính chuẩn sàn này và form tạo sản phẩm đưa chúng lên đầu. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
+- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn của Lazada (`VARIATION_SIZE_LIMIT` 2; TikTok cho 3; ~~theo giới hạn chung của TikTok Shop và Shopee~~ sửa lý do 19/11/2026). Tên trục tối đa 15 ký tự, giá trị tối đa 20, mỗi trục tối đa 50 giá trị (luật Lazada, chặt hơn TikTok). ~~Trục tự đặt tên được cả hai sàn nhận (Lazada `customize: true`, TikTok tên sales attribute tự đặt)~~ Trục tự đặt tên chỉ một số sàn nhận: TikTok nhận (sàn sinh id mới), Lazada chỉ nhận trục là sale prop của category đã chọn và từ chối tên tự đặt (`BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID`; đo khi tạo sản phẩm thật 21/11/2026, `tich-hop-san/goi-thu-bien-the-thong-so.md`), nên trục phải ánh xạ sang sale prop của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.3). Người mua chỉ lọc được theo Màu sắc, Kích cỡ chuẩn của sàn; vì vậy công ty có sẵn hai thuộc tính chuẩn sàn này và form tạo sản phẩm đưa chúng lên đầu. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
 - Mỗi sản phẩm cha có mã riêng, duy nhất, khoá sau khi có listing (giống mã SKU).
 
 **Trường nằm ở đâu:**
 
 | Ở sản phẩm cha (dùng chung) | Ở SKU (riêng từng biến thể) |
 |---|---|
-| Tên chung, mô tả, nhóm hàng, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
+| Tên chung, mô tả, nhóm hàng, xuất xứ, thương hiệu (dùng chung mọi sàn), thông số theo mẫu nhóm (dùng chung mọi sàn, thêm 21/11/2026), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
 
 - **Ảnh phân loại** gắn vào giá trị của một trục do người dùng chọn (thuộc tính gắn ảnh, ví dụ Màu), không gắn vào từng SKU: áo 3 màu × 4 size có 3 ảnh, hai SKU cùng màu luôn cùng ảnh, thêm size mới không phải tải lại. Lý do: TikTok chỉ cho gắn ảnh vào một sales attribute và bắt đủ ảnh cho mọi giá trị của nó; Lazada chỉ nhận ảnh ở Variation1 (commerio-backend#340, chốt 18/11/2026). Đổi thuộc tính gắn ảnh thì bỏ hết ảnh của thuộc tính cũ, có hỏi xác nhận (`21-hop-dong-api-fe-be.md` mục 17.2).
 
@@ -422,7 +425,8 @@ Công thức ở bước 5:
 2. **Xem trước:**
    - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy.
    - Thiếu trường chung theo sàn của cha: chặn cả sản phẩm cha trên sàn đó.
-   - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được.
+   - Attribute của sàn tự điền theo thứ tự: giá trị người dùng ghi đè riêng sàn đó, thông số của sản phẩm qua ánh xạ (gồm thương hiệu, xuất xứ), hồ sơ công ty, mặc định của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.2; thêm 21/11/2026). Trục Màu, Kích cỡ chuẩn tự ghép sang sales attribute chuẩn của sàn.
+   - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được. Sàn không cho thêm phân loại vào sản phẩm đã có thì chặn cả sản phẩm cha trên gian hàng đó, vì phân loại bị bỏ không thêm lại được (`21-hop-dong-api-fe-be.md` mục 18.8.4; thêm 21/11/2026).
    - Dòng thiếu thông tin sàn hoặc bị chặn giá thấp nhất tô đỏ, không được đẩy.
 3. **Xác nhận:**
    - Mỗi cặp (sản phẩm cha, gian hàng) có dòng hợp lệ thành một **việc nền**, đẩy mọi phân loại hợp lệ trong một lần gọi sàn.
@@ -1317,6 +1321,10 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E33 | Ngắt gian hàng khi còn listing, còn đơn | Còn đơn chưa `completed` hoặc `cancelled` thì không cho ngắt (409 `shop_has_open_orders`); hết đơn mở thì hỏi đặt tồn về 0 rồi ngắt (6.1) |
 | E175 | Người bán tắt SKU trên Seller Center | Listing `live → hidden`, nhãn "Sàn tắt ngoài app", thôi đẩy tồn; CEO bật bán lại hoặc gỡ (6.4) |
 | E176 | Người bán sửa giá trên Seller Center | Listing `live → hidden`, nhãn "Giá trên sàn bị sửa", app tắt SKU hoặc đưa tồn sàn về 0; CEO đẩy lại giá app, nhận giá sàn hoặc gỡ (6.4, 6.5) |
+| E177 | Sửa mẫu nhóm hàng (thêm thông số bắt buộc) khi nhóm đã có sản phẩm | Không sửa sản phẩm; sản phẩm thiếu thông số mới sang `Chờ hoàn thiện`: listing đang bán giữ nguyên, lần đẩy mới bị chặn tới khi điền đủ (5.1, 6.3; thêm 21/11/2026) |
+| E178 | Thông số đã ánh xạ mà leaf của sàn không có attribute đó | Bỏ qua ánh xạ ở leaf này, không lỗi; attribute bắt buộc của leaf vẫn tính `missing` (5.2; thêm 21/11/2026) |
+| E179 | Người dùng sửa một attribute ở tab sàn khác giá trị thông số Commerio | Lưu thành ghi đè riêng sàn đó; thông số gốc và sàn khác không đổi; có nút về giá trị Commerio (thêm 21/11/2026) |
+| E180 | Các SKU của một sản phẩm cha đang là nhiều sản phẩm riêng trên một gian hàng (đẩy trước khi gom biến thể) | Không tự gom; trang sản phẩm báo và cho "Gom thành một sản phẩm": tạo sản phẩm nhiều phân loại rồi gỡ sản phẩm lẻ (5.4; thêm 21/11/2026) |
 
 ### Tồn và đơn
 
