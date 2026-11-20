@@ -144,7 +144,7 @@ Dùng lại: `email_taken`, `too_many_requests`, `validation_failed`.
 | Method, path | Quyền | Body | Thành công | Lỗi |
 |---|---|---|---|---|
 | `POST /platform/companies/:id/release-tax-code` | cờ quản trị nền tảng | `{ reason (1–500), version }` | 200 `PlatformCompany` với `taxCode: null` | 404 → 409 `invalid_transition` (đã không có mã số thuế) → 409 `version_conflict` kèm `current` |
-| `PUT /platform/company` (M7) | `platform.company.manage` | thêm `taxCode?` | như M7 | như M7, cộng 422 `errors.taxCode` (sai định dạng), 409 `tax_code_taken`, và 422 `errors.taxCode` khi công ty đang có mã số thuế (chỉ nhập được khi đang trống) |
+| `PUT /platform/company` (M7) | `platform.company.manage` | thêm `taxCode?` | như M7 | như M7, cộng 422 `errors.taxCode` (sai định dạng), 409 `tax_code_taken`, và 422 `errors.taxCode` khi công ty đang có mã số thuế (chỉ nhập được khi đang trống) hoặc khi mã gửi lên đúng là mã quản trị nền tảng đã gỡ khỏi chính công ty này (thêm 20/11/2026) |
 
 Gỡ mã: ghi nhật ký nền tảng (`update`, `operation` `release_tax_code`, `before { taxCode }`, `reason`), gửi thư báo kèm lý do tới CEO của công ty. `GET /platform/audit-logs` hiện dòng này là `company.tax_code_released` kèm `reason`, lọc được bằng `action=company.tax_code_released`; FE ghi "Gỡ mã số thuế" (thêm 20/11/2026, #459). CEO nhập lại mã đúng ở hồ sơ công ty: ghi nhật ký công ty `update` như M7. `taxCode` của `GET /platform/company` và danh sách công ty của quản trị nền tảng thành `string | null`.
 
