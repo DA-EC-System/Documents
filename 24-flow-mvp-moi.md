@@ -169,11 +169,10 @@ Code hiện có 4 vai trò có sẵn trong công ty: **CEO, Admin, Sale, Nhân v
 1. Vào `/register`, nhập tên công ty, mã số thuế, họ tên, email, mật khẩu. BE gửi mã 6 số tới email, chưa tạo gì. Mã số thuế đã có công ty dùng thì báo ngay ở bước này.
 2. Nhập mã. Mã đúng thì BE tạo **trong một transaction**: công ty, tài khoản CEO, các phân hệ (lõi gồm cả Kênh bán; Nhập hàng bật sẵn), gán vai trò CEO, ghi nhật ký; rồi trả phiên đã gắn công ty mới. CEO vào thẳng `/c/:companyId`, không qua `/login`, `/select-company`. Hợp đồng ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1 (commerio-backend#459, 20/11/2026).
 3. Lần sau: đăng nhập bằng mật khẩu (`/login`) hoặc Google (`/google`), rồi chọn công ty như mục 6.3. Google chỉ đăng nhập được tài khoản đã có, không tạo tài khoản mới. Google tự liên kết vào tài khoản cùng email (`core/identity/service/google.ts`), nên email phải được xác minh bằng mã lúc đăng ký: không thì người lạ đăng ký trước bằng email của chủ thật rồi chờ chủ thật bấm Google.
-4. Thiết lập ban đầu. Trên FE đã có trang cho từng việc, nhưng **chưa có hướng dẫn từng bước**:
-   - bật hoặc tắt phân hệ (`/admin/modules`);
-   - mời nhân viên, gán vai trò (`/admin/staff`, `/admin/roles`);
-   - kết nối gian hàng sàn (`/channel/shops`, OAuth);
-   - danh mục và thuộc tính sản phẩm (`/catalog/setup`).
+4. Thiết lập ban đầu (commerio-backend#461, 20/11/2026):
+   - Ngay sau đăng ký, FE mở `/welcome` hai bước: chọn tính năng tuỳ chọn (Kênh bán luôn bật, Nhập hàng bật sẵn), rồi kết nối gian hàng Lazada hoặc TikTok (bỏ qua được). Kết nối xong thì vào thiết lập gian hàng lần đầu (`/channel/shops/:id/setup`). Không lưu cờ "đã xem".
+   - Tổng quan có thẻ "Thiết lập ban đầu" gồm 6 mục: hồ sơ công ty (`/admin/company`), mời nhân viên (`/admin/staff`, tuỳ chọn, không tính vào tiến độ), kết nối gian hàng (`/channel/shops`), thiết lập gian hàng (`/channel/shops/:id/setup`), sản phẩm đầu tiên (`/catalog/products/new`), tồn đầu kỳ. Mục nào xong do BE suy từ dữ liệu thật (`GET /onboarding`, 21 mục 23); mọi mục bắt buộc xong thì ẩn thẻ.
+   - Danh mục và thuộc tính sản phẩm (`/catalog/setup`), vai trò (`/admin/roles`) không thành mục riêng: công ty mới dùng được ngay nhóm hàng và vai trò có sẵn.
 5. CEO là vai trò duy nhất có `purchasing.order.approve` (duyệt nhập) và `platform.module.manage` (bật/tắt phân hệ). Không ai đổi vai trò hoặc khoá được CEO.
 
 ### 6.2 Admin (của công ty)
@@ -201,7 +200,7 @@ Không qua đăng ký; tài khoản được đặt cờ sẵn trong DB. Đăng 
 | Mời nhân viên | FE gọi `POST /identity/staff` (mời kèm mật khẩu tạm), nhưng **BE chưa có route này**. BE mới có xem danh sách, đổi vai trò, khoá, mở khoá |
 | Spec mời mới | `BE/docs/superpowers/specs/2026-10-21-moi-nhan-vien-google-2fa-design.md` đang **chờ duyệt**: link mời 72 giờ, OTP email, Admin duyệt mới tạo tài khoản; 2FA ngoài MVP |
 | Quản trị nền tảng | FE gọi `/platform/companies`, `/platform/modules`, nhưng **router `platform` ở BE còn rỗng**. Chưa có cách tạo tài khoản quản trị nền tảng ngoài sửa DB |
-| Thiết lập lần đầu | Chưa có checklist sau đăng ký. CEO tự mò từng trang |
+| Thiết lập lần đầu | Có hướng: trang dẫn sau đăng ký và checklist ở Tổng quan (bước 4 mục 6.1; commerio-backend#461, US-CT-12, US-CT-13) |
 | Tên gọi | "Admin" vừa là vai trò trong công ty, vừa dễ nhầm với quản trị nền tảng. Nên đổi một bên, ví dụ "Quản lý" và "Quản trị hệ thống" |
 
 ### 6.6 Ánh xạ vai trò vào flow mới
