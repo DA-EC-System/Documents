@@ -2080,7 +2080,7 @@ Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `ref
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
-| GET | `/returns` | `sales.return.view` | `status`, `search` (mã yêu cầu, mã đơn, tên khách), `source`, `orderId`, phân trang | `Page<ReturnRequestSummary> & { counts: Record<ReturnStatus, number> & { unmatched } }` |
+| GET | `/returns` | `sales.return.view` | `status`, `search` (mã yêu cầu, mã đơn, tên khách), `source`, `orderId`, `sort` (`created` mặc định: mới tạo trước; `respond_by`: hạn trả lời gần nhất trước, không có hạn xếp sau; thêm 20/11/2026, commerio-backend#392), phân trang | `Page<ReturnRequestSummary> & { counts: Record<ReturnStatus, number> & { unmatched } }` |
 | GET | `/returns/:id` | `sales.return.view` | | `ReturnRequest` (dòng kèm kiện, `inspection`, `money`, `statusHistory`) |
 | GET | `/returns/returnable` | `sales.return.process` | `orderId` | `ReturnableLine[]`: đã giao trừ phần đã nằm ở yêu cầu khác (bị từ chối, khách rút thì không tính) |
 | POST | `/returns` | `sales.return.process` | `{ orderId, reason, lines: { variantId, quantity }[] }` | `ReturnRequest` (201). Đơn sàn: 422 `marketplace_return`; vượt: 422 `return_exceeds_delivered`, `errors["lines.<i>.quantity"]` |
@@ -2112,8 +2112,10 @@ Sàn giả lập (mục 14) thêm sự kiện:
 - `reject` bắt buộc `reasonId` thay cho `reason`. Lý do có `requiresImage` mà thiếu ảnh: 422 `errors.attachmentIds`.
 - Không thêm action `confirm-delivery`. BE báo sàn theo bước của sàn: sàn có bước "đã nhận" riêng (Lazada `confirmDelivery`) thì báo lúc quét nhận khớp yêu cầu (`POST /returns/receive`); sàn coi "đã nhận" là đồng ý hoàn tiền (TikTok `APPROVE_RECEIVED_PACKAGE`) thì báo sau khi phiếu kiểm hàng hoàn ghi sổ, phiếu có khiếu nại thì không báo và yêu cầu bật `needsAttention` (commerio-backend#392). FE#75 bỏ nút riêng.
 
+`ReturnRequestSummary` thêm `respondBy: string | null` (20/11/2026, commerio-backend#392): hạn người bán phải trả lời của sàn (ISO), `null` khi không chờ người bán (khác `requested`) hoặc sàn không trả hạn. FE hiện trên danh sách và chi tiết, nhắc khi còn dưới 24 giờ.
+
 `ReturnRequest` thêm:
-- `platform: { reverseStatus, ofcStatus, disputeInProgress: boolean, returnTo: 'warehouse' | 'merchant' | null, respondBy: string | null } | null`, `null` với yêu cầu tạo tay. Giá trị gốc của sàn, chỉ để hiện (R11). `respondBy` (thêm 19/11/2026, commerio-backend#392): hạn người bán phải trả lời của sàn (ISO), Lazada `null`.
+- `platform: { reverseStatus, ofcStatus, disputeInProgress: boolean, returnTo: 'warehouse' | 'merchant' | null, respondBy: string | null } | null`, `null` với yêu cầu tạo tay. Giá trị gốc của sàn, chỉ để hiện (R11). `respondBy` (thêm 19/11/2026, commerio-backend#392): hạn người bán phải trả lời của sàn (ISO), `null` khi sàn không chờ người bán hoặc không trả hạn (TikTok trả hạn của sàn; Lazada đọc `sla` của dòng đơn ngược khi yêu cầu còn chờ người bán, commerio-backend#436).
 - `rejectReason: { id, label } | null`, `attachments: Attachment[]` (mục 14.3).
 - `needsAttention: boolean` (thêm 17/11/2026, commerio-backend#355): cờ Cần xử lý của yêu cầu (cột `return_requests.needs_attention`), bật khi sàn báo hoàn tiền vượt doanh thu đã ghi của các dòng trả (mục 11.3 `flagReturnForReview`).
 
