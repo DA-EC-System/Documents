@@ -1802,11 +1802,18 @@ Cách ghép:
 - Biến thể đã ghép listing khác của gian hàng này không được gợi ý.
 - `suggestions` gồm mọi SKU người bán đọc được trên sàn, kể cả `none`. `unmatchedRemote` = số dòng `none`. **Đổi ở 18.5:** bỏ câu "`unmatchedRemote` luôn 0 (không quét cả shop thử dùng chung)"; BE đọc hết danh sách SKU của gian hàng.
 
-`POST /channel/shops/:id/setup` nhận thêm `decisions: { externalSkuId: string, variantId: string | null }[]`:
+`POST /channel/shops/:id/setup` nhận thêm `decisions: { externalSkuId: string, variantId: string | null, create?: boolean }[]`:
 - `variantId` là biến thể người dùng chọn cho SKU sàn đó (có thể khác gợi ý); `null` là bỏ qua, không tạo listing.
 - SKU có trong `suggestions` mà không có trong `decisions` coi như bỏ qua.
 - Giữ `externalSkuIds` cũ tới hết đợt 2, theo luật chuyển tiếp của 18.6: BE chỉ thêm trường, body cũ FE đang gửi vẫn nhận tới khi PR FE của đợt 2 merge, rồi BE mới bỏ. Gửi cả `externalSkuIds` và `decisions`: 422 `errors.decisions`.
 - Mỗi dòng kiểm: `externalSkuId` có trong `suggestions`; `variantId` thuộc công ty, chưa ghép listing khác của gian hàng này và không lặp trong cùng `decisions`. Sai thì 422 với `errors["decisions.<i>"]` (`<i>` là vị trí trong mảng, theo cách nối khoá của C1).
+
+**Tạo SKU kho từ SKU sàn** (thêm 20/11/2026; Thành duyệt sản phẩm không bắt buộc ở onboarding, mục 23):
+- `GET`: mỗi phần tử `suggestions` thêm `canCreate: boolean`: `true` khi `match = 'none'` và SKU sàn có SKU người bán. SKU người bán trống thì `false`, FE ghi "Sàn chưa có SKU người bán. Đặt SKU trên sàn rồi Tải lại" (như chặn ghép hiện có: liên kết SKU sàn không có SKU người bán đã báo lỗi).
+- `POST`: dòng `{ externalSkuId, variantId: null, create: true }` là tạo SKU kho rồi ghép. Body thêm `createGroupId: string`, bắt buộc khi có dòng `create`: nhóm hàng cho sản phẩm mới (sản phẩm cha bắt buộc có nhóm; công ty mới có sẵn nhóm mặc định).
+- BE tạo trong cùng giao dịch hoàn tất, trước khi ghép: các dòng `create` cùng sản phẩm trên sàn (`externalProductId`) thành **một** sản phẩm cha, mỗi dòng một biến thể. Tên sản phẩm: tên trên sàn (Lazada `attributes.name`, TikTok `products[].title`); trùng tên sản phẩm đã có trong công ty thì thêm ` (<SKU người bán đầu tiên>)`. Mã cha cấp như tạo sản phẩm thường. Mã SKU biến thể là SKU người bán (giữ nguyên chữ hoa thường). Nhãn biến thể: TikTok `skus[].sales_attributes[].value_name` nối ", "; Lazada (không có thuộc tính bán trong `/products/get`) thì là SKU người bán. Giá muốn bán: giá trên sàn (`price` của bản sao SKU sàn); trống thì để trống. Ảnh: ảnh sản phẩm trên sàn, đọc lại sàn lúc hoàn tất, theo cùng luật điền trường trống khi ghép (6.4 của 25). Không tạo tồn: số đếm vào phiếu kiểm kê đầu kỳ (gian hàng đầu tiên) như mọi SKU đã ghép. Mỗi sản phẩm tạo ghi nhật ký, người làm là người hoàn tất, kèm gian hàng nguồn.
+- Kiểm thêm, sai thì 422 `errors["decisions.<i>"]`: dòng `create` phải có `variantId: null`; `canCreate` của SKU sàn đó là `true`; SKU người bán chưa là mã của biến thể nào trong công ty (đã có thì người dùng chọn liên kết; SKU tạo từ gian hàng khác cũng vậy, BE không tạo trùng); hai dòng `create` không cùng SKU người bán. Thiếu `createGroupId` hoặc nhóm không thuộc công ty: 422 `errors.createGroupId`.
+- Kết quả: `matched` tính cả SKU vừa tạo; thêm `created: number` (số biến thể tạo).
 
 **Xem trước tồn.** Dùng `platformStock` và `available` đã có. Số "sau khi đẩy" là `available`. FE tự đếm SKU lệch (`platformStock ≠ available`) trên các dòng có `variantId`.
 
@@ -2273,16 +2280,17 @@ Mã lỗi: `unsupported_file_type`, `import_budget_exceeded` (vượt giới h�
 |---|---|---|---|---|
 | GET | `/onboarding` | Mọi thành viên đã chọn công ty; mỗi mục lọc theo quyền riêng | — | `{ items: OnboardingItem[], done: number, total: number }` |
 
-`OnboardingItem = { key, done: boolean, optional: boolean, ref: { type: 'shop' | 'stock_document', id } | null }`. `key` theo bảng dưới, thứ tự cố định. `done`, `total` chỉ đếm các mục bắt buộc (`optional: false`) đã lọc theo quyền. Mục tuỳ chọn FE ghi nhãn "Tuỳ chọn"; thẻ ẩn khi mọi mục bắt buộc đã xong (`done === total`), dù mục tuỳ chọn chưa xong.
+`OnboardingItem = { key, done: boolean, optional: boolean, ref: { type: 'shop' | 'stock_document', id } | null }`. `key` theo bảng dưới, thứ tự cố định: bốn mục bắt buộc theo thứ tự làm, rồi ba mục tuỳ chọn (đổi 20/11/2026). `done`, `total` chỉ đếm các mục bắt buộc (`optional: false`) đã lọc theo quyền. FE: mục bắt buộc là các bước của `/welcome` và dải "Tiếp tục thiết lập" ở Tổng quan, dải ẩn khi `done === total`; mục tuỳ chọn là bảng "Việc nên làm thêm" ở Tổng quan (US-CT-12, US-CT-13).
 
 | `key` | Quyền để thấy | Xong khi | `ref` khi chưa xong | FE dẫn tới |
 |---|---|---|---|---|
 | `company_profile` | `platform.company.manage` | `core.companies.address` khác null | `null` | `/admin/company` |
-| `invite_staff` (tuỳ chọn) | `identity.account.manage` | Có thành viên `active` không mang vai trò CEO, hoặc có lời mời (link mời, yêu cầu tham gia) chưa thu hồi | `null` | `/admin/staff` |
 | `connect_shop` | `channel.shop.connect` | Có gian hàng chưa `disconnected` | `null` | `/channel/shops` |
 | `setup_shop` | `channel.shop.connect` | Có gian hàng đã hoàn tất thiết lập (`order_cutoff_at` khác null) | gian hàng `connecting` cũ nhất, không có thì `null` | `/channel/shops/:id/setup`, `ref` null thì `/channel/shops` |
-| `first_product` | `catalog.product.manage` | Có variant chưa lưu trữ | `null` | `/catalog/products/new` |
 | `opening_stock` | `inventory.receipt.create` | Đã có phiếu kiểm kê đầu kỳ (`is_opening`) `posted`; hoặc không có phiếu đầu kỳ đang mở mà đã có dòng thẻ kho (tồn vào qua phiếu nhận) | phiếu đầu kỳ chưa ghi sổ, không có thì `null` | `/inventory/documents/:id`, `ref` null thì `/inventory/documents/new?type=stocktake` |
+| `first_product` (tuỳ chọn, đổi 20/11/2026) | `catalog.product.manage` | Có variant chưa lưu trữ | `null` | `/catalog/products/new` |
+| `invite_staff` (tuỳ chọn) | `identity.account.manage` | Có thành viên `active` không mang vai trò CEO, hoặc có lời mời (link mời, yêu cầu tham gia) chưa thu hồi | `null` | `/admin/staff` |
+| `enable_report` (tuỳ chọn, thêm 20/11/2026) | `platform.module.manage` | Phân hệ `report` đang bật (đọc từ ngữ cảnh công ty của người gọi, không cổng mới) | `null` | `/admin/modules` |
 
 **Ngữ nghĩa**
 
