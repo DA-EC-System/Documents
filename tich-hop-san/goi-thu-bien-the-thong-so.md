@@ -263,6 +263,91 @@ Multi-select `occasion`:
 
 → Lazada không kiểm giá trị `singleSelect`, nên app phải tự ép chọn trong option và gửi `name` theo đúng `language_code` đã dùng khi đọc attribute.
 
+## 2c. Thêm và bớt SKU trên sản phẩm đã có (21/11/2026, khoảng 12:00–12:06, commerio-backend#295)
+
+Shop thử TikTok VN (sandbox) và shop thử Lazada VN, gọi bằng client của `commerio-backend`. Mọi sản phẩm tạo trong lần này có seller SKU bắt đầu `CM-T295-`; không đụng sản phẩm có sẵn của shop. Mọi sản phẩm đã xoá và đọc lại xác nhận (mục 4 dưới).
+
+### 2c.1 TikTok (leaf 601226 Áo thun, trục 100000 màu, 100007 cỡ)
+
+Product `1738676009696855569`.
+
+| Ca | Gọi | Body rút gọn | Kết quả | request_id |
+|---|---|---|---|---|
+| T1 | `POST /product/202309/products` | 2 SKU: `CM-T295-DEN-S` (Đen/S), `CM-T295-TRANG-S` (Trắng/S), mỗi SKU `sku_img` ở trục màu | code 0. SKU `…179025` (DEN-S), `…244561` (TRANG-S). Đọc lại: `ACTIVATE` | tạo `20261121050039FC1D827354E1681DF685`; đọc `20261121050047D4DBC1CE4600711DED5F` |
+| T2 | `POST /product/202509/products/{id}/partial_edit` | `skus`: 2 SKU cũ gửi `id` + `sales_attributes [{id, value_id, sku_img}]` + giá + tồn; SKU mới không có `id`: `seller_sku CM-T295-DO-S`, `sales_attributes [{id:'100000', value_name:'Đỏ', sku_img}, {id:'100007', value_name:'S'}]` | code 0. Trả 3 SKU, 2 id cũ giữ nguyên, SKU mới `1738676006559188497`. Đọc lại: 3 SKU, audit `APPROVED`. "Đỏ" nhận `value_id 7677216742334023431` (id dùng chung toàn sàn, không phải id mới của shop) | sửa `20261121050057D4DBC1CE4600711DEF22`; đọc `2026112105010685DCCBB79733D91D8322` |
+| T3 | partial_edit 202509 | 3 SKU cũ theo `id` + SKU mới `CM-T295-DEN-M` (Đen/M, giá trị cỡ **mới** "M"), **không gửi `sku_img`** | code 0, SKU mới `1738676002740733457`. Ngay sau đó GET trả bản live cũ (3 SKU, audit `AUDITING`); khoảng 10 giây sau `APPROVED`, 4 SKU. DEN-M tự mang ảnh của giá trị Đen | sửa `20261121050117E69191015205F7147CBB`; đọc khi đang duyệt `20261121050119D4DBC1CE4600711DF197`; đọc sau duyệt `202611210501288D4890F88156971CAE78` |
+| T3b | partial_edit 202509 | 4 SKU cũ + SKU mới màu **mới** "Xanh lá" **không có `sku_img`** | Bị từ chối: `12052522 … variants missing a main image: "Xanh lá" … Upload an image with use_case=ATTRIBUTE_IMAGE` | `20261121050137430481F68444B11D469B` |
+| T4 | partial_edit 202509 | Chỉ gửi DEN-S, DEN-M, DO-S (bỏ TRANG-S) | code 0, trả 3 SKU. Lúc `AUDITING` bản live vẫn còn TRANG-S; sau duyệt TRANG-S biến mất, 3 id còn lại không đổi | sửa `202611210501468D4890F88156971CAFBA`; đọc khi đang duyệt `20261121050147A60898AFE08D331C60BA`; đọc sau duyệt `2026112105015418BD51D852A86D1DA0B7` |
+| T3c | `PUT /product/202509/products/{id}` (Edit Product đầy đủ) | Toàn bộ body như lúc tạo + `skus`: 3 SKU cũ theo `id` + SKU mới `CM-T295-TRANG-M` (Trắng/M, có `sku_img`) | code 0, SKU mới `1738676016459908625`, 3 id cũ giữ nguyên. Đọc lại `APPROVED`, 4 SKU. "Trắng" nhận lại đúng `value_id` cũ `7707619539866011413` dù đã bị bỏ ở T4 | sửa `20261121050204705E5DF5C101321E27BD`; đọc `202611210502132B0B1C8833E61A1E38C9` |
+| T5 | `DELETE /product/202309/products` | `{"product_ids":["1738676009696855569"]}` | code 0. Đọc lại `status: DELETED` | xoá `20261121050220523E6FCB907FA01CF3E2`; đọc `20261121050221705E5DF5C101321E2A82` |
+
+#### Kết luận TikTok
+
+- **addVariant: làm được, không cần tạo lại sản phẩm.** Dùng `POST /product/202509/products/{product_id}/partial_edit` chỉ với `skus` (Edit Product đầy đủ `PUT /product/202509/products/{product_id}` cũng làm được nhưng phải gửi lại toàn bộ sản phẩm).
+- **Phải gửi lại mọi SKU cũ** kèm `id`. OAS ghi và đã thấy thật: SKU nào không có trong mảng sẽ bị xoá ("Any existing SKU IDs not listed here will result in the deletion of those SKUs"). partial_edit thay cả `skus` vì sửa theo từng thuộc tính cấp cao nhất.
+- SKU cũ gửi `id`, `seller_sku`, `price`, `inventory`, `sales_attributes` dạng `{id, value_id}` (giữ `sku_img` ở trục ảnh). SKU mới không có `id`, giá trị trục gửi `value_name`; sàn tự cấp `value_id`.
+- **Thêm giá trị trục mới** (màu mới, cỡ mới) làm được. Id SKU cũ giữ nguyên ở mọi lần sửa.
+- **Ảnh:** giá trị **mới** của trục có ảnh (trục màu) bắt buộc `sku_img`, thiếu thì lỗi `12052522`. Giá trị đã có ảnh (SKU mới Đen/M) thì không cần gửi lại.
+- **Bớt SKU:** gửi lại `skus` không có SKU đó (partial_edit hoặc edit). Không có endpoint xoá riêng một SKU.
+- **Bẫy:**
+  - Sửa SKU bị đưa đi duyệt lại (`audit.status AUDITING`). Trong lúc duyệt, Get Product trả bản live cũ: SKU mới chưa có, SKU vừa bỏ vẫn còn và vẫn bán được. Trên sandbox duyệt khoảng 10 giây; trên shop thật có thể lâu hơn. Adapter phải theo dõi webhook Product status change (hoặc đọc lại) rồi mới ghi nhận SKU mới, SKU bị bỏ. Phản hồi của partial_edit đã có `id` cho SKU mới nên ghép được ngay theo `seller_sku`.
+  - Giá và tồn không phải duyệt lại, nhưng gửi cả mảng `skus` thì bản sửa vẫn đi duyệt.
+  - Phải lấy giá trị thật từ Get Product (giá, tồn theo kho) trước khi gửi để không ghi đè.
+
+### 2c.2 Lazada (leaf 7930, `color_family` có ảnh, `size`)
+
+Item `13517941999`.
+
+| Ca | Gọi | Payload rút gọn | Kết quả | request_id |
+|---|---|---|---|---|
+| L1 | `POST /product/create` | `Variation1 color_family [Đen, Trắng]`, `Variation2 size [Int:S]`; 2 SKU `CM-T295-LZ-DEN-S`, `CM-T295-LZ-TRANG-S` (mỗi SKU 1 ảnh) | code 0, item `13517941999`, sku_id `117597811498` (DEN-S), `117597811499` (TRANG-S). Đọc lại Active | tạo `2141336017952085765394071`; đọc `212a7eaa17952085892366432` |
+| L2a | `POST /product/update` | `ItemId`, không có `Attributes`, Skus = 2 SKU cũ theo `SkuId` + SKU mới không `SkuId`, Variation thêm Đỏ | `E001: Parameter Attributes is mandatory` | `0bb4a58b17952085972834157` |
+| L2b | `POST /product/update` | như trên + `Attributes {name}` | `4216 E501: Update product failed`, detail "skuId is a mandatory field and must be filled in." | `0baf58d017952086064468926`, `0baf8cf917952086189972895` |
+| L2c | thử đường dẫn `/product/sku/add`, `/product/variation/add`, `/product/sku/create`, `/product/variation/update` | | đều `InvalidApiPath` | `0b803a6517952086283311352`, `0b14cd0417952086287573491`, `21541e4017952086291505368`, `2141336017952086295588561` |
+| L2d | `POST /product/create` + `AssociatedSku` | `AssociatedSku: "CM-T295-LZ-DEN-S"` (seller sku) | `4217`, "The format of the AssociatedSku parameter is incorrect." | `2151f12817952086486565879` |
+| L2e | như trên | `AssociatedSku: "13517941999_VNAMZ-117597811498"` (shop_sku) | cùng lỗi format | `21412a8b17952086580227331` |
+| **L2f** | `POST /product/create` + `AssociatedSku` | `AssociatedSku: "117597811498"` (**sku_id** của một SKU có sẵn), toàn bộ Product như lúc tạo, Variation 3 màu, Skus chỉ có SKU mới `CM-T295-LZ-DO-S` (Đỏ/Int:S, có ảnh) | **code 0, vẫn item `13517941999`**, trả 3 SKU, 2 sku_id cũ giữ nguyên, SKU mới `117617144674`. Đọc lại: 3 SKU Active, variation màu `[Đỏ, Trắng, Đen]` | thêm `214ee32317952086585805747`; đọc `21412a8b17952086680211643` |
+| L2g | như trên | `AssociatedSku: "13517941999"` (**item_id**) | **code 0 nhưng tạo một item mới khác** `13518063037` chứa `CM-T295-LZ-DO-S` (trùng seller sku với SKU vừa thêm). Đã xoá ngay | tạo nhầm `2151f12817952086596888423`; đọc `21412a8b17952086747703260`; xoá `0b5f817717952086833833017`; đọc lại `E207 SKU not exist` `0bb4a98017952086838556012` |
+| L2h | create + `AssociatedSku "117597811498"`, **không gửi Variation**, SKU mới Đen/Int:M **không ảnh** | `FC_IC_SKU_IMAGE_001: If you upload a sku picture, then all sku must be uploaded` | `2102e04417952086927806837` |
+| L2i | như L2h, SKU mới có ảnh, vẫn không gửi Variation | code 0, SKU mới `117617152860` (`CM-T295-LZ-DEN-M`, giá trị cỡ mới Int:M). Đọc lại: 4 SKU, variation cỡ tự thành `[Int:M, Int:S]` | thêm `0baf58d017952087029995633`; đọc `0b5f817717952087039987072` |
+| Đối chứng | `POST /product/update` gửi đủ 4 SKU theo `SkuId` | code 0 (payload update đúng; L2b lỗi chỉ vì SKU không có SkuId) | `0b14cd0417952087152205798` |
+| Đối chứng | `POST /product/update` gửi 3 SKU, bỏ DEN-M | code 0, đọc lại **vẫn 4 SKU**: update bỏ sót SKU không xoá SKU đó | `0b15684e17952087258402019`; đọc `21541e4017952087270351370` |
+| L3 | `POST /product/remove` | `sku_id_list=["SkuId_13517941999_117597811499"]` (TRANG-S) | code 0. Đọc lại: còn 3 SKU, id không đổi; variation màu tự còn `[Đen, Đỏ]` | `0b14cd0417952087353908971`; đọc `0baf58d017952087362133050` |
+| L4 | `POST /product/remove` | `sku_id_list` gồm 3 SKU còn lại | code 0. Đọc item: `E207 SKU not exist` | `212a7eaa17952087447516151`; đọc `2151f12817952087452628694` |
+
+#### Kết luận Lazada
+
+- **addVariant: làm được, không cần tạo lại item**, nhưng **không qua UpdateProduct**. UpdateProduct bắt mọi SKU có `SkuId`, nên không thêm được SKU mới.
+- Đường làm được: **CreateProduct `POST /product/create` có `Product.AssociatedSku` = `sku_id` (số) của một SKU có sẵn trong item**. Body giống lúc tạo (`PrimaryCategory`, `Images`, `Attributes` gồm các attribute bắt buộc), `Skus` **chỉ chứa SKU mới** (không gửi lại SKU cũ). Sàn trả cùng `item_id` cùng toàn bộ `sku_list`, id SKU cũ giữ nguyên.
+- **Variation không bắt buộc** khi thêm theo AssociatedSku. Giá trị trục mới (màu mới Đỏ, cỡ mới Int:M) sàn tự thêm vào variation của item.
+- **Ảnh:** item đã có ảnh theo SKU thì SKU mới phải có `Images`, thiếu thì lỗi `FC_IC_SKU_IMAGE_001`.
+- **Bớt SKU:** `POST /product/remove` với `sku_id_list=["SkuId_<item_id>_<sku_id>"]`. Các SKU khác giữ nguyên, giá trị trục không còn SKU nào dùng thì sàn tự bỏ khỏi variation. UpdateProduct bỏ sót SKU **không** xoá SKU đó. Xoá hết SKU thì item mất (`E207`).
+- **Bẫy:**
+  - `AssociatedSku` phải là **sku_id**. Seller sku hay shop_sku lỗi format. **item_id thì sàn không báo lỗi mà tạo item mới**, còn để trùng seller sku. Adapter phải chặn bằng kiểu dữ liệu và kiểm `item_id` trả về đúng là item gốc; khác thì xoá item lạ và báo lỗi.
+  - `sku_list` trả về không theo thứ tự gửi: ghép theo `seller_sku`.
+  - Lazada sandbox không có bước duyệt lại khi thêm hay bớt SKU: đọc lại thấy ngay, Active.
+
+### 2c.3 Hệ quả cho cổng adapter (#295)
+
+| | TikTok | Lazada |
+|---|---|---|
+| Thêm SKU | `POST /product/202509/products/{id}/partial_edit`, gửi **mọi** SKU cũ (`id`) + SKU mới | `POST /product/create` + `AssociatedSku=<sku_id có sẵn>`, chỉ gửi SKU mới cùng phần Product bắt buộc |
+| Giá trị trục mới | được; giá trị mới ở trục ảnh phải có `sku_img` | được; SKU mới phải có ảnh nếu item dùng ảnh theo SKU |
+| Bớt SKU | gửi lại `skus` không có SKU đó (cùng endpoint) | `POST /product/remove sku_id_list=["SkuId_<item>_<sku>"]` |
+| Id SKU cũ | giữ nguyên | giữ nguyên |
+| Duyệt lại | có (`AUDITING`); trong lúc chờ, bản live vẫn là bản cũ | không thấy |
+
+Một hàm cổng chung kiểu `addVariant(listing, newSkus)` / `removeVariant(listing, skuIds)` đứng được. Mỗi adapter tự quyết có gửi lại SKU cũ hay không. TikTok cần thêm trạng thái "đang chờ sàn duyệt" cho SKU mới và SKU đang bỏ.
+
+### 2c.4 Dọn dẹp
+
+| Sàn | Sản phẩm | Xoá | Đọc lại |
+|---|---|---|---|
+| TikTok | `1738676009696855569` | `20261121050220523E6FCB907FA01CF3E2` | `20261121050221705E5DF5C101321E2A82` (`DELETED`); Search theo 5 seller sku `CM-T295-*` ra đúng 1 sản phẩm, `DELETED`: `2026112105060335586089C036FA14800B` |
+| Lazada | `13517941999` | `0b14cd0417952087353908971` (1 SKU), `212a7eaa17952087447516151` (3 SKU còn lại) | `2151f12817952087452628694` (`E207 SKU not exist`) |
+| Lazada | `13518063037` (tạo nhầm ở L2g) | `0b5f817717952086833833017` | `0bb4a98017952086838556012` (`E207`) |
+| Lazada | GetProducts `sku_seller_list` 4 seller sku `CM-T295-LZ-*` | | `data: {}`: `2102e04417952087555241286` |
+
 ## 3. Kết luận cho thiết kế dùng chung nhiều sàn
 
 ### 3.1 Phần chung: mô hình trong app
@@ -324,5 +409,5 @@ Multi-select `occasion`:
 
 Những điểm chưa kiểm:
 - leaf Lazada có từ 3 sale prop trở lên;
-- thêm SKU hoặc thêm giá trị trục vào sản phẩm đã có trên sàn (Edit Product);
+- ~~thêm SKU hoặc thêm giá trị trục vào sản phẩm đã có trên sàn~~: đã đo ở mục 2c;
 - Lazada GetCategorySuggestion với `image_url` rỗng gửi đúng cách.
