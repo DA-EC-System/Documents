@@ -606,7 +606,7 @@ Nguồn: bản soát `lam-issue` từng issue. Cột "Kéo theo" là issue phả
 | D15 | Hàm ranh giới tiền của đơn | ~~trong module sales~~ Đổi 18/10 (A8 PR chuẩn bị): trạng thái tiền nằm ở `payment.order_payments` theo ERD, nên Thành viết ở **payment**: `initOrderPayment`, `cancelActiveLink`, `markRefundPending`, `markCodNotCollected`, `markDelivered` (fulfillment #25 gọi) và `markPaid`… (chỉ finance gọi). Sales chỉ export `getOrderForPayment`. Sales không gọi payment; link/QR do FE gọi API payment. Chiều gọi một chiều: fulfillment → finance → payment → sales; pricing → catalog; staff → access | #23, #27, #24, #25 |
 | D16 | Webhook và công ty | Tìm `payment_code` toàn hệ thống bằng role chủ bảng, kiểm chữ ký bằng khoá cổng của đúng công ty, ghi dưới `withCompany`. SePay: URL webhook riêng mỗi công ty. Local dùng tunnel `cloudflared` | #27 |
 | D17 | Link/QR không chờ #24 | Test trên đơn tạo bằng helper (repository của sales) | #23 |
-| D18 | Báo cáo CEO | Tổng quan, lãi theo gian hàng (V28), chuỗi theo ngày, CSV. Cần `report.dashboard.view` + `finance.invoice.view`; giá vốn, lãi cần thêm `inventory.cost.view`. Bảng dựng sẵn, sự kiện chỉ là tín hiệu tính lại từ hàm tổng hợp của module nguồn | #29 |
+| D18 | Báo cáo CEO | Tổng quan, lãi theo gian hàng (V28), chuỗi theo ngày, CSV. Cần `report.dashboard.view`; giá vốn, lãi cần thêm `inventory.cost.view`. ~~Cần thêm `finance.invoice.view`; bảng dựng sẵn, sự kiện chỉ là tín hiệu tính lại từ hàm tổng hợp của module nguồn~~ Đổi 20/11/2026 (commerio-backend#333): bỏ `finance.invoice.view` để Admin xem doanh thu; số đọc thẳng từ sổ tiền mỗi lần gọi, không bảng dựng sẵn (mục 21.5) | #29, #333 |
 | D19 | Đối soát sàn | Dòng khớp khi tìm được đơn, doanh thu sàn = `orders.total`, và `doanh thu − phí − vận chuyển ± điều chỉnh = tiền về`. Phiếu thu theo dòng khi bảng kê PAID, dòng âm không sinh phiếu. API tài chính của sàn giả lập do #30 thêm | #30 |
 | D20 | API thanh toán, tài chính cho FE | Viết thành mục 12 trước khi code P4 | Khoa FE#9, FE#12 |
 
@@ -2245,6 +2245,47 @@ Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hà
 Bản sửa lỗi (`isCorrection`, bắt buộc `supersedesId`) chỉ thay một bản đang áp dụng hoặc đã hết hiệu lực, chưa có bản sửa lỗi khác (422 `invalid_correction_target`; bản đang chờ hiệu lực thì huỷ rồi soạn bản mới), và phải cùng ngày hiệu lực với bản bị sửa (422 `correction_date_mismatch`). Kiểm lúc tạo, sửa nháp, gửi duyệt, duyệt (thêm 13/11/2026, commerio-backend#230).
 
 Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; không đi qua SSE.
+
+### 21.5 Số liệu trang Tổng quan (`/report/*`; commerio-backend#333, 20/11/2026)
+
+Đọc thẳng `finance.ledger_entries` mỗi lần gọi, không có bảng dựng sẵn (bỏ `insight.daily_channel_summary`, `19-mo-hinh-du-lieu.md` mục 3.6). Cùng luật với mục 21.1:
+
+- chỉ lấy dòng còn hiệu lực: dòng ước tính được tính tới khi có dòng thực tế thay nó;
+- mốc ngày là `occurredOn` của dòng;
+- tiền là số nguyên đồng.
+
+Thành chốt 20/11/2026.
+
+Quyền: `report.dashboard.view` (phân hệ Báo cáo tắt thì 403 `module_disabled`). `cogs`, `profit` chỉ trả khi có `inventory.cost.view`, thiếu thì là `null` (R4).
+
+`ReportFigures`:
+
+| Trường | Cách tính |
+|---|---|
+| `revenue` | Doanh thu thuần: Σ dòng `revenue` + `customer_refund` |
+| `net` | Thực nhận (`25-vong-doi-ly-tuong.md` mục 10.1): Σ dòng tiền, trừ `cogs`, `cogs_reversal` (không phải tiền mặt) và trừ `opex`, `supplier_payment`, `supplier_refund`, `cod_collected`, `withdrawal`, `ads` (ngoài lãi bán hàng) |
+| `cogs` | Σ dòng `cogs` + `cogs_reversal` |
+| `profit` | Lãi gộp = `net` + `cogs` (`cogs` mang dấu âm) |
+| `estimated` | `true` khi trong phạm vi còn dòng ước tính chưa bị thay. FE gắn nhãn "Ước tính" cho `profit` |
+| `cashCollected` | Phần `net` từ dòng thực tế (sàn đã quyết toán) |
+| `platformFee` | Σ dòng `fee_fixed`, `fee_transaction`, `fee_service`, `fee_optional` |
+| `shippingFee` | Σ dòng `shipping_cost` + `shipping_income` |
+| `paymentFee` | 0 (sàn không tách phí thanh toán khỏi phí giao dịch) |
+| `feesPending` | Bằng `estimated`, giữ cho bên gọi cũ |
+
+GTGT đầu ra chưa trừ khỏi `revenue`, `net`, `profit`, cùng cách tính với `/finance/orders/profits`. Khi lãi theo đơn trừ GTGT (commerio-backend#231) thì trang này đổi theo.
+
+| Method | Đường dẫn | Vào | Ra |
+|---|---|---|---|
+| GET | `/report/overview` | `from?`, `to?` (`YYYY-MM-DD`, mặc định 30 ngày tới hôm nay theo giờ VN, tối đa 366 ngày) | `{ from, to, asOf, ...ReportFigures }` |
+| GET | `/report/daily` | như trên, `source?`, `shopId?` | `{ from, to, asOf, items: (ReportFigures & { day })[] }`, đủ mọi ngày trong khoảng (ngày không có dòng là 0) |
+| GET | `/report/shops` | như trên | `{ from, to, asOf, items: (ReportFigures & { source, shop })[], total: ReportFigures }` |
+| GET | `/report/export` | `report` ∈ `overview, shops, daily`, như trên; thêm quyền `report.dashboard.export` | CSV UTF-8 có BOM (R10) |
+| GET | `/report/self-approvals` | xem mục 14.1 | không đổi |
+
+- `asOf`: lúc ghi dòng sổ mới nhất trong khoảng; `null` khi khoảng không có dòng nào.
+- `source`: `marketplace` khi dòng có gian hàng, `manual` khi không có. `inbox` luôn rỗng vì sổ không tách đơn hộp thư.
+- Trang `/reports` ngoài MVP (`27-user-story.md` mục 8.1). Vì vậy `/report/shops`, `/report/export` và lọc `source`/`shopId` giữ hình dạng response, chưa có màn dùng.
 
 ## 22. Nhập sản phẩm từ file bằng AI (commerio-backend#121; FE#77) — NHÁP, David chốt
 
