@@ -51,9 +51,10 @@ Ký hiệu: **mới** là bảng chưa có; **đổi** là bảng cũ đổi hì
 
 | Bảng | | Ghi chú |
 |---|---|---|
-| `companies` | đổi | Thêm `address` (địa chỉ đăng ký), `responsible_name`, `responsible_address` (tổ chức chịu trách nhiệm hàng hoá), kiểu `text`, null = theo công ty (commerio-backend#292; `21` mục 4, M7) |
+| `companies` | đổi | Thêm `address` (địa chỉ đăng ký), `responsible_name`, `responsible_address` (tổ chức chịu trách nhiệm hàng hoá), kiểu `text`, null = theo công ty (commerio-backend#292; `21` mục 4, M7). `tax_code` lưu dạng chuẩn hoá, unique, null được (quản trị nền tảng gỡ; commerio-backend#459, `21` mục 2.1) |
 | `company_modules` | giữ | |
 | `accounts`, `memberships`, `invitations`, `refresh_tokens` | giữ | |
+| `registrations` | **mới** | Lần đăng ký công ty chờ xác minh email (commerio-backend#459, `21` mục 2.1). Không RLS, không `company_id`. Giữ email, họ tên, tên công ty, mã số thuế, mật khẩu đã băm, mã OTP đã băm và bộ đếm gửi, sai; hạn mã và hạn lần đăng ký. Xoá khi tạo xong công ty, khi `verify` báo trùng, hoặc khi hết hạn (việc nền dọn định kỳ) |
 | `roles`, `permissions`, `role_permissions`, `member_roles` | giữ | Bốn vai trò có sẵn CEO, Admin, Sale, Kho; **không có vai trò Mua hàng** (chốt 02/11/2026: việc nhập hàng do Kho và CEO làm). Seed các quyền mới của `21` mục 15–20 (`inventory.document.approve`, `purchasing.request.manage/approve`, `purchasing.receipt.manage`, `purchasing.return.manage`, `fulfillment.handover.revert`, `fulfillment.delivery.update`, `sales.return.view/process`, `finance.config.manage/approve`, `finance.settlement.resolve/approve`); `platform.company.manage` (CEO, Admin; commerio-backend#292) |
 | `audit_logs` | đổi | Chỉ thêm. Thêm `entity_label text` (tên đối tượng lúc ghi) và `operation text` (mã thao tác cụ thể), null được: dòng ghi trước commerio-backend#352 để trống, không backfill (`21` mục 4, M5) |
 | `files` | giữ | |
