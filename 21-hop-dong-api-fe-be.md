@@ -676,6 +676,11 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `responsibleOrgOf(companyId)` → `{ name: string; address: string \| null }` (thêm 17/11/2026) | platform (core, commerio-backend#292) | channel, tự điền thuộc tính tổ chức chịu trách nhiệm hàng hoá khi ~~ghép danh mục~~ đọc attribute của category sàn, lưu spec của sản phẩm (đổi 18/11/2026) và khi đẩy listing (mục 18.5) | Giá trị hiệu lực của hồ sơ công ty (mục 4, M7): `name = responsibleName ?? name`, `address = responsibleAddress ?? address`. Không cần bản tạm |
 | `returnLinesOf(returnRequestId)` → `{ orderLineId, quantity }[]` (thêm 17/11/2026) | sales (commerio-backend#202) | finance (commerio-backend#355), khi nhận `sales.return_refunded` | Dòng trả của yêu cầu, để finance tính doanh thu đã ghi của các dòng trả (`25-vong-doi-ly-tuong.md` mục 10.1). Bản tạm: mảng rỗng |
 | `flagReturnForReview({ returnRequestId, reason })` (thêm 17/11/2026) | sales (commerio-backend#202) | finance (commerio-backend#355) | Bật `needs_attention` của yêu cầu trả, ghi lý do vào nhật ký. Gọi khi sàn báo hoàn tiền vượt doanh thu đã ghi của các dòng trả (`25` mục 10.1). Bản tạm: không làm gì; finance vẫn không ghi phần vượt |
+| `companyProfileFilled()` → `boolean` (thêm 20/11/2026) | platform (core, commerio-backend#461) | insight onboarding (mục 23) | `core.companies.address` khác null. Gọi trong `withCompany` của bên gọi. Không cần bản tạm |
+| `teamSetupState()` → `{ otherActiveMembers: number, invitations: number }` (thêm 20/11/2026) | staff (core, commerio-backend#461) | insight onboarding (mục 23) | Số membership `active` không mang vai trò CEO; số lời mời (link mời, yêu cầu tham gia) mọi trạng thái trừ `revoked`. Gọi trong `withCompany` của bên gọi |
+| `shopSetupState()` → `{ connected: { id, status }[], setUp: number }` (thêm 20/11/2026) | channel (commerio-backend#461) | insight onboarding (mục 23) | Gian hàng chưa `disconnected`, xếp `createdAt` tăng dần; số gian hàng có `order_cutoff_at` (đã hoàn tất thiết lập). Gọi trong `withCompany` của bên gọi |
+| `hasCatalogData()` → `boolean` (thêm 20/11/2026) | catalog (commerio-backend#461) | insight onboarding (mục 23) | Có variant chưa lưu trữ. Gọi trong `withCompany` của bên gọi |
+| `openingStockState()` → `{ openingDocument: { id, status } \| null, hasMoves: boolean }` (thêm 20/11/2026) | inventory (commerio-backend#461) | insight onboarding (mục 23) | Phiếu kiểm kê đầu kỳ (`is_opening`) mới nhất chưa huỷ; có dòng thẻ kho hay chưa. Gọi trong `withCompany` của bên gọi |
 
 Category và attribute của sàn (thêm 18/11/2026, mục 18.5): không thêm cổng. Spec sàn của sản phẩm (`channel.product_specs`) chỉ channel đọc ghi; catalog không biết category sàn, không đọc spec. Channel lấy mã, tên, ảnh đầu, trục và giá trị phân loại của sản phẩm qua `getVariants` (bảng trên; theo sản phẩm thì gửi `productIds`, commerio-backend#400) như lúc đẩy; xuất xứ, thương hiệu đọc từ sản phẩm ở catalog (commerio-backend#340).
 
@@ -2182,3 +2187,30 @@ David (BE) và Khoa (FE) sửa trực tiếp mục này khi thiết kế màn h�
 | POST | `/catalog/imports/:id/:action` | `catalog.product.manage` | `{ version }`; `action` ∈ `retry, cancel, commit` | `ProductImport`. `commit` trả thêm `{ created, updated, stocktakeNumber, purchaseRequestCode }` |
 
 Mã lỗi: `unsupported_file_type`, `import_budget_exceeded` (vượt giới hạn chi phí AI một lần nhập), `import_not_in_review`. Tiến độ đọc file: FE gọi lại `GET` chi tiết mỗi 2 giây khi `parsing`, hoặc nghe `catalog.import_status_changed` (mục 13.2, khi chốt).
+
+## 23. Thiết lập ban đầu (commerio-backend#461, US-CT-12, US-CT-13; 20/11/2026)
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/onboarding` | Mọi thành viên đã chọn công ty; mỗi mục lọc theo quyền riêng | — | `{ items: OnboardingItem[], done: number, total: number }` |
+
+`OnboardingItem = { key, done: boolean, optional: boolean, ref: { type: 'shop' | 'stock_document', id } | null }`. `key` theo bảng dưới, thứ tự cố định. `done`, `total` chỉ đếm các mục bắt buộc (`optional: false`) đã lọc theo quyền. Mục tuỳ chọn FE ghi nhãn "Tuỳ chọn"; thẻ ẩn khi mọi mục bắt buộc đã xong (`done === total`), dù mục tuỳ chọn chưa xong.
+
+| `key` | Quyền để thấy | Xong khi | `ref` khi chưa xong | FE dẫn tới |
+|---|---|---|---|---|
+| `company_profile` | `platform.company.manage` | `core.companies.address` khác null | `null` | `/admin/company` |
+| `invite_staff` (tuỳ chọn) | `identity.account.manage` | Có thành viên `active` không mang vai trò CEO, hoặc có lời mời (link mời, yêu cầu tham gia) chưa thu hồi | `null` | `/admin/staff` |
+| `connect_shop` | `channel.shop.connect` | Có gian hàng chưa `disconnected` | `null` | `/channel/shops` |
+| `setup_shop` | `channel.shop.connect` | Có gian hàng đã hoàn tất thiết lập (`order_cutoff_at` khác null) | gian hàng `connecting` cũ nhất, không có thì `null` | `/channel/shops/:id/setup`, `ref` null thì `/channel/shops` |
+| `first_product` | `catalog.product.manage` | Có variant chưa lưu trữ | `null` | `/catalog/products/new` |
+| `opening_stock` | `inventory.receipt.create` | Phiếu kiểm kê đầu kỳ (`is_opening`) đã `posted`; hoặc không có phiếu đầu kỳ mà đã có dòng thẻ kho (tồn vào qua phiếu nhận) | phiếu đầu kỳ chưa ghi sổ, không có thì `null` | `/inventory/documents/:id`, `ref` null thì `/inventory/documents/new?type=stocktake` |
+
+**Ngữ nghĩa**
+
+- Không lưu cờ, không lưu tiến độ: mỗi lần gọi tính lại từ dữ liệu (như `/tasks`, mục 14.2). Mục đã xong rồi bị đảo lại (xoá hết sản phẩm, ngắt mọi gian hàng) thì hiện lại là chưa xong.
+- Quyền là quyền có hiệu lực: quyền của phân hệ đang tắt không tính (mục 13.2). Kênh bán là phân hệ lõi từ #459 nên hai mục gian hàng luôn áp dụng.
+- Route không gắn mã quyền `report.*`: Báo cáo là phân hệ tuỳ chọn, gắn vào đó thì công ty tắt Báo cáo sẽ nhận 403 `module_disabled` (`shared/auth/authorize.ts:25`).
+- BE đặt ở module con mới `insight/onboarding` (thêm vào `insightModules`), đọc chéo qua các cổng ở mục 11.3, gọi song song trong một `withCompany`. Không bảng mới, không migration.
+- Không phát sự kiện SSE riêng. FE tải lại `onboarding` khi vào Tổng quan, và khi nhận sự kiện làm mới nhóm `tasks` (mục 13.2).
+
+**Lỗi:** 401 thiếu token, 403 token chưa chọn công ty (như mọi route công ty). Không có lỗi riêng.

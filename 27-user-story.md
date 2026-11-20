@@ -129,9 +129,8 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | Có |
 | US-CT-11 | Quản trị nền tảng xem và khoá công ty | Quản trị nền tảng | Có |
-
-Để sau, nhóm xét lại khi implement (chưa viết story):
-- Checklist thiết lập lần đầu ở trang chủ công ty ([24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.5).
+| US-CT-12 | Được dẫn thiết lập ngay sau đăng ký | CEO | Chưa (commerio-backend#461) |
+| US-CT-13 | Theo dõi checklist thiết lập ở Tổng quan | CEO, Admin | Chưa (commerio-backend#461) |
 
 Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
@@ -328,6 +327,45 @@ Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công
 | 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại | `platform/admin.test.ts` (khoá công ty) |
 | 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn | `platform/admin.test.ts` (token không có công ty) |
 | 3 | Người dùng công ty | Mở `/platform` | Không vào được | `platform/admin.test.ts` (không có cờ: 403 `forbidden`) |
+
+#### US-CT-12. Được dẫn thiết lập ngay sau đăng ký
+
+Là **CEO vừa đăng ký**, tôi muốn được dẫn từng bước chọn tính năng và kết nối gian hàng, để bắt đầu bán mà không phải tự mò từng trang.
+
+- **Màn hình:** `/c/:companyId/welcome` (hai bước: Tính năng, Gian hàng), rồi `/c/:companyId/channel/shops/:id/setup` (US-GH-03) hoặc Tổng quan
+- **Quyền:** bước Tính năng cần `platform.module.manage`; bước Gian hàng cần `channel.shop.connect`
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 4 (M1–M6 phân hệ), mục 18.1, 18.4 (kết nối OAuth)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | CEO vừa nhập đúng mã đăng ký (US-CT-01 ca 2) | Vào công ty mới | Mở `/welcome` bước Tính năng: Kênh bán ghi "luôn bật", Nhập hàng bật sẵn, Hộp thư chung, Trợ lý AI, Báo cáo tắt sẵn; bật Trợ lý AI thì hỏi đồng ý gửi dữ liệu như US-CT-04 | (chưa có ca) |
+| 2 | Đang ở bước Tính năng | Bấm Tiếp | Lưu các phân hệ đã đổi qua API phân hệ hiện có, sang bước Gian hàng | (chưa có ca) |
+| 3 | Đang ở bước Gian hàng | Chọn Lazada hoặc TikTok | Đi luồng uỷ quyền như US-GH-01; uỷ quyền xong thì vào thẳng thiết lập gian hàng lần đầu (US-GH-03) của gian hàng vừa kết nối | (chưa có ca) |
+| 4 | Đang ở bước nào cũng được | Bấm "Để sau" | Vào Tổng quan; các việc còn lại hiện trong checklist (US-CT-13) | (chưa có ca) |
+| 5 | Người dùng tự mở lại `/welcome`, hoặc tải lại trang sau khi đã rời | Mở trang | Vẫn dùng được, không có cờ "đã xem"; các bước đã xong hiện dấu xong theo dữ liệu thật (phân hệ đang bật, đã có gian hàng) | (chưa có ca) |
+| 6 | Người không có `platform.module.manage` hoặc `channel.shop.connect` | Mở `/welcome` | Bỏ qua bước mình không có quyền; không còn bước nào thì về Tổng quan | (chưa có ca) |
+
+#### US-CT-13. Theo dõi checklist thiết lập ở Tổng quan
+
+Là **CEO hoặc Admin của công ty mới**, tôi muốn thấy còn việc thiết lập nào chưa làm và tới thẳng màn làm việc đó, để công ty sẵn sàng bán.
+
+- **Màn hình:** `/` (trang chủ công ty), thẻ "Thiết lập ban đầu" (`CompanyHomePage`)
+- **Quyền:** mọi thành viên đã chọn công ty; mỗi mục chỉ hiện với người có quyền làm việc đó (bảng mục 23 của 21)
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4, 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Công ty vừa đăng ký, chưa làm gì | CEO vào Tổng quan | Thẻ hiện 6 mục theo thứ tự: hồ sơ công ty, mời nhân viên (nhãn "Tuỳ chọn"), kết nối gian hàng, thiết lập gian hàng, sản phẩm đầu tiên, tồn đầu kỳ; tiến độ "0/5" chỉ đếm mục bắt buộc; mỗi mục có nút tới màn làm việc đó | (chưa có ca) |
+| 2 | Đã làm xong một việc (vd đã lưu địa chỉ công ty) | Quay lại Tổng quan | Mục đó tự đánh dấu xong; không có nút "đánh dấu xong" tay | (chưa có ca) |
+| 3 | Đã kết nối gian hàng nhưng chưa hoàn tất thiết lập | Bấm mục "Thiết lập gian hàng" | Mở `/channel/shops/:id/setup` của gian hàng đó (màn ghép SKU có sẵn, US-GH-03) | (chưa có ca) |
+| 4 | Gian hàng đầu tiên đã hoàn tất thiết lập với tồn đầu kỳ `stocktake`, phiếu kiểm kê đầu kỳ chưa ghi sổ | Bấm mục "Tồn đầu kỳ" | Mở phiếu kiểm kê đầu kỳ đó | (chưa có ca) |
+| 5 | Mọi mục bắt buộc đã xong (mời nhân viên chưa làm cũng được) | Vào Tổng quan | Không hiện thẻ | (chưa có ca) |
+| 6 | Đăng nhập Sale (không có quyền hồ sơ công ty, mời nhân viên, kết nối gian hàng) | Vào Tổng quan | Chỉ thấy các mục mình làm được; không còn mục nào thì không hiện thẻ | (chưa có ca) |
+| 7 | Người dùng thu gọn thẻ | Tải lại trang | Thẻ vẫn thu gọn trên trình duyệt đó (nhớ trong bộ nhớ trình duyệt, không lưu ở BE) | (chưa có ca) |
 
 ### 6.2 SP. Sản phẩm và giá
 
