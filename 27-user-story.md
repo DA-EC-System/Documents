@@ -131,6 +131,7 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-11 | Quản trị nền tảng xem và khoá công ty | Quản trị nền tảng | Có |
 | US-CT-12 | Được dẫn thiết lập ngay sau đăng ký | CEO | Chưa (commerio-backend#461) |
 | US-CT-13 | Theo dõi checklist thiết lập ở Tổng quan | CEO, Admin | Chưa (commerio-backend#461) |
+| US-CT-14 | Xem giới thiệu Commerio trước khi đăng ký | Chủ shop chưa có tài khoản | Chưa |
 
 Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
@@ -380,6 +381,26 @@ Là **CEO hoặc Admin của công ty mới**, tôi muốn thấy còn việc th
 | 5 | Mọi mục bắt buộc đã xong (mời nhân viên chưa làm cũng được) | Vào Tổng quan | Không hiện thẻ | (chưa có ca) |
 | 6 | Đăng nhập Sale (không có quyền hồ sơ công ty, mời nhân viên, kết nối gian hàng) | Vào Tổng quan | Chỉ thấy các mục mình làm được; không còn mục nào thì không hiện thẻ | (chưa có ca) |
 | 7 | Người dùng thu gọn thẻ | Tải lại trang | Thẻ vẫn thu gọn trên trình duyệt đó (nhớ trong bộ nhớ trình duyệt, không lưu ở BE) | (chưa có ca) |
+
+#### US-CT-14. Xem giới thiệu Commerio trước khi đăng ký
+
+Là **chủ shop bán trên Lazada, TikTok Shop chưa có tài khoản Commerio**, tôi muốn xem Commerio làm được gì ngay ở trang đầu, để quyết định có đăng ký công ty hay không.
+
+- **Màn hình:** `/` gốc của ứng dụng (không nằm trong `/c/:companyId`) khi chưa đăng nhập: trang giới thiệu. Nút "Đăng ký công ty" mở `/register` (US-CT-01), nút "Đăng nhập" mở `/login` (US-CT-02)
+- **Quyền:** công khai; không gọi API cần đăng nhập
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 1 (luồng 7 bước, trục của trang), mục 6.1 bước 1; nội dung chỉ nhắc chức năng đã có route trên `main` của commerio-backend, theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3–11
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Chưa đăng nhập | Mở `/` | Hiện trang giới thiệu: Commerio quản lý hàng, kho, đơn và tiền cho người bán trên Lazada, TikTok Shop, theo luồng 7 bước; có nút "Đăng ký công ty" và "Đăng nhập". Không chuyển sang `/login` như trước | (chưa có ca) |
+| 2 | Đang ở trang giới thiệu | Bấm "Đăng ký công ty" hoặc "Đăng nhập" | Mở `/register` hoặc `/login`; đăng ký xong vào thẳng công ty mới như US-CT-01 | (chưa có ca) |
+| 3 | Đã đăng nhập | Mở `/` | Không thấy trang giới thiệu; đi như trước: quản trị nền tảng vào `/platform`, đã chọn công ty vào `/c/:companyId`, chưa chọn thì `/select-company` | (chưa có ca) |
+| 4 | Chưa đăng nhập, mở link sâu (vd `/c/:companyId/sales/orders`) | Mở link | Vẫn chuyển sang `/login` rồi quay lại link đó sau khi đăng nhập; trang giới thiệu chỉ ở `/` | (chưa có ca) |
+| 5 | Trang giới thiệu | Đọc mọi khối | Mỗi chức năng được nhắc đều có màn chạy với API thật trên staging; ảnh minh hoạ chụp từ staging (dữ liệu thử của nhóm). Chức năng chưa làm hoặc ngoài MVP (cổng thanh toán, trợ lý AI, dự báo dòng tiền, xuất sang MISA, nhiều kho) không xuất hiện | (chưa có ca) |
+
+**Ghi chú:** trang tĩnh của FE, không cần route BE. Chức năng ra hay vào MVP thì sửa trang trong cùng PR đổi chức năng đó. Câu về trang dẫn thiết lập `/welcome` (US-CT-12) chỉ thêm sau khi commerio-backend#461 merge.
 
 ### 6.2 SP. Sản phẩm và giá
 
