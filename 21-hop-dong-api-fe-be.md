@@ -137,6 +137,7 @@ Dùng lại: `email_taken`, `too_many_requests`, `validation_failed`.
 - Không trả 401 ở ba route này (interceptor FE coi 401 là hết phiên).
 - Nhật ký: `create` trên `core.companies` như cũ, người làm là CEO vừa tạo.
 - Google vẫn chỉ đăng nhập tài khoản đã có (A6). Tài khoản tạo trước ngày này chưa qua xác minh email.
+- Mã thử cho e2e (chỉ staging và môi trường test, như số thử của Twilio Verify): khi đặt cả hai biến `REGISTRATION_TEST_EMAIL_DOMAIN` và `REGISTRATION_TEST_CODE` (6 chữ số), email có phần sau `@` đúng bằng miền đó nhận mã cố định thay cho mã ngẫu nhiên, không gửi thư. Miền phải thuộc TLD dành riêng `.test`, `.invalid` hoặc `.example`, nên không trùng hộp thư thật của ai. BE từ chối khởi động khi thiếu một trong hai biến, miền sai, hoặc `APP_ENV` không phải `staging`/`test`. Mã thử đi chung đường kiểm với mã thật (bản băm, đếm sai, hạn dùng, giới hạn tần suất), không xuất hiện ở response, log, nhật ký. Nhật ký tạo công ty ghi `testRegistration: true`. Google từ chối email thuộc miền thử.
 
 **Mã số thuế sau khi tạo**
 
