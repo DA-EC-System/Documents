@@ -78,6 +78,7 @@ Shop thử `SANDBOX_VN7705912557178406662`. Phía khách làm trên Buyer View (
   - Lượt kéo sau thấy `REFUND_OR_RETURN_REQUEST_REJECT`.
   - Cả ba lý do sàn trả về đều không bắt buộc ảnh.
 - **Khách xin huỷ.** Đơn 587277827881075722 (Awaiting shipment), huỷ cả đơn. Buyer View hiện "Pending seller view action". Lượt kéo đơn kế tiếp bật cờ `cancel_requested` qua `is_buyer_request_cancel` của đơn, không cần gọi Search Cancellations.
+- **Người bán huỷ (US-DH-13).** Đơn 587277725427598346 (DH-000029, `processing`, kiện chưa đóng gói). Lý do sàn trả: `seller_cancel_reason_out_of_stock` "Hết hàng", `seller_cancel_reason_wrong_price` "Sai giá". App gửi Cancel Order 202602 lúc 16:33:19 UTC, đơn mang cờ `cancelling`. Lượt kéo đơn sau đó khoảng 2 phút thấy sàn đã huỷ: đơn `cancelled`, kiện `cancelled`. Không có request_id của lời gọi huỷ vì app chưa ghi vào log (commerio-backend#504).
 
 #### Yêu cầu trả: `return_status` + `return_type` → trạng thái app
 
