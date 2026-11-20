@@ -228,6 +228,41 @@ Tham số nhận: `product_name`, `image_url` (đều bắt buộc, cần `acces
 - Theo `sku_id_list=["SkuId_<item_id>_<sku_id>"]`: được, request_id `2101559517952005859235683`, `0be7128717952005958549000`.
 - Kiểm lại: GetProductItem 4 item trả `E207 SKU not exist`; `/products/get filter=deleted` (request_id `2140eb3617952006038558910`) có cả 4 item (13520520184, 13520536030, 13517911879, 13517941371) ở trạng thái `Deleted`, đủ 8 SellerSku.
 
+## 2b. Đo thêm (21/11/2026, khoảng 09:55–10:25)
+
+**TikTok, trục tự đặt trên leaf thiếu `100007`.** Leaf túi `601439` chỉ có sales property `100000` (request_id `2026112102551748493245319AE71A270B`). Tạo 4 SKU với `100000` + trục tự đặt "Kích cỡ túi": **nhận**, sàn sinh id trục `7201050920472430341` (request_id `20261121025542FD8C9F4CAA3FB619ECF6`).
+
+**TikTok, `103000` Ngày cấp** (leaf mỹ phẩm `601615`). Leaf này bắt buộc thêm `102872`, `102999`, `103000`, `103001` và `101734`. `103000` là chữ tự do (`values: []`). Shop thử nhận mọi chuỗi và lưu nguyên chuỗi đã gửi:
+
+| Chuỗi gửi | request_id |
+|---|---|
+| `2025-01-15` | `20261121025543A923EC71DA98961B57FF` |
+| `15/01/2025` | `2026112102554432E0336884491F10E649` |
+| `1736899200` | `20261121025545A923EC71DA98961B5824` |
+| `15-01-2025` | `2026112102554781CD8A4F8671651B1606` |
+| `abc` | `2026112102554898BD530CD0579C1B27F2` |
+
+Get Product đọc lại `"values":[{"name":"2025-01-15"}]` (request_id `20261121025603ADDA3E4E8D9F9E1AC896`). Shop thử không duyệt nội dung (`audit.status: NONE`), nên chưa biết khâu duyệt thật nhận định dạng nào. Đã xoá 6 sản phẩm (request_id `202611210256064AFAF98E8C0FC81BD833`).
+
+**Lazada, giá trị `singleSelect`** (leaf 7930, `clothing_material`, option id 8544: tên `vi_VN` là "Nhung", `en_name` là "Velvet"). Mỗi ca tạo 1 SKU, sàn đều nhận và lưu nguyên chuỗi đã gửi, không quy về option:
+
+| Gửi | Sàn lưu | request_id |
+|---|---|---|
+| "Nhung" | "Nhung" | `21412a8b17952009438355510` |
+| "Velvet" | "Velvet" | `21541e4017952009473038511` |
+| `8544` | "8544" | `2151f12817952009515475585` |
+| "Vải CM-TEST lạ" | "Vải CM-TEST lạ" | `21541e4017952009549861675` |
+
+Đọc lại bằng `language_code=en_US` vẫn trả "Nhung".
+
+Multi-select `occasion`:
+- chuỗi phân cách bằng dấu phẩy `"Thể thao,Bình thường"`: nhận (request_id `0b5f81c417952009583346656`), đọc lại đúng nguyên chuỗi; chưa chắc sàn tách thành hai lựa chọn;
+- mảng JSON: từ chối `E500 SYSTEM_EXCEPTION` (request_id `0baf8cf917952009613684120`).
+
+Đã xoá 5 item theo `sku_id_list` (request_id `0b803a6517952009996225632`).
+
+→ Lazada không kiểm giá trị `singleSelect`, nên app phải tự ép chọn trong option và gửi `name` theo đúng `language_code` đã dùng khi đọc attribute.
+
 ## 3. Kết luận cho thiết kế dùng chung nhiều sàn
 
 ### 3.1 Phần chung: mô hình trong app
@@ -239,7 +274,7 @@ Tham số nhận: `product_name`, `image_url` (đều bắt buộc, cần `acces
 | Trục | Mỗi SKU mang cặp (trục, giá trị); mọi SKU cùng bộ trục | Trục chuẩn của nhóm hàng (tối đa 2, README thong-so-san-pham mục 1) nằm trong giới hạn của cả hai sàn |
 | Ảnh theo trục | Ảnh chỉ đi theo **một** trục | App chọn một trục ảnh (thường là Màu), mỗi giá trị của trục đó một ảnh. Adapter tự chuyển: TikTok `sku_img` theo giá trị, Lazada `Sku.Images` từng SKU cộng `hasImage` |
 | Sửa giá, tồn | Theo `sku_id`, chỉ đổi đúng SKU gửi lên | Đường đẩy giá, tồn hiện tại theo từng SKU vẫn đúng sau khi gom |
-| Giá trị trục | Tự đặt được (TikTok `value_name`; Lazada enumInput nhận chữ ngoài option) | Giá trị trục trong app là chữ của công ty; adapter ánh xạ sang option sàn khi khớp, không khớp thì gửi chữ nguyên |
+| Giá trị trục | Tự đặt được (TikTok `value_name`; Lazada enumInput nhận chữ ngoài option). Lazada không kiểm giá trị cả ở `singleSelect` (mục 2b) | Giá trị trục trong app là chữ của công ty; adapter ánh xạ sang option sàn khi khớp, không khớp thì gửi chữ nguyên |
 | Gợi ý category | Tên sản phẩm là tín hiệu chính, ảnh gần như không ảnh hưởng | Gửi tên (và mô tả nếu sàn nhận); luật đầu vào của từng sàn khai trong `suggestionRules` của adapter |
 
 ### 3.2 Luật riêng từng sàn (đi qua adapter hoặc dữ liệu ánh xạ)
@@ -284,6 +319,8 @@ Tham số nhận: `product_name`, `image_url` (đều bắt buộc, cần `acces
    - Adapter Lazada nhân ảnh đó ra từng SKU cùng màu.
    - TikTok bắt mọi giá trị của trục ảnh phải có ảnh, nên app chỉ bật "ảnh theo màu" khi đủ ảnh. Không đủ thì không gửi ảnh trục; sàn vẫn nhận (ca K).
 7. **Định danh:** sau khi tạo, adapter trả danh sách (seller_sku → sku_id), app ghép theo `seller_sku`. Một sản phẩm cha một `external_product_id`, mỗi variant một `external_sku_id`. Mô hình này đúng cả hai sàn.
+
+8. **Giá trị thuộc tính chọn một:** Lazada `singleSelect` nhận mọi chuỗi và lưu nguyên, nên app tự ép chọn trong option và gửi `name` theo `language_code` đã đọc. Ngày cấp giấy phép TikTok (`103000`) là chữ tự do: app lưu `YYYY-MM-DD`, adapter đổi định dạng khi gửi (đề xuất, sàn chưa có tài liệu xác nhận).
 
 Những điểm chưa kiểm:
 - leaf Lazada có từ 3 sale prop trở lên;
