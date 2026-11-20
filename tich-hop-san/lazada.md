@@ -258,6 +258,12 @@ Ngày 13/11/2026, gọi `GET /order/package/document/get` với `getDocumentReq`
 
 Shop thử có 1.031 yêu cầu trả. Chưa thử API xử lý yêu cầu (`/order/reverse/return/update`).
 
+**Ảnh minh chứng khi từ chối** (commerio-backend#437, tài liệu ReverseOrderReturnUpdate và ReverseOrderOnlyRefundDecide đọc 20/11/2026):
+
+- `/order/reverse/return/update` nhận `image_info` là chuỗi JSON `[{"name":"…","url":"…"}]`. Ảnh bắt buộc khi `refuseRefund` (E0110), tuỳ chọn khi `refuseReturn`.
+- `/order/reverse/onlyrefund/seller/decide` nhận `image_info_list` là chuỗi JSON `[{"file_url":"…","file_name":"…"}]`, bắt buộc khi `startDispute`.
+- Hai trường đều là URL, không phải tệp tải lên. App đưa ảnh của người dùng (bucket riêng, link ký 15 phút) lên Lazada bằng `/image/migrate` (chỉ nhận JPG, PNG) rồi gửi URL Lazada trả về. Chưa gọi thật: shop thử chưa có yêu cầu đang chờ người bán.
+
 **Trạng thái dòng đơn ngược (quan sát, commerio-backend#436)**
 
 Tài liệu GetReverseOrdersForSeller, GetReverseOrderDetail (đọc 20/11/2026) không liệt kê giá trị hai trường này; bảng theo các cặp gặp ở shop thử VN33WH4M4S ngày 18/11/2026. Dòng đơn ngược có `sla` (mili giây), app đọc làm hạn người bán trả lời khi yêu cầu còn chờ người bán; chưa đối chiếu với Seller Center.

@@ -1654,12 +1654,12 @@ Bốn quyết định của Thành ngày 09/11/2026, từ mục "Còn chờ quy�
 
 Việc nền của gian hàng (làm mới token, tải lại SKU sàn) giữ khoá quá 3 giây: 409 `shop_busy`, thử lại sau.
 
-Xoá trong một giao dịch, dưới khoá phiên `channel.token:<id>` và `channel.remote_skus:<id>` và khoá dòng gian hàng: kiện của đơn (kiện còn giữ hàng thì nhả, số Đang giữ giảm, tồn thực không đổi, không ghi thẻ kho), kiện trả lạc gắn yêu cầu trả của gian hàng, đơn, dòng đơn, yêu cầu trả, dòng yêu cầu trả, trạng thái tiền `none`, phiên bản cấu hình phí của gian hàng, số liệu theo ngày của gian hàng, kênh hộp thư của gian hàng (hội thoại, tin nhắn, ghi chú, nhãn gắn), listing, lần tính giá, đơn gốc, SKU sàn, thư báo uỷ quyền, gian hàng.
+Xoá trong một giao dịch, dưới khoá phiên `channel.token:<id>` và `channel.remote_skus:<id>` và khoá dòng gian hàng: kiện của đơn (kiện còn giữ hàng thì nhả, số Đang giữ giảm, tồn thực không đổi, không ghi thẻ kho), kiện trả lạc gắn yêu cầu trả của gian hàng, đơn, dòng đơn, ảnh minh chứng gắn vào yêu cầu trả (`core.attachments`, commerio-backend#437; tệp `core.files` giữ lại), yêu cầu trả, dòng yêu cầu trả, trạng thái tiền `none`, phiên bản cấu hình phí của gian hàng, số liệu theo ngày của gian hàng, kênh hộp thư của gian hàng (hội thoại, tin nhắn, ghi chú, nhãn gắn), listing, lần tính giá, đơn gốc, SKU sàn, thư báo uỷ quyền, gian hàng.
 
 Quyết định (Khang chốt 19/11/2026 khi viết plan):
 
 - Phiếu kho thuộc gian hàng: `shop_id` của gian hàng, kiểm kê đầu kỳ (`source_type = 'shop_setup'`), phiếu theo kiện, yêu cầu trả, kiện trả lạc của gian hàng, hoặc `order_id` thuộc đơn của gian hàng. Nháp, chờ duyệt: xoá (trừ phiếu đã có thẻ kho trỏ tới: chặn bằng `shop_has_open_inspection`). Trạng thái khác: giữ, `shop_id` = null, thêm ghi chú "Gian hàng <tên> đã xoá"; `source_id`, `order_id` giữ nguyên (trỏ tới chứng từ đã xoá). **Cần Bình duyệt.**
-- Không xoá: `core.state_transitions`, `core.audit_logs` (chỉ thêm, giữ làm nhật ký), `core.attachments` (chưa gắn vào đơn, yêu cầu trả, kiện; issue gắn tệp tự thêm phần xoá), thẻ kho, `channel.api_usage`, `channel.webhook_events`, `channel.category_maps`.
+- Không xoá: `core.state_transitions`, `core.audit_logs` (chỉ thêm, giữ làm nhật ký), thẻ kho, `channel.api_usage`, `channel.webhook_events`, `channel.category_maps`.
 - Nhật ký: một dòng `core.audit_logs` `delete` `channel.shops`, nhãn là tên gian hàng, không `operation`; `before` = `{ shopName, platform, externalShopId, status }`, `after` = `ShopDeleteResult`.
 - Việc pg-boss còn chờ của gian hàng đã xoá tự bỏ qua, không vào trang việc lỗi. Chưa phát `channel.shop_deleted` (PR riêng).
 - Nối lại cùng seller sau khi xoá tạo gian hàng mới, thiết lập lại từ đầu.
