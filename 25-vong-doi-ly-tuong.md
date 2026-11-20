@@ -474,7 +474,7 @@ Công thức ở bước 5:
   - Lỗi dữ liệu: chờ người sửa.
   - Sàn báo lỗi nhưng vẫn tạo sản phẩm: ghép tay SKU sàn đó vào listing lỗi, không đẩy lại.
   - Tạo mới mà sàn đã có sẵn đúng một sản phẩm cùng SellerSku chưa ghép: nhận về và ghi dữ liệu của app lên, không tạo trùng.
-- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU. Nội dung (tên, mô tả, ảnh, danh mục) vẫn là của người bán: gỡ rồi đẩy lại chỉ bật lại phân loại và đẩy giá, tồn; app không ghi nội dung của mình lên trừ khi CEO chọn ghi đè (thao tác riêng, có xác nhận vì mất nội dung đang có). Đẩy SKU mà sàn đã có sản phẩm người bán mang cùng SKU người bán thì báo lỗi, người dùng ghép thay vì đẩy (commerio-backend#399).
+- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU. Nội dung (tên, mô tả, ảnh, danh mục) vẫn là của người bán: gỡ rồi đẩy lại chỉ bật lại phân loại và đẩy giá, tồn; app không ghi nội dung của mình lên trừ khi CEO chọn ghi đè (thao tác riêng, có xác nhận vì mất nội dung đang có). Đẩy SKU mà sàn đã có sản phẩm người bán mang cùng SKU người bán thì báo lỗi, người dùng ghép thay vì đẩy (commerio-backend#399). Hộp ghép hiện tồn và giá trên sàn (bản sao SKU sàn lần đọc gần nhất, kèm giờ đọc) cạnh số có thể bán và giá đang bán của SKU trong app, ghi rõ số nào sẽ đẩy; người dùng xem rồi mới lưu ghép. SKU **chưa có số tồn** (chưa có thẻ kho tăng tồn thực, chưa nằm trên phiếu kiểm kê đã ghi sổ; thẻ giảm do bàn giao bắt buộc không tính) thì app không đẩy tồn và không đối chiếu tồn mọi listing của SKU đó, nhãn "Chưa có số tồn"; giá vẫn đẩy theo 6.5. SKU có số từ phiếu nhận hoặc phiếu kiểm kê (kể cả đếm 0) thì đẩy như thường. Gian hàng đang chờ kiểm kê lần đầu (18.2) giữ tồn theo luật riêng, xét trước luật này (commerio-backend#460).
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
   - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại.
@@ -496,7 +496,7 @@ Công thức ở bước 5:
 
 **Cập nhật tồn lên sàn:**
 - Số đẩy lên = số có thể bán của SKU. MVP dùng một kho tồn chung, không có tồn đệm. Sàn có nhiều kho (Lazada): app chỉ đọc và đẩy tồn ở kho bán mặc định của người bán; kho khác app không đọc, không đẩy, không nhận đơn xuất từ đó (commerio-backend#430, chốt 19/11/2026).
-- Đẩy cho **mọi listing đã có trên sàn**: `under_review`, `live`, `hidden`, `platform_hold`. Lúc listing chuyển sang `live` cũng đẩy ngay.
+- Đẩy cho **mọi listing đã có trên sàn**: `under_review`, `live`, `hidden`, `platform_hold`. Lúc listing chuyển sang `live` cũng đẩy ngay. Trừ SKU chưa có số tồn (6.4 "Ghép listing có sẵn"): không đẩy, không đối chiếu tới khi kho có số.
 - Đẩy khi số có thể bán thay đổi. Việc đẩy luôn đọc số mới nhất tại lúc chạy.
 
 **Đối chiếu tồn mỗi 15 phút**, đúng thứ tự:
