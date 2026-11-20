@@ -1677,11 +1677,13 @@ interface ShopDeleteResult {
     packages: number; packageLines: number; returnParcels: number;
     listings: number; priceCalculations: number; rawOrders: number; remoteSkus: number;
     stockDocuments: number;   // phiếu kho nháp, chờ duyệt đã xoá
-    configVersions: number; orderSettlements: number; reportRows: number; messageChannels: number;
+    configVersions: number; orderSettlements: number; messageChannels: number;
   };
   detached: { stockDocuments: number };  // phiếu kho giữ lại, đã cắt shop_id
 }
 ```
+
+Bỏ `reportRows` ngày 20/11/2026 (commerio-backend#333): bảng `insight.daily_channel_summary` đã xoá, không còn số liệu theo ngày của gian hàng để dọn.
 
 FE (FE#297): nút Xoá ở gian hàng tab Đã ngắt, hộp xác nhận bắt gõ `XOA`, báo lại số dòng đã xoá.
 
@@ -2255,7 +2257,7 @@ Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; k
 
 ### 21.5 Số liệu trang Tổng quan (`/report/*`; commerio-backend#333, 20/11/2026)
 
-Đọc thẳng `finance.ledger_entries` mỗi lần gọi, không có bảng dựng sẵn (bỏ `insight.daily_channel_summary`, `19-mo-hinh-du-lieu.md` mục 3.6). Cùng luật với mục 21.1:
+Đọc thẳng `finance.ledger_entries` mỗi lần gọi, không có bảng dựng sẵn (bảng `insight.daily_channel_summary` đã xoá, `19-mo-hinh-du-lieu.md` mục 3.6). Cùng luật với mục 21.1:
 
 - chỉ lấy dòng còn hiệu lực: dòng ước tính được tính tới khi có dòng thực tế thay nó;
 - mốc ngày là `occurredOn` của dòng;
