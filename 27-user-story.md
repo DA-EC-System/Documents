@@ -164,10 +164,12 @@ Là **người dùng**, tôi muốn đăng nhập bằng mật khẩu hoặc Goo
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Tài khoản thuộc hai công ty | Đăng nhập | Hiện danh sách công ty; chọn xong nhận token gắn công ty đó | `identity/auth.test.ts` AC-9 |
-| 2 | Tài khoản thuộc một công ty | Đăng nhập | Vào thẳng `/` (trang chủ công ty) | (chưa có ca) |
+| 2 | Tài khoản chỉ có một công ty dùng được | Đăng nhập | Vào thẳng trang chủ công ty đó (`/c/:companyId`), không qua danh sách | FE `auth/companyEntry.test.ts` |
 | 3 | Email Google chưa có tài khoản | Đăng nhập Google | Từ chối; Google không tự tạo tài khoản | `identity/google-login.test.ts` AC-A3 |
 | 4 | Membership bị khoá | Gọi API bất kỳ | 403 `forbidden` `account_locked`, có hiệu lực ngay (không chờ token hết hạn) | `access/roles.test.ts` AC-5; `identity/auth.test.ts` AC-10 |
 | 5 | Tài khoản quản trị nền tảng | Đăng nhập | Vào `/platform`, không có khu công ty | (chưa có ca) |
+| 6 | Tài khoản thuộc hai công ty, một công ty bị khoá hoặc tài khoản bị khoá ở công ty đó | Đăng nhập | Vào thẳng công ty còn dùng được; hiện một lần thông báo gộp mọi chỗ bị khoá, vd "X đang bị khoá, dữ liệu vẫn giữ nguyên; tài khoản của bạn bị khoá ở Y. Liên hệ CEO công ty đó." | FE `auth/companyEntry.test.ts` |
+| 7 | Mọi công ty của tài khoản đều bị khoá | Đăng nhập | Danh sách hiện mờ, không chọn được, kèm lời nhắn liên hệ CEO công ty hoặc quản trị nền tảng; gọi `select-company` vẫn bị chặn 403 `company_locked` / `account_locked` | FE `auth/companyEntry.test.ts`; `identity/auth.test.ts` AC-10, 18 |
 
 #### US-CT-03. Biết việc cần làm khi vào công ty
 
