@@ -806,7 +806,7 @@ Là **Admin**, tôi muốn nhập giá muốn thực nhận rồi để hệ th�
 
 Là **Admin**, tôi muốn khi tạm ngừng bán một SKU thì listing của nó tự ẩn trên mọi sàn, bỏ tạm ngừng thì hiện lại, để không phải vào từng sàn tắt tay.
 
-- **Màn hình:** `/catalog/products/:id` (đổi trạng thái kinh doanh); `/channel/shops/:id` (nhãn "Đã ẩn trên sàn", "Sàn không ẩn riêng phân loại: đã cập nhật tồn lên sàn 0")
+- **Màn hình:** `/catalog/products/:id` (đổi trạng thái kinh doanh); `/channel/shops/:id` (nhãn trạng thái "Tạm ẩn" kèm "Vì SKU ngừng bán" khi sàn tắt được SKU, hoặc "Tạm ẩn (đặt tồn 0)" khi sàn không ẩn riêng phân loại; chữ theo FE)
 - **Quyền:** `catalog.product.manage` để đổi trạng thái SKU; ẩn, hiện listing là bước của hệ thống; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (Theo sản phẩm cha); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3
 
