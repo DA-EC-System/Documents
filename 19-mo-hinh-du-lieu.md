@@ -170,7 +170,7 @@ Kết quả gợi ý category của sàn (Lazada `GetCategorySuggestion`, TikTok
 
 ### 3.6 `insight` (assistant, report)
 
-`documents`, `document_roles`, `document_chunks` (vector), `daily_channel_summary` giữ. `daily_channel_summary` dựng lại từ `finance.ledger_entries` (việc của code, DB không đổi).
+`documents`, `document_roles`, `document_chunks` (vector) giữ. ~~`daily_channel_summary` giữ, dựng lại từ `finance.ledger_entries`~~ Đổi 20/11/2026 (commerio-backend#333, Thành chốt): bỏ `daily_channel_summary`. Số liệu trang Tổng quan đọc thẳng `finance.ledger_entries` mỗi lần gọi (`21-hop-dong-api-fe-be.md` mục 21.5), không còn bảng phải dựng lại hay việc nền. Bảng xoá ở một migration sau. Tới lúc đó không code nào đọc hay ghi số vào nó, chỉ còn xoá gian hàng (commerio-backend#398) dọn dòng cũ của gian hàng.
 
 ### 3.7 Tổng
 
