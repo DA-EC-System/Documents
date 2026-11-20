@@ -2252,7 +2252,8 @@ Sự kiện nội bộ `finance.fee_config_activated` cho C2 tính lại giá; k
 
 - chỉ lấy dòng còn hiệu lực: dòng ước tính được tính tới khi có dòng thực tế thay nó;
 - mốc ngày là `occurredOn` của dòng;
-- tiền là số nguyên đồng.
+- bỏ hẳn khoản ngoài lãi bán hàng: `opex`, `supplier_payment`, `supplier_refund`, `cod_collected`, `withdrawal`, `ads`;
+- tiền là số nguyên đồng, mang dấu như sổ (khoản ra âm, nên `cogs` và các phí âm).
 
 Thành chốt 20/11/2026.
 
@@ -2263,7 +2264,7 @@ Quyền: `report.dashboard.view` (phân hệ Báo cáo tắt thì 403 `module_di
 | Trường | Cách tính |
 |---|---|
 | `revenue` | Doanh thu thuần: Σ dòng `revenue` + `customer_refund` |
-| `net` | Thực nhận (`25-vong-doi-ly-tuong.md` mục 10.1): Σ dòng tiền, trừ `cogs`, `cogs_reversal` (không phải tiền mặt) và trừ `opex`, `supplier_payment`, `supplier_refund`, `cod_collected`, `withdrawal`, `ads` (ngoài lãi bán hàng) |
+| `net` | Thực nhận (`25-vong-doi-ly-tuong.md` mục 10.1): Σ dòng còn lại, trừ `cogs`, `cogs_reversal` (không phải tiền mặt) |
 | `cogs` | Σ dòng `cogs` + `cogs_reversal` |
 | `profit` | Lãi gộp = `net` + `cogs` (`cogs` mang dấu âm) |
 | `estimated` | `true` khi trong phạm vi còn dòng ước tính chưa bị thay. FE gắn nhãn "Ước tính" cho `profit` |
@@ -2283,8 +2284,8 @@ GTGT đầu ra chưa trừ khỏi `revenue`, `net`, `profit`, cùng cách tính 
 | GET | `/report/export` | `report` ∈ `overview, shops, daily`, như trên; thêm quyền `report.dashboard.export` | CSV UTF-8 có BOM (R10) |
 | GET | `/report/self-approvals` | xem mục 14.1 | không đổi |
 
-- `asOf`: lúc ghi dòng sổ mới nhất trong khoảng; `null` khi khoảng không có dòng nào.
-- `source`: `marketplace` khi dòng có gian hàng, `manual` khi không có. `inbox` luôn rỗng vì sổ không tách đơn hộp thư.
+- `asOf`: lúc ghi dòng sổ mới nhất trong khoảng (không tính dòng ngoài lãi bán hàng); `null` khi khoảng không có dòng nào.
+- `source`: `marketplace` khi dòng có gian hàng, `manual` khi không có. `inbox` luôn rỗng vì sổ không tách đơn hộp thư. Mọi loại dòng còn lại đều là khoản của gian hàng, nên thực tế chỉ có `marketplace`.
 - Trang `/reports` ngoài MVP (`27-user-story.md` mục 8.1). Vì vậy `/report/shops`, `/report/export` và lọc `source`/`shopId` giữ hình dạng response, chưa có màn dùng.
 
 ## 22. Nhập sản phẩm từ file bằng AI (commerio-backend#121; FE#77) — NHÁP, David chốt
