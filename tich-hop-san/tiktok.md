@@ -6,6 +6,7 @@ Thuộc MVP từ 03/11/2026 (cùng Lazada). File này ghi cách thử và các d
 
 - App Testing (app key `6lpv406mm6n2p`, ghi trong `backend/.env`, không commit secret).
 - Shop thử Việt Nam tạo ở Partner Center (Development Shop). Đơn thử tạo và chuyển trạng thái bằng giao diện Partner Center.
+- Thao tác của khách trên shop thử loại Core Function làm ở Buyer View, trên web, không cần app TikTok: Development Kits → Development Shops → Test functions → Customer view. Buyer View cho khách xin huỷ (đơn On Hold, Awaiting Shipment), mở yêu cầu trả hoặc hoàn tiền (Awaiting Collection, In Transit, Delivered) và gửi hàng trả (Return package, chọn Virtual Return shipping, tự nhập mã vận đơn). Nguồn: [Seller Center development shops](https://partner.tiktokshop.com/docv2/page/seller-center-development-shops), mục "Test cancellations, returns, and fulfillment" (đọc 20/11/2026). Nút gửi hàng trả không có trong tài liệu, thấy trên giao diện ngày 20/11/2026.
 - `tts_open_toolkit` (`@tts-open-toolkit/cli`): với VN chỉ `sandbox shop list --region-code 704` chạy được; các lệnh lấy sản phẩm, tạo đơn, chuyển trạng thái trả về dữ liệu không phải JSON (thử 03/11/2026).
 - Gọi API bằng API Testing Tool của Partner Center sau khi uỷ quyền app cho shop thử. Uỷ quyền này hết hạn sau 4 giờ. Token không ghi ở đây.
 
@@ -45,7 +46,7 @@ OAS trong skill `tts-openapi-guide` chỉ có bản 202309 cho Cancel Order, Sea
 | Kéo yêu cầu trả | `POST /return_refund/202602/returns/search`, lọc `update_time_ge` (tính cả mốc), `sort_field=update_time`, `page_size` 50, lật `page_token` |
 | Đồng ý trả hàng, hoàn tiền | `POST /return_refund/202309/returns/{return_id}/approve` `{ decision }`: `APPROVE_RETURN` (đồng ý trả hàng; kèm `buyer_keep_item: true` là hoàn tiền cho khách giữ hàng), `APPROVE_REFUND` (yêu cầu chỉ hoàn tiền) |
 | Đồng ý hoàn tiền sau kiểm hàng | Như trên, `decision = APPROVE_RECEIVED_PACKAGE`. Theo docv2 nghĩa là người bán đã kiểm hàng xong và **đồng ý hoàn tiền**: app gửi sau khi phiếu kiểm hàng hoàn ghi sổ, không lúc quét; phiếu có khiếu nại thì không gửi (commerio-backend#392) |
-| Từ chối | `POST /return_refund/202606/returns/{return_id}/reject` `{ decision, reject_reason, comment }`; `decision` `REJECT_RETURN` (yêu cầu trả hàng) hoặc `REJECT_REFUND` (chỉ hoàn tiền); `reject_reason` bắt buộc |
+| Từ chối | `POST /return_refund/202606/returns/{return_id}/reject` `{ decision, reject_reason, comment, images? }`; `images[] { image_id }` là `uri` lấy từ Upload Product Image (app tải với `use_case = DESCRIPTION_IMAGE`, commerio-backend#476); `decision` `REJECT_RETURN` (yêu cầu trả hàng) hoặc `REJECT_REFUND` (chỉ hoàn tiền); `reject_reason` bắt buộc |
 | Lý do từ chối yêu cầu trả | `GET /return_refund/202601/decision_eligibility?return_or_cancel_id=&check_decisions=REJECT_RETURN\|REJECT_REFUND&locale=vi-VN` → `decisions[] { decision, eligible, ineligible_code, ineligible_reason, available_reject_reasons[] { name, text } }`. Reject Return 202606 ghi lấy lý do ở đây, và đọc lại ngay trước khi từ chối vì lý do đổi theo trạng thái |
 | Lịch sử yêu cầu trả | `GET /return_refund/202309/returns/{return_id}/records?locale=vi-VN` → `records[] { create_time, role, description, reason_text, note, images[], videos[] }`, không có trạng thái |
 
@@ -62,6 +63,21 @@ OAS trong skill `tts-openapi-guide` chỉ có bản 202309 cho Cancel Order, Sea
 - Shop thử có 3 yêu cầu trả, đều `RETURN_OR_REFUND_REQUEST_COMPLETE`.
 - Get Return Records (yêu cầu 4043112067747775498, `RETURN_AND_REFUND`): 4 bản ghi theo thời gian, `role` `BUYER`/`SELLER`, `description` tiếng Việt khi `locale=vi-VN` (vd "Khách hàng đã gửi yêu cầu trả hàng", "Người bán đã phê duyệt kiện hàng trả"), `reason_text` có ở bản ghi khách mở yêu cầu.
 - Get Decision Eligibility `REJECT_RETURN` với yêu cầu đã duyệt: `eligible: false`, 25011011 "Aftersales has been approved and cannot be rejected." App báo lại câu của sàn, không gọi Reject Return.
+
+#### Gọi thật ngày 20/11/2026 (thao tác ghi, commerio-backend#364, #476)
+
+Shop thử `SANDBOX_VN7705912557178406662`. Phía khách làm trên Buyer View (mục 1). App là staging, sau khi #451 và #490 đã deploy. Mỗi bước đọc lại bằng Get Return Records (`npm run smoke:tiktok -- return-records <id>`).
+
+- **Gửi hàng trả → quét nhận → kiểm hàng → báo sàn đồng ý hoàn tiền.** Yêu cầu 4043145646158087178 (YCT-000006).
+  - Khách gửi hàng với vận đơn `TRRET201101`. Lượt kéo ghi mã này vào yêu cầu, sàn báo `BUYER_SHIPPED_ITEM`.
+  - Kho quét theo mã vận đơn ra phiếu kiểm hàng hoàn. Ghi sổ (bán lại 1) thì yêu cầu `closed`/`inspected`.
+  - Lượt kéo kế tiếp gửi `APPROVE_RECEIVED_PACKAGE` (`refund_approval = done`). Records có thêm dòng "Người bán đã phê duyệt kiện hàng trả", request_id `202611210025339D7F5D85056B7F17B1C7`.
+- **Khách mở yêu cầu trả.** Đơn 587277844759217162, lý do "Product doesn't match description". Lượt kéo kế tiếp tạo yêu cầu `requested` (`RETURN_OR_REFUND_REQUEST_PENDING`, `RETURN_AND_REFUND`), có hạn trả lời 24 giờ.
+- **Từ chối kèm ảnh.** Cùng yêu cầu 4043159743310955530, lý do `seller_reject_apply_reason_is_unclear_or_lack_of_evidence`, kèm 1 ảnh PNG 400×400.
+  - Records ghi "Người bán đã từ chối yêu cầu trả hàng · Thiếu bằng chứng · … · 1 ảnh", request_id `202611210019273CE3204EE64369172D43`.
+  - Lượt kéo sau thấy `REFUND_OR_RETURN_REQUEST_REJECT`.
+  - Cả ba lý do sàn trả về đều không bắt buộc ảnh.
+- **Khách xin huỷ.** Đơn 587277827881075722 (Awaiting shipment), huỷ cả đơn. Buyer View hiện "Pending seller view action". Lượt kéo đơn kế tiếp bật cờ `cancel_requested` qua `is_buyer_request_cancel` của đơn, không cần gọi Search Cancellations.
 
 #### Yêu cầu trả: `return_status` + `return_type` → trạng thái app
 

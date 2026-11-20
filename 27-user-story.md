@@ -1965,7 +1965,8 @@ Là **Kho**, tôi muốn quét mã trên kiện hàng trả về, để app tự
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Yêu cầu `awaiting_return` | Quét mã vận đơn chiều về | `received`; sinh phiếu kiểm hàng hoàn nháp; chờ xử lý tăng theo số quét | [D3-06](kiem-thu/ca-theo-so-do.md#d3) |
-| 2 | Yêu cầu chưa ở `awaiting_return` | Quét khớp | 409 `return_not_awaiting` | (chưa có ca) |
+| 2 | Mã khớp yêu cầu `received` (phiếu kiểm hàng hoàn còn nháp) | Quét | 409 `return_not_awaiting`; kho quét thêm vào phiếu nháp | (chưa có ca) |
+| 2a | Mã khớp yêu cầu `requested`, `rejected`, `refund_only` hoặc `closed` | Quét | Nhận như kiện không khớp (US-TH-07), ghi chú nêu mã và trạng thái yêu cầu (đổi 20/11/2026, commerio-backend#495) | (chưa có ca) |
 | 3 | Mã không khớp yêu cầu nào | Quét | Kiện vào chờ xử lý, thành kiện không khớp (US-TH-07) | (chưa có ca) |
 | 4 | Admin, Sale | Gọi nhận | 403 `forbidden` | [D3-06q](kiem-thu/ca-theo-so-do.md#d3) |
 
