@@ -2025,7 +2025,9 @@ Một hàm `resolveSpecAttributes(product, spec, leaf, adapter)` ở channel tha
 **Thay đổi ở route spec** (mục 18.5, ghi đè các dòng `GET`, `PUT …/specs/:platform` ở đó):
 - `GET` thêm:
   - `resolved: Record<code, { value: string | string[], source: 'override' | 'catalog' | 'company' | 'default', fieldId: string | null }>`. `value` theo cùng quy ước với `attributes` (mục 18.5): attribute `select`/`multiselect` là id lựa chọn của sàn khi khớp, nhãn khi là giá trị tự gõ; `text`/`number`/`date` là chuỗi đã đổi sang định dạng gửi sàn;
-  - `suggestedAxisMap`, `suggestedValueMap` (18.8.3; có cả khi chưa có spec).
+  - `suggestedAxisMap`, `suggestedValueMap` (18.8.3; có cả khi chưa có spec);
+  - `variantCapabilities: { maxAxes, customAxisName, salesRequired: string[] } | null` (18.8.3), để FE ẩn lựa chọn "Tên tự đặt" khi sàn không nhận và hiện số trục tối đa theo leaf, thay câu ghi cứng theo sàn (thêm 21/11/2026, commerio-backend#448).
+- `GET` nhận `categoryId?` (thêm 21/11/2026): có thì `suggestedAxisMap`, `suggestedValueMap`, `variantCapabilities` tính theo leaf đó, không lưu gì (người dùng vừa chọn leaf ở bước 1, spec chưa lưu); không có thì theo leaf của spec đã lưu; không có leaf nào thì ba trường `null`. Leaf chưa lấy attribute thì BE lấy như `PUT` (gọi sàn ngoài giao dịch); không phải leaf dùng được: 422 `errors.categoryId`.
 - `missing` tính trên `resolved`: attribute bắt buộc đã có nguồn catalog thì không thiếu. `reason` thêm `sales_required` và `axis_shape` (18.8.6).
 - `ProductSpec.attributes` chỉ còn phần ghi đè. `fieldSources` giữ nguyên (`push` / `match` / `user`) và chỉ nói nguồn của từng ghi đè; nguồn đã tính của mọi ô nằm ở `resolved.source`.
 - `PUT` vẫn nhận `attributes`, nhưng nay là **toàn bộ tập ghi đè**: khoá không gửi là không ghi đè, giá trị trùng giá trị của nguồn 2–4 thì không lưu. Hệ quả có chủ ý: ghi đè chỉ tồn tại khi khác catalog; người dùng đặt trùng giá trị catalog hôm nay, mai catalog đổi thì sàn đi theo catalog.
