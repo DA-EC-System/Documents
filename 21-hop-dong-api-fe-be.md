@@ -1579,7 +1579,7 @@ Gian hàng `needs_reauth`: việc đẩy giữ lại, listing ở `stockSync = '
 
 - `shopPrice: number | null`: giá niêm yết do bộ lọc giá tính cho gian hàng (`25` mục 6.2).
 - `priceSource: 'standard' | 'shop' | 'override' | null`: giá chuẩn, giá theo bộ lọc, giá ghi đè tay.
-- `pendingPrice: number | null`, `configVersionId: string | null`: giá mới chờ xác nhận và phiên bản cấu hình sinh ra nó.
+- `pendingPrice: number | null`, `configVersionId: string | null`: giá mới chờ xác nhận và phiên bản cấu hình sinh ra nó. Có giá chờ khi đổi giá muốn bán, kích hoạt cấu hình phí, thuế, lãi tối thiểu, hoặc khi giá vốn tăng làm giá đang trên sàn cho thực nhận dưới giá thấp nhất (đề xuất giá mới theo `25` mục 6.2: thực nhận mục tiêu là giá muốn bán, hoặc giá thấp nhất nếu cao hơn; commerio-backend#225).
 - `belowFloor: boolean | null`: giá đang bán dưới giá thấp nhất; `null` khi chưa có giá vốn. Người không có `inventory.cost.view` vẫn thấy cờ này nhưng không thấy giá vốn và giá thấp nhất (R4).
 - `netReceived: number | null`: thực nhận mỗi món theo giá đang bán, `giá × (1 − tổng phí %) − phí cố định mỗi món` (`25` mục 6.2); `null` khi gian hàng chưa có phí đang áp dụng (thêm 17/11/2026, commerio-backend#225).
 - `feeWarning: 'over_50' | null`: tổng phí và thuế của gian hàng trên 50%; tổng từ 100% trở lên thì không tính giá, listing giữ giá chuẩn (thêm 17/11/2026, commerio-backend#225).

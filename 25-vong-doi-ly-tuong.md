@@ -403,7 +403,7 @@ Công thức ở bước 5:
 
 | Đổi gì | Xử lý |
 |---|---|
-| Giá vốn | Kiểm lại bước 5 cho mọi listing đang bán. Listing nào rơi dưới giá thấp nhất thì cảnh báo và đề xuất giá mới; **không tự đổi** |
+| Giá vốn | Kiểm lại bước 5 cho mọi listing đang bán. Listing nào rơi dưới giá thấp nhất thì cảnh báo và đề xuất giá mới; **không tự đổi**. Giá đề xuất là một **giá mới chờ xác nhận** (6.5) tính với thực nhận mục tiêu = giá muốn bán, hoặc giá thấp nhất nếu giá muốn bán thấp hơn, nên luôn đủ giá thấp nhất. Đã có giá chờ đủ giá thấp nhất thì giữ (commerio-backend#225) |
 | Giá muốn bán hoặc cấu hình phí | Chạy lại cả bộ lọc, ra **giá mới chờ xác nhận** (6.5) |
 
 **Ví dụ minh hoạ** (số giả định): giá muốn bán 200.000, giá vốn 150.000, lãi tối thiểu 10%, nên giá thấp nhất = 165.000.
