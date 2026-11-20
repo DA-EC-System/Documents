@@ -426,6 +426,7 @@ Giáp ranh với epic khác:
 | US-SP-08 | Tìm và lọc sản phẩm theo nhãn | Mọi vai trò có `catalog.product.view` | Có |
 | US-SP-09 | Xem trước giá niêm yết theo gian hàng | Admin | (bỏ, trùng US-GH-09) |
 | US-SP-10 | Cảnh báo listing rơi dưới giá thấp nhất khi giá vốn đổi | Admin | (bỏ, trùng US-GH-09) |
+| US-SP-11 | Xem trang sản phẩm đủ thông tin (category theo sàn, tồn, listing) | Mọi vai trò có `catalog.product.view` | **Chưa có** ([commerio-backend#467](https://github.com/DA-EC-System/commerio-backend/issues/467)) |
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
 - Nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121), [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 22): thuộc MVP nhưng chưa viết story.
@@ -589,6 +590,30 @@ Tiêu chí hộ kinh doanh cộng thuế sàn, cảnh báo phí > 50% và ghi ch
 #### US-SP-10. Cảnh báo listing rơi dưới giá thấp nhất khi giá vốn đổi (bỏ, trùng US-GH-09)
 
 US-GH-09 tiêu chí 3, 4 đã gồm tính lại khi đầu vào đổi và cảnh báo rơi dưới giá thấp nhất.
+
+#### US-SP-11. Xem trang sản phẩm đủ thông tin
+
+Là **nhân viên**, tôi muốn mở một sản phẩm là thấy ngay category của nó trên từng sàn, tồn theo biến thể và listing ở từng gian hàng, để không phải mở Kho, Gian hàng, trang đẩy mới biết sản phẩm đang ra sao.
+
+- **Màn hình:** `/catalog/products/:id` (`ProductFormPage`)
+- **Quyền:** `catalog.product.view`; khối sàn và listing cần thêm `shop.view`; số tồn, thẻ kho cần `inventory.stock.view`; giá vốn cần `inventory.cost.view`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục Nhóm hàng / Category sàn, mục 5.1 "Hiển thị", mục 7; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 15.2 (`productId` của `GET /inventory/stock`), 18.5 (`GET /channel/products/:productId/specs/:platform`, `GET /channel/products/:productId/listings`); Thành chốt hướng 20/11/2026 ([commerio-backend#467](https://github.com/DA-EC-System/commerio-backend/issues/467))
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Sản phẩm có 4 SKU: 3 `selling`, 1 `paused` | Mở trang | Đầu trang hiện nhóm hàng, "3 đang bán · 1 tạm ngừng" (đếm theo SKU), tổng có thể bán (cộng `available` các SKU), số gian hàng có listing `live` | (chưa có ca) |
+| 2 | Sản phẩm đã có spec TikTok | Mở trang | Khối "Trên sàn" hiện đường dẫn category TikTok đủ từ gốc tới lá (các cấp cùng cỡ chữ, lá đậm), nguồn ("Chọn lúc đẩy" hoặc "Đọc từ sàn khi ghép"), đủ hay thiếu bao nhiêu attribute | (chưa có ca) |
+| 3 | Công ty có gian hàng Lazada, sản phẩm chưa có spec Lazada | Mở trang | Dòng Lazada hiện "Chưa chọn category Lazada" và nút Chọn category mở trang đẩy | (chưa có ca) |
+| 4 | Spec `categoryStatus` là `changed` hoặc `removed` | Mở trang | Dòng sàn đó có cảnh báo category đã đổi hoặc bị xoá trên sàn, nút Sửa category | (chưa có ca) |
+| 5 | Một listing có `externalCategoryId` khác category của spec | Mở trang | Dòng sàn hiện "Trên <gian hàng> đang ở: <đường dẫn đủ>"; đổi category làm ở trang đẩy (`apply-category`) | (chưa có ca) |
+| 6 | Người xem có `inventory.stock.view` | Mở trang | Bảng biến thể có tồn thực, đang giữ, có thể bán từng SKU; có `inventory.cost.view` thì thêm giá vốn bình quân, không có thì không hiện cột | (chưa có ca) |
+| 7 | SKU có listing ở hai gian hàng | Mở trang | Ô "Trên sàn" của SKU hiện mỗi gian hàng một nhãn kèm trạng thái listing | (chưa có ca) |
+| 8 | Bấm một SKU | Mở chi tiết | Thấy bảy con số tồn và thẻ kho gần nhất; danh sách listing từng gian hàng (trạng thái, giá đang bán, giá đã đẩy, tồn trên sàn, lỗi đồng bộ) | (chưa có ca) |
+| 9 | Người xem thiếu `shop.view` hoặc `inventory.stock.view` | Mở trang | Không hiện khối, cột cần quyền đó; phần còn lại vẫn xem được, không báo lỗi 403 | (chưa có ca) |
+
+Để sau: link sang sản phẩm trên sàn (chưa có trường URL trong listing); lịch sử thay đổi sản phẩm (chờ nhật ký commerio-backend#352).
 
 ### 6.3 GH. Gian hàng và lên sàn
 
