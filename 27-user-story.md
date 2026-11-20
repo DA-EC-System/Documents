@@ -740,7 +740,7 @@ Là **Hệ thống**, tôi muốn đọc trạng thái listing trên sàn và c�
 
 Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commerio, và biết SKU nào đẩy lỗi, để không bán quá số hàng có và không bán sai giá.
 
-- **Màn hình:** `/channel/shops/:id` (nhãn "Cập nhật tồn lên sàn lỗi", "Đẩy giá lỗi", "Giá đã đổi, chưa đẩy", "Sàn tắt ngoài app", "Giá trên sàn bị sửa"); `/channel/shops` (nút Đồng bộ)
+- **Màn hình:** `/channel/shops/:id` (nhãn "Đồng bộ tồn lỗi", "Đồng bộ giá lỗi", "Lệch tồn: sàn N", dòng đồng bộ "Chờ đồng bộ giá mới, sàn đang X", "Bị tắt trên Seller Center · chờ CEO", "Giá bị sửa trên Seller Center: X · chờ CEO"; chữ theo FE, `21-hop-dong-api-fe-be.md` mục 18.6.6); `/channel/shops` (nút Đồng bộ)
 - **Quyền:** `channel.shop.sync` cho nút đồng bộ tay; đẩy định kỳ là bước của hệ thống; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5 (Đồng bộ)
 
@@ -753,8 +753,8 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 | 3 | Đối chiếu 15 phút: tồn trên sàn cao hơn số có thể bán | Đối chiếu | Đẩy giảm ngay | (chưa có ca) |
 | 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai liền nhau vẫn thấp hơn thì đẩy tăng và bật cờ "Lệch tồn" ngay ở lần đó | (chưa có ca) |
 | 5 | Gian hàng Cần kết nối lại | Có thể bán đổi | Việc đẩy vào hàng chờ, chạy khi kết nối lại | (chưa có ca) |
-| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Sàn tắt ngoài app"; thôi đẩy tồn | (chưa có ca) |
-| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá trên sàn bị sửa"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
+| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Bị tắt trên Seller Center · chờ CEO"; thôi đẩy tồn | (chưa có ca) |
+| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá bị sửa trên Seller Center: X · chờ CEO"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
 | 8 | Listing có nhãn sàn đổi ngoài app | CEO chọn đẩy lại giá app, nhận giá sàn hoặc gỡ | Về Đang hiển thị với giá đã chọn, hoặc Đã gỡ; Admin không thấy nút, API 403 `forbidden` | (chưa có ca) |
 
 **Ghi chú:** đồng bộ định kỳ chờ việc nền [commerio-backend#102](https://github.com/DA-EC-System/commerio-backend/issues/102); trước đó chạy bằng nút đồng bộ tay.
