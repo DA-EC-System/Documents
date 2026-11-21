@@ -411,7 +411,7 @@ Là **chủ shop bán trên Lazada, TikTok Shop chưa có tài khoản Commerio*
 > Khoa, [#30](https://github.com/DA-EC-System/Documents/issues/30). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 5 (sản phẩm), mục 6.2 (bộ lọc giá), mục 12 E15–E19; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 5, 17; sơ đồ B1. Hiện trạng đối chiếu code ngày 30/10/2026.
 
 Giáp ranh với epic khác:
-- SKU sinh ra khi CEO duyệt đề nghị nhập: **NH**.
+- SKU sinh ra khi ghi sổ phiếu nhận có dòng sản phẩm mới: **NH** (đổi 22/11/2026, trước đây là lúc CEO duyệt đề nghị).
 - Đẩy lên sàn, listing, duyệt giá mới: **GH**.
 - Phiên bản cấu hình phí, thuế: **TI** (D4.4).
 - Ngưỡng tồn và cảnh báo dưới ngưỡng: **TK**.
@@ -1330,7 +1330,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối đề nghị nh�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Chờ duyệt do Kho lập | CEO bấm "Duyệt" | Sang Đã duyệt, giá nhập chốt; dòng "sản phẩm mới" sinh SKU, các dòng chung một sản phẩm cha mới sinh một sản phẩm cha | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Chờ duyệt do Kho lập | CEO bấm "Duyệt" | Sang Đã duyệt, giá nhập chốt; dòng "sản phẩm mới" ~~sinh SKU, các dòng chung một sản phẩm cha mới sinh một sản phẩm cha~~ chưa sinh SKU (sinh khi ghi sổ phiếu nhận, US-NH-07; đổi 22/11/2026) | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Chờ duyệt có 3 dòng | CEO loại 1 dòng kèm lý do rồi duyệt | Đã duyệt với 2 dòng; dòng bị loại có còn chờ 0 và hiện lý do; CEO không sửa được số trên dòng | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | CEO đã loại mọi dòng | Duyệt | 409 `all_lines_excluded` | [A1-04g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Chờ duyệt | CEO loại dòng không ghi lý do | 422 `reason_required` | (chưa có ca) |
@@ -1372,7 +1372,7 @@ Là **CEO**, tôi muốn huỷ đề nghị đã duyệt hoặc đã đặt khi 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm nào phải lưu trữ (22/11/2026) | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-16g](kiem-thu/ca-theo-so-do.md#a1), [A1-17g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-16q](kiem-thu/ca-theo-so-do.md#a1), [A1-17q](kiem-thu/ca-theo-so-do.md#a1) |
@@ -1422,7 +1422,9 @@ Là **Nhân viên kho**, tôi muốn nhập số báo giao, số đạt, số l�
 | 9 | Người giao đã đi, có lỗi hoặc thiếu, chưa đính ảnh mở thùng | Ghi sổ | 422 `evidence_required`, báo thiếu bằng chứng | (chưa có ca) |
 | 10 | Người lập đề nghị đang trực kho và có quyền nhận hàng | Người đó ghi sổ | 409 `second_person_required`; người kho khác ghi | [A2-01p](kiem-thu/ca-theo-so-do.md#a2), [A2-02p](kiem-thu/ca-theo-so-do.md#a2) |
 | 11 | Sản phẩm của dòng chưa hoàn thiện | Ghi sổ | Vẫn ghi được; trang tổng quan báo "có tồn mà chưa bán" | (chưa có ca) |
-| 12 | Đăng nhập Admin hoặc Sale | Ghi sổ | 403 `forbidden` | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
+| 12 | Đăng nhập Admin hoặc Sale | Ghi sổ | 403 `forbidden` |
+| 13 | Đề nghị có 3 dòng sản phẩm mới chung cha "Áo thun B" (Trắng/M, Trắng/L, Đen/M); phiếu này nhận Trắng/M 20, Trắng/L 10, Đen/M 0 (thêm 22/11/2026) | Kho ghi sổ | Sinh một sản phẩm cha "Áo thun B" với 2 SKU `Chờ hoàn thiện`, tồn thực +20, +10; Đen/M chưa sinh SKU, sinh ở phiếu nhận sau có hàng | (chưa có ca) |
+| 14 | Sau lúc duyệt, Admin tạo tay sản phẩm tên "Áo thun B" (thêm 22/11/2026) | Kho ghi sổ phiếu có dòng cha mới "Áo thun B" | 409 `new_product_name_taken` báo đúng dòng, phiếu vẫn Đang kiểm; đổi tên sản phẩm kia rồi ghi sổ lại | (chưa có ca) | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
 
 **Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1 và 11 chặn người ghi sổ trùng **người lập đề nghị**; ca A2-01p, A2-02p sinh từ máy trạng thái ghi "người lập" (người lập phiếu nhận). Story theo file 25; máy trạng thái `FE/src/lib/machines/purchasing.ts` và file ca cần sửa ([commerio-backend#109](https://github.com/DA-EC-System/commerio-backend/issues/109)). Bắt buộc ảnh mở thùng (dòng 9) chưa có trong [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.
 
