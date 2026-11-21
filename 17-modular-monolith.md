@@ -11,7 +11,7 @@ Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microser
 | Kiến trúc | 10 microservices, mỗi dịch vụ một database | **Modular monolith**: một mã nguồn, 6 module lớn gồm ~~18~~ 19 module con (thêm `onboarding`, commerio-backend#461; cập nhật 22/11/2026 theo code `main`), mỗi module con chia bốn lớp |
 | Ngôn ngữ, framework | Java 25, Spring Boot 4.1 | **Node.js 24 LTS, Express 5, TypeScript** (đúng đề bài) |
 | Kiểm chứng đầu vào | Bean Validation | **Zod 4** (đúng đề bài) |
-| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL ~~18~~ 17, một database, mỗi module lớn một schema** (cập nhật 22/11/2026: staging chạy Supabase PostgreSQL 17; máy dev, CI chuyển sang 17 ở commerio-backend#527). Đề bài ghi MongoDB, xem lý do ở mục 3 |
+| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL ~~18~~ 17, một database, mỗi module lớn một schema** (cập nhật 22/11/2026: staging chạy Supabase PostgreSQL 17; máy dev và CI dùng ảnh `pgvector/pgvector:pg17` từ commerio-backend#527). Đề bài ghi MongoDB, xem lý do ở mục 3 |
 | Sự kiện | Kafka + outbox + saga | **Giữ Kafka + outbox**. Bỏ saga |
 | Cổng vào | Spring Cloud Gateway | Bỏ. Ingress đưa vào tiến trình `api`; kiểm JWT, giới hạn tần suất, danh sách khoá là middleware Express |
 | Tiến trình chạy | 10 Deployment | **Một Docker image, ba tiến trình**: `api`, `worker`, `realtime` |
