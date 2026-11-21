@@ -28,7 +28,7 @@
 
 **Vì sao chốt 1.** Lúc duyệt, hàng chưa về, có thể không bao giờ về: NCC không giao được (`25` E4), CEO đóng do giao thiếu. Tạo sản phẩm sớm để lại sản phẩm mồ côi, phải gợi ý lưu trữ. Ý đầu của Thành ở `24` mục 1 bước 2 cũng là "hàng tới … Ready: đã có sẵn thông tin từ yêu cầu".
 
-**Mất gì.** Không điền thông tin sản phẩm mới trong lúc chờ hàng về được nữa. Hàng mới về chưa bán ngay được. Trang tổng quan đã có cảnh báo "có tồn mà chưa bán" cho trường hợp này (`25` mục 4.2 bước 3).
+**Mất gì, bù bằng gì.** Sản phẩm chưa có trong lúc chờ hàng về. Để hàng về bán được sớm, Thành chọn (22/11/2026) cho **soạn trước** nội dung sản phẩm mới trên đề nghị nhập (bước 1), ghi sổ thì chép sang. ~~Không điền thông tin sản phẩm mới trong lúc chờ hàng về được nữa.~~ Trang tổng quan vẫn cảnh báo "có tồn mà chưa bán" (`25` mục 4.2 bước 3).
 
 ## 2. Bảng thuật ngữ
 
@@ -111,11 +111,13 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 - **Hiện:**
   - [Có] `/purchasing/requests/:id`.
   - [Mới] Dòng hàng mới có nhãn "Hàng mới, tạo sản phẩm khi nhập kho".
+  - [Có, đổi 22/11] **Soạn trước nội dung sản phẩm** (không bắt buộc), mỗi sản phẩm mới một bản, đủ mọi thứ của bước 3: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: giá chuẩn, giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được). Thuộc tính sản phẩm theo mẫu danh mục. Sửa được cả sau khi duyệt, tới lúc nhập kho. Kho soạn ngay trên đề nghị; Admin soạn ở danh sách "Hàng sắp về cần soạn" (không thấy giá nhập). Soạn đủ thì nhập kho xong là sản phẩm "Sẵn sàng", sang thẳng bước 4 (`21` mục 16.3 "Bản soạn trước").
   - [Có, đổi 22/11] Duyệt **không** tạo sản phẩm. Hệ thống chỉ kiểm trước: tên chưa bị dùng, biến thể không trùng, mã SKU sinh ra không quá 50 ký tự (`25` mục 3.2; `21` mục 16.3).
 - **App lưu:**
   - [Có] `product.purchase_requests`: `status` theo máy trạng thái `25` mục 3.1.
   - [Có] `product.purchase_request_lines`: `variant_id` null với dòng hàng mới, `new_parent_name`, `new_parent_product_id`, `new_group_id`, `new_option_values`, `ordered_qty`, `unit_price`.
   - [Có] Lịch sử chuyển: `core.state_transitions`; nhật ký: `core.audit_logs`.
+  - [Có, đổi 22/11] Bản soạn trước: `product.purchase_product_drafts`, một dòng mỗi sản phẩm mới của đề nghị.
   - [Có, đổi 22/11] "Đang về" của biến thể có sẵn tính từ dòng đề nghị. Dòng hàng mới chưa có biến thể nên đang về chỉ hiện theo dòng (`25` mục 3.1).
 - **Sàn lưu:** không có.
 
@@ -141,6 +143,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   3. Lỗi giữ lại vào chờ xử lý và sinh phiếu trả NCC nháp.
   4. Phân hàng cho kiện thiếu hàng trước.
   5. Biến thể đã có listing thì cập nhật tồn lên sàn (`25` mục 4.2 bước 1–2).
+  - [Có, đổi 22/11] Sản phẩm mới có bản soạn trước thì chép sang cùng lúc tạo (phần sản phẩm khi tạo cha, phần biến thể khi tạo từng SKU, kể cả SKU tạo ở phiếu sau); phần không còn hợp lệ (ảnh hỏng, thuộc tính không còn trong mẫu danh mục) thì bỏ và ghi nhật ký, không chặn nhập kho.
   - Chỉ có hàng lỗi giữ lại vẫn sinh biến thể, vì chờ xử lý và phiếu trả NCC cần SKU. Biến thể đã sinh không gỡ.
   - Sau lúc duyệt mà sản phẩm có sẵn vừa có biến thể đúng tổ hợp: dùng biến thể đó, ghi nhật ký. Tên sản phẩm mới vừa bị sản phẩm khác dùng: chặn ghi sổ, 409 `new_product_name_taken`, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3).
 - **Hiện sau khi nhập:**

@@ -37,7 +37,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
                             nhánh: huỷ, giao thất bại, thất lạc, trả hàng ─▶ kiểm hàng hoàn ─▶ tồn
 ```
 
-**[C] nối sau [B]** (đổi 22/11/2026, Thành chốt): sản phẩm mới (sản phẩm cha và SKU `Chờ hoàn thiện`) được tạo khi **ghi sổ phiếu nhận**, không phải khi đề nghị nhập được duyệt; hoàn thiện sản phẩm và đăng sản phẩm là hai bước riêng sau đó. ~~Sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.~~ Luồng từng bước: `29-luong-san-pham.md`.
+**[C] nối sau [B]** (đổi 22/11/2026, Thành chốt): sản phẩm mới (sản phẩm cha và SKU `Chờ hoàn thiện`) được tạo khi **ghi sổ phiếu nhận**, không phải khi đề nghị nhập được duyệt; hoàn thiện sản phẩm và đăng sản phẩm là hai bước riêng sau đó. Trong lúc chờ hàng về, nội dung của sản phẩm mới **soạn trước được** trên đề nghị nhập (không bắt buộc), đủ mọi thứ của bước hoàn thiện: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: giá chuẩn, giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được); ghi sổ phiếu nhận thì app chép sang sản phẩm và SKU vừa tạo, soạn đủ thì hàng về là đăng được ngay (22/11/2026, Thành chọn). ~~Sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.~~ Luồng từng bước: `29-luong-san-pham.md`.
 
 ## 2. Các đối tượng
 
@@ -171,7 +171,7 @@ Phiếu nhận là chứng từ: lưu người nhận, thời điểm hàng tớ
 
 | Phần | Xử lý |
 |---|---|
-| Dòng sản phẩm mới (thêm 22/11/2026) | Làm **trước** các dòng dưới, trong cùng giao dịch. Lần ghi sổ đầu tiên có số nhận hoặc lỗi giữ lại > 0 của dòng: sinh SKU `Chờ hoàn thiện` (`selling`) theo tên, giá trị phân loại trên dòng; các dòng cùng một sản phẩm cha mới của đề nghị sinh chung **một** sản phẩm cha (5.4), dòng chưa nhận gì thì thêm SKU vào cha đó ở lần nhận sau. Gắn SKU vào dòng đề nghị và dòng phiếu nhận. Dòng không nhận được gì (đóng do giao thiếu, huỷ) thì không sinh gì. Chỉ có hàng lỗi giữ lại vẫn sinh, vì chờ xử lý và phiếu trả NCC cần SKU. SKU đã sinh không gỡ. Dữ liệu đổi sau lúc duyệt: cha có sẵn vừa có SKU đúng tổ hợp thì dùng SKU đó, ghi nhật ký; tên cha mới vừa bị sản phẩm khác dùng thì chặn ghi sổ, báo đúng dòng, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3) |
+| Dòng sản phẩm mới (thêm 22/11/2026) | Làm **trước** các dòng dưới, trong cùng giao dịch. Lần ghi sổ đầu tiên có số nhận hoặc lỗi giữ lại > 0 của dòng: sinh SKU `Chờ hoàn thiện` (`selling`) theo tên, giá trị phân loại trên dòng; các dòng cùng một sản phẩm cha mới của đề nghị sinh chung **một** sản phẩm cha (5.4), dòng chưa nhận gì thì thêm SKU vào cha đó ở lần nhận sau. Gắn SKU vào dòng đề nghị và dòng phiếu nhận. Cha mới có bản soạn trước thì chép bản soạn sang cha (`21` mục 16.3 "Bản soạn trước"); giá trị không còn hợp lệ thì bỏ, ghi nhật ký, không chặn ghi sổ. Dòng không nhận được gì (đóng do giao thiếu, huỷ) thì không sinh gì. Chỉ có hàng lỗi giữ lại vẫn sinh, vì chờ xử lý và phiếu trả NCC cần SKU. SKU đã sinh không gỡ. Dữ liệu đổi sau lúc duyệt: cha có sẵn vừa có SKU đúng tổ hợp thì dùng SKU đó, ghi nhật ký; tên cha mới vừa bị sản phẩm khác dùng thì chặn ghi sổ, báo đúng dòng, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3) |
 | Nhận | Tồn thực tăng, `còn chờ` giảm. Tính lại giá vốn theo giá dòng đề nghị (7.1) |
 | Lỗi giữ lại | Chờ xử lý tăng, `còn chờ` giảm; giá trên chờ xử lý theo giá dòng đề nghị, không vào giá vốn bình quân. **Tự sinh phiếu trả NCC** ở `draft`, tham chiếu phiếu nhận (4.3) |
 | Trả lại tại chỗ, thiếu so với phiếu giao | Không đổi tồn; vẫn trong `còn chờ`. Thiếu > 0 thì phiếu nhận ở `short` (4.1) |
@@ -291,7 +291,7 @@ Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đ
 
 ### 5.3 Hỗ trợ điền hàng loạt
 
-- **Lấy sẵn từ đề nghị nhập:** tên, giá nhập, NCC.
+- **Lấy sẵn từ đề nghị nhập:** tên, giá nhập, NCC, và bản soạn trước của sản phẩm mới nếu có (thêm 22/11/2026).
 - **Giá muốn bán** = giá nhập × hệ số lãi (nhóm hàng đặt riêng, không thì theo công ty; đổi 19/11/2026), có làm tròn.
 - **Ngưỡng tồn:**
   - Có lịch sử bán: `tốc độ bán/ngày × số ngày chờ hàng + tồn an toàn`.
