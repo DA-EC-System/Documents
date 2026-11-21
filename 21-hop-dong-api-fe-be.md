@@ -338,7 +338,7 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | PUT, DELETE | `/catalog/groups/:id` | Quyền `catalog.group.manage`. PUT `{ name, suggest?, version }` (`suggest` không gửi thì giữ); DELETE `?version=`, còn sản phẩm (kể cả lưu trữ): 409 `in_use`. **Chép mẫu từ nhóm khác** (thêm 21/11/2026, mục 5.5): `POST /catalog/groups` và `PUT /catalog/groups/:id` nhận thêm `copyTemplateFromGroupId?`. Có thì chép mẫu thông số (`group_spec_fields`: thông số, `required`, thứ tự) và trục chuẩn của nhóm nguồn sang nhóm này trong cùng giao dịch; `PUT` **thay** mẫu và trục đang có (FE hỏi xác nhận khi nhóm đích đã có mẫu), tăng `version`. Mục đích: nhóm công ty tự tạo (vd "Áo") có ngay mẫu của nhóm mặc định gần nhất ("Thời trang nam") mà không chọn lại từng thông số. Nhóm vẫn một cấp: chép là chép một lần, không tạo quan hệ cha con, sửa nhóm nguồn sau đó không đổi nhóm đích. Quyền `catalog.group.manage` (tạo nhanh chỉ với `name` không nhận trường này: 403 `forbidden`). Nhóm nguồn không có, của công ty khác, hoặc trùng nhóm đích: 422 `errors.copyTemplateFromGroupId` |
 | POST | `/catalog/groups/:id/move-products` | Quyền `catalog.product.manage`. `{ targetGroupId, productIds? }`, không gửi `productIds` là cả nhóm → `{ moved }`. Chuyển cả sản phẩm đã lưu trữ; không tăng `version` của hai nhóm; tăng `version` sản phẩm, ghi nhật ký `update` từng sản phẩm. `targetGroupId` trùng nhóm nguồn hoặc không có: 422 `errors.targetGroupId`; `productIds` có sản phẩm không thuộc nhóm nguồn: 422 `errors.productIds` "Có sản phẩm không thuộc nhóm này", không chuyển sản phẩm nào (19/11/2026) |
 | GET, PUT | `/catalog/settings` | Cài đặt sản phẩm của công ty: `{ skuPattern, skuNextSeq, suggest, version }`. GET quyền `catalog.product.view`; PUT `{ skuPattern, suggest, version }` quyền `catalog.group.manage`, `skuNextSeq` chỉ đọc; luật mẫu ở 5.1 (`errors.skuPattern`) |
-| GET | `/catalog/attributes` | Mỗi giá trị có `inUse`; thuộc tính có `productCount`, `platformKind: 'color' \| 'size' \| 'volume' \| 'flavor' \| null` (thêm 19/11/2026: thuộc tính chuẩn sàn, chỉ đọc, do hệ thống tạo khi lập công ty; bước Variants của trang đẩy ghép `color` sang Màu sắc, `size` sang Kích cỡ của sàn; `volume`, `flavor` thêm 21/11/2026, ghép theo mục 18.8.3) |
+| GET | `/catalog/attributes` | Mỗi giá trị có `inUse`; thuộc tính có `productCount`, `platformKind` (23 kind ở mục 5.7, 22/11/2026; trước đó `'color' \| 'size' \| 'volume' \| 'flavor' \| null`) (thêm 19/11/2026: thuộc tính chuẩn sàn, chỉ đọc, do hệ thống tạo khi lập công ty; bước Variants của trang đẩy ghép `color` sang Màu sắc, `size` sang Kích cỡ của sàn; `volume`, `flavor` thêm 21/11/2026, ghép theo mục 18.8.3) |
 | POST, PUT, DELETE | `/catalog/attributes[/:id]` | Quyền `catalog.group.manage`. Tên tối đa 15 ký tự, mỗi giá trị tối đa 20 (luật Lazada, đổi 19/11/2026). PUT gửi `values: [{ id?, value, code? }]` (V21); giá trị cũ không có trong danh sách là bị xoá |
 | GET | `/catalog/products?search&groupId&status&page&pageSize` | `search` khớp tên hoặc SKU (kể cả biến thể ngừng bán), không phân biệt hoa thường; `status` = `active` (mặc định) hoặc `archived`; ô rỗng (`groupId=`) coi như không lọc; `page` ≥ 1, `pageSize` 1–100 (mặc định 20); dòng có `group: { id, name }` (thay `category`, 19/11/2026), `variantCount` (đang bán), `thumbnailUrl` (`url` của ảnh đại diện, `null` khi chưa có ảnh; commerio-backend#303) |
 | GET | `/catalog/products/:id` | Đủ trường của dòng danh sách, kèm `description`, `images[]` theo thứ tự (`{ id, fileId, url, position }`, `position` 0 là ảnh đại diện, `url` là link cố định của ảnh, chuỗi rỗng khi máy chủ chưa cấu hình link ảnh), `variants[]` (kể cả đã ngừng bán, có `archivedAt`; `attributes` theo thứ tự thuộc tính của sản phẩm; `standardPrice`, `targetNetPrice` số nguyên đồng hoặc `null` khi chưa có giá, V22, #14) |
@@ -467,7 +467,7 @@ Phụ thuộc: commerio-backend#214 (Khang, nhập sản phẩm từ file bằng
 
 Nguồn: `.claude/issues/du-lieu-chung/README.md`. Bảng ở `19-mo-hinh-du-lieu.md` mục 2 "Dữ liệu chuẩn hai tầng" và mục 3.2, 3.3. Nghiệp vụ ở `25-vong-doi-ly-tuong.md` mục 5.
 
-Nhóm hàng, thông số, lựa chọn, mẫu nhóm, thuộc tính, giá trị thuộc tính và ánh xạ sang sàn có hai tầng. Dòng **nền tảng** (`company_id` null) dùng chung mọi công ty và chỉ đổi bằng migration. Dòng **của công ty** do công ty tạo. Mọi công ty, kể cả công ty tạo trước khi có dữ liệu chuẩn, thấy cùng 12 nhóm, cùng thư viện thông số và cùng 4 thuộc tính chuẩn (Màu sắc, Kích cỡ, Dung tích, Hương vị).
+Nhóm hàng, thông số, lựa chọn, mẫu nhóm, thuộc tính, giá trị thuộc tính và ánh xạ sang sàn có hai tầng. Dòng **nền tảng** (`company_id` null) dùng chung mọi công ty và chỉ đổi bằng migration. Dòng **của công ty** do công ty tạo. Mọi công ty, kể cả công ty tạo trước khi có dữ liệu chuẩn, thấy cùng 12 nhóm, cùng thư viện thông số và cùng 4 thuộc tính chuẩn (Màu sắc, Kích cỡ, Dung tích, Hương vị). **Đổi 22/11/2026:** 27 danh mục, 98 thuộc tính sản phẩm, 23 thuộc tính biến thể chuẩn (mục 5.7).
 
 Bốn chốt của Thành:
 1. Công ty thêm được thông số riêng vào mẫu của nhóm chuẩn. Không bỏ được dòng của mẫu chuẩn.
@@ -520,6 +520,41 @@ Bốn chốt của Thành:
 Test bất biến: công ty mới và công ty có từ trước thấy cùng 12 nhóm, cùng thư viện thông số, mẫu đủ, 4 thuộc tính chuẩn; không công ty nào còn dòng trùng `code` hay tên với dòng nền tảng.
 
 **Việc sau MVP:** route quản trị nền tảng (`is_platform_admin`) sửa thư viện, mẫu chuẩn, ánh xạ chuẩn; ẩn dòng tuỳ chọn của mẫu chuẩn theo công ty.
+
+### 5.7 Danh mục chuẩn và thuộc tính biến thể theo danh mục (22/11/2026, cố vấn duyệt thay Thành)
+
+Nguồn: `.claude/issues/luong-san-pham/du-lieu-chuan.md` (nghiên cứu 68 leaf gọi API sàn, cây category Lazada, TikTok, nhóm ngành Shopee, KiotViet, Sapo, luật nhãn) và `anh-xa-bien-the-san.md` (acn-f9). Việc #3 ở `.claude/issues/luong-san-pham/README.md`; luồng ở `29-luong-san-pham.md` bước 3.
+
+**Dữ liệu chuẩn mới** (thay số ở mục 5.6: 12 nhóm, 76 thông số, 4 thuộc tính):
+- 27 danh mục sản phẩm mặc định của hệ thống (26 sát danh mục cấp 1 của các sàn cộng "Khác"). Danh sách, thuộc tính sản phẩm bắt buộc và tuỳ chọn của từng danh mục ở `du-lieu-chuan.md` mục 2.
+- 98 thuộc tính sản phẩm (76 cũ cộng 22 mới, mục 3).
+- 23 thuộc tính biến thể chuẩn, mỗi cái một `platformKind`:
+  - `color`, `size`, `shoe_size`, `bra_size`, `age`, `ring_size`;
+  - `storage`, `version`, `screen_size`, `connector`, `length`, `battery_capacity`;
+  - `voltage`, `power`, `volume`, `weight`, `flavor`, `scent`;
+  - `pack`, `diaper_size`, `bed_size`, `style`, `compatible_model`.
+
+  Có giá trị gợi ý (mục 4.1). Không có kind "Kích thước (cm)" chung: đo 11 leaf nội thất, gia dụng trên hai sàn, không sàn nào có sale prop kích thước chung (`.claude/issues/luong-san-pham/raw/sale-prop-dot3-noi-that.json`).
+- Mã sale prop của từng kind là hằng `standardSalesAttributes` của adapter (mục 18.8.3), không phải dữ liệu.
+
+**Biến thể được phép của danh mục.** Mỗi danh mục có danh sách thuộc tính biến thể **được phép** (bảng `group_allowed_attributes`, `19` mục 3.2). Trục chuẩn (`axes`, tối đa 2) là phần đầu của danh sách và là biến thể mặc định khi tạo sản phẩm.
+- Danh sách dùng để **gợi ý và lọc ô chọn**, **không chặn** trong app: app là nơi lưu thật của sản phẩm. Sản phẩm dùng thuộc tính ngoài danh sách vẫn lưu được; FE cảnh báo "Thuộc tính này không thuộc danh mục <tên>". Luật của từng sàn chặn lúc đăng qua adapter (`axis_unmapped`, `missing`, mục 18).
+- Trục mặc định của danh mục nền tảng chỉ dùng kind mà leaf Lazada phổ biến của danh mục có sale prop, vì Lazada không nhận tên tự đặt. Kind Lazada không nhận (`age`, `weight` trừ thức ăn thú cưng, `version`, `style`) chỉ có trong danh sách được phép.
+- Hai tầng như mục 5.6: danh mục nền tảng có danh sách nền tảng; công ty thêm được thuộc tính (của mình hay của nền tảng) vào danh sách của danh mục nền tảng bằng dòng công ty, không bỏ được dòng nền tảng. Danh mục của công ty chỉ có dòng công ty.
+
+| Method | Đường dẫn | Quyền | Vào | Ra, lỗi |
+|---|---|---|---|---|
+| GET | `/catalog/groups/:id/template` | như mục 5.5 | | `GroupTemplate` thêm `allowedAttributes: { attributeId, name, platformKind, scope, isAxis }[]`, xếp: trục chuẩn theo thứ tự, rồi dòng nền tảng theo `position`, rồi dòng công ty. `isAxis` đúng với thuộc tính đang là trục chuẩn |
+| PUT | `/catalog/groups/:id/template` | như mục 5.5 | Thêm `allowedAttributeIds?: string[]` (bỏ trường là giữ). Danh mục nền tảng: **chỉ phần của công ty** (thứ tự mảng là thứ tự sau dòng nền tảng); id đã có trong danh sách nền tảng: 422 `errors["allowedAttributeIds.<i>"]` "Đã có trong danh sách chuẩn". Danh mục của công ty: cả danh sách; `axisAttributeIds` chưa có trong danh sách thì BE tự thêm vào đầu | Thuộc tính không có hoặc của công ty khác: 422 `errors["allowedAttributeIds.<i>"]`. Tăng `version` như mục 5.5, 5.6 |
+| GET | `/catalog/attributes` | như mục 5.2 | Query `groupId?` | Có `groupId`: chỉ thuộc tính trong danh sách được phép của danh mục, theo thứ tự của `allowedAttributes`. Không có: mọi thuộc tính (như cũ, trang danh mục dùng). `groupId` không có hoặc của công ty khác: 404 `not_found`. `platformKind` là một trong 23 kind ở trên hoặc null |
+| POST, PUT | `/catalog/groups[/:id]` với `copyTemplateFromGroupId` | như mục 5.6 | | Chép thêm danh sách được phép (dòng nền tảng và dòng công ty của danh mục nguồn) thành dòng công ty của danh mục đích. FE gọi tính năng này là **"Dựa trên danh mục chuẩn"** khi tạo danh mục tự tạo, gợi ý danh mục nền tảng gần nhất. Danh mục tự tạo không chọn danh mục gốc vẫn được |
+
+`POST /catalog/products`, `PUT` trục sản phẩm, dòng hàng mới của đề nghị nhập (mục 16) **không** kiểm danh sách được phép.
+
+**Gộp danh mục cũ** (migration dữ liệu, không route): bảy danh mục nền tảng cũ giữ `id` và đổi tên (vd "Điện tử" → "Phụ kiện điện thoại & máy tính", "Túi ví" → "Túi xách & vali"); bảng đầy đủ ở `du-lieu-chuan.md` mục 5. Sản phẩm, `company_group_settings`, ánh xạ channel không đổi. Không tự chuyển sản phẩm sang danh mục hẹp hơn.
+- `ProductGroup` của danh mục nền tảng thêm `renamedFrom: string | null` (tên cũ) và `splitInto: { id, name }[]` (danh mục hẹp hơn tách từ danh mục cũ; rỗng là không tách).
+- FE ở trang danh mục và trang sản phẩm thuộc danh mục có `splitInto` gợi ý "Danh mục <tên cũ> đã tách, chọn danh mục phù hợp hơn". Người dùng tự xác nhận rồi đổi danh mục bằng `PUT /catalog/products/:id` như hiện có.
+- Danh mục của công ty trùng tên mới: migration đổi tên thêm " (riêng)" như migration mục 5.6.
 
 ## 6. Bảng giá (FE PR #31, commerio-backend#14)
 
