@@ -2256,6 +2256,17 @@ Hướng chung cho mọi sàn:
 - `POST /channel/shops/:id/listings/match-bulk` `{ pairs: { externalSkuId, variantId }[] }` (≤ 100). Mỗi cặp một giao dịch riêng, thành công được một phần: HTTP 200 kể cả khi có cặp lỗi, trả theo từng cặp `matched` | `pending` (chờ CEO duyệt, như 202 của `listings/match`) | `{ code }` (mã lỗi của `listings/match`). Hai cặp trùng `externalSkuId` trong cùng request: 422 `errors["pairs.N.externalSkuId"]`, không ghi cặp nào.
 - `POST /channel/shops/:id/remote-skus/:externalSkuId/create-variant` `{ groupId }`: tạo SKU kho từ SKU sàn rồi liên kết, cùng luật dòng `create: true` của `POST /setup` (SKU người bán làm mã; SKU sàn không có SKU người bán thì 422; trùng SKU kho đã có thì liên kết vào SKU đó, `25` mục 6.1).
 
+**R3. Tồn sẽ đẩy ở bước xem trước khi đăng** (Thành chốt 21/11/2026, câu 4 bản phác `dang-sp-lien-ket.html`; `25-vong-doi-ly-tuong.md` mục 6.3 "tồn sẽ đẩy"). `ListingRow` (18.6.7) của `GET /channel/products/:productId/listings` và `GET /channel/shops/:id/listings` thêm:
+- `stockToPush: number | null`: số tồn lần đẩy tồn tới sẽ gửi cho SKU này ở gian hàng này, tính bằng đúng hàm đẩy tồn (`25` mục 6.4), không gọi sàn. `null` khi chưa đẩy được tồn.
+- `stockHeldReason: 'shop_waiting_opening' | 'not_counted' | null`: cùng nghĩa, cùng thứ tự xét với `listings/match-preview` (18.3). Khác `null` thì `stockToPush` là `null`.
+- FE hiện cột "Tồn sẽ đẩy"; `null` thì ghi lý do theo `stockHeldReason`. Không chặn đăng: đăng xong, tồn đẩy khi hết lý do giữ.
+
+**R4. Trường sẽ điền ngược khi liên kết** (Thành chốt 21/11/2026, câu 6 bản phác; `29-luong-san-pham.md` bước 5: "app điền ngược các trường đang trống của sản phẩm từ sàn: xuất xứ, thương hiệu, mô tả, cân nặng, kích thước"). `GET /channel/shops/:id/listings/match-preview` (18.3) thêm:
+- `fillBack: { field: 'originCountry' | 'brand' | 'description' | 'weight' | 'dimensions' | 'platformSpec', value: string | null }[]`: các trường lưu cặp này sẽ ghi vào sản phẩm trong app, vì trường đó ở app đang trống còn trên sàn có giá trị. Đọc từ bản sao sản phẩm trên sàn, không gọi sàn, không ghi.
+- `value` là chữ hiển thị: tên nước, thương hiệu, 100 ký tự đầu của mô tả, "250 g", "30 × 20 × 5 cm". `platformSpec` (sản phẩm chưa có thông tin sàn này: lưu category và attribute đọc từ sàn, mục "Ghép SKU đọc category của sàn" ở 18.5) có `value` là đường dẫn category.
+- `weight`, `dimensions` xét theo biến thể của cặp. Trường app đã có giá trị thì không nằm trong mảng: ghép không ghi đè.
+- Mảng rỗng khi không có gì để điền. FE hiện "Sẽ điền ngược vào sản phẩm: …" trong hộp liên kết, nhãn trường do FE giữ.
+
 ## 19. Đơn bán và kiện (FE#59, sơ đồ D1, D2; đề xuất 27/10/2026)
 
 Thay enum đơn 9 trạng thái cũ, lô nhặt và xuất kho theo đơn bằng hai máy trạng thái: đơn 4 trạng thái, kiện là đơn vị giữ hàng, đóng gói, bàn giao, giao. Bỏ route `/fulfillment/orders`, `/fulfillment/batches*`, `/sales/orders/:id/delivery`. Kiểu dữ liệu ở `FE/src/types/{sales,fulfillment}.ts`, bảng chuyển và luật suy ra ở `FE/src/lib/machines/order.ts`.
