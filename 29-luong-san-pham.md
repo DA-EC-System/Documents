@@ -55,10 +55,11 @@ Cột "Trên màn hình" là chữ người bán thấy. Cột "Trong code, tài
 | SKU người bán (Seller SKU) | Mã người bán đặt, gửi kèm biến thể lên sàn; dùng để liên kết | `seller_sku` |
 | Giá muốn thực nhận | Số tiền muốn nhận về mỗi món sau phí | `target_net_price`; "giá muốn bán" (`25` mục 6.2) |
 | Giá niêm yết | Giá hiện trên sàn, tính từ giá muốn thực nhận qua phí của gian hàng | `listed_price` |
+| Giá chuẩn | Giá bán gốc của biến thể trong app; gian hàng chưa có giá theo phí (chưa cấu hình phí hoặc biến thể chưa có giá muốn thực nhận) thì đăng giá này (`21` mục 18.6.7) | `standard_price`, `standardPrice`, `priceSource: 'standard'` |
 | Ngưỡng tồn | Tồn chạm mức này thì gợi ý nhập lại | `stock_levels.min_qty` (`25` mục 7.5) |
 | Chờ hoàn thiện / Sẵn sàng | Độ hoàn thiện của biến thể | `incomplete` / `ready` |
 
-[Mới] Cột "Trên màn hình" theo bảng Thành đã duyệt ở `.claude/issues/luong-san-pham/README.md` (ngoài repo). Ba dòng thêm vì luồng cần: Seller SKU, Giá muốn thực nhận, Giá niêm yết. Báo cáo vẫn theo thuật ngữ đề bài ("biến thể", "phiếu nhập") theo `CLAUDE.md`.
+[Mới] Cột "Trên màn hình" theo bảng Thành đã duyệt ở `.claude/issues/luong-san-pham/README.md` (ngoài repo). Ba dòng thêm vì luồng cần: Seller SKU, Giá muốn thực nhận, Giá niêm yết. Dòng "Giá chuẩn" thêm 21/11/2026 (Thành chốt giữ chữ này, câu 5 của bản phác soạn trước và phiếu nhập kho). Báo cáo vẫn theo thuật ngữ đề bài ("biến thể", "phiếu nhập") theo `CLAUDE.md`.
 
 ## 3. Luồng tổng
 
