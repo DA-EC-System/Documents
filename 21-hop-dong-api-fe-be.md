@@ -1755,6 +1755,7 @@ Gian hàng `needs_reauth`: việc đẩy giữ lại, listing ở `stockSync = '
 - `pendingPrice: number | null`, `configVersionId: string | null`: giá mới chờ xác nhận và phiên bản cấu hình sinh ra nó. Có giá chờ khi đổi giá muốn bán, kích hoạt cấu hình phí, thuế, lãi tối thiểu, hoặc khi giá vốn tăng làm giá đang trên sàn cho thực nhận dưới giá thấp nhất (đề xuất giá mới theo `25` mục 6.2: thực nhận mục tiêu là giá muốn bán, hoặc giá thấp nhất nếu cao hơn; commerio-backend#225).
 - `belowFloor: boolean | null`: giá đang bán dưới giá thấp nhất; `null` khi chưa có giá vốn. Người không có `inventory.cost.view` vẫn thấy cờ này nhưng không thấy giá vốn và giá thấp nhất (R4).
 - `netReceived: number | null`: thực nhận mỗi món theo giá đang bán, `giá × (1 − tổng phí %) − phí cố định mỗi món` (`25` mục 6.2); `null` khi gian hàng chưa có phí đang áp dụng (thêm 17/11/2026, commerio-backend#225).
+- **SKU chưa lên sàn** (chưa có listing, listing `delisted`, hoặc `push_failed` không có giá ghi đè tay; thêm 22/11/2026, `29-luong-san-pham.md` bước 4): "giá đang bán" ở ba trường `netReceived`, `belowFloor`, `feeWarning` là **giá bộ lọc lần đăng sẽ gửi** (`firstPushCalculations`); `price` của dòng cũng là giá đó. Hai ngoại lệ: gian hàng chưa có cấu hình phí thì ba trường `null`; SKU chưa có giá muốn bán thì `price` rơi về giá chuẩn và ba trường tính từ giá chuẩn. Số mặc định này có sẵn ở `GET` listings; `POST /channel/products/:productId/price-quote` (18.9 R1) chỉ dùng cho giá người bán gõ thử.
 - `feeWarning: 'over_50' | null`: tổng phí và thuế của gian hàng trên 50%; tổng từ 100% trở lên thì không tính giá, listing giữ giá chuẩn (thêm 17/11/2026, commerio-backend#225).
 
 Ghi đè tay (`25` mục 6.2 bước 6) (thêm 17/11/2026, commerio-backend#225): `PUT /channel/shops/:id/listings/:listingId/price` (`channel.listing.manage`), body `{ version, price: number | null }` (`version` của listing; `null` bỏ ghi đè), trả `ChannelListing`. Giá ghi đè vẫn qua bước 5: thực nhận dưới giá thấp nhất trả 422 `below_floor`.
@@ -2206,11 +2207,11 @@ Hướng chung cho mọi sàn:
 **R1. Tính thử giá.** `POST /channel/products/:productId/price-quote`, quyền `listing.manage` (không cần quyền xem finance: BE chỉ trả số đã tính). Dùng ở bước xem trước khi đăng: sửa giá niêm yết thì thấy thực nhận ngay (`25-vong-doi-ly-tuong.md` mục 6.2).
 - Body `{ items: [{ shopId, variantId, listPrice? }] }`, tối đa 200 dòng. Thiếu `listPrice` thì BE tính giá niêm yết từ giá muốn bán theo `25` mục 6.2, đúng giá lần đăng sẽ dùng.
 - Trả mỗi dòng `{ shopId, variantId, listPrice, netReceived, floorPrice, marginPct, belowFloor, feeWarning?, feeConfigId, breakdown: { code, label, amount }[], tax, blocked?: { code } }`. `blocked` dùng mã có sẵn (`price_missing`, gian hàng chưa có cấu hình phí…).
-- Không ghi gì; FE gọi lại khi người bán sửa (debounce).
+- Không ghi gì; chỉ dùng cho giá người bán gõ thử, số mặc định đã có ở `GET` listings (`ListingRow`, 18.6.7). FE gọi lại khi người bán sửa (debounce).
 - `POST /channel/shops/:id/listings/push` thêm `listPrices?: { [variantId]: number }`: BE kiểm lại giá thấp nhất (`below_floor`) và áp luật duyệt giá như `PUT .../listings/:listingId/price` (18.6.7).
 
 **R2. Liên kết SKU ngoài thiết lập gian hàng** (lấy lại logic `GET /channel/shops/:id/setup`, 18.7.5).
-- `GET /channel/shops/:id/remote-skus` thêm mỗi dòng `suggestion: { variantId, sku, productName, match: 'sku' | 'name', score } | null`, `canCreate`, `cannotCreateReason`. Gợi ý `match: 'name'` chỉ là gợi ý, FE không tự chọn sẵn.
+- `GET /channel/shops/:id/remote-skus` thêm mỗi dòng `suggestion: { variantId, sku, productName, match: 'sku' | 'name', score } | null`, `canCreate`, `cannotCreateReason`. Gợi ý `match: 'name'` chỉ là gợi ý, FE không tự chọn sẵn. Liên kết hàng loạt chỉ gom sẵn các cặp `match: 'sku'`.
 - `POST /channel/shops/:id/listings/match-bulk` `{ pairs: { externalSkuId, variantId }[] }` (≤ 100), trả kết quả từng cặp: `matched` | `pending` (chờ CEO duyệt, như 202 của `listings/match`) | `{ code }` (mã lỗi của `listings/match`).
 - `POST /channel/shops/:id/remote-skus/:externalSkuId/create-variant` `{ groupId }`: tạo SKU kho từ SKU sàn rồi liên kết, cùng luật dòng `create: true` của `POST /setup` (SKU người bán làm mã; SKU sàn không có SKU người bán thì 422; trùng SKU kho đã có thì liên kết vào SKU đó, `25` mục 6.1).
 

@@ -176,7 +176,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   5. **Riêng từng biến thể:**
      - cân nặng, kích thước gói;
      - giá muốn thực nhận: gợi ý = giá nhập × hệ số lãi, có làm tròn;
-     - ngưỡng tồn: gợi ý theo danh mục hoặc theo công ty. [Mới] Nhập **một lần ở mức sản phẩm**, áp cho mọi biến thể; sửa riêng từng biến thể được. Vẫn lưu theo biến thể (`stock_levels.min_qty`), áp bằng sửa hàng loạt có sẵn (`21` mục 17.5); khớp `25` mục 5.3 (biến thể mới chép từ biến thể anh em).
+     - ngưỡng tồn: gợi ý theo danh mục hoặc theo công ty. [Mới] Nhập **một lần ở mức sản phẩm**, áp cho mọi biến thể; sửa riêng từng biến thể được. Vẫn lưu theo biến thể (`stock_levels.min_qty`), áp bằng sửa hàng loạt có sẵn (`21` mục 17.5); khớp `25` mục 5.3 (biến thể mới chép từ biến thể anh em). Lúc tạo tay, ngưỡng tồn áp sau khi tạo bằng sửa hàng loạt; lỗi thì hiện ở mục "Còn thiếu", sản phẩm vẫn tạo xong.
      - Sửa nhiều biến thể dạng bảng, chép từ biến thể bên cạnh.
 - **Hiện:**
   - [Có] `/catalog/products/:id`; sửa hàng loạt ở `21` mục 17.5.
