@@ -21,7 +21,7 @@ Thêm sàn = một file adapter và một dòng ở registry (`BE src/modules/ch
    - Push (`PushCapable`), chỉ khi app nhận được push của sàn đó (Lazada thì không, `lazada.md` mục 8): xác minh chữ ký, chuẩn hoá tin, khoá chống trùng; tin huỷ uỷ quyền và sắp hết uỷ quyền đổi về loại tin chung.
    - Lỗi sàn đổi về `MarketplaceError` (`unavailable`, `unauthorized`, `rejected`, `unsupported`).
 3. **Registry**: một dòng ở `index.ts`.
-4. **DB**: thêm giá trị vào enum `channel.marketplace` và `order.channel_kind` (`19`), cần migration.
+4. **DB**: ~~thêm giá trị vào enum `channel.marketplace` và `order.channel_kind` (`19`), cần migration~~ một migration `INSERT INTO channel.marketplaces (code) VALUES ('<mã>')` cùng PR adapter (`19` mục 3.3, đổi 21/11/2026). Không còn enum sàn.
 5. **Env**: app key, secret, URL callback trong `backend/.env.example` (không commit secret thật).
 6. **Mock**: sàn giả lập hoặc WireMock cho test; MSW ở FE khai `capabilities` của sàn.
 7. **Test hợp đồng adapter**: chạy bộ ca dùng chung (chuẩn hoá trạng thái, lật trang khi danh sách đổi, lỗi `MarketplaceError`) với adapter mới: viết một harness cho `describeAdapterContract` (`BE test/unit/modules/channel/channel/service/marketplaces/adapter-contract.ts`, mẫu ở `contract-lazada.test.ts`). Ca của năng lực tuỳ chọn (`listOrders`, `getOrder`) bỏ qua khi adapter chưa có hàm đó.
