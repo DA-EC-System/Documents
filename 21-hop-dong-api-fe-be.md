@@ -519,7 +519,7 @@ Bốn chốt của Thành:
 
 Test bất biến: công ty mới và công ty có từ trước thấy cùng 12 nhóm, cùng thư viện thông số, mẫu đủ, 4 thuộc tính chuẩn; không công ty nào còn dòng trùng `code` hay tên với dòng nền tảng.
 
-**Việc sau MVP:** route quản trị nền tảng (`is_platform_admin`) sửa thư viện, mẫu chuẩn, ánh xạ chuẩn; ẩn dòng tuỳ chọn của mẫu chuẩn theo công ty.
+**Việc sau MVP:** route quản trị nền tảng (`is_platform_admin`) sửa thư viện, mẫu chuẩn, ánh xạ chuẩn; ẩn dòng tuỳ chọn của mẫu chuẩn theo công ty. Riêng **biểu phí mẫu** (21.6) đã vào MVP: quản trị nền tảng sửa qua `/platform/fee-templates` (Thành chốt 22/11/2026, commerio-backend#561).
 
 ### 5.7 Danh mục chuẩn và thuộc tính biến thể theo danh mục (22/11/2026, cố vấn duyệt thay Thành)
 
@@ -2736,7 +2736,7 @@ Không sàn nào có API trả biểu phí của gian hàng trước khi có đ�
 | POST | `/platform/fee-templates` | quản trị nền tảng | `{ platform, shopType, shopTypeLabel, payload, sources, effectiveFrom, note }` | `FeeTemplate` (201). Trùng (`platform`, `shopType`): 409 `template_exists`; `platform` không có: 422 `errors.platform`; `payload` sai luật 21.4: 422 theo ô |
 | PUT | `/platform/fee-templates/:id` | quản trị nền tảng | `{ shopTypeLabel, payload, sources, effectiveFrom, note, version }` | `FeeTemplate`, tăng `version`; sai `version`: 409 `version_conflict` kèm `current`. Nhật ký `update` `finance.fee_templates` |
 
-Khi sàn đổi phí (TikTok đổi hoa hồng 3 lần trong 2026; Lazada báo trước 20 ngày), quản trị nền tảng sửa mẫu. Gian hàng có cấu hình dựng từ mẫu cũ (`sourceTemplate.version` nhỏ hơn `version` của mẫu) thì `GET /finance/configs` trả thêm `templateOutdated: true` ở bản `active`, FE nhắc "Biểu phí mẫu đã đổi ngày …, xem lại cấu hình". Dữ liệu ban đầu do migration ghi (TikTok shop thường, Mall; Lazada shop thường, LazMall), số theo nguồn ở `25` mục 10.2 "Phí tham khảo".
+Khi sàn đổi phí (TikTok đổi hoa hồng 3 lần trong 2026; Lazada báo trước 20 ngày), quản trị nền tảng sửa mẫu. Gian hàng có cấu hình dựng từ mẫu cũ (`sourceTemplate.version` nhỏ hơn `version` của mẫu) thì `GET /finance/configs` trả thêm `templateOutdated: true` ở bản `active`, FE nhắc "Biểu phí mẫu đã đổi ngày …, xem lại cấu hình". Dữ liệu ban đầu do migration ghi: TikTok shop thường, Mall, số theo nguồn ở `25` mục 10.2 "Phí tham khảo". ~~Lazada shop thường, LazMall~~ Lazada chưa có mẫu (sửa 22/11/2026, commerio-backend#561): không có trang chính thức ghi tỷ lệ phí xử lý đơn, phí cố định chỉ có trong tệp theo ngành; quản trị nền tảng thêm qua `POST /platform/fee-templates` khi có số. `sources[].url` chỉ nhận `http`, `https`.
 
 ## 22. Nhập sản phẩm từ file bằng AI (commerio-backend#121; FE#77) — NHÁP, David chốt
 
