@@ -111,7 +111,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 - **Hiện:**
   - [Có] `/purchasing/requests/:id`.
   - [Mới] Dòng hàng mới có nhãn "Hàng mới, tạo sản phẩm khi nhập kho".
-  - [Có, đổi 22/11] **Soạn trước nội dung sản phẩm** (không bắt buộc), mỗi sản phẩm mới một bản: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm theo danh mục. Sửa được cả sau khi duyệt, tới lúc nhập kho. Kho soạn ngay trên đề nghị; Admin soạn ở danh sách "Hàng sắp về cần soạn" (không thấy giá nhập). Số đo, giá theo biến thể, ảnh theo màu chưa soạn trước được, làm ở bước 3 (`21` mục 16.3 "Bản soạn trước").
+  - [Có, đổi 22/11] **Soạn trước nội dung sản phẩm** (không bắt buộc), mỗi sản phẩm mới một bản, đủ mọi thứ của bước 3: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: giá chuẩn, giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được). Thuộc tính sản phẩm theo mẫu danh mục. Sửa được cả sau khi duyệt, tới lúc nhập kho. Kho soạn ngay trên đề nghị; Admin soạn ở danh sách "Hàng sắp về cần soạn" (không thấy giá nhập). Soạn đủ thì nhập kho xong là sản phẩm "Sẵn sàng", sang thẳng bước 4 (`21` mục 16.3 "Bản soạn trước").
   - [Có, đổi 22/11] Duyệt **không** tạo sản phẩm. Hệ thống chỉ kiểm trước: tên chưa bị dùng, biến thể không trùng, mã SKU sinh ra không quá 50 ký tự (`25` mục 3.2; `21` mục 16.3).
 - **App lưu:**
   - [Có] `product.purchase_requests`: `status` theo máy trạng thái `25` mục 3.1.
@@ -143,7 +143,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   3. Lỗi giữ lại vào chờ xử lý và sinh phiếu trả NCC nháp.
   4. Phân hàng cho kiện thiếu hàng trước.
   5. Biến thể đã có listing thì cập nhật tồn lên sàn (`25` mục 4.2 bước 1–2).
-  - [Có, đổi 22/11] Sản phẩm mới có bản soạn trước thì chép sang cùng lúc tạo; phần không còn hợp lệ (ảnh hỏng, thuộc tính không còn trong mẫu danh mục) thì bỏ và ghi nhật ký, không chặn nhập kho.
+  - [Có, đổi 22/11] Sản phẩm mới có bản soạn trước thì chép sang cùng lúc tạo (phần sản phẩm khi tạo cha, phần biến thể khi tạo từng SKU, kể cả SKU tạo ở phiếu sau); phần không còn hợp lệ (ảnh hỏng, thuộc tính không còn trong mẫu danh mục) thì bỏ và ghi nhật ký, không chặn nhập kho.
   - Chỉ có hàng lỗi giữ lại vẫn sinh biến thể, vì chờ xử lý và phiếu trả NCC cần SKU. Biến thể đã sinh không gỡ.
   - Sau lúc duyệt mà sản phẩm có sẵn vừa có biến thể đúng tổ hợp: dùng biến thể đó, ghi nhật ký. Tên sản phẩm mới vừa bị sản phẩm khác dùng: chặn ghi sổ, 409 `new_product_name_taken`, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3).
 - **Hiện sau khi nhập:**
