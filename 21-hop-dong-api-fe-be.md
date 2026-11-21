@@ -150,6 +150,31 @@ Gỡ mã: ghi nhật ký nền tảng (`update`, `operation` `release_tax_code`,
 
 Nguồn mã số thuế 12 số: Thông tư 86/2024/TT-BTC về đăng ký thuế, khoản 2 Điều 38 (mã số thuế cấp cho cá nhân, hộ gia đình, hộ kinh doanh dùng đến hết 30/6/2025; từ 01/7/2025 dùng số định danh cá nhân). Tra 20/11/2026 qua bài tóm tắt, chưa đối chiếu văn bản gốc TT86/2024/TT-BTC: [luatvietnam.vn](https://luatvietnam.vn/tin-van-ban-moi/tu-01-7-2025-so-dinh-danh-ca-nhan-thay-the-hoan-toan-ma-so-thue-ca-nhan-186-100501-article.html), [thuvienphapluat.vn](https://thuvienphapluat.vn/ma-so-thue/phap-luat-thue/ma-so-thue-ca-nhan-duoc-quy-dinh-the-nao-theo-thong-tu-862024ttbtc-214134.html).
 
+### 2.2 Xoá công ty thử (22/11/2026, Thành chốt; CI tự dọn sau e2e)
+
+Nguồn: `.claude/issues/du-lieu-chung/README.md` việc 2. Mỗi lần chạy, e2e đăng ký công ty mới bằng email miền thử (mục 2.1, "Mã thử cho e2e"). Không dọn thì staging đầy công ty rác (22/11/2026 có 12 công ty).
+
+| Method | Đường dẫn | Quyền | Ra | Lỗi |
+|---|---|---|---|---|
+| DELETE | `/platform/company` | CEO của công ty trong token | 204 | Xem các điều kiện dưới |
+
+Điều kiện, kiểm theo thứ tự:
+1. **Route chỉ có khi server đặt `REGISTRATION_TEST_EMAIL_DOMAIN`.** Không đặt (production) thì 404 `not_found`, như route không tồn tại.
+2. Thiếu token: 401. Token chưa chọn công ty, hoặc người gọi không có vai trò CEO của công ty đó: 403 `forbidden`.
+3. **Mọi thành viên** của công ty (kể cả đã khoá) và mọi lời mời đang chờ có email `@<REGISTRATION_TEST_EMAIL_DOMAIN>`; **không thành viên nào** là quản trị nền tảng (`is_platform_admin`). Sai một điều: 403 `not_test_company` "Chỉ xoá được công ty thử". Hai chặn này giữ cho route không bao giờ xoá công ty thật, kể cả khi miền thử bị cấu hình nhầm.
+
+Xoá trong **một giao dịch**, khoá dòng công ty (`FOR UPDATE`) rồi kiểm lại điều kiện 3 trong giao dịch:
+- Mọi dòng có `company_id` của công ty ở mọi schema, theo thứ tự khoá ngoại; tham khảo `.claude/plan-2011/don-db/don-db2.js`.
+- Membership của công ty. Tài khoản miền thử **chỉ bị xoá khi không còn membership ở công ty nào khác**, kèm refresh token của nó; còn membership khác thì chỉ xoá membership của công ty này.
+- Dòng `files` của công ty. Object trên kho tệp chưa xoá; việc dọn object mồ côi để sau.
+- Việc nền đang xếp của công ty (pg-boss) không xoá; lúc chạy chúng không thấy công ty nên tự bỏ.
+
+Không ghi `audit_logs`, vì nhật ký thuộc công ty vừa xoá. Ghi log `info` gồm id công ty và số dòng đã xoá theo bảng.
+
+**Việc nền `platform.test_company_cleanup`**: chạy mỗi đêm, chỉ khi có `REGISTRATION_TEST_EMAIL_DOMAIN`. Xoá công ty thoả điều kiện 3 và có `created_at < now() - interval '6 hours'` (test chết giữa chừng). Mỗi công ty xoá trong một giao dịch riêng, kiểm lại điều kiện trong giao dịch, nên một công ty lỗi không chặn các công ty khác. Công ty seed cố ý (vd "Công ty Demo Cách Ly", email `@bk.demo`) không thuộc miền thử nên được giữ.
+
+**FE e2e:** công ty giả gọi route này ở `afterAll` (`e2e/be/congTyGia.ts` `dispose()`).
+
 ## 3. Nhân viên và vai trò (FE PR #27, commerio-backend#7 nhân viên, #8 vai trò)
 
 | # | Điểm cần chốt | Đề xuất của FE | Trạng thái |
@@ -332,7 +357,8 @@ FE tự sinh SKU để xem trước (`src/utils/sku.ts`). **BE phải sinh SKU g
 | `last_variant` | 409 | Ngừng bán biến thể cuối cùng còn bán |
 | `product_has_active_orders` | 409 | Xoá sản phẩm còn đơn hàng đang xử lý |
 | `product_archived` | 409 | Sửa, xoá lại sản phẩm đã xoá, thêm hoặc ngừng bán biến thể của nó; kiểm trước `version_conflict` |
-| `name_taken` | 409 | Tên nhóm hàng, thuộc tính, thông số (mục 5.5), sản phẩm đang bán trùng (không phân biệt hoa thường), kèm `errors.name` (V24) |
+| `name_taken` | 409 | Tên nhóm hàng, thuộc tính, thông số (mục 5.5), sản phẩm đang bán trùng (không phân biệt hoa thường), kèm `errors.name` (V24). Tính cả trùng với dòng nền tảng (mục 5.6) |
+| `platform_managed` | 403 | Sửa, xoá dữ liệu chuẩn của nền tảng bằng route của công ty (mục 5.6, 18.8.1; thêm 22/11/2026) |
 | `version_conflict` | 409 | Như C3 |
 | `file_type_not_allowed` | 422 | Ảnh không phải JPG, PNG (commerio-backend#303: bỏ WebP cho khớp điều kiện ảnh của sàn) |
 | `file_too_large` | 422 | Ảnh lớn hơn 1 MB (commerio-backend#303) |
@@ -427,13 +453,70 @@ Xoá thuộc tính phân loại đang là trục chuẩn của nhóm nào đó: 
 
 Channel nghe và xoá dòng ánh xạ tương ứng. Lúc đọc, channel cũng bỏ qua dòng ánh xạ mồ côi (sự kiện tới trễ).
 
-**Seed.** `seedCompanyDefaults` (mục 11.3) thêm: thuộc tính "Dung tích" (`volume`) và "Hương vị" (`flavor`), thư viện thông số mặc định, mẫu của 12 nhóm. Ánh xạ mặc định là dữ liệu của channel: sau khi catalog seed xong, core gọi cổng channel `seedSpecMappings(companyId)` (mục 11.3), không phải catalog gọi lên channel. Channel tra thông số theo `code` qua `getSpecFields`, rồi ghi các dòng ánh xạ từ bảng mặc định mà adapter của từng sàn khai, nên thêm sàn chỉ cần thêm dữ liệu.
+**Seed.** ~~`seedCompanyDefaults` (mục 11.3) thêm: thuộc tính "Dung tích" (`volume`) và "Hương vị" (`flavor`), thư viện thông số mặc định, mẫu của 12 nhóm. Ánh xạ mặc định là dữ liệu của channel: sau khi catalog seed xong, core gọi cổng channel `seedSpecMappings(companyId)` (mục 11.3), không phải catalog gọi lên channel. Channel tra thông số theo `code` qua `getSpecFields`, rồi ghi các dòng ánh xạ từ bảng mặc định mà adapter của từng sàn khai, nên thêm sàn chỉ cần thêm dữ liệu.~~ Đổi 22/11/2026 (mục 5.6): thuộc tính chuẩn, thư viện thông số, mẫu 12 nhóm và ánh xạ mặc định là dòng nền tảng, ghi bằng migration; đăng ký công ty không chép gì. Thêm sàn vẫn chỉ cần thêm dữ liệu: adapter khai `defaultSpecMappings`, migration ghi thành dòng nền tảng.
 
 Migration dữ liệu cho công ty đã có, chạy lại được, theo mẫu `20261119171451_nhom-hang-du-lieu`:
 - chèn thông số (so `code`), mẫu nhóm và ánh xạ mà công ty chưa có;
 - thuộc tính "Dung tích", "Hương vị": công ty đã có thuộc tính cùng tên (không phân biệt hoa thường) và chưa có `platform_kind` thì gắn `platform_kind` vào thuộc tính đó; chưa có thì tạo mới.
 
 Phụ thuộc: commerio-backend#214 (Khang, nhập sản phẩm từ file bằng AI) dùng `GroupTemplate` làm schema đầu ra cho AI. Ở đây chỉ ghi phụ thuộc, không làm thay.
+
+### 5.6 Dữ liệu chuẩn hai tầng: nền tảng và công ty (22/11/2026, Thành chốt)
+
+Nguồn: `.claude/issues/du-lieu-chung/README.md`. Bảng ở `19-mo-hinh-du-lieu.md` mục 2 "Dữ liệu chuẩn hai tầng" và mục 3.2, 3.3. Nghiệp vụ ở `25-vong-doi-ly-tuong.md` mục 5.
+
+Nhóm hàng, thông số, lựa chọn, mẫu nhóm, thuộc tính, giá trị thuộc tính và ánh xạ sang sàn có hai tầng. Dòng **nền tảng** (`company_id` null) dùng chung mọi công ty và chỉ đổi bằng migration. Dòng **của công ty** do công ty tạo. Mọi công ty, kể cả công ty tạo trước khi có dữ liệu chuẩn, thấy cùng 12 nhóm, cùng thư viện thông số và cùng 4 thuộc tính chuẩn (Màu sắc, Kích cỡ, Dung tích, Hương vị).
+
+Bốn chốt của Thành:
+1. Công ty thêm được thông số riêng vào mẫu của nhóm chuẩn. Không bỏ được dòng của mẫu chuẩn.
+2. Công ty ẩn được nhóm chuẩn mình không bán.
+3. Ánh xạ sang sàn của thông số chuẩn chỉ nền tảng sửa; công ty chỉ ánh xạ thông số riêng của mình. Bổ sung của cố vấn (22/11/2026): công ty ánh xạ được lựa chọn riêng của mình, kể cả lựa chọn nằm trong thông số chuẩn (mục 18.8.1).
+4. Công ty thêm được lựa chọn riêng vào thông số chuẩn, và giá trị riêng vào thuộc tính chuẩn.
+
+**Cờ tầng.** Mọi dòng trả về có `scope: 'platform' | 'company'`: `ProductGroup`, `SpecField` và từng phần tử `options[]`, từng dòng `fields[]`, `axes[]` của `GroupTemplate`, thuộc tính và từng giá trị ở `GET /catalog/attributes`, dòng ánh xạ ở mục 18.8.1. FE dựa vào cờ này để khoá sửa, xoá và chia hai mục "Chuẩn nền tảng" / "Của công ty". Số đếm (`productCount`, `groupCount`, `specFieldCount`, `inUse`) chỉ tính dữ liệu của công ty hiện tại.
+
+**Ghi vào dòng nền tảng** bằng route của công ty: 403 `platform_managed` "Dữ liệu chuẩn của nền tảng, công ty không sửa được". Thứ tự kiểm: 401 → 403 quyền → 404 → 403 `platform_managed` → 422 → 409.
+
+| Method | Đường dẫn | Quyền | Vào | Ra, lỗi |
+|---|---|---|---|---|
+| GET | `/catalog/groups` | như mục 5.2 | Query `includeHidden?` (`true` lấy cả nhóm đã ẩn; mặc định không) | Dòng thêm `scope`, `hidden` (nhóm công ty luôn `false`). Nhóm nền tảng: `suggest` và `version` lấy từ `company_group_settings` (chưa có dòng thì gợi ý trống, `version` 0). Form tạo sản phẩm, đề nghị nhập gọi không tham số; trang Nhóm hàng gọi `includeHidden=true` |
+| PUT | `/catalog/groups/:id/hidden` | `catalog.group.manage` | `{ hidden: boolean }` | `ProductGroup`. Nhóm của công ty: 422 `errors.hidden` "Chỉ ẩn được nhóm chuẩn". Ẩn không đụng sản phẩm đang ở nhóm: sản phẩm vẫn hiện, lọc được theo nhóm; chỉ ô chọn nhóm không gợi nhóm đã ẩn. Gọi lại cùng giá trị là 200, không lỗi |
+| PUT | `/catalog/groups/:id` | như mục 5.2 | Nhóm nền tảng: chỉ `{ suggest, version }` (`version` của `company_group_settings`) | Gửi `name`: 422 `errors.name` "Nhóm chuẩn không đổi tên được". `DELETE` nhóm nền tảng: 403 `platform_managed` |
+| GET | `/catalog/groups/:id/template` | như mục 5.5 | | `fields[]` thêm `scope`; dòng nền tảng đứng trước theo thứ tự của mẫu chuẩn, rồi tới dòng công ty theo thứ tự công ty đặt. `axes[]` thêm `scope`. Nhóm nền tảng: `version` của `company_group_settings` |
+| PUT | `/catalog/groups/:id/template` | như mục 5.5 | Nhóm nền tảng: `{ fields: { fieldId, required }[], version }`, **chỉ phần của công ty** (thứ tự mảng là thứ tự hiển thị sau dòng chuẩn). Nhóm của công ty: như mục 5.5 | Nhóm nền tảng: gửi `axisAttributeIds`: 422 `errors.axisAttributeIds` "Trục của nhóm chuẩn do nền tảng đặt"; `fieldId` đã có trong mẫu chuẩn: 422 `errors["fields.<i>.fieldId"]` "Đã có trong mẫu chuẩn". Tăng `version` của `company_group_settings` |
+| POST, PUT | `/catalog/groups[/:id]` với `copyTemplateFromGroupId` | như mục 5.2 | Nhóm nguồn là nhóm nền tảng được | Chép dòng nền tảng và dòng công ty của nhóm nguồn thành dòng công ty của nhóm đích, cùng trục. Nhóm đích là nhóm nền tảng: 422 `errors.copyTemplateFromGroupId` |
+| PUT, DELETE | `/catalog/spec-fields/:id` | như mục 5.5 | | Thông số nền tảng: 403 `platform_managed` |
+| POST | `/catalog/spec-fields/:id/options` | `catalog.group.manage` | `{ value }` (1–60 ký tự) | 201 `{ id, value, position, scope: 'company', inUse: false }`; lựa chọn công ty đứng sau lựa chọn chuẩn. Chỉ cho thông số nền tảng `select`/`multiselect`: thông số của công ty (sửa qua `PUT` như mục 5.5) hoặc kiểu khác: 422 `errors.value`. Trùng lựa chọn có sẵn (`lower(trim)`, cả hai tầng): 409 `name_taken` |
+| DELETE | `/catalog/spec-fields/:id/options/:optionId` | `catalog.group.manage` | | 204, phát `catalog.spec_option_deleted`. Lựa chọn nền tảng: 403 `platform_managed`; sản phẩm đang dùng: 409 `in_use` |
+| PUT, DELETE | `/catalog/attributes/:id` | như mục 5.2 | | Thuộc tính nền tảng: 403 `platform_managed` |
+| POST | `/catalog/attributes/:id/values` | `catalog.group.manage` | `{ value, code? }` (luật như V21, ≤ 20 ký tự) | 201 giá trị `{ id, value, code, scope: 'company', inUse: false }`. Chỉ cho thuộc tính nền tảng; thuộc tính của công ty sửa qua `PUT` như mục 5.2: 422 `errors.value`. Trùng giá trị có sẵn: 409 `name_taken`. Mã sinh ra trùng mã có sẵn (cả hai tầng): thêm hậu tố số |
+| DELETE | `/catalog/attributes/:id/values/:valueId` | `catalog.group.manage` | | 204. Giá trị nền tảng: 403 `platform_managed`; SKU đang dùng: 409 `in_use` |
+
+**Tạo dữ liệu công ty trùng dòng nền tảng.**
+- Tên nhóm, thuộc tính, thông số của công ty trùng tên dòng nền tảng: 409 `name_taken`.
+- `code` thông số trùng `code` nền tảng: 409 `code_taken`. Mã BE tự sinh thì thêm hậu tố số.
+- `newValues` (mục 5.5) và giá trị trục mới ở `POST /catalog/products` trùng dòng nền tảng của cùng thông số hay thuộc tính: dùng dòng nền tảng. Không trùng thì tạo dòng công ty, kể cả khi thông số hay thuộc tính là của nền tảng.
+
+**Cổng giữa module** (mục 11.3):
+- `seedCompanyDefaults` chỉ tạo `company_product_settings`.
+- Bỏ cổng `seedSpecMappings`.
+- `getSpecFields` trả cả hai tầng, mỗi dòng và mỗi lựa chọn có `scope`.
+
+**Migration** (commerio-backend, issue catalog và channel của việc này):
+1. Ghi dòng nền tảng từ dữ liệu seed: 12 nhóm, 76 thông số, mẫu, trục, 4 thuộc tính chuẩn kèm giá trị, ánh xạ mặc định của adapter.
+2. Mỗi công ty, khớp bản sao sang dòng nền tảng:
+   - nhóm: `lower(name)`;
+   - thông số: `code`;
+   - lựa chọn: `lower(value)` trong cùng thông số;
+   - thuộc tính: `platform_kind`, không có thì `lower(name)`;
+   - giá trị: `lower(value)` trong cùng thuộc tính.
+3. Chuyển mọi tham chiếu sang dòng nền tảng: sản phẩm, giá trị thông số, giá trị trục của SKU, ảnh phân loại, trục của nhóm, mẫu, khoá trong `channel.product_specs`.
+4. Xoá bản sao. Dòng công ty không khớp dòng nào giữ nguyên làm dòng công ty. Gợi ý của nhóm bản sao chuyển sang `company_group_settings`.
+5. Catalog ghi bảng tạm `product.tier_merge_remap(kind, old_id, new_id)`; migration channel chạy sau, đọc bảng này rồi xoá nó.
+
+Test bất biến: công ty mới và công ty có từ trước thấy cùng 12 nhóm, cùng thư viện thông số, mẫu đủ, 4 thuộc tính chuẩn; không công ty nào còn dòng trùng `code` hay tên với dòng nền tảng.
+
+**Việc sau MVP:** route quản trị nền tảng (`is_platform_admin`) sửa thư viện, mẫu chuẩn, ánh xạ chuẩn; ẩn dòng tuỳ chọn của mẫu chuẩn theo công ty.
 
 ## 6. Bảng giá (FE PR #31, commerio-backend#14)
 
@@ -791,7 +874,7 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 
 | Cổng | Bên cung cấp (issue) | Bên gọi | Ghi chú, bản tạm |
 |---|---|---|---|
-| `seedCompanyDefaults(companyId)` (thêm 19/11/2026) | catalog | core (`createCompany`), chạy trong giao dịch của bên gọi (cùng giao dịch tạo công ty) | Tạo cài đặt sản phẩm (mẫu SKU `SP{SEQ:5}-{VAL}`, số kế tiếp 1, gợi ý trống), 12 nhóm hàng có sẵn (Thời trang nam, Thời trang nữ, Giày dép, Túi ví, Phụ kiện, Mỹ phẩm & làm đẹp, Nhà cửa & đời sống, Điện tử, Thực phẩm, Mẹ & bé, Thể thao, Khác), thuộc tính "Màu sắc" (`platformKind: color`; Đen, Trắng, Đỏ, Xanh dương, Vàng, Hồng, Xám, Be) và "Kích cỡ" (`size`; S, M, L, XL, XXL). Người dùng sửa, xoá như dữ liệu tự tạo, trừ `platformKind`. **Thêm 21/11/2026 (mục 5.5):** thuộc tính "Dung tích" (`volume`) và "Hương vị" (`flavor`), thư viện thông số mặc định, mẫu thông số và trục chuẩn của 12 nhóm; danh sách theo `.claude/issues/thong-so-san-pham/research.md` mục 3. Ánh xạ sang sàn không seed ở đây mà ở cổng channel `seedSpecMappings` (dưới) |
+| `seedCompanyDefaults(companyId)` (thêm 19/11/2026) | catalog | core (`createCompany`), chạy trong giao dịch của bên gọi (cùng giao dịch tạo công ty) | Tạo cài đặt sản phẩm (mẫu SKU `SP{SEQ:5}-{VAL}`, số kế tiếp 1, gợi ý trống), 12 nhóm hàng có sẵn (Thời trang nam, Thời trang nữ, Giày dép, Túi ví, Phụ kiện, Mỹ phẩm & làm đẹp, Nhà cửa & đời sống, Điện tử, Thực phẩm, Mẹ & bé, Thể thao, Khác), thuộc tính "Màu sắc" (`platformKind: color`; Đen, Trắng, Đỏ, Xanh dương, Vàng, Hồng, Xám, Be) và "Kích cỡ" (`size`; S, M, L, XL, XXL). ~~Người dùng sửa, xoá như dữ liệu tự tạo, trừ `platformKind`.~~ **Đổi 22/11/2026 (mục 5.6): chỉ tạo cài đặt sản phẩm.** Nhóm, thuộc tính, thông số, mẫu là dòng nền tảng dùng chung, ghi bằng migration, không chép vào công ty. ~~**Thêm 21/11/2026 (mục 5.5):** thuộc tính "Dung tích" (`volume`) và "Hương vị" (`flavor`), thư viện thông số mặc định, mẫu thông số và trục chuẩn của 12 nhóm; danh sách theo `.claude/issues/thong-so-san-pham/research.md` mục 3. Ánh xạ sang sàn không seed ở đây mà ở cổng channel `seedSpecMappings` (dưới)~~ |
 | `settleOpeningStocktake({ shopId, documentId, countedAt })` → `{ deducted, storedOnly, held }` | fulfillment (commerio-backend#199 phần b, thêm 09/11/2026) | channel (commerio-backend#198 phần 2), trong giao dịch thoát chờ kiểm kê, sau khi đặt `openingStocktake = null` | Bù kiện rời kho lúc chờ kiểm kê (từ `countedAt` trở đi thì trừ tồn, trước đó chỉ lưu), rồi phân hàng cho mọi kiện chưa bàn giao (kiện đã đóng chưa giữ trước), rồi phát `allocation_done` có `cause: { type: 'stocktake', documentId }`, kể cả `variantIds` rỗng. Kiện đã đóng không giữ được thì bật Cần xử lý (dỡ kiện về kệ); kiện đã đóng đang giữ SKU mà lấy lại hết kiện `reserved` vẫn thiếu cũng vậy (`25` mục 7.4, như phiếu kiểm kê thường ở mục 11.2). Gọi lại không trừ, không giữ thêm, chỉ phát lại sự kiện. Lỗi thì ném, giao dịch thoát chờ rollback |
 | `createOpeningStocktake(shopId, { actorId })` → `{ documentId, number, created: boolean }` | inventory (K4, commerio-backend#245) | channel, thiết lập gian hàng đầu tiên của công ty (~~#169~~ commerio-backend#198) | Lập phiếu kiểm kê nháp nguồn `shop_setup`. Gọi lại khi gian hàng đã có phiếu nháp nguồn này thì trả phiếu cũ, `created: false`. Ghi sổ xong phát `inventory.stocktake_posted` (mục 11.2). Bản thật ở commerio-backend#245 (06/11/2026): mỗi SKU đang bán một dòng, số đếm điền sẵn bằng tồn thực; phiếu đang mở (nháp hoặc chờ duyệt) là duy nhất theo gian hàng (unique `stock_documents_opening_uq`), hai lần gọi đua cũng ra một phiếu; ghi sổ xong thì lập được phiếu mới. Phiếu đầu kỳ không giới hạn số dòng, cả lúc lập lẫn lúc sửa số đếm (`PUT /inventory/documents/:id`); giới hạn dòng của phiếu lập tay không áp cho phiếu này (thêm 09/11/2026, commerio-backend#278). Phiếu cũ bị từ chối hoặc huỷ thì channel gọi lại cổng để lập phiếu mới (mục 18.6.11) |
 | `openingStocktakeStatusOf(documentIds)` → `Map<documentId, 'draft' \| 'pending' \| 'rejected' \| 'posted' \| 'cancelled'>` (thêm 06/11/2026) | inventory (commerio-backend#245) | channel, `Shop.openingStocktake.status` (commerio-backend#198, mục 18.6.2) | Đọc một lần cho cả danh sách gian hàng. Id không thuộc công ty thì không có trong Map. Bản thật ở commerio-backend#245: đọc trạng thái phiếu kho theo id |
@@ -805,8 +888,8 @@ Bản tạm trả giá trị mặc định ghi ở cột cuối, để bên gọ
 | `flagReturnForReview({ returnRequestId, reason })` (thêm 17/11/2026) | sales (commerio-backend#202) | finance (commerio-backend#355) | Bật `needs_attention` của yêu cầu trả, ghi lý do vào nhật ký. Gọi khi sàn báo hoàn tiền vượt doanh thu đã ghi của các dòng trả (`25` mục 10.1). Có từ commerio-backend#474 |
 | `fillProductFacts(productId, facts, { shopId })` → `{ filled: string[] }` (thêm 20/11/2026) | catalog (commerio-backend#497) | channel, việc dựng spec từ ghép SKU (`channel.spec_from_match`) | Chỉ ghi trường **đang trống**: `originCountry`, `brand` null; `description` rỗng; cân nặng, kích thước đóng gói của variant null (`facts.variants[]` theo `variantId`); ảnh, ảnh bảng size khi chưa có (commerio-backend#498). Trường đã có giá trị bỏ qua, không lỗi. Có trường được ghi thì tăng `version` sản phẩm và ghi nhật ký, người làm là hệ thống, kèm gian hàng nguồn. Trả tên các trường đã ghi. Gọi trong `withCompany` của bên gọi. Không cần bản tạm. **Thêm 21/11/2026 (mục 18.8.2):** `facts.specs?: { fieldId, optionIds?: string[], value?: string }[]`: thông số đang không có giá trị thì ghi (channel đã đổi mã sàn sang lựa chọn qua ánh xạ), đã có thì bỏ qua; `filled` trả `specs.<code>` |
 | `getProductSpecs(productIds)` → `Map<productId, { groupId, values: { fieldId, code, input, unit, allowCustom, optionIds: string[], optionLabels: string[], value: string \| null, position: number \| null }[] }>`. `values` đã xếp: thông số trong mẫu nhóm theo `group_spec_fields.position` (`position` khác null), rồi thông số ngoài mẫu theo `code` (`position` null); `optionIds` theo `spec_field_options.position`. Channel không phải đọc mẫu nhóm (thêm 21/11/2026) | catalog | channel (`resolveSpecAttributes`: đọc trang spec, đẩy, đổi category; mục 18.8.2) | Giá trị thông số của sản phẩm cha, kể cả thông số ngoài mẫu nhóm. Một câu truy vấn cho cả mảng. Gọi trong `withCompany` của bên gọi |
-| `getSpecFields()` → `{ id, code, name, input, unit, allowCustom, options: { id, value, position }[] }[]` (thêm 21/11/2026) | catalog | channel (trang ánh xạ và gợi ý ánh xạ lúc đọc, `seedSpecMappings`; mục 18.8.1) | Thư viện thông số của công ty. Gọi trong `withCompany` của bên gọi |
-| `seedSpecMappings(companyId)` (thêm 21/11/2026) | channel | core (`createCompany`), sau `seedCompanyDefaults`, cùng giao dịch | Ghi ánh xạ mặc định (`spec_field_mappings`, `spec_option_mappings`, `axis_mappings` khi cần) từ bảng mặc định mà adapter của từng sàn khai; tra thông số, lựa chọn theo `code`, nhãn qua `getSpecFields`; thông số không có thì bỏ qua. Core gọi cả hai cổng nên product không gọi lên channel |
+| `getSpecFields()` → `{ id, code, name, input, unit, allowCustom, options: { id, value, position }[] }[]` (thêm 21/11/2026) | catalog | channel (trang ánh xạ và gợi ý ánh xạ lúc đọc, `seedSpecMappings`; mục 18.8.1) | Thư viện thông số của công ty, cả dòng nền tảng và dòng công ty, mỗi dòng và lựa chọn có `scope` (22/11/2026, mục 5.6). Gọi trong `withCompany` của bên gọi |
+| ~~`seedSpecMappings(companyId)` (thêm 21/11/2026)~~ **Bỏ 22/11/2026** (mục 5.6): ánh xạ mặc định là dòng nền tảng, ghi bằng migration | channel | core (`createCompany`), sau `seedCompanyDefaults`, cùng giao dịch | Ghi ánh xạ mặc định (`spec_field_mappings`, `spec_option_mappings`, `axis_mappings` khi cần) từ bảng mặc định mà adapter của từng sàn khai; tra thông số, lựa chọn theo `code`, nhãn qua `getSpecFields`; thông số không có thì bỏ qua. Core gọi cả hai cổng nên product không gọi lên channel |
 | `companyProfileFilled()` → `boolean` (thêm 20/11/2026) | platform (core, commerio-backend#461) | insight onboarding (mục 23) | `core.companies.address` khác null. Gọi trong `withCompany` của bên gọi. Không cần bản tạm |
 | `teamSetupState()` → `{ otherActiveMembers: number, invitations: number }` (thêm 20/11/2026) | staff (core, commerio-backend#461) | insight onboarding (mục 23) | Số membership `active` không mang vai trò CEO; số lời mời (link mời, yêu cầu tham gia) mọi trạng thái trừ `revoked`. Gọi trong `withCompany` của bên gọi |
 | `shopSetupState()` → `{ connected: { id, status }[], setUp: number }` (thêm 20/11/2026) | channel (commerio-backend#461) | insight onboarding (mục 23) | Gian hàng chưa `disconnected`, xếp `createdAt` tăng dần; số gian hàng có `order_cutoff_at` (đã hoàn tất thiết lập). Gọi trong `withCompany` của bên gọi |
@@ -1992,6 +2075,17 @@ Nguồn: Thành chốt hướng 21/11/2026 (`.claude/issues/thong-so-san-pham/RE
 | GET | `/channel/platforms/:platform/axis-mappings` | `catalog.product.view` | | Ánh xạ thuộc tính phân loại của công ty sang sales attribute của sàn (18.8.3 nguồn 2): `{ items: { attributeId, platformKind, codes: { attributeCode, attributeLabel, priority }[], defaultCodes: string[] }[] }`. `defaultCodes` là danh sách mặc định theo `platformKind` mà adapter khai (nguồn 3), chỉ đọc |
 | PUT | `/channel/platforms/:platform/axis-mappings/:attributeId` | `catalog.group.manage` | `{ codes: { attributeCode }[] }`. Thứ tự là `priority`; `[]` là bỏ | Như dòng của GET. Mã phải là sales attribute đã gặp ở ít nhất một leaf của sàn: 422 `errors["codes.<i>.attributeCode"]` |
 | GET | `/channel/platforms/:platform/attribute-catalog` | `catalog.product.view` | `search` ≥ 2 ký tự, `kind?` (`sales` / `property`) | `{ items: { code, label, kind, input, options: { id, label }[] }[] }`: attribute đã gặp trong các leaf đã lấy của sàn, gộp theo `code` (lựa chọn gộp, bỏ trùng), tối đa 50. Đọc DB, không gọi sàn. Dùng làm nguồn cho ô chọn mã khi ánh xạ. Không trả số leaf: bảng attribute leaf dùng chung mọi công ty, đếm leaf sẽ lộ công ty khác đã mở category nào |
+
+**Hai tầng** (22/11/2026, mục 5.6; cố vấn chốt qua acn-f9):
+- Thông số nền tảng có ánh xạ cấp mã nền tảng; thuộc tính nền tảng có `axis_mappings` hoặc danh sách mặc định của adapter. Cả hai chỉ đổi bằng migration.
+- Công ty ánh xạ cấp mã cho thông số và thuộc tính của mình. Công ty ánh xạ được lựa chọn riêng của mình, kể cả lựa chọn riêng nằm trong thông số nền tảng.
+- `GET …/spec-mappings`: mỗi dòng và mỗi phần tử `options[]` có `scope` và `editable`. `GET …/axis-mappings`: mỗi dòng có `scope` và `editable`. `editable` là việc công ty sửa được: dòng thông số nền tảng có `editable: false` ở cấp mã, nhưng lựa chọn riêng của công ty trong dòng đó có `editable: true`.
+- `PUT …/spec-mappings/:fieldId` với thông số nền tảng:
+  - Tập `codes` khác tập mã đang có (thêm, bớt, đổi thứ tự): 403 `platform_managed`.
+  - Gửi đúng tập mã đang có: chỉ ghi ánh xạ của các lựa chọn riêng của công ty.
+  - Có phần tử cho lựa chọn nền tảng mà khác ánh xạ nền tảng: 403 `platform_managed`.
+- `PUT …/axis-mappings/:attributeId` với thuộc tính nền tảng: 403 `platform_managed`.
+- Lúc đẩy, thông số và lựa chọn đọc ánh xạ của đúng tầng của nó. Lựa chọn công ty chưa ánh xạ: gửi nhãn khi attribute nhận giá trị tự gõ, không thì `missing`.
 
 **Gợi ý ánh xạ** được tính lúc đọc `GET …/spec-mappings` và không ghi DB. BE so tên thông số với `label` của các attribute `property` đã có trong `platform_category_attributes` của sàn (bỏ dấu, chữ thường, bỏ khoảng trắng thừa). Mã trùng tên, chưa có trong `codes` và chưa ánh xạ cho thông số khác thì vào `suggestions`; lựa chọn được ghép theo nhãn. Người dùng bấm lưu thì gợi ý mới thành `codes`.
 
