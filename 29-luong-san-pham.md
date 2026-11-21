@@ -168,7 +168,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   2. **Thuộc tính biến thể.**
      - Đã có từ đề nghị.
      - Thêm, bớt biến thể được khi chưa đăng.
-     - [Mới] Chỉ gợi ý thuộc tính biến thể hợp với danh mục: điện thoại không có Hương vị. Danh sách theo danh mục là việc #3 ở `.claude/issues/luong-san-pham/README.md`.
+     - [Mới] Chỉ gợi ý thuộc tính biến thể hợp với danh mục: điện thoại không có Hương vị. Danh sách theo danh mục là việc #3 ở `.claude/issues/luong-san-pham/README.md`; contract ở `21` mục 5.7 (`allowedAttributes`, `GET /catalog/attributes?groupId=`). Thuộc tính ngoài danh sách chỉ cảnh báo, không chặn.
   3. **Ảnh.**
      - Ảnh chung của sản phẩm.
      - Ảnh theo giá trị của một thuộc tính biến thể, thường là Màu sắc (`25` mục 5.4).
