@@ -266,6 +266,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 
 | Việc | Người | Ghi chú |
 |---|---|---|
+| Chọn sản phẩm sàn khi biến thể anh em nằm ở nhiều sản phẩm trên sàn (`platform_product_ambiguous`, `21` mục 18.5) | chưa giao | Màn Đăng cho chọn sản phẩm sàn cần thêm phân loại; `POST …/listings/push` nhận thêm mã sản phẩm sàn đã chọn (hợp đồng chốt khi làm). Tới lúc đó dòng bị chặn, không tạo sản phẩm sàn mới |
 | Sinh sản phẩm khi nhập kho (BE + FE) | acn-92 (việc #6) | Theo `21` mục 16.3 đoạn "Dòng sản phẩm mới khi ghi sổ phiếu nhận", mã lỗi `new_product_name_taken` |
 | Tính thử giá, liên kết SKU hàng loạt, tạo biến thể từ SKU sàn | acn-f9 (BE), acn-72 (FE) | `21` mục 18.9 |
 | Tạo thuộc tính sản phẩm ngay trong mẫu danh mục | acn-1f (BE), acn-55 (FE) | `21` mục 5.6, `POST /catalog/groups/:id/template/fields` |
