@@ -55,7 +55,7 @@ Cột "Trên màn hình" là chữ người bán thấy. Cột "Trong code, tài
 | SKU người bán (Seller SKU) | Mã người bán đặt, gửi kèm biến thể lên sàn; dùng để liên kết | `seller_sku` |
 | Giá muốn thực nhận | Số tiền muốn nhận về mỗi món sau phí | `target_net_price`; "giá muốn bán" (`25` mục 6.2) |
 | Giá niêm yết | Giá hiện trên sàn, tính từ giá muốn thực nhận qua phí của gian hàng | `listed_price` |
-| Giá chuẩn | Giá bán gốc của biến thể trong app; gian hàng chưa có giá theo phí (chưa cấu hình phí hoặc biến thể chưa có giá muốn thực nhận) thì đăng giá này (`21` mục 18.6.7) | `standard_price`, `standardPrice`, `priceSource: 'standard'` |
+| Giá chuẩn | Giá bán gốc của biến thể trong app; biến thể chưa có giá muốn thực nhận thì đăng giá này (`21` mục 18.6.7). ~~gian hàng chưa có giá theo phí (chưa cấu hình phí …)~~ Gian hàng chưa có cấu hình phí thì **không đăng được** (`21` mục 18.9 R5, đề xuất 22/11/2026, chờ Thành chốt) | `standard_price`, `standardPrice`, `priceSource: 'standard'` |
 | Ngưỡng tồn | Tồn chạm mức này thì gợi ý nhập lại | `stock_levels.min_qty` (`25` mục 7.5) |
 | Chờ hoàn thiện / Sẵn sàng | Độ hoàn thiện của biến thể | `incomplete` / `ready` |
 
