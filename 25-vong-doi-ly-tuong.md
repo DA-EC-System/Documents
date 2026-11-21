@@ -424,7 +424,7 @@ Công thức ở bước 5:
    - Sản phẩm `Sẵn sàng`, trạng thái kinh doanh là `selling` hoặc `discontinued`.
    - Gian hàng đang `active`.
 2. **Xem trước:**
-   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy.
+   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, phí và thuế %, cờ dưới giá thấp nhất, tồn sẽ đẩy. Biên lãi chỉ hiện cho người xem được giá vốn (đổi 22/11/2026: giá thấp nhất và biên lãi suy ra được giá vốn; `21-hop-dong-api-fe-be.md` mục 18.9 R1).
    - Thiếu trường chung theo sàn của cha: chặn cả sản phẩm cha trên sàn đó.
    - Attribute của sàn tự điền theo thứ tự: giá trị người dùng ghi đè riêng sàn đó, thông số của sản phẩm qua ánh xạ (gồm thương hiệu, xuất xứ), hồ sơ công ty, mặc định của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.2; thêm 21/11/2026). Trục Màu, Kích cỡ chuẩn tự ghép sang sales attribute chuẩn của sàn.
    - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được. Sàn không cho thêm phân loại vào sản phẩm đã có thì chặn cả sản phẩm cha trên gian hàng đó, vì phân loại bị bỏ không thêm lại được (`21-hop-dong-api-fe-be.md` mục 18.8.4; thêm 21/11/2026).

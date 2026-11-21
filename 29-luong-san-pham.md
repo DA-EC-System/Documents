@@ -204,7 +204,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
      - [Có] **Attribute của category**: app tự điền theo thứ tự: giá trị ghi đè riêng sàn, thuộc tính sản phẩm qua ánh xạ, hồ sơ công ty, mặc định của sàn (`25` mục 6.3 bước 2; `21` mục 18.8.2). [Mới] Màn hình chỉ hỏi ô **còn thiếu sau khi tự điền**; ô đã tự điền gộp lại "12 ô đã điền từ thông tin sản phẩm", mở ra xem được.
      - [Có] **Biến thể**: thuộc tính biến thể tự khớp sang thuộc tính bán hàng của sàn qua ánh xạ (`21` mục 18.8.3). Không khớp được thì báo, không đoán.
   3. **Xem trước** [Có] `25` mục 6.2, 6.3 bước 2; [Mới] sửa giá niêm yết thì thấy thực nhận ngay qua `POST /channel/products/:productId/price-quote` (`21` mục 18.9 R1):
-     - bảng biến thể × gian hàng: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy;
+     - bảng biến thể × gian hàng: giá niêm yết, thực nhận, phí và thuế %, cờ dưới giá thấp nhất, tồn sẽ đẩy; biên lãi chỉ hiện cho người xem được giá vốn [Có, đổi 22/11];
      - dòng thiếu thông tin hoặc dưới giá thấp nhất tô đỏ, không đăng được;
      - lỗi ghi theo từng sàn.
   4. **Xác nhận:** mỗi cặp (sản phẩm, gian hàng) thành một việc nền, đăng mọi biến thể hợp lệ trong một lần gọi sàn (`25` mục 6.3 bước 3).
