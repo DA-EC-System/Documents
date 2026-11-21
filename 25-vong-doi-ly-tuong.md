@@ -37,7 +37,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
                             nhánh: huỷ, giao thất bại, thất lạc, trả hàng ─▶ kiểm hàng hoàn ─▶ tồn
 ```
 
-**[C] chạy song song với [A], [B]:** sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.
+**[C] nối sau [B]** (đổi 22/11/2026, Thành chốt): sản phẩm mới (sản phẩm cha và SKU `Chờ hoàn thiện`) được tạo khi **ghi sổ phiếu nhận**, không phải khi đề nghị nhập được duyệt; hoàn thiện sản phẩm và đăng sản phẩm là hai bước riêng sau đó. ~~Sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.~~ Luồng từng bước: `29-luong-san-pham.md`.
 
 ## 2. Các đối tượng
 
@@ -87,7 +87,7 @@ còn chờ = số đặt − đã nhận − đã đóng do giao thiếu      (l
 
 **Giá nhập chốt cứng.** Giá trên dòng đề nghị là giá đã thoả thuận hoặc ký hợp đồng với NCC trước khi lập đề nghị. Sau khi duyệt, giá không đổi và là giá vốn của hàng nhận về (7.1).
 
-**Đang về của SKU** = tổng `còn chờ` của các dòng thuộc những đề nghị đang ở `ordered` hoặc `partially_received`. Số này **tính lại từ nguồn**, không cộng trừ tay, nên không thể lệch.
+**Đang về của SKU** = tổng `còn chờ` của các dòng thuộc những đề nghị đang ở `ordered` hoặc `partially_received`. Số này **tính lại từ nguồn**, không cộng trừ tay, nên không thể lệch. Dòng sản phẩm mới chưa có SKU tới lần ghi sổ phiếu nhận đầu tiên (4.2): tới lúc đó đang về chỉ hiện theo dòng đề nghị, từ lúc có SKU thì tính vào SKU như mọi dòng (thêm 22/11/2026).
 
 ### 3.2 Chuyển trạng thái
 
@@ -95,13 +95,13 @@ còn chờ = số đặt − đã nhận − đã đóng do giao thiếu      (l
 |---|---|---|---|
 | `draft` → `pending_approval` | Người lập | Có NCC và ít nhất 1 dòng. Mỗi dòng có: SKU (có sẵn, hoặc "sản phẩm mới" kèm tên, giá trị phân loại và sản phẩm cha có sẵn hoặc mới), số lượng > 0, giá nhập > 0 | Báo CEO |
 | `pending_approval` → `draft` | Người lập | Rút lại để sửa | |
-| `pending_approval` → `approved` | CEO | Người duyệt khác người lập (trừ ngoại lệ ở mục 11). CEO được **loại từng dòng** kèm lý do nhưng không sửa số; sau khi loại phải còn ít nhất 1 dòng | Dòng "sản phẩm mới" sinh ra SKU; các dòng chung một sản phẩm cha mới sinh ra một sản phẩm cha (5.4) |
+| `pending_approval` → `approved` | CEO | Người duyệt khác người lập (trừ ngoại lệ ở mục 11). CEO được **loại từng dòng** kèm lý do nhưng không sửa số; sau khi loại phải còn ít nhất 1 dòng | ~~Dòng "sản phẩm mới" sinh ra SKU; các dòng chung một sản phẩm cha mới sinh ra một sản phẩm cha (5.4)~~ Chốt giá. Dòng "sản phẩm mới" **chưa** sinh SKU; hệ thống kiểm trước được không (tên cha chưa bị dùng, tổ hợp không trùng, SKU sinh ra không quá dài). SKU và sản phẩm cha sinh khi ghi sổ phiếu nhận (4.2; đổi 22/11/2026) |
 | `pending_approval` → `changes_requested` | CEO | Bắt buộc ghi lý do | |
 | `changes_requested` → `pending_approval` | Người lập | | |
 | `pending_approval` → `rejected` | CEO | Bắt buộc ghi lý do | |
 | `approved` → `ordered` | Người có quyền mua | Có ngày giao dự kiến; mã đơn NCC nếu có | Đang về tăng |
 | `draft`, `changes_requested`, `pending_approval` → `cancelled` | Người lập | | |
-| `approved`, `ordered` → `cancelled` | CEO | Chưa có phiếu nhận nào (không tính phiếu đã huỷ); bắt buộc ghi lý do | Đang về giảm (nếu đã `ordered`). Sản phẩm mới chưa có chứng từ nào khác thì gợi ý lưu trữ |
+| `approved`, `ordered` → `cancelled` | CEO | Chưa có phiếu nhận nào (không tính phiếu đã huỷ); bắt buộc ghi lý do | Đang về giảm (nếu đã `ordered`). ~~Sản phẩm mới chưa có chứng từ nào khác thì gợi ý lưu trữ~~ Dòng sản phẩm mới chưa sinh SKU nên không để lại sản phẩm mồ côi (22/11/2026) |
 | `ordered` → `partially_received` | Hệ thống | Có phiếu nhận và vẫn còn dòng `còn chờ > 0` | |
 | `ordered`, `partially_received` → `received` | Hệ thống | Mọi dòng có `còn chờ = 0` | |
 | `partially_received` → `closed_short` | CEO | Bắt buộc ghi lý do. Bị chặn khi còn phiếu nhận Đang kiểm | Mỗi dòng cộng `còn chờ` vào `đã đóng do giao thiếu`, nên đang về giảm đúng phần đó. Phiếu nhận còn ở Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" (4.1) |
@@ -171,6 +171,7 @@ Phiếu nhận là chứng từ: lưu người nhận, thời điểm hàng tớ
 
 | Phần | Xử lý |
 |---|---|
+| Dòng sản phẩm mới (thêm 22/11/2026) | Làm **trước** các dòng dưới, trong cùng giao dịch. Lần ghi sổ đầu tiên có số nhận hoặc lỗi giữ lại > 0 của dòng: sinh SKU `Chờ hoàn thiện` (`selling`) theo tên, giá trị phân loại trên dòng; các dòng cùng một sản phẩm cha mới của đề nghị sinh chung **một** sản phẩm cha (5.4), dòng chưa nhận gì thì thêm SKU vào cha đó ở lần nhận sau. Gắn SKU vào dòng đề nghị và dòng phiếu nhận. Dòng không nhận được gì (đóng do giao thiếu, huỷ) thì không sinh gì. Chỉ có hàng lỗi giữ lại vẫn sinh, vì chờ xử lý và phiếu trả NCC cần SKU. SKU đã sinh không gỡ. Dữ liệu đổi sau lúc duyệt: cha có sẵn vừa có SKU đúng tổ hợp thì dùng SKU đó, ghi nhật ký; tên cha mới vừa bị sản phẩm khác dùng thì chặn ghi sổ, báo đúng dòng, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3) |
 | Nhận | Tồn thực tăng, `còn chờ` giảm. Tính lại giá vốn theo giá dòng đề nghị (7.1) |
 | Lỗi giữ lại | Chờ xử lý tăng, `còn chờ` giảm; giá trên chờ xử lý theo giá dòng đề nghị, không vào giá vốn bình quân. **Tự sinh phiếu trả NCC** ở `draft`, tham chiếu phiếu nhận (4.3) |
 | Trả lại tại chỗ, thiếu so với phiếu giao | Không đổi tồn; vẫn trong `còn chờ`. Thiếu > 0 thì phiếu nhận ở `short` (4.1) |
@@ -231,11 +232,11 @@ Sản phẩm có ba lớp trạng thái riêng, để không mâu thuẫn với 
 **1. Độ hoàn thiện** (hệ thống tự tính):
 - `Chờ hoàn thiện`: thiếu trường bắt buộc chung.
 - `Sẵn sàng`: đủ trường bắt buộc chung, gồm cả thông số bắt buộc của mẫu nhóm hàng (5.2; thêm 21/11/2026).
-- Thiếu không chặn lưu (sản phẩm sinh từ đề nghị nhập, từ SKU sàn chưa có thông số); chặn đẩy như mọi trường chung (6.3 bước 1), không chặn ghép listing có sẵn (quy tắc khác dưới).
+- Thiếu không chặn lưu (sản phẩm sinh khi ghi sổ phiếu nhận, từ SKU sàn chưa có thông số); chặn đẩy như mọi trường chung (6.3 bước 1), không chặn ghép listing có sẵn (quy tắc khác dưới).
 
 **2. Trạng thái kinh doanh** (được lưu):
 
-SKU mới luôn ở `selling`, dù sinh ra khi CEO duyệt đề nghị nhập hay do Admin tạo tay. Không ai phải chọn trạng thái lúc tạo. Ba trạng thái còn lại chỉ dùng **về sau**, khi muốn tạm dừng bán, thôi nhập, hoặc bỏ hẳn mẫu.
+SKU mới luôn ở `selling`, dù sinh ra khi ghi sổ phiếu nhận (dòng sản phẩm mới của đề nghị nhập; đổi 22/11/2026, trước đây là lúc CEO duyệt đề nghị) hay do Admin tạo tay. Không ai phải chọn trạng thái lúc tạo. Ba trạng thái còn lại chỉ dùng **về sau**, khi muốn tạm dừng bán, thôi nhập, hoặc bỏ hẳn mẫu.
 
 | Mã | Tên | Nghĩa |
 |---|---|---|
@@ -423,7 +424,7 @@ Công thức ở bước 5:
    - Sản phẩm `Sẵn sàng`, trạng thái kinh doanh là `selling` hoặc `discontinued`.
    - Gian hàng đang `active`.
 2. **Xem trước:**
-   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy.
+   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, phí và thuế %, cờ dưới giá thấp nhất, tồn sẽ đẩy. Biên lãi chỉ hiện cho người xem được giá vốn (đổi 22/11/2026: giá thấp nhất và biên lãi suy ra được giá vốn; `21-hop-dong-api-fe-be.md` mục 18.9 R1).
    - Thiếu trường chung theo sàn của cha: chặn cả sản phẩm cha trên sàn đó.
    - Attribute của sàn tự điền theo thứ tự: giá trị người dùng ghi đè riêng sàn đó, thông số của sản phẩm qua ánh xạ (gồm thương hiệu, xuất xứ), hồ sơ công ty, mặc định của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.2; thêm 21/11/2026). Trục Màu, Kích cỡ chuẩn tự ghép sang sales attribute chuẩn của sàn.
    - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được. Sàn không cho thêm phân loại vào sản phẩm đã có thì chặn cả sản phẩm cha trên gian hàng đó, vì phân loại bị bỏ không thêm lại được (`21-hop-dong-api-fe-be.md` mục 18.8.4; thêm 21/11/2026).
@@ -1264,7 +1265,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E1 | CEO chỉ đồng ý một phần đề nghị | Loại dòng kèm lý do; phải còn ít nhất 1 dòng (3.2) |
 | E2 | Muốn sửa đề nghị đang chờ duyệt | Người lập rút về `draft` (3.2) |
 | E3 | NCC đòi đổi giá sau khi đã đặt | Giá đã chốt không sửa. Phần còn chờ: CEO đóng do giao thiếu hoặc huỷ, lập đề nghị mới theo giá mới (3.2) |
-| E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; gợi ý lưu trữ sản phẩm mới mồ côi (3.2) |
+| E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm mồ côi (3.2, 4.2; đổi 22/11/2026) |
 | E5 | Hàng về thiếu so với số đặt | `partially_received`; chờ đợt sau hoặc đóng do giao thiếu (3.2) |
 | E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo kho và CEO; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
 | E7 | Hàng lỗi, sai mẫu lúc giao | Người giao còn đó: trả ngay, ghi số trả lại; vẫn trong `còn chờ`. Người giao đã đi: ghi số lỗi giữ lại, vào chờ xử lý, tự sinh phiếu trả NCC (4.1, 4.2) |
