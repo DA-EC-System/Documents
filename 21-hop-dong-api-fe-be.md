@@ -2200,6 +2200,35 @@ Nguồn đo: `tich-hop-san/goi-thu-bien-the-thong-so.md` (gọi sàn thật 21/1
 1. Ghi đè của sản phẩm: `product_specs.axis_map` người dùng chọn ở bước Variants.
 2. Ánh xạ trục của công ty: bảng `channel.axis_mappings` (`19` mục 3.3; cùng hình dạng với `spec_field_mappings`: `(attribute_id, platform, attribute_code, priority)`), cho thuộc tính tự tạo như "Dung lượng pin" → Lazada `powerbank_capacity`.
 3. Mặc định theo `attributes.platform_kind`: adapter khai `standardSalesAttributes: Record<PlatformKind, string[]>` (`PlatformKind` = `color`, `size`, `volume`, `flavor`; danh sách theo thứ tự ưu tiên vì sale prop đổi theo leaf, `.claude/issues/thong-so-san-pham/research.md` P4): Lazada `color` → `color_family`, `size` → `size`, `volume` → `volume`, `flavor` → `flavor`; TikTok `color` → `100000`, `size` → `100007`, `100001` (chăn ga), `volume` → `100089` "Thông số", `flavor` → `100092`. TikTok `100000`, `100007` đã đo khi tạo sản phẩm thật (Documents#214 mục 1.1); mã còn lại theo research, **chưa đo khi tạo sản phẩm**: adapter test trên shop thử trong DoD của commerio-backend#295.
+
+   **Đổi 22/11/2026 (23 kind, `21` mục 5.7):** `PlatformKind` là 23 kind của catalog. Mặc định theo thứ tự ưu tiên (lấy mã đầu tiên leaf có và chưa trục nào dùng; không có thì TikTok `__custom`, Lazada `axis_unmapped`). Nguồn: phản hồi thật của Lazada `GetCategoryAttributes` (`attribute_type = sku`, `is_sale_prop = 1`) và TikTok Get Category Attributes 202309 (`type = SALES_PROPERTY`) trên shop thử, đọc ngày 21/11/2026, gồm khoảng 100 leaf (`.claude/issues/luong-san-pham/anh-xa-bien-the-san.md`, cache `channel.platform_category_attributes` trên staging). Mã sale prop là dữ liệu của sàn, tài liệu chính thức không liệt kê; trống là leaf đã đo không có sale prop cùng nghĩa.
+
+   | Kind | Lazada | TikTok |
+   |---|---|---|
+   | `color` | `color_family` | `100000` |
+   | `size` | `size`, `clothing_size`, `Toy_Size`, `basic_size` | `100007`, `100001` |
+   | `shoe_size`, `bra_size` | `size` | `100007` |
+   | `age` | | `100103` |
+   | `ring_size` | `ring_size` | `100070`, `100007` |
+   | `storage` | `storage_capacity_new`, `Storage_Size` | `100027`, `100090` |
+   | `version` | `Variation` | |
+   | `screen_size` | `display_size_tv`, `smartwear_size` | |
+   | `connector` | `cable_connection`, `wear_acc_connectivity` | |
+   | `length` | `cable_length`, `Length_(m)`, `curtain_length` | |
+   | `battery_capacity` | `powerbank_capacity` | |
+   | `voltage` | `input_voltage` | |
+   | `power` | `power_consumption` | |
+   | `volume` | `volume`, `capacity` | `100089`, `100042` |
+   | `weight` | `pet_food_size`, `weight` | `100089` |
+   | `flavor` | `flavor`, `pets_flavor` | `100092`, `100081` |
+   | `scent` | `scent`, `fragrance_family`, `Baby_scent` | `100009` |
+   | `pack` | `Units_(per_Bundle)`, `units_hb`, `units`, `diaper_pack_size`, `number_of_pieces` | `100089` |
+   | `diaper_size` | `size_diaper`, `size` | `100007` |
+   | `bed_size` | `bedding_size_2`, `mattress_size`, `size` | `100001`, `100007` |
+   | `style` | | |
+   | `compatible_model` | `compatibility_by_model` | |
+
+   TikTok `100089` "Thông số" dùng chung cho `volume`, `weight`, `pack`: sản phẩm hai trục cùng rơi vào mã này thì trục sau lấy mã kế trong danh sách hoặc `__custom`. Thêm kind hoặc mã: sửa hằng của adapter, không cần migration.
 4. Không có mã nào: `customAxisName` thì `__custom` (gửi tên trục của công ty); không thì `missing` lý do `axis_unmapped`, chặn đẩy trước khi gọi sàn (Lazada mỗi lần chỉ báo một lỗi).
 
 `valueMap`: chỉ có nghĩa khi sales attribute có lựa chọn sẵn (Lazada có hàng trăm, TikTok `values: []`); ghép theo nhãn (bỏ dấu, chữ thường), không khớp thì gửi chữ của công ty (Lazada enumInput nhận chữ ngoài lựa chọn; TikTok `value_name`). BE dựng `axisMap`, `valueMap` khi tạo spec (lần lưu đầu ở trang đẩy và `spec-from-match`); `GET …/specs/:platform` trả thêm `suggestedAxisMap`, `suggestedValueMap` khi chưa có spec; bỏ việc FE tự đoán (`specDraft.ts defaultAxisMap`). Sửa gốc lỗi "Tên tự đặt" (`spec-from-match.ts:126` ghi `__custom` cho mọi trục).
