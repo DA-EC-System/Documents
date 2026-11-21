@@ -395,6 +395,9 @@ Công thức ở bước 5:
   - Doanh nghiệp: cộng **phần GTGT đầu ra nằm trong giá**, `v / (1 + v)` với `v` là thuế suất (10% thì ≈ 9,09%). Giá vốn khi đó tính chưa VAT.
 - Ràng buộc `0 ≤ tổng phí % < 100%`. Trên 50% thì cảnh báo có thể nhập nhầm.
 - Cấu hình phí đặt theo từng gian hàng và có phiên bản. Giá niêm yết lưu kèm phiên bản cấu hình đã dùng.
+- **Hoa hồng (phí cố định %) chia theo category sàn** (Thành chốt 22/11/2026, `.claude/issues/luong-san-pham/tra-phi-san.md`): cả hai sàn tính hoa hồng theo ngành, một tỷ lệ cho cả gian hàng sẽ lệch khi gian hàng bán nhiều ngành. Cấu hình có hoa hồng mặc định và danh sách tỷ lệ theo category (áp cho category con, lấy dòng gần nhất); category của SKU lấy từ listing, không thì từ thông tin sàn của sản phẩm. Phí giao dịch, phí dịch vụ, phí tuỳ chọn, phí cố định mỗi món tính chung cho gian hàng (`21` mục 21.4).
+- Soạn cấu hình từ **biểu phí mẫu của nền tảng** (theo sàn và loại shop, lấy từ trang chính sách của sàn) là tuỳ chọn: chỉ là gợi ý, người bán sửa, CEO duyệt mới áp (`21` mục 21.6). Không sàn nào có API trả biểu phí trước khi có đơn.
+- **Gian hàng chưa có cấu hình phí thì không đăng sản phẩm lên được** (Thành chốt 22/11/2026, `21` mục 18.9 R5): không tính được giá thấp nhất. Liên kết SKU đã bán trên sàn và đẩy tồn vẫn chạy.
 - **Đổi cấu hình phí và đổi lãi tối thiểu đều cần CEO duyệt.** Hạ phí trên giấy cũng làm lọt giá thấp, nên Admin không tự sửa được.
 
 **Đây là công thức xấp xỉ:**
@@ -1025,7 +1028,7 @@ Tiền đi theo một chiều:
 | Doanh thu hàng: giá bán sau voucher shop | vào | Dòng đơn | Kiện `delivered` |
 | Sàn trợ giá: voucher sàn, freeship sàn | vào | Dữ liệu đơn | Kiện `delivered` |
 | Ship khách trả; phí ship đầy đủ | vào; ra | Dữ liệu đơn | Kiện `delivered` |
-| Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
+| Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2); hoa hồng theo category sàn của SKU | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
 | Hoàn tiền khách | ra | Yêu cầu trả `refund_only` hoặc đã nhận hàng trả (9); tối đa bằng doanh thu đã ghi của các dòng trả | Yêu cầu sang trạng thái đó |
@@ -1050,13 +1053,13 @@ Tiền đi theo một chiều:
   - Thuế sàn khấu trừ của phần trả: không ghi ước tính, lấy theo quyết toán của sàn (10.3, 10.4).
 - Sàn báo hoàn tiền mà đơn chưa có doanh thu cho phần trả (kiện chưa giao, hoặc kiện COD hoàn về nên chưa thu): chỉ ghi hoàn tiền tới mức doanh thu đã ghi của các dòng trả. Phần vượt không ghi; yêu cầu trả bật cờ Cần xử lý để người dùng đối chiếu với sàn. Ví dụ: đơn COD hoàn về, sàn vẫn báo đã hoàn 110.000 ₫; doanh thu đã ghi của dòng trả là 0 nên sổ không có dòng hoàn tiền nào, Phải thu sàn và lãi theo đơn không âm.
 
-**Phí tham khảo** (10/2026, nguồn thứ cấp; dùng để soạn cấu hình, luôn đối chiếu Seller Center):
+**Phí tham khảo** (~~10/2026, nguồn thứ cấp~~ sửa 22/11/2026 theo trang chính sách chính thức, truy cập 21/11/2026, chi tiết và câu trích ở `.claude/issues/luong-san-pham/tra-phi-san.md`; dùng để soạn biểu phí mẫu, `21` mục 21.6; sàn đổi phí thường xuyên, luôn đối chiếu Seller Center):
 
 | Sàn | Phí bắt buộc | Tuỳ chọn |
 |---|---|---|
 | Shopee | Phí cố định theo ngành; phí xử lý giao dịch 6% (từ 01/05/2026); phí hạ tầng 3.000đ/đơn | Voucher Xtra 5,5%, tối đa 50.000đ/sản phẩm; Freeship Xtra; affiliate; ads |
-| TikTok Shop | Hoa hồng theo ngành 1–17% (mặc định 12,5%, Mall 14,5%); phí giao dịch 6% (từ 09/05/2026); phí xử lý 3.000đ/đơn | Freeship Extra 4,5–5,5%; affiliate; ads |
-| Lazada | Phí cố định ≈ 3,3–4,4% (LazMall 5–12%, miễn 90 ngày đầu); phí xử lý đơn ≈ 4,9% | Affiliate; ads |
+| TikTok Shop | Hoa hồng theo ngành cấp 3 (bảng trong tệp "Phí suất từ ngày 20 tháng 10 năm 2026"); ngành không có trong bảng: mặc định **14,00%** shop thường, **16,00%** Mall (từ 03/08/2026), tính trên giá gốc trừ chiết khấu người bán; phí giao dịch **6%** (đơn từ 09/05/2026), giảm 0–1,5% theo bậc chi quảng cáo 30 ngày từ 21/10/2026; phí xử lý đơn **3.000đ/đơn** giao thành công; phí vận hành logistic kiện > 10 kg từ 3.000đ tới 65.000đ/kiện (từ 12/10/2026) | Voucher Xtra 5,0%, tối đa 50.000đ/sản phẩm (tính cả đơn không dùng voucher); Freeship Xtra (không có trang chính thức ghi mức); affiliate; ads |
+| Lazada | Phí cố định theo ngành (tệp đính kèm, shop thường từ 02/07/2025, LazMall từ 04/06/2026), đã gồm GTGT 8%, tính trên giá niêm yết; shop kích hoạt dưới 90 ngày miễn phí cố định 30 ngày; phí xử lý đơn hàng (tên cũ "Phí thanh toán", từ 01/01/2024): không có trang chính thức ghi tỷ lệ | LazCoins; Freeship Max (không có trang ghi mức); affiliate; ads |
 
 - Mức phí đã gồm VAT; sàn xuất hoá đơn phí cho người bán.
 - Phí cố định thường tính trên giá sau voucher shop, không gồm phí ship.
