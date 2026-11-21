@@ -2298,7 +2298,7 @@ Hướng chung cho mọi sàn:
 - `weight`, `dimensions` xét theo biến thể của cặp. Trường app đã có giá trị thì không nằm trong mảng: ghép không ghi đè.
 - Mảng rỗng khi không có gì để điền. FE hiện "Sẽ điền ngược vào sản phẩm: …" trong hộp liên kết, nhãn trường do FE giữ.
 
-**R5. Chặn đăng khi gian hàng chưa có cấu hình phí** (đề xuất 22/11/2026, kiểm người bán KB2 2.12; chờ Thành chốt). Không có phí đang áp dụng thì không tính được thực nhận và giá thấp nhất (`25-vong-doi-ly-tuong.md` mục 6.2), nên đăng giá chuẩn có thể bán dưới giá vốn mà không cờ nào báo.
+**R5. Chặn đăng khi gian hàng chưa có cấu hình phí** (Thành chốt 22/11/2026 câu 5 của `.claude/issues/luong-san-pham/tra-phi-san.md`; kiểm người bán KB2 2.12). Không có phí đang áp dụng thì không tính được thực nhận và giá thấp nhất (`25-vong-doi-ly-tuong.md` mục 6.2), nên đăng giá chuẩn có thể bán dưới giá vốn mà không cờ nào báo.
 - `POST /channel/shops/:id/listings/push`: SKU chưa có listing, listing `delisted`, hoặc `push_failed` (lần đăng đầu, đăng lại sau gỡ) mà gian hàng chưa có cấu hình phí đang áp dụng thì dòng đó lỗi `fee_not_configured` (409 theo dòng, cùng chỗ `below_floor`), câu "Gian hàng <tên> chưa có cấu hình phí. Soạn cấu hình phí và chờ CEO duyệt rồi đăng". Giá ghi đè tay (`listPrices`) cũng bị chặn vì cũng không kiểm được giá thấp nhất. Không gọi sàn.
 - Không chặn: liên kết SKU (`listings/match`, `match-bulk`, `POST /setup`, `create-variant`: hàng đã bán trên sàn, giá đẩy như hiện nay), đẩy tồn, đẩy lại nội dung hoặc giá của listing đang bán.
 - `price-quote` (R1) giữ `blocked: { code: 'fee_not_configured' }`; FE hiện câu trên ở bước xem trước, nút đăng không tính SKU của gian hàng đó.
@@ -2624,10 +2624,13 @@ Chạy nền (commerio-backend#248, E142): mở lần chạy là gửi việc `f
 
 ### 21.4 Phiên bản cấu hình (D4.4)
 
-`FinanceConfig`: `id, kind, shopId (chỉ fee), payload, effectiveFrom, effectiveTo, supersedesId, isCorrection, retroactiveFrom, status, statusReason, createdBy, approvedBy, selfApproved, dryRun { at, rows: { shopId, shopName, feePct, taxPct, listingsRepriced, belowFloor }[], profit30: { now, next } } | null, version, statusHistory`. Ngày là `YYYY-MM-DD`.
+`FinanceConfig`: `id, kind, shopId (chỉ fee), payload, sourceTemplate: { id, platform, shopType, version } | null (bản dựng từ biểu phí mẫu, 21.6), effectiveFrom, effectiveTo, supersedesId, isCorrection, retroactiveFrom, status, statusReason, createdBy, approvedBy, selfApproved, dryRun { at, rows: { shopId, shopName, feePct, taxPct, listingsRepriced, belowFloor }[], profit30: { now, next } } | null, version, statusHistory`. Ngày là `YYYY-MM-DD`.
 
 `kind` ∈ `fee, tax_regime, tax_rules, mismatch_threshold, min_margin`. `payload` theo `kind` (Zod kiểm):
-- `fee` → `{ fixedPct, transactionPct, servicePct, optionalPct, returnFee, perItemFee?, roundStep?, roundEnding? }`. Ba trường sau cho bộ lọc giá (`25` mục 6.2 bước 2, 4): phí cố định mỗi món, bậc và đuôi làm tròn giá, số đồng nguyên, mặc định 0, 1000, 0; đuôi nhỏ hơn bậc (thêm 17/11/2026, commerio-backend#225)
+- `fee` → `{ fixedPct, transactionPct, servicePct, optionalPct, returnFee, perItemFee?, roundStep?, roundEnding?, categoryRates? }`. Ba trường `perItemFee`, `roundStep`, `roundEnding` cho bộ lọc giá (`25` mục 6.2 bước 2, 4): phí cố định mỗi món, bậc và đuôi làm tròn giá, số đồng nguyên, mặc định 0, 1000, 0; đuôi nhỏ hơn bậc (thêm 17/11/2026, commerio-backend#225)
+  - **Hoa hồng theo danh mục sàn** (Thành chốt 22/11/2026 câu 2 của `.claude/issues/luong-san-pham/tra-phi-san.md`; hai sàn tính hoa hồng, phí cố định theo ngành): `categoryRates?: { externalCategoryId: string, path: string, fixedPct: number }[]` (tối đa 500, không trùng `externalCategoryId`; `externalCategoryId` là mã category của sàn của gian hàng, `channel.platform_categories`, sai: 422 `errors["payload.categoryRates.<i>.externalCategoryId"]`; `path` chép lúc lưu để đọc được khi sàn đổi cây). Một dòng áp cho category đó và mọi category con; category của SKU khớp nhiều dòng thì lấy dòng **gần nhất** (tổ tiên sâu nhất). Không khớp dòng nào thì dùng `fixedPct` (hoa hồng mặc định của gian hàng). Chỉ hoa hồng chia theo danh mục; `transactionPct`, `servicePct`, `optionalPct`, `perItemFee`, `returnFee` tính chung cho gian hàng.
+  - Category của SKU ở gian hàng: `listings.external_category_id` khi đã lên sàn, không thì category của thông tin sàn của sản phẩm (`channel.product_specs`, 18.5); chưa có thì dùng `fixedPct`. Bộ lọc giá (`25` mục 6.2), `price-quote` (18.9 R1), lần tính giá, phí ước tính ghi sổ khi kiện `delivered` (`25` mục 10.2) cùng dùng một hàm chọn tỷ lệ.
+  - `dryRun.rows[].feePct` là tổng phí % theo `fixedPct` mặc định; thêm `categoryCount` (số dòng `categoryRates`).
 - `tax_regime` → `{ regime: 'company' | 'household' | 'individual' }`
 - `tax_rules` → `{ vatPct, pitPct, outputVatPct, milestones: number[] }`. `vatPct`, `pitPct`: thuế khoán của hộ kinh doanh tính trên doanh thu. `outputVatPct`: thuế suất GTGT đầu ra của doanh nghiệp; doanh thu không thuế = giá bán / (1 + `outputVatPct`/100) (`25-vong-doi-ly-tuong.md` mục 10.2, chốt 02/11/2026). Sổ thu chi ghi đủ giá bán (gồm GTGT); GTGT đầu ra chỉ trừ khi tính lãi, vì sàn trả tiền theo giá bán gồm GTGT, sổ ghi đủ thì số ước tính khớp quyết toán (thêm 13/11/2026, commerio-backend#230). Chờ GVHD trả lời câu hỏi thuế (`19` §7) về số cụ thể
 - `mismatch_threshold` → `{ abs, pct, resolveLimit }`
@@ -2651,7 +2654,7 @@ Trùng ngày hiệu lực với bản khác cùng ô (công ty, loại, gian hà
 |---|---|---|---|---|
 | GET | `/finance/configs` | xem | `kind`, `shopId`, `status`, phân trang | `Page<FinanceConfig>` |
 | GET | `/finance/configs/:id` | xem | | `FinanceConfig` |
-| POST | `/finance/configs` | `finance.config.manage` | `{ kind, shopId?, payload, effectiveFrom, supersedesId?, isCorrection?, retroactiveFrom? }` | `FinanceConfig` (201, `draft`) |
+| POST | `/finance/configs` | `finance.config.manage` | `{ kind, shopId?, payload, effectiveFrom, supersedesId?, isCorrection?, retroactiveFrom?, templateId? }`. `templateId` (chỉ `kind = fee`, thêm 22/11/2026): biểu phí mẫu đã chọn (21.6), chỉ để ghi `sourceTemplate`; `payload` vẫn bắt buộc (FE chép số từ mẫu, người bán sửa rồi gửi). Mẫu khác sàn của gian hàng: 422 `errors.templateId` | `FinanceConfig` (201, `draft`) |
 | PUT | `/finance/configs/:id` | `finance.config.manage` | `{ version, payload, effectiveFrom }` | `FinanceConfig`; chỉ `draft` |
 | POST | `/finance/configs/:id/dry-run` | `finance.config.manage` | `{ version }` | `FinanceConfig` có `dryRun`; không ghi sổ |
 | POST | `/finance/configs/:id/:action` | theo máy trạng thái | `{ version, reason? }`; `action` ∈ `submit, approve, request-changes, reject, cancel` | `FinanceConfig` |
@@ -2703,6 +2706,24 @@ GTGT đầu ra chưa trừ khỏi `revenue`, `net`, `profit`, cùng cách tính 
 - `asOf`: lúc ghi dòng sổ mới nhất trong khoảng (không tính dòng ngoài lãi bán hàng); `null` khi khoảng không có dòng nào.
 - `source`: `marketplace` khi dòng có gian hàng, `manual` khi không có. `inbox` luôn rỗng vì sổ không tách đơn hộp thư. Mọi loại dòng còn lại đều là khoản của gian hàng, nên thực tế chỉ có `marketplace`.
 - Trang `/reports` ngoài MVP (`27-user-story.md` mục 8.1). Vì vậy `/report/shops`, `/report/export` và lọc `source`/`shopId` giữ hình dạng response, chưa có màn dùng.
+
+### 21.6 Biểu phí mẫu của nền tảng (Thành chốt 22/11/2026 câu 3 của `.claude/issues/luong-san-pham/tra-phi-san.md`)
+
+Không sàn nào có API trả biểu phí của gian hàng trước khi có đơn (tra 21/11/2026, cùng file). Nền tảng soạn **một bộ biểu phí mẫu dùng chung** cho mọi công ty, theo sàn và loại shop, lấy từ trang chính sách công khai của sàn. Mẫu chỉ là **gợi ý**: người bán chọn loại shop, FE chép số vào form cấu hình phí, người bán sửa, gửi duyệt, CEO duyệt mới thành cấu hình (21.4). Không tự áp, không tự đổi cấu hình đã duyệt khi mẫu đổi. Thuế, phí của khách thuê vẫn là của khách thuê; mẫu là dữ liệu chuẩn dùng chung (bảng `finance.fee_templates`, `19`), công ty không sửa mẫu.
+
+`FeeTemplate`: `{ id, platform, shopType, shopTypeLabel, payload, sources: { title, url, updatedAt }[], effectiveFrom, note, version, updatedAt }`.
+- `platform`: mã sàn (`channel.marketplaces`). `shopType`: mã loại shop do nền tảng đặt (`standard`, `mall`; thêm sàn mới chỉ thêm dữ liệu), `shopTypeLabel` là chữ hiển thị theo sàn (vd "Shop thường", "Mall", "LazMall"). Unique (`platform`, `shopType`).
+- `payload`: cùng hình dạng `fee` của 21.4, kể cả `categoryRates`. `sources`: trang chính sách đã dùng, ngày cập nhật ghi trên trang. `effectiveFrom`: ngày hiệu lực của biểu phí sàn. `note`: điều mẫu không biểu diễn (ưu đãi shop mới, giảm phí giao dịch theo bậc quảng cáo, trần Voucher Xtra), FE hiện cạnh form.
+- Ưu đãi shop mới không đưa vào số của mẫu (hết ưu đãi thì giá tính thấp); ghi ở `note`.
+
+| Method | Đường dẫn | Quyền | Vào | Ra |
+|---|---|---|---|---|
+| GET | `/finance/fee-templates` | `finance.config.manage` hoặc `finance.config.approve` | `platform?` | `{ items: FeeTemplate[] }`, xếp theo `platform`, `shopType` |
+| GET | `/platform/fee-templates` | quản trị nền tảng (`is_platform_admin`) | | `{ items: FeeTemplate[] }` |
+| POST | `/platform/fee-templates` | quản trị nền tảng | `{ platform, shopType, shopTypeLabel, payload, sources, effectiveFrom, note }` | `FeeTemplate` (201). Trùng (`platform`, `shopType`): 409 `template_exists`; `platform` không có: 422 `errors.platform`; `payload` sai luật 21.4: 422 theo ô |
+| PUT | `/platform/fee-templates/:id` | quản trị nền tảng | `{ shopTypeLabel, payload, sources, effectiveFrom, note, version }` | `FeeTemplate`, tăng `version`; sai `version`: 409 `version_conflict` kèm `current`. Nhật ký `update` `finance.fee_templates` |
+
+Khi sàn đổi phí (TikTok đổi hoa hồng 3 lần trong 2026; Lazada báo trước 20 ngày), quản trị nền tảng sửa mẫu. Gian hàng có cấu hình dựng từ mẫu cũ (`sourceTemplate.version` nhỏ hơn `version` của mẫu) thì `GET /finance/configs` trả thêm `templateOutdated: true` ở bản `active`, FE nhắc "Biểu phí mẫu đã đổi ngày …, xem lại cấu hình". Dữ liệu ban đầu do migration ghi (TikTok shop thường, Mall; Lazada shop thường, LazMall), số theo nguồn ở `25` mục 10.2 "Phí tham khảo".
 
 ## 22. Nhập sản phẩm từ file bằng AI (commerio-backend#121; FE#77) — NHÁP, David chốt
 
