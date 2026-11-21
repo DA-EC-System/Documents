@@ -173,7 +173,7 @@ Không ghi `audit_logs`, vì nhật ký thuộc công ty vừa xoá. Ghi log `in
 
 ~~**Việc nền `platform.test_company_cleanup`**: chạy mỗi đêm, chỉ khi có `REGISTRATION_TEST_EMAIL_DOMAIN`. Xoá công ty thoả điều kiện 3 và có `created_at < now() - interval '6 hours'` (test chết giữa chừng). Mỗi công ty xoá trong một giao dịch riêng, kiểm lại điều kiện trong giao dịch, nên một công ty lỗi không chặn các công ty khác. Công ty seed cố ý (vd "Công ty Demo Cách Ly", email `@bk.demo`) không thuộc miền thử nên được giữ.~~
 
-**Không có việc nền dọn định kỳ** (Thành chốt 21/11/2026). e2e tự dọn: `dangKyCongTyApi` ghi sổ công ty thử của lượt chạy; `xoaCongTyThu` xoá trong `dispose()`/`afterAll`; `globalTeardown` của project `be` xoá mọi công ty còn trong sổ (đăng nhập lại nếu token hết hạn); job `e2e-be` chạy lại bước dọn đó với `if: always()`. Công ty nào không xoá được thì lượt chạy đỏ. Lý do: không chạy thêm lịch trên server; dọn ngay sau lượt chạy thì staging sạch ngay, không phải chờ 6 giờ.
+**Không có việc nền dọn định kỳ** (Thành chốt 21/11/2026). e2e tự dọn: `dangKyCongTyApi` ghi sổ công ty thử của lượt chạy; `xoaCongTyThu` xoá trong `dispose()`/`afterAll`; project teardown `be-don` (`e2e/be/don-cuoi-luot.teardown.ts`) xoá mọi công ty còn trong sổ (đăng nhập lại nếu token hết hạn); job `e2e-be` chạy lại bước dọn đó với `if: always()`. Công ty nào không xoá được thì lượt chạy đỏ. Lý do: không chạy thêm lịch trên server; dọn ngay sau lượt chạy thì staging sạch ngay, không phải chờ 6 giờ.
 
 ~~**FE e2e:** công ty giả gọi route này ở `afterAll` (`e2e/be/congTyGia.ts` `dispose()`).~~ (gộp vào đoạn trên)
 
