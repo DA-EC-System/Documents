@@ -256,11 +256,11 @@ Ngày 13/11/2026, gọi `GET /order/package/document/get` với `getDocumentReq`
 |---|---|---|---|
 | `/reverse/getreverseordersforseller` | GET | `page_size`, `page_no` | `total`, `items[]`: `reverse_order_lines[]` gồm sản phẩm, `is_need_refund`, lý do trả, thời điểm tạo |
 
-Shop thử có 1.031 yêu cầu trả. Chưa thử API xử lý yêu cầu (`/order/reverse/return/update`).
+Shop thử có 1.031 yêu cầu trả. Chưa gọi thật API xử lý yêu cầu (`/order/reverse/return/update`). Theo tài liệu ReverseOrderReturnUpdate (đọc 24/11/2026), người bán quyết sau khi hàng về: `confirmDelivery` → kiểm hàng → `agreeRefund` hoặc `refuseRefund`, rồi Lazada hoàn tiền (dòng sang `REFUND_PENDING`, sau đó `REFUND_SUCCESS`). App gửi `agreeRefund` cho mọi dòng sau khi phiếu kiểm hàng hoàn ghi sổ, không có lỗi (commerio-backend#437). App không gửi `refuseRefund`: hàng về thiếu hay sai thì người bán từ chối trên Seller Center. Lỗi E0114 là yêu cầu đã được xử lý.
 
 **Ảnh minh chứng khi từ chối** (commerio-backend#437, tài liệu ReverseOrderReturnUpdate và ReverseOrderOnlyRefundDecide đọc 20/11/2026):
 
-- `/order/reverse/return/update` nhận `image_info` là chuỗi JSON `[{"name":"…","url":"…"}]`. Ảnh bắt buộc khi `refuseRefund` (E0110), tuỳ chọn khi `refuseReturn`.
+- `/order/reverse/return/update` nhận `image_info` là chuỗi JSON `[{"name":"…","url":"…"}]`. Ảnh bắt buộc khi `refuseRefund` (E0110). Tài liệu ghi ảnh là tuỳ chọn khi `refuseReturn`, nhưng app vẫn bắt ít nhất một ảnh: lệnh từ chối không ảnh bị trả mã 6, mã này không có trong danh sách lỗi của tài liệu (commerio-backend#437).
 - `/order/reverse/onlyrefund/seller/decide` nhận `image_info_list` là chuỗi JSON `[{"file_url":"…","file_name":"…"}]`, bắt buộc khi `startDispute`.
 - Hai trường đều là URL, không phải tệp tải lên. App đưa ảnh của người dùng (bucket riêng, link ký 15 phút) lên Lazada bằng `/image/migrate` (chỉ nhận JPG, PNG) rồi gửi URL Lazada trả về. Chưa gọi thật: shop thử chưa có yêu cầu đang chờ người bán.
 

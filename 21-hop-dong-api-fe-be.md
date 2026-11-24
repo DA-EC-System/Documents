@@ -2711,7 +2711,7 @@ Quyền mới: `sales.return.view` (Sale, Kho), `sales.return.process` (Sale). Q
 | `close` | `received` | `closed` (`closeResult = inspected`) | hệ thống | Khi phiếu kiểm hàng hoàn ghi sổ; ghi `resellQty` |
 | `buyer_cancel` | `requested`, `awaiting_return` | `closed` (`closeResult = buyer_cancelled`) | hệ thống (sàn) | Khách rút hoặc sàn tự đóng; không đổi tồn |
 
-Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `refund_only` hoặc đóng do kiểm hàng hoàn. `resellCost` = Σ min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu. Phí trả hàng của sàn ghi ở sổ thu chi (mục 21). Sổ chỉ ghi hoàn tiền (`customer_refund`) tới mức doanh thu đã ghi của các dòng trả; vượt thì phần dư không ghi và yêu cầu bật `needsAttention` (`25-vong-doi-ly-tuong.md` mục 10.1, E174; commerio-backend#355).
+Tiền: `refundAmount` = Σ số trả × đơn giá; `refunded` đúng khi `refund_only`, hoặc khi đóng do kiểm hàng hoàn. Sàn có bước đồng ý hoàn tiền sau kiểm hàng (Lazada, TikTok) thì chỉ đúng khi sàn xác nhận đã hoàn tiền (Lazada: mọi dòng đơn ngược `REFUND_PENDING` hoặc `REFUND_SUCCESS`; TikTok: `return_status` `RETURN_OR_REFUND_REQUEST_SUCCESS` hoặc `RETURN_OR_REFUND_REQUEST_COMPLETE`); lúc đó mới phát `sales.return_refunded` (Thành chốt 24/11/2026, commerio-backend#437). `resellCost` = Σ min(bán lại, số trả) × giá vốn bình quân lúc lập yêu cầu. Phí trả hàng của sàn ghi ở sổ thu chi (mục 21). Sổ chỉ ghi hoàn tiền (`customer_refund`) tới mức doanh thu đã ghi của các dòng trả; vượt thì phần dư không ghi và yêu cầu bật `needsAttention` (`25-vong-doi-ly-tuong.md` mục 10.1, E174; commerio-backend#355).
 
 | Method | Đường dẫn | Quyền | Vào | Ra |
 |---|---|---|---|---|
