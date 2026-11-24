@@ -2378,7 +2378,7 @@ Hướng chung cho mọi sàn:
 | `product_field` | `field`: `images` \| `variantImages` \| `sizeChart` \| `name` | Trang sản phẩm, khối đó |
 | `shop` | `field`: `fee_config` \| `category_permission` | Trang gian hàng, cấu hình phí; hoặc Seller Center (link ngoài) cho quyền category |
 | `platform_product` | `externalProductIds` | Hộp chọn sản phẩm sàn (18.8.4) |
-| `listing` | `listingId` | Dòng listing ở trang Listing & giá (mã theo trạng thái listing: `not_found`, `push_in_progress`, `mapping_pending`, `already_listed`; `scope = 'shop'`) |
+| `listing` | `listingId` (`string \| null`) | Dòng listing ở trang Listing & giá (mã theo trạng thái listing: `not_found`, `push_in_progress`, `mapping_pending`, `already_listed`; `scope = 'shop'`). `listingId` null khi chưa có listing (`not_found` của biến thể đã lưu trữ hay không còn) |
 
 **`Blocker.code`:** mã theo trạng thái listing (`not_found`, `push_in_progress`, `mapping_pending`, `already_listed`; chỉ ở `push`, `push-preview`, readiness tính các listing này là `listed`), mã gom biến thể (`axis_shape`, `axis_unmapped`, `target.kind = 'axis'`, `scope = 'platform'`; kiểm khi spec không còn `missing`; `axis_unmapped` một nghĩa: trục của sản phẩm sàn không nhận, dùng chung cho #566, #567), các mã chặn ở 18.5 và 18.6.4 (`sku_not_ready`, `price_missing`, `below_floor`, `category_unmapped`, `spec_incomplete`, `category_not_permitted`, `dimensions_missing`, `images_missing`, `variant_images_missing`, `size_chart_missing`, `platform_product_ambiguous`, `fee_not_configured`), cộng:
 - `spec_incomplete` tách theo attribute: mỗi attribute thiếu một `Blocker` (`target.kind = 'spec_attribute'`), không gộp một dòng. Số mục khớp số ô phải điền.
