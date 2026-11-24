@@ -169,12 +169,12 @@ GetProductItem đọc lại (request_id `2102e04417952004270691806`):
 | Ca | Thay đổi | Kết quả | request_id |
 |---|---|---|---|
 | Giá trị tự đặt | màu "Xanh rêu CM", "Hồng đất CM" (ngoài 107 option), `customize: true` | Nhận (item 13520536030). Đọc lại giá trị giữ nguyên, sàn trả `customize: false` | `0b803a6517952003867252864`, `0baf58d017952004384331001` |
-| Trục thứ 3 tự đặt | thêm trục "Kiểu cổ" | Từ chối `E500` `BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID` "Kiểu cổ is not found in the variation label" | `0bb4a58b17952003850373898` |
-| Trục thứ 3 tên ASCII | thêm trục "Style" | Cùng lỗi | `214126fa17952004084253615` |
-| Thay trục `size` bằng "Style" | 2 trục, 1 tự đặt | Cùng lỗi | `2102e04417952004102086679` |
+| Thuộc tính biến thể thứ ba tự đặt | thêm thuộc tính biến thể "Kiểu cổ" | Từ chối `E500` `BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID` "Kiểu cổ is not found in the variation label". Nguyên nhân (đo lại 24/11/2026, commerio-backend#572): khoá viết hoa `Variation`, và Lazada nhận tối đa 2 thuộc tính biến thể | `0bb4a58b17952003850373898` |
+| Thuộc tính biến thể thứ ba tên ASCII | thêm thuộc tính biến thể "Style" | Cùng lỗi | `214126fa17952004084253615` |
+| Thay thuộc tính biến thể `size` bằng "Style" | 2 thuộc tính biến thể, 1 tự đặt | Cùng lỗi | `2102e04417952004102086679` |
 | 1 SKU không sale prop | leaf 7930, không `Variation` | Nhận (item 13517911879), đọc lại `variation: {}` | `212a7eaa17952003818157546` |
 
-Như vậy **tên trục phải là sale prop leaf khai báo**: leaf 7930 có 2 sale prop thì tối đa 2 trục. Lỗi trên do tên trục chưa khai, không phải do quá số trục. Chưa thử leaf có từ 3 sale prop trở lên. Giá trị của trục `enumInput` thì tự đặt được.
+~~Như vậy **tên trục phải là sale prop leaf khai báo**: leaf 7930 có 2 sale prop thì tối đa 2 trục. Lỗi trên do tên trục chưa khai, không phải do quá số trục. Chưa thử leaf có từ 3 sale prop trở lên.~~ **Đo lại 24/11/2026 (commerio-backend#572):** ba lỗi trên do payload gửi khoá viết hoa `Variation`, `Variation1`. Sàn nhận tên thuộc tính biến thể tự đặt khi khai báo bằng khoá chữ thường `variation.variationN` với `customize: true` (leaf 9145, "Phần", request_id `21412a8b17955171484212824`). Tối đa 2 thuộc tính biến thể kể cả leaf có 3 sale prop (leaf 10100415, `VARIATION_SIZE_LIMIT`, request_id `0babf4c817955174720854441`); tên tối đa 50 ký tự. Chi tiết và mọi request_id: `21-hop-dong-api-fe-be.md` mục 18.8.3. Giá trị của thuộc tính biến thể `enumInput` thì tự đặt được.
 
 **Ảnh theo trục.** Bật `hasImage: true` ở một trục, rồi gắn ảnh vào `Sku.Images` của **từng SKU**. Lazada không có trường ảnh cho từng giá trị trục.
 
@@ -366,13 +366,13 @@ Một hàm cổng chung kiểu `addVariant(listing, newSkus)` / `removeVariant(l
 
 | Luật | TikTok | Lazada |
 |---|---|---|
-| Tên trục | id có sẵn **hoặc tên tự đặt** (sàn sinh id mới, không có trong Get Attributes) | **Chỉ** sale prop leaf khai (`is_sale_prop=1`); tên tự đặt bị từ chối `BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID` |
-| Số trục tối đa | 3, cố định | Bằng số sale prop của leaf (leaf áo thun 7930: 2) |
-| Trục bắt buộc | Không có: `is_requried` chỉ áp cho PRODUCT_PROPERTY, mọi sales property đo được đều `false` | Có ở một số leaf (`is_mandatory=1`, 3/97 leaf quét được); thiếu bị từ chối `BIZ_CHECK_PROP_REQUIRED`, mỗi lần báo một prop |
-| Option trục | Không có sẵn (`values: []`) | Có sẵn hàng trăm option (`Int:S`, `Đen`, …) |
+| Tên thuộc tính biến thể | id có sẵn **hoặc tên tự đặt** (sàn sinh id mới, không có trong Get Attributes; tên tối đa 20 ký tự) | Sale prop leaf khai **hoặc tên tự đặt** (khoá chữ thường `variation`, `customize: true`, tên tối đa 50 ký tự); ~~chỉ sale prop leaf khai, tên tự đặt bị từ chối~~ (sửa 24/11/2026, commerio-backend#572) |
+| Số thuộc tính biến thể tối đa | 3, cố định | 2, cố định (leaf có 3 sale prop vẫn chỉ 2; `Variation3`, `Variation4` chỉ có ở "rất ít" category, Commerio không hỗ trợ); ~~bằng số sale prop của leaf~~ (sửa 24/11/2026, commerio-backend#572) |
+| Thuộc tính biến thể bắt buộc | Không có: `is_requried` chỉ áp cho PRODUCT_PROPERTY, mọi sales property đo được đều `false` | Có ở một số leaf (`is_mandatory=1`, 3/97 leaf quét được); thiếu bị từ chối `BIZ_CHECK_PROP_REQUIRED`, mỗi lần báo một prop |
+| Giá trị có sẵn | Không có sẵn (`values: []`) | Có sẵn hàng trăm option (`Int:S`, `Đen`, …) |
 | `value_id` | Theo chữ giá trị, dùng chung giữa các trục ("Đen" cùng id ở trục có sẵn và trục tự đặt) | Không có `value_id`; giá trị là chữ trong `saleProp` |
 | Định danh trên phản hồi | `skus[] { id, seller_sku, sales_attributes[{ id, value_id }] }` | `sku_list[] { sku_id, shop_sku, seller_sku }` |
-| Ảnh theo trục | `sku_img` trên 1 trục, bắt buộc đủ mọi giá trị của trục đó nếu đã gắn; trục nào cũng được | `hasImage` ở trục, ảnh trong `Sku.Images` từng SKU |
+| Ảnh theo thuộc tính biến thể | `sku_img` trên 1 thuộc tính biến thể, bắt buộc đủ mọi giá trị của thuộc tính đó nếu đã gắn; thuộc tính nào cũng được | `hasImage` chỉ ở thuộc tính biến thể thứ nhất (adapter tự đưa thuộc tính gắn ảnh lên thứ nhất); ảnh trong `Sku.Images` từng SKU; sale prop `size` chuẩn không gắn ảnh |
 | Cây category | Shop all-region bắt buộc `category_version: v2` (cả Create Product và Recommend) | Một cây |
 | Gợi ý category | `product_title` 25–255 **ký tự**, nhận thêm `description`, `images` | `product_name` không giới hạn độ dài, `image_url` bắt buộc nhưng không ảnh hưởng kết quả, không nhận mô tả |
 | Xoá sản phẩm | Delete Products theo `product_ids` (tối đa 20) | RemoveProduct theo `sku_id_list` (`SkuId_<item_id>_<sku_id>`); `seller_sku_list` lỗi E006 trên shop thử |
