@@ -256,7 +256,7 @@ Ngày 13/11/2026, gọi `GET /order/package/document/get` với `getDocumentReq`
 |---|---|---|---|
 | `/reverse/getreverseordersforseller` | GET | `page_size`, `page_no` | `total`, `items[]`: `reverse_order_lines[]` gồm sản phẩm, `is_need_refund`, lý do trả, thời điểm tạo |
 
-Shop thử có 1.031 yêu cầu trả. Chưa gọi thật API xử lý yêu cầu (`/order/reverse/return/update`). Theo tài liệu ReverseOrderReturnUpdate (đọc 24/11/2026), người bán quyết sau khi hàng về: `confirmDelivery` → kiểm hàng → `agreeRefund` hoặc `refuseRefund`, rồi Lazada hoàn tiền (dòng sang `REFUND_PENDING`, sau đó `REFUND_SUCCESS`). App gửi `agreeRefund` cho mọi dòng sau khi phiếu kiểm hàng hoàn ghi sổ, không có lỗi (commerio-backend#437). App không gửi `refuseRefund`: hàng về thiếu hay sai thì người bán từ chối trên Seller Center. Lỗi E0114 là yêu cầu đã được xử lý.
+Shop thử có 1.031 yêu cầu trả. Chưa gọi thật API xử lý yêu cầu (`/order/reverse/return/update`). Theo tài liệu ReverseOrderReturnUpdate (đọc 24/11/2026), người bán quyết sau khi hàng về: `confirmDelivery` → kiểm hàng → `agreeRefund` hoặc `refuseRefund`, rồi Lazada hoàn tiền (dòng sang `REFUND_PENDING`, sau đó `REFUND_SUCCESS`). App gửi `agreeRefund` cho mọi dòng sau khi phiếu kiểm hàng hoàn đã ghi sổ và không dòng nào thiếu, sai mẫu hay hỏng; có thì yêu cầu bật Cần xử lý, người bán quyết trên Seller Center (commerio-backend#437). App không gửi `refuseRefund`: hàng về thiếu hay sai thì người bán từ chối trên Seller Center. Lỗi E0114 là yêu cầu đã được xử lý.
 
 **Ảnh minh chứng khi từ chối** (commerio-backend#437, tài liệu ReverseOrderReturnUpdate và ReverseOrderOnlyRefundDecide đọc 20/11/2026):
 
