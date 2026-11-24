@@ -2785,7 +2785,7 @@ Xem sổ thu chi, lãi theo đơn, trạng thái tiền, lần đối soát, c�
 - `source.type` ∈ `package, return_request, supplier_return, goods_receipt, settlement_batch, manual` (`goods_receipt` thêm 17/11/2026, commerio-backend#357).
 - `bankMatch` lưu ở bảng riêng (sổ chỉ thêm, không cập nhật dòng; #117).
 
-`kind` ∈ `revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, withdrawal, adjustment`. `cogs`, `cogs_reversal` không phải tiền mặt, không cộng vào thực nhận. `withdrawal` là chuyển từ ví sàn về ngân hàng, không vào lãi.
+`kind` ∈ `revenue, platform_subsidy, shipping_income, shipping_cost, fee_fixed, fee_transaction, fee_service, fee_optional, fee_per_item, withholding_tax, customer_refund, return_fee, lost_compensation, penalty, cogs, cogs_reversal, ads, opex, supplier_payment, supplier_refund, cod_collected, withdrawal, adjustment`. `fee_per_item` là phí cố định mỗi món (`perItemFee` × số món của kiện, `25` mục 6.2). `cogs`, `cogs_reversal` không phải tiền mặt, không cộng vào thực nhận. `withdrawal` là chuyển từ ví sàn về ngân hàng, không vào lãi.
 
 Dòng chỉ thêm, không sửa: số thực tế về thì thêm dòng thực tế và ghi cặp (thực tế, ước tính) vào bảng nối, kể cả khi dòng ước tính ghi sau (thêm 13/11/2026, commerio-backend#231); sai thì thêm dòng `adjustment` (bắt buộc `reason`).
 
@@ -2904,7 +2904,7 @@ Quyền: `report.dashboard.view` (phân hệ Báo cáo tắt thì 403 `module_di
 | `profit` | Lãi gộp = `net` + `cogs` (`cogs` mang dấu âm) |
 | `estimated` | `true` khi trong phạm vi còn dòng ước tính chưa bị thay. FE gắn nhãn "Ước tính" cho `profit` |
 | `cashCollected` | Phần `net` từ dòng thực tế (sàn đã quyết toán) |
-| `platformFee` | Σ dòng `fee_fixed`, `fee_transaction`, `fee_service`, `fee_optional` |
+| `platformFee` | Σ dòng `fee_fixed`, `fee_transaction`, `fee_service`, `fee_optional`, `fee_per_item` |
 | `shippingFee` | Σ dòng `shipping_cost` + `shipping_income` |
 | `paymentFee` | 0 (sàn không tách phí thanh toán khỏi phí giao dịch) |
 | `feesPending` | Bằng `estimated`, giữ cho bên gọi cũ |
