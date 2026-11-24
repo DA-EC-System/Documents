@@ -345,25 +345,37 @@ Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công
 
 #### US-CT-12. Được dẫn thiết lập ngay sau đăng ký
 
-Là **CEO vừa đăng ký**, tôi muốn được dẫn lần lượt qua các việc bắt buộc trước khi bán, mỗi việc một trang, để bắt đầu bán mà không phải tự mò từng trang.
+Là **CEO vừa đăng ký**, tôi muốn được dẫn lần lượt qua các việc bắt buộc trước khi bán trong một wizard, thấy còn bao nhiêu bước, để bắt đầu bán mà không phải tự mò từng trang.
 
-- **Màn hình:** `/c/:companyId/welcome` (bốn bước: Hồ sơ công ty, Kết nối gian hàng, Thiết lập gian hàng, Tồn đầu kỳ); bước Thiết lập mở `/c/:companyId/channel/shops/:id/setup` (US-GH-03), bước Tồn đầu kỳ mở phiếu kiểm kê đầu kỳ
+- **Màn hình:** `/c/:companyId/welcome`, khung wizard riêng không có menu app. Thanh bước ngang 7 bước: Hồ sơ công ty, Kết nối gian hàng, Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào, Tồn đầu kỳ. Thiết lập gian hàng (US-GH-03) và phiếu kiểm kê đầu kỳ nhúng trong wizard, không chuyển trang
 - **Quyền:** mỗi bước theo quyền của mục tương ứng ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
 - **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23, 18.1, 18.4 (kết nối OAuth), 18.7.5 (tạo SKU kho từ SKU sàn)
 - **Đổi 20/11/2026:** bỏ bước Tính năng (phân hệ có mặc định dùng được ngay); sản phẩm đầu tiên thành việc tuỳ chọn ở Tổng quan
+- **Đổi 24/11/2026:** onboarding bắt buộc, không lối thoát; thanh bước ngang 7 bước thay 4 bước lồng wizard con; thêm bước Danh mục sản phẩm (Thành chốt 21/11 và 24/11/2026)
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | CEO vừa nhập đúng mã đăng ký (US-CT-01 ca 2) | Vào công ty mới | Mở `/welcome` ở bước Hồ sơ công ty; thanh tiến độ 0/4 | (chưa có ca) |
+| 1 | CEO vừa nhập đúng mã đăng ký (US-CT-01 ca 2) | Vào công ty mới | Mở `/welcome` ở bước Hồ sơ công ty; thanh bước 0/7, không có menu app | (chưa có ca) |
 | 2 | Đang ở một bước chưa xong | Xem nút Tiếp | Nút khoá, cạnh nút ghi việc cần làm để mở bước sau; xong theo dữ liệu thật (`GET /onboarding`) thì nút mở | (chưa có ca) |
-| 3 | Đang ở bước Kết nối gian hàng | Chọn Lazada hoặc TikTok | Đi luồng uỷ quyền như US-GH-01; uỷ quyền xong về thẳng bước Thiết lập gian hàng | (chưa có ca) |
-| 4 | Shop đã bán trên sàn, chưa có sản phẩm trong Commerio | Ở bước Liên kết SKU sàn của thiết lập, chọn "Tạo SKU kho" cho các SKU sàn chưa khớp rồi hoàn tất | Mỗi SKU sàn chọn tạo có một SKU kho mã là SKU người bán và listing `live` ghép với nó; phiếu kiểm kê đầu kỳ gồm các SKU đó | (chưa có ca) |
-| 5 | Đang ở bước nào cũng được | Bấm "Để sau, vào Tổng quan" | Vào Tổng quan; dải "Còn n việc trước khi bắt đầu bán" có nút "Tiếp tục thiết lập" (US-CT-13) | (chưa có ca) |
-| 6 | Người dùng tự mở lại `/welcome`, hoặc tải lại trang sau khi đã rời | Mở trang | Đứng ở bước bắt buộc đầu tiên chưa xong; bước đã xong có dấu xong, bấm xem lại được; không có cờ "đã xem" | (chưa có ca) |
-| 7 | Người thiếu quyền của một bước | Mở `/welcome` | Bỏ bước đó; không còn bước nào thì về Tổng quan | (chưa có ca) |
-| 8 | Mọi bước bắt buộc đã xong | Ở bước cuối | Trang "Sẵn sàng bán" liệt kê việc tuỳ chọn, nút "Vào Tổng quan" | (chưa có ca) |
+| 3 | Đang ở bước Kết nối gian hàng | Chọn Lazada hoặc TikTok | Đi luồng uỷ quyền như US-GH-01; uỷ quyền xong về thẳng bước Liên kết SKU sàn; khối tiến độ category của sàn hiện ở đầu bước | (chưa có ca) |
+| 3b | Đang ở bước Kết nối gian hàng, sàn có `methods` chứa `token` (shop thử Lazada) | Dán access token, refresh token ngay trong bước rồi bấm Kết nối | Như US-GH-02 ca 1; không mở hộp hay trang khác, sang bước Liên kết SKU sàn | (chưa có ca) |
+| 4 | Shop đã bán trên sàn, chưa có sản phẩm trong Commerio | Ở bước Liên kết SKU sàn, chọn "Tạo SKU kho" cho các SKU sàn chưa khớp; ở bước Danh mục sản phẩm chọn danh mục cho từng sản phẩm sàn (có gợi ý); rồi hoàn tất | Mỗi SKU sàn chọn tạo có một SKU kho mã là SKU người bán và listing `live` ghép với nó; biến thể cùng sản phẩm sàn thành một sản phẩm cha, đúng danh mục đã chọn; phiếu kiểm kê đầu kỳ gồm các SKU đó | (chưa có ca) |
+| 4b | Ba sản phẩm sàn chọn tạo: áo khoác, hộp cơm, móc khoá | Mở bước Danh mục sản phẩm | Ba dòng, mỗi dòng một sản phẩm sàn kèm số biến thể, ô danh mục điền sẵn gợi ý từ category sàn; dòng không có gợi ý để trống; nút Tiếp khoá tới khi mọi dòng có danh mục | (chưa có ca) |
+| 4c | Không chọn Tạo SKU kho cho SKU nào | Bấm Tiếp ở bước Liên kết SKU sàn | Bước Danh mục sản phẩm có dấu xong, đi thẳng sang Đồng bộ tồn lần đầu | (chưa có ca) |
+| 5 | Đang ở bước nào cũng được, công ty chưa xong onboarding lần nào | Gõ URL một trang khác của công ty (vd `/c/:id/sales/orders`) | Về `/welcome` ở bước đầu tiên chưa xong. Không có nút "Để sau", menu, Ctrl K, chuông, đổi công ty; chỉ còn Đăng xuất | (chưa có ca) |
+| 6 | Người dùng tải lại trang, hoặc đăng xuất rồi đăng nhập lại | Mở trang | Đứng ở bước bắt buộc đầu tiên chưa xong; bước đã xong có dấu xong, bấm xem lại được; không có cờ "đã xem"; lựa chọn ở bước 3–6 còn nguyên, bước đã bấm Tiếp vẫn có dấu xong (bản nháp) | (chưa có ca) |
+| 7 | Người thiếu quyền của một bước | Mở `/welcome` | Bỏ bước đó; không còn bước nào thì vào app bình thường, đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
+| 8 | Mọi bước bắt buộc đã xong | Ở bước cuối | Trang "Sẵn sàng bán" liệt kê việc tuỳ chọn, nút "Vào Tổng quan"; từ đó mở app không về `/welcome` nữa, kể cả khi sau này ngắt hết gian hàng | (chưa có ca) |
+| 9 | Đang ở bước Liên kết SKU sàn, đã đánh dấu Tạo SKU kho cho 18 SKU | Xem bộ đếm | Ghi "18 sẽ tạo khi hoàn tất", không ghi "Đã liên kết 18 / 18" | (chưa có ca) |
+| 10 | Gian hàng TikTok đầu tiên của nền tảng, cây category chưa có | Nối xong | Khối tiến độ ghi đang tải category; tải xong ghi số category và số category gian hàng được bán; lỗi thì có nút Thử lại; không chặn nút Tiếp | (chưa có ca) |
+| 11 | Đang ở bước 5 hoặc 7 | Bấm "Mời nhân viên kho", nhập email | Hộp mời mở trong wizard, vai trò Nhân viên kho chọn sẵn; gửi xong ở lại bước; mục `invite_staff` tính xong | (chưa có ca) |
+| 12 | Công ty ở bước 3; nhân viên kho đã được mời | Nhân viên kho đăng nhập | Không bị đưa vào wizard; đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
+| 13 | Công ty ở bước 7, phiếu đầu kỳ nháp | Nhân viên kho đăng nhập | Vào thẳng bước 7; bấm "Điền theo tồn sàn" thì hiện nhắc kiểm lại từng dòng; gửi duyệt xong ra khỏi wizard; CEO đăng nhập thì vào bước 7 để duyệt | (chưa có ca) |
+| 14 | Bỏ qua mọi SKU sàn, công ty chưa có sản phẩm | Hoàn tất thiết lập | Phiếu đầu kỳ rỗng ghi sổ ngay; bước 7 có dấu xong; sang trang "Sẵn sàng bán" | (chưa có ca) |
+| 15 | Đang ở bước 4, gian hàng mất uỷ quyền | Mở lại wizard | Bước 4 hiện "Kết nối lại"; kết nối xong về bước 4, lựa chọn cũ còn nguyên | (chưa có ca) |
+| 16 | Đang ở bước 3, nối nhầm gian hàng | Bấm "Ngắt, nối gian hàng khác" | Gian hàng bị ngắt, nháp xoá, về bước 2 | (chưa có ca) |
 
 #### US-CT-13. Theo dõi checklist thiết lập ở Tổng quan
 
@@ -373,18 +385,21 @@ Là **CEO hoặc Admin của công ty mới**, tôi muốn thấy còn việc th
 - **Quyền:** mọi thành viên đã chọn công ty; mỗi mục chỉ hiện với người có quyền làm việc đó (bảng mục 23 của 21)
 - **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4, 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
 - **Đổi 20/11/2026:** tách thẻ một danh sách thành dải việc bắt buộc và bảng việc tuỳ chọn; thêm sản phẩm và bật Báo cáo là tuỳ chọn
+- **Đổi 24/11/2026:** dải chỉ hiện khi công ty đã xong onboarding lần đầu; trước đó người có quyền bị đưa về `/welcome`. Ca "công ty vừa đăng ký" chuyển sang US-CT-12 ca 1
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Công ty vừa đăng ký, chưa làm gì | CEO vào Tổng quan | Dải "Còn 4 việc trước khi bắt đầu bán", việc kế tiếp là Hồ sơ công ty, nút "Tiếp tục thiết lập" mở `/welcome`; bảng "Việc nên làm thêm" có thêm sản phẩm, mời nhân viên, bật Báo cáo, mỗi mục một nút tới màn làm việc | (chưa có ca) |
+| 1 | Công ty đã xong onboarding, rồi ngắt mọi gian hàng | CEO vào Tổng quan | Dải "Còn n việc trước khi bắt đầu bán", việc kế tiếp là Kết nối gian hàng, nút "Tiếp tục thiết lập" mở `/welcome`; không ép chuyển trang | (chưa có ca) |
+| 1b | Công ty vừa xong onboarding | Vào Tổng quan | Bảng "Việc nên làm thêm" có thêm sản phẩm, mời nhân viên, bật Báo cáo, mỗi mục một nút tới màn làm việc | (chưa có ca) |
 | 2 | Đã làm xong một việc (vd đã lưu địa chỉ công ty) | Quay lại Tổng quan | Việc đó tự tính xong; không có nút "đánh dấu xong" tay | (chưa có ca) |
-| 3 | Đã kết nối gian hàng nhưng chưa hoàn tất thiết lập | Bấm "Tiếp tục thiết lập" | Mở `/welcome` ở bước Thiết lập gian hàng, nút mở `/channel/shops/:id/setup` của gian hàng đó | (chưa có ca) |
-| 4 | Gian hàng đầu tiên đã hoàn tất thiết lập, phiếu kiểm kê đầu kỳ chưa ghi sổ | Bấm "Tiếp tục thiết lập" | Mở bước Tồn đầu kỳ, nút mở đúng phiếu đó | (chưa có ca) |
+| 3 | Đã kết nối gian hàng nhưng chưa hoàn tất thiết lập | Bấm "Tiếp tục thiết lập" | Mở `/welcome` ở bước đầu tiên chưa xong trong bốn bước thiết lập của gian hàng đó, thiết lập ngay trong wizard | (chưa có ca) |
+| 4 | Gian hàng đầu tiên đã hoàn tất thiết lập, phiếu kiểm kê đầu kỳ chưa ghi sổ | Bấm "Tiếp tục thiết lập" | Mở bước Tồn đầu kỳ, phiếu đó hiện ngay trong bước | (chưa có ca) |
 | 5 | Mọi việc bắt buộc đã xong | Vào Tổng quan | Không có dải tiến độ; bảng việc tuỳ chọn còn tới khi mọi mục tuỳ chọn xong | (chưa có ca) |
 | 6 | Đăng nhập Sale (không có quyền mục nào) | Vào Tổng quan | Không có dải, không có bảng | (chưa có ca) |
 | 7 | Người dùng thu gọn bảng việc tuỳ chọn | Tải lại trang | Bảng vẫn thu gọn trên trình duyệt đó (bộ nhớ trình duyệt, không lưu ở BE) | (chưa có ca) |
+| 8 | Công ty chưa xong onboarding; Admin được mời không có quyền mục nào còn lại | Vào app | Vào được các trang theo quyền, đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
 
 #### US-CT-14. Xem giới thiệu Commerio trước khi đăng ký
 
@@ -649,7 +664,7 @@ Là **Admin**, tôi muốn kết nối gian hàng trên sàn với công ty bằ
 
 Là **Admin**, tôi muốn kết nối gian hàng bằng access token lấy trên console của sàn, để nối được shop thử không có mật khẩu đăng nhập.
 
-- **Màn hình:** `/channel/shops` (biểu mẫu Nhập access token)
+- **Màn hình:** `/channel/shops` (biểu mẫu Nhập access token); gian hàng đầu tiên thì ô dán token nằm ngay trong bước Kết nối gian hàng của `/welcome` (US-CT-12 ca 3b, đổi 24/11/2026)
 - **Quyền:** `channel.shop.connect`; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4 (`POST /channel/shops/:platform/token`); [tich-hop-san/lazada.md](tich-hop-san/lazada.md) mục 2
 
@@ -665,7 +680,7 @@ Là **Admin**, tôi muốn kết nối gian hàng bằng access token lấy trê
 
 Là **Admin**, tôi muốn ghép các sản phẩm shop đã bán sẵn trên sàn với SKU ở Commerio và chọn cách xử lý tồn đầu kỳ, để gian hàng bắt đầu đồng bộ mà không đẩy nhầm tồn 0 lên sàn.
 
-- **Màn hình:** `/channel/shops/:id/setup` (các bước: ghép listing có sẵn, tồn đầu kỳ, xác nhận thời điểm bắt đầu lấy đơn, hoàn tất)
+- **Màn hình:** `/channel/shops/:id/setup` cho gian hàng thứ hai trở đi (các bước: Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào; lựa chọn lưu nháp như onboarding). Gian hàng đầu tiên thiết lập trong wizard `/welcome` (US-CT-12), cùng thành phần, không có khung app. Bỏ bước con "Đồng bộ lần đầu" vì không có màn (đổi 24/11/2026)
 - **Quyền:** `channel.shop.connect`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Kết nối lần đầu); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.2, 18.5
 

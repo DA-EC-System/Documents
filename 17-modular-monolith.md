@@ -42,7 +42,7 @@ Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identi
 | | `inbox` | (ngoài MVP) Hội thoại, tin nhắn, nhãn, ghi chú |
 | `insight` | `assistant` | (ngoài MVP) Tài liệu nội bộ, vector |
 | | `report` | Bảng dựng từ sự kiện |
-| | `onboarding` | Danh sách việc thiết lập ban đầu của công ty (commerio-backend#461, `21` mục 23). Không có bảng: đọc chéo core, product, channel qua cổng công khai (thêm 22/11/2026 theo code `main`) |
+| | `onboarding` | Danh sách việc thiết lập ban đầu của công ty (commerio-backend#461, `21` mục 23). Không có bảng: đọc chéo core, product, channel qua cổng công khai (thêm 22/11/2026 theo code `main`); đặt `core.companies.onboarding_completed_at` qua cổng của platform (thêm 24/11/2026, `21` mục 11.3, 23) |
 
 `platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số có thể bán để đẩy lên sàn và chuyển đơn sàn cho `sales`.
 
