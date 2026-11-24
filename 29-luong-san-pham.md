@@ -87,8 +87,9 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   - Hồ sơ công ty: tên, mã số thuế, địa chỉ.
   - Kết nối gian hàng: chọn sàn, đăng nhập sàn để uỷ quyền.
   - Gian hàng đầu tiên thì làm thêm phiếu kiểm kê đầu kỳ.
+  - Danh mục sản phẩm cho từng sản phẩm tạo từ SKU sàn (có gợi ý theo category sàn).
   - [Có] `24` mục 6.1 bước 4, `25` mục 6.1.
-- **Hiện:** `/c/:companyId/welcome` có 4 bước: Hồ sơ công ty, Kết nối gian hàng, Thiết lập gian hàng, Tồn đầu kỳ. [Có] `27` US-CT.
+- **Hiện:** `/c/:companyId/welcome`, wizard bắt buộc 7 bước: Hồ sơ công ty, Kết nối gian hàng, Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào, Tồn đầu kỳ. [Có] `27` US-CT-12.
 - **App lưu:**
   - `core.companies`;
   - `channel.shops`: token mã hoá, `status`, `order_cutoff_at`;
