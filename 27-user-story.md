@@ -2351,11 +2351,11 @@ Là **Admin**, tôi muốn xuất sổ thu chi của một kỳ ra tệp theo m�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kỳ tháng 11 có đơn đã giao, phí sàn, tiền về | Admin xuất | Tệp CSV UTF-8 có BOM theo mẫu nhập MISA; mỗi gian hàng là một đối tượng công nợ | (chưa có ca) |
+| 1 | Kỳ tháng 11 có đơn đã giao, phí sàn, tiền về; công ty là doanh nghiệp, đã có bản Tài khoản kế toán | Admin xuất | Tệp `.xlsx` theo mẫu nhập "Chứng từ nghiệp vụ khác" của MISA AMIS; mỗi gian hàng là một đối tượng công nợ, có sheet Danh mục đối tượng; TK Nợ, TK Có theo bản Tài khoản kế toán | (chưa có ca) |
 | 2 | | Mở tệp bằng Excel | Tiếng Việt hiện đúng, số tiền đúng định dạng | (chưa có ca) |
 | 3 | Đăng nhập Sale hoặc Kho | Xuất | 403 `forbidden` | (chưa có ca) |
 
-**Ghi chú:** số hiệu tài khoản là cấu hình ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.5); mẫu sổ đơn giản cho hộ kinh doanh chưa chốt.
+**Ghi chú:** số hiệu tài khoản là cấu hình `account_map` ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4); chỉ xuất dòng thực tế và giá vốn, doanh thu vào MISA ở ngày quyết toán; tệp Excel thay CSV vì MISA chỉ nhập Excel (Thành chốt 24/11/2026). Hộ kinh doanh, cá nhân nhận 409 `export_not_supported`; mẫu sổ đơn giản cho hộ kinh doanh chưa chốt. AMIS Kế toán có sẵn kết nối Lazada, TikTok Shop; tệp này phục vụ chi tiết phí, quyết toán và bản MISA SME.
 
 #### US-TI-16. Xem dự báo dòng tiền
 
