@@ -1768,8 +1768,8 @@ Lỗi của sàn không còn nằm trong `PushResult`: việc nền thử lại 
 
 | Sàn | `platformCode` | `code` | `kind` | `message` | `target` |
 |---|---|---|---|---|---|
-| lazada | `BIZ_CHECK_MEASURE_PROP_TEXT_INVALID`, `field` là cân nặng gói | `weight_invalid` | data | Cân nặng phải là số | `variant_field` `weight` |
-| lazada | `BIZ_CHECK_MEASURE_PROP_TEXT_INVALID`, `field` khác | `attribute_value_invalid` | data | Giá trị của {nhãn attribute} phải là số | `spec_attribute` |
+| lazada | `BIZ_CHECK_MEASURE_PROP_TEXT_INVALID` | `attribute_value_invalid` | data | Giá trị của thuộc tính {nhãn} phải là số kèm đơn vị, vd 500 g | `spec_attribute` (mã attribute trong câu sàn), hoặc `axis` nếu attribute đó là trục của sản phẩm |
+| lazada | `BIZ_CHECK_PACKAGE_WEIGHT_BY_KG_INVALID` | `weight_out_of_range` | data | Cân nặng kiện hàng phải từ 0,001 đến 300 kg theo sàn | `variant_field` `weight` |
 | lazada | `BIZ_CHECK_CAT_PROP_MANDATORY` | `attribute_required` | data | Thiếu {nhãn attribute} bắt buộc của category | `spec_attribute` |
 | lazada | `BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID` | `axis_unmapped` | data | Thuộc tính biến thể {tên} không có trong category này | `axis` (18.8.3: tên tự đặt bị Lazada từ chối) |
 | tiktok | `12052522` | `variant_images_missing` | data | Sàn bắt buộc ảnh cho mọi giá trị của {thuộc tính} | `product_field` `variantImages` |
