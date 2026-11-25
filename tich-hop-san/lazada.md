@@ -256,7 +256,31 @@ Ngày 13/11/2026, gọi `GET /order/package/document/get` với `getDocumentReq`
 |---|---|---|---|
 | `/reverse/getreverseordersforseller` | GET | `page_size`, `page_no` | `total`, `items[]`: `reverse_order_lines[]` gồm sản phẩm, `is_need_refund`, lý do trả, thời điểm tạo |
 
-Shop thử có 1.031 yêu cầu trả. Chưa thử API xử lý yêu cầu (`/order/reverse/return/update`).
+Shop thử có 1.031 yêu cầu trả. Chưa gọi thật API xử lý yêu cầu (`/order/reverse/return/update`). Theo tài liệu ReverseOrderReturnUpdate (đọc 24/11/2026), người bán quyết sau khi hàng về: `confirmDelivery` → kiểm hàng → `agreeRefund` hoặc `refuseRefund`, rồi Lazada hoàn tiền (dòng sang `REFUND_PENDING`, sau đó `REFUND_SUCCESS`). App gửi `agreeRefund` cho mọi dòng sau khi phiếu kiểm hàng hoàn đã ghi sổ và không dòng nào thiếu, sai mẫu hay hỏng; có thì yêu cầu bật Cần xử lý, người bán quyết trên Seller Center (commerio-backend#437). App không gửi `refuseRefund`: hàng về thiếu hay sai thì người bán từ chối trên Seller Center. Lỗi E0114 là yêu cầu đã được xử lý.
+
+**Ảnh minh chứng khi từ chối** (commerio-backend#437, tài liệu ReverseOrderReturnUpdate và ReverseOrderOnlyRefundDecide đọc 20/11/2026):
+
+- `/order/reverse/return/update` nhận `image_info` là chuỗi JSON `[{"name":"…","url":"…"}]`. Ảnh bắt buộc khi `refuseRefund` (E0110). Tài liệu ghi ảnh là tuỳ chọn khi `refuseReturn`, nhưng app vẫn bắt ít nhất một ảnh: lệnh từ chối không ảnh bị trả mã 6, mã này không có trong danh sách lỗi của tài liệu (commerio-backend#437).
+- `/order/reverse/onlyrefund/seller/decide` nhận `image_info_list` là chuỗi JSON `[{"file_url":"…","file_name":"…"}]`, bắt buộc khi `startDispute`.
+- Hai trường đều là URL, không phải tệp tải lên. App đưa ảnh của người dùng (bucket riêng, link ký 15 phút) lên Lazada bằng `/image/migrate` (chỉ nhận JPG, PNG) rồi gửi URL Lazada trả về. Chưa gọi thật: shop thử chưa có yêu cầu đang chờ người bán.
+
+**Trạng thái dòng đơn ngược (quan sát, commerio-backend#436)**
+
+Tài liệu GetReverseOrdersForSeller, GetReverseOrderDetail (đọc 20/11/2026) không liệt kê giá trị hai trường này; bảng theo các cặp gặp ở shop thử VN33WH4M4S ngày 18/11/2026. Dòng đơn ngược có `sla` (mili giây), app đọc làm hạn người bán trả lời khi yêu cầu còn chờ người bán; chưa đối chiếu với Seller Center.
+
+| `reverse_status` | `ofc_status` gặp | App ánh xạ |
+|---|---|---|
+| `REQUEST_INITIATE` | (trống) | `requested` |
+| `SELLER_AGREE_RETURN` | (trống) | `awaiting_return` |
+| `BUYER_RETURN_ITEM` | (trống), `INFO_ST_DRIVER_ASSIGNED` | `awaiting_return` |
+| `BUYER_RETURN_ITEM` | `INFO_ST_RETURN_RTM_DELIVERED` | `received` (vẫn chờ kho quét) |
+| `BUYER_RETURN_ITEM` | `RETURN_CANCELED` | chưa ánh xạ, Cần xử lý (chưa rõ ai huỷ chiều về; người mua huỷ thì sẽ là `closed`) |
+| `SELLER_REJECT_RETURN`, `REQUEST_REJECT`, `REFUND_REJECT` | (trống), `RETURN_CANCELED` | `rejected` |
+| `REQUEST_CANCEL`, `CANCEL_SUCCESS` | (trống), `RETURN_CANCELED` | `closed` (khách huỷ) |
+| `REFUND_PENDING` | (trống), `INFO_ST_DRIVER_ASSIGNED` | `awaiting_return`; chỉ hoàn tiền (`ONLY_REFUND`) thì `requested` |
+| `REFUND_PENDING` | `INFO_ST_RETURN_RTM_DELIVERED` | `received` |
+| `REFUND_SUCCESS` | (trống), `RETURN_CANCELED` | `refund_only` |
+| `REFUND_SUCCESS` | `INFO_ST_RETURN_RTM_DELIVERED` | `received` (trả hàng) |
 
 ### 7.6 Tài chính (D4 Đối soát)
 
@@ -329,7 +353,7 @@ App Commerio (143465), shop thử mượn ở App Console. Gọi qua API Explore
 - `/order/get` sau khi giao: `statuses: ["delivered"]`, không có trường hạn trả hay ngày giao. `updated_at` đổi theo mọi cập nhật nên không dùng làm mốc giao.
 - `/order/items/get`: `status: delivered`, `return_status` rỗng, `sla_time_stamp` rỗng.
 - Mốc giao lấy ở `/logistic/order/trace`: dòng `detail_type: "delivered"`, `status_code: "1400"`, `event_time` (mili giây). API này "only available in the state after ready to ship".
-- Yêu cầu trả lấy ở `/reverse/getreverseordersforseller`: mỗi dòng có `trade_order_line_id`, `reverse_status` (gặp `REFUND_SUCCESS`, `REFUND_REJECT`, `REQUEST_CANCEL`), `ofc_status`, `is_dispute`, `return_order_line_gmt_create`. Không có trường hạn trả.
+- Yêu cầu trả lấy ở `/reverse/getreverseordersforseller`: mỗi dòng có `trade_order_line_id`, `reverse_status` (bảng ở §7.5), `ofc_status`, `is_dispute`, `return_order_line_gmt_create`, `sla`. Không có trường hạn trả của khách (`sla` là hạn người bán trả lời yêu cầu).
 
 Kết luận: adapter khai `returnWindow: 'days'`; hạn trả = `event_time` của dòng delivered + `Shop.returnWindowDays` (`21` §18.4, §19).
 

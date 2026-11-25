@@ -8,10 +8,10 @@ Chốt ngày 13/10/2026 (Thành). Tài liệu này thay quyết định microser
 
 | Hạng mục | Trước | Sau |
 |---|---|---|
-| Kiến trúc | 10 microservices, mỗi dịch vụ một database | **Modular monolith**: một mã nguồn, 6 module lớn gồm 18 module con, mỗi module con chia bốn lớp |
+| Kiến trúc | 10 microservices, mỗi dịch vụ một database | **Modular monolith**: một mã nguồn, 6 module lớn gồm ~~18~~ 19 module con (thêm `onboarding`, commerio-backend#461; cập nhật 22/11/2026 theo code `main`), mỗi module con chia bốn lớp |
 | Ngôn ngữ, framework | Java 25, Spring Boot 4.1 | **Node.js 24 LTS, Express 5, TypeScript** (đúng đề bài) |
 | Kiểm chứng đầu vào | Bean Validation | **Zod 4** (đúng đề bài) |
-| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL 18, một database, mỗi module lớn một schema**. Đề bài ghi MongoDB, xem lý do ở mục 3 |
+| Cơ sở dữ liệu | PostgreSQL 18, mỗi dịch vụ một database | **PostgreSQL ~~18~~ 17, một database, mỗi module lớn một schema** (cập nhật 22/11/2026: staging chạy Supabase PostgreSQL 17; máy dev và CI dùng ảnh `pgvector/pgvector:pg17` từ commerio-backend#527). Đề bài ghi MongoDB, xem lý do ở mục 3 |
 | Sự kiện | Kafka + outbox + saga | **Giữ Kafka + outbox**. Bỏ saga |
 | Cổng vào | Spring Cloud Gateway | Bỏ. Ingress đưa vào tiến trình `api`; kiểm JWT, giới hạn tần suất, danh sách khoá là middleware Express |
 | Tiến trình chạy | 10 Deployment | **Một Docker image, ba tiến trình**: `api`, `worker`, `realtime` |
@@ -42,6 +42,7 @@ Lịch sử tách module: mỗi phân hệ là một module (13/10/2026). Identi
 | | `inbox` | (ngoài MVP) Hội thoại, tin nhắn, nhãn, ghi chú |
 | `insight` | `assistant` | (ngoài MVP) Tài liệu nội bộ, vector |
 | | `report` | Bảng dựng từ sự kiện |
+| | `onboarding` | Danh sách việc thiết lập ban đầu của công ty (commerio-backend#461, `21` mục 23). Không có bảng: đọc chéo core, product, channel qua cổng công khai (thêm 22/11/2026 theo code `main`); đặt `core.companies.onboarding_completed_at` qua cổng của platform (thêm 24/11/2026, `21` mục 11.3, 23) |
 
 `platform` quản lý các công ty dùng hệ thống; `channel` quản lý các sàn mà công ty bán hàng. `inventory` giữ sổ tồn; `channel` chỉ đọc số có thể bán để đẩy lên sàn và chuyển đơn sàn cho `sales`.
 
@@ -82,7 +83,7 @@ Thư viện: `@confluentinc/kafka-javascript`, client chính thức của Conflu
 - **KT-13 đổi nghĩa**: không còn "nhất quán giữa các dịch vụ" mà là "nhất quán giữa giao dịch và xử lý bất đồng bộ" (sự kiện sang `worker`, `realtime` có thể mất, lặp, sai thứ tự). Saga không còn.
 - **Bỏ** Spring Cloud Gateway, Resilience4j giữa dịch vụ, mỗi dịch vụ một database.
 - **Join trong module lớn được phép** (sửa 28/10/2026): module con cùng module lớn chung một schema, nên nghiệp vụ trải nhiều bảng của một module lớn (đề nghị nhập + phiếu nhận + tồn, đơn + kiện) viết bằng một truy vấn. Ranh giới cứng chỉ còn giữa các module lớn.
-- **Giữ**: SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101).
+- **Giữ**: SSE, Prometheus, Grafana, Tempo, Loki, Kubernetes, Playwright (E2E, thay Cypress từ FE#101). Hiện trạng 22/11/2026: `backend/deploy/` mới dựng Prometheus, Grafana, Alertmanager; **Tempo (trace) và Loki (log) chưa dựng**, vẫn giữ ý định.
 - **Kho tệp là Cloudflare R2, thay SeaweedFS** (sửa 11/11/2026, commerio-backend#212): gọi qua API S3, chỉ dùng gói miễn phí (10 GB lưu trữ, 1 triệu thao tác ghi, 10 triệu thao tác đọc mỗi tháng, không tính băng thông ra). Không tự chạy kho trên VPS: máy staging 4 GB đã chật RAM, tệp nằm chung ổ với k3s (ổ dùng quá 85% thì k3s xoá image), một máy là một bản sao duy nhất; MinIO bản cộng đồng đã bị archive (25/4/2026). Ảnh sản phẩm ở bucket công khai gắn tên miền riêng (có cache của Cloudflare); đính kèm chứng từ ở bucket riêng, chỉ xem qua link ký sẵn. Máy dev và staging dùng chung bucket, tách bằng tiền tố tên tệp (`dev/`, `staging/`). R2 không có trần chi phí cứng (cảnh báo ngân sách chỉ gửi email, trễ khoảng một ngày), nên backend tự chặn: trần tổng dung lượng `STORAGE_QUOTA_BYTES` (mặc định 8 GiB), cỡ tệp ký vào URL, không gọi `ListObjects`.
 - **Thêm pg-boss cho việc nền** (commerio-backend#102, `19-mo-hinh-du-lieu.md` mục 3.8, `21-hop-dong-api-fe-be.md` mục 14.5): việc gọi sàn theo lịch (lấy đơn, đồng bộ listing, làm mới token) cần lịch chạy, thử lại giãn cách, hàng việc lỗi giữ 30 ngày cho Admin chạy lại và khoá chống chạy đôi. Kafka không sẵn có các thứ đó; pg-boss nằm trong PostgreSQL nên gửi việc được trong cùng giao dịch ghi dữ liệu. Kafka vẫn chở sự kiện (mục 4).
 - **Hoãn Redis** tới khi cần bộ đệm (`21` V35). Các việc từng định cho Redis làm bằng PostgreSQL: hạn mức gọi sàn ở `channel.api_usage`; khoá cập nhật tồn lên sàn và khoá relay bằng `pg_try_advisory_xact_lock` (`21` D6); `state` OAuth là token có chữ ký (`21` mục 18.4). Bớt một dịch vụ phải chạy và giám sát trên VPS.

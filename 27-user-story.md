@@ -129,9 +129,9 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-09 | Tạo vai trò tuỳ biến | CEO, Admin | Có |
 | US-CT-10 | Xem nhật ký thao tác | CEO, Admin | Có |
 | US-CT-11 | Quản trị nền tảng xem và khoá công ty | Quản trị nền tảng | Có |
-
-Để sau, nhóm xét lại khi implement (chưa viết story):
-- Checklist thiết lập lần đầu ở trang chủ công ty ([24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.5).
+| US-CT-12 | Được dẫn thiết lập ngay sau đăng ký | CEO | Chưa |
+| US-CT-13 | Theo dõi checklist thiết lập ở Tổng quan | CEO, Admin | Chưa (commerio-backend#461) |
+| US-CT-14 | Xem giới thiệu Commerio trước khi đăng ký | Chủ shop chưa có tài khoản | Chưa |
 
 Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
@@ -139,17 +139,28 @@ Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
 
 Là **chủ shop**, tôi muốn đăng ký một công ty trên Commerio, để bắt đầu quản lý hàng và gian hàng của mình.
 
-- **Màn hình:** `/register`
+- **Màn hình:** `/register` (form, rồi bước nhập mã xác minh), xong vào thẳng `/c/:companyId`
 - **Quyền:** công khai, có giới hạn tần suất
-- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 1
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 1; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1
+
+Giới hạn hiện tại: chỉ email chưa có tài khoản mới đăng ký được công ty, nên một tài khoản chỉ đăng ký được một công ty. Muốn dùng thêm công ty thì đăng ký bằng email khác, hoặc được công ty đó mời (US-CT-06).
 
 **Tiêu chí chấp nhận**
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Email chưa có tài khoản | Gửi form đăng ký hợp lệ | Một giao dịch tạo công ty, tài khoản, các phân hệ mặc định, gán vai trò CEO, ghi nhật ký; chuyển về `/login`, email điền sẵn (`RegisterPage`; [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 2 là đăng nhập) | `identity/auth.test.ts` AC-1, 2, 3 |
-| 2 | Email đã có tài khoản | Đăng ký | Từ chối, báo email đã dùng; không tạo gì | `identity/auth.test.ts` AC-5; `identity/register-race.test.ts` |
-| 3 | Bước nào trong giao dịch lỗi | Đăng ký | Không còn công ty hay tài khoản dở dang | `identity/auth.test.ts` AC-21 |
+| 1 | Form hợp lệ (tên công ty, mã số thuế, họ tên, email, mật khẩu) | Gửi form | Gửi mã 6 số tới email; chưa tạo công ty hay tài khoản | (chưa có ca) |
+| 2 | Đã nhận mã | Nhập đúng mã | Một giao dịch tạo công ty, tài khoản, phân hệ mặc định, gán vai trò CEO, ghi nhật ký; vào thẳng Tổng quan của công ty mới, không qua `/login`, `/select-company` | (chưa có ca) |
+| 3 | Đã nhận mã | Nhập sai, mã quá 5 phút, hoặc sai 5 lần | Không tạo gì; báo mã sai hoặc hết hạn, xin mã mới được sau 60 giây, tối đa 5 lần gửi; hết lượt gửi thì báo đăng ký lại từ đầu | (chưa có ca) |
+| 4 | Email đã có tài khoản | Gửi form | Màn và thời gian phản hồi như ca 1; thư gửi tới email báo email đã có tài khoản, chỉ cách đăng nhập (tối đa một thư mỗi 24 giờ); không có mã nào đúng, không tạo gì | (chưa có ca) |
+| 5 | Mã số thuế sai định dạng (sau khi bỏ khoảng trắng, dấu chấm, dấu gạch: không phải 10, 12 hay 13 số) | Gửi form | 422, báo ở ô mã số thuế | (chưa có ca) |
+| 6 | Mã số thuế đã có công ty dùng (so sau chuẩn hoá) | Gửi form | 409, báo "Mã số thuế này đã có công ty đăng ký. Nếu đây là doanh nghiệp của bạn, liên hệ hỗ trợ."; không tạo gì. Công ty khác vừa dùng mã này trong lúc chờ mã: báo như vậy ở bước nhập mã, quay về form | (chưa có ca) |
+| 7 | Một email đã gửi form 3 lần còn hạn, hoặc đã nhận 5 thư trong một giờ | Gửi form lần nữa | 429, báo thử lại sau; như nhau dù email có tài khoản hay không | (chưa có ca) |
+| 8 | Email đang có yêu cầu tham gia công ty khác chờ duyệt (chưa có tài khoản) | Đăng ký và nhập đúng mã | Tạo công ty và tài khoản như ca 2; yêu cầu tham gia vẫn chờ, được duyệt thì gắn vào tài khoản vừa tạo (mục 3.1 của 21) | (chưa có ca) |
+| 9 | Hai lần gửi cùng một mã đúng cùng lúc | Nhập mã | Chỉ một công ty được tạo; lần kia báo phiên đăng ký đã hết hạn | (chưa có ca) |
+| 10 | Bước nào trong giao dịch lỗi | Nhập mã | Không còn công ty hay tài khoản dở dang | `identity/auth.test.ts` AC-21 |
+
+Ca 5 nhận 12 số vì từ 01/07/2025 hộ, cá nhân kinh doanh dùng số định danh cá nhân làm mã số thuế (Thông tư 86/2024/TT-BTC khoản 2 Điều 38; nguồn ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1).
 
 #### US-CT-02. Đăng nhập và chọn công ty
 
@@ -164,10 +175,12 @@ Là **người dùng**, tôi muốn đăng nhập bằng mật khẩu hoặc Goo
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Tài khoản thuộc hai công ty | Đăng nhập | Hiện danh sách công ty; chọn xong nhận token gắn công ty đó | `identity/auth.test.ts` AC-9 |
-| 2 | Tài khoản thuộc một công ty | Đăng nhập | Vào thẳng `/` (trang chủ công ty) | (chưa có ca) |
+| 2 | Tài khoản chỉ có một công ty dùng được | Đăng nhập | Vào thẳng trang chủ công ty đó (`/c/:companyId`), không qua danh sách | FE `auth/companyEntry.test.ts` |
 | 3 | Email Google chưa có tài khoản | Đăng nhập Google | Từ chối; Google không tự tạo tài khoản | `identity/google-login.test.ts` AC-A3 |
 | 4 | Membership bị khoá | Gọi API bất kỳ | 403 `forbidden` `account_locked`, có hiệu lực ngay (không chờ token hết hạn) | `access/roles.test.ts` AC-5; `identity/auth.test.ts` AC-10 |
 | 5 | Tài khoản quản trị nền tảng | Đăng nhập | Vào `/platform`, không có khu công ty | (chưa có ca) |
+| 6 | Tài khoản thuộc hai công ty, một công ty bị khoá hoặc tài khoản bị khoá ở công ty đó | Đăng nhập | Vào thẳng công ty còn dùng được; hiện một lần thông báo gộp mọi chỗ bị khoá, vd "X đang bị khoá, dữ liệu vẫn giữ nguyên; tài khoản của bạn bị khoá ở Y. Liên hệ CEO công ty đó." | FE `auth/companyEntry.test.ts` |
+| 7 | Mọi công ty của tài khoản đều bị khoá | Đăng nhập | Danh sách hiện mờ, không chọn được, kèm lời nhắn liên hệ CEO công ty hoặc quản trị nền tảng; gọi `select-company` vẫn bị chặn 403 `company_locked` / `account_locked` | FE `auth/companyEntry.test.ts`; `identity/auth.test.ts` AC-10, 18 |
 
 #### US-CT-03. Biết việc cần làm khi vào công ty
 
@@ -197,7 +210,7 @@ Là **CEO**, tôi muốn bật hoặc tắt từng phân hệ, để nhân viên
 | 1 | Phân hệ đang bật | CEO tắt | Menu và route của phân hệ ẩn với mọi người; API của phân hệ từ chối | `platform/modules.test.ts` (tắt phân hệ: 403 `forbidden` `module_disabled`) |
 | 2 | Admin | Mở trang phân hệ | Không thấy nút bật/tắt; API 403 `forbidden` | `platform/modules.test.ts` (Admin 403 `forbidden`) |
 | 3 | Phân hệ đã có dữ liệu | Tắt | 409 `module_has_data`, không tắt | `platform/modules.test.ts` (`module_has_data`) |
-| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê phân hệ tuỳ chọn | `platform/modules.test.ts` (`module_not_found`) |
+| 4 | Phân hệ lõi (không thuộc danh sách tuỳ chọn; Kênh bán là phân hệ lõi từ 20/11/2026, commerio-backend#459) | Gọi API | 404 `module_not_found`; trang chỉ liệt kê bốn phân hệ tuỳ chọn: Nhập hàng, Hộp thư chung, Trợ lý AI, Báo cáo | `platform/modules.test.ts` (`module_not_found`) |
 | 5 | Phiên khác vừa đổi | Bấm lại | 409 `module_state_changed` kèm trạng thái mới | `platform/modules.test.ts` (`module_state_changed`) |
 
 #### US-CT-05. Tạo link mời nhân viên
@@ -328,13 +341,92 @@ Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công
 | 1 | Công ty đang hoạt động | Khoá kèm lý do | Mọi thành viên của công ty bị chặn; nhật ký nền tảng ghi lại | `platform/admin.test.ts` (khoá công ty) |
 | 2 | Quản trị nền tảng | Gọi API đơn, sản phẩm của một công ty | Bị chặn | `platform/admin.test.ts` (token không có công ty) |
 | 3 | Người dùng công ty | Mở `/platform` | Không vào được | `platform/admin.test.ts` (không có cờ: 403 `forbidden`) |
+| 4 | Công ty giữ mã số thuế không phải của mình | Quản trị nền tảng gỡ mã số thuế, kèm lý do | Công ty đó không còn mã số thuế, CEO nhận thư báo kèm lý do và tự nhập lại mã đúng ở hồ sơ công ty; doanh nghiệp đúng đăng ký được bằng mã này; nhật ký nền tảng ghi lại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 2.1) | (chưa có ca) |
+
+#### US-CT-12. Được dẫn thiết lập ngay sau đăng ký
+
+Là **CEO vừa đăng ký**, tôi muốn được dẫn lần lượt qua các việc bắt buộc trước khi bán trong một wizard, thấy còn bao nhiêu bước, để bắt đầu bán mà không phải tự mò từng trang.
+
+- **Màn hình:** `/c/:companyId/welcome`, khung wizard riêng không có menu app. Thanh bước ngang 7 bước: Hồ sơ công ty, Kết nối gian hàng, Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào, Tồn đầu kỳ. Thiết lập gian hàng (US-GH-03) và phiếu kiểm kê đầu kỳ nhúng trong wizard, không chuyển trang
+- **Quyền:** mỗi bước theo quyền của mục tương ứng ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23, 18.1, 18.4 (kết nối OAuth), 18.7.5 (tạo SKU kho từ SKU sàn)
+- **Đổi 20/11/2026:** bỏ bước Tính năng (phân hệ có mặc định dùng được ngay); sản phẩm đầu tiên thành việc tuỳ chọn ở Tổng quan
+- **Đổi 24/11/2026:** onboarding bắt buộc, không lối thoát; thanh bước ngang 7 bước thay 4 bước lồng wizard con; thêm bước Danh mục sản phẩm (Thành chốt 21/11 và 24/11/2026)
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | CEO vừa nhập đúng mã đăng ký (US-CT-01 ca 2) | Vào công ty mới | Mở `/welcome` ở bước Hồ sơ công ty; thanh bước 0/7, không có menu app | (chưa có ca) |
+| 2 | Đang ở một bước chưa xong | Xem nút Tiếp | Nút khoá, cạnh nút ghi việc cần làm để mở bước sau; xong theo dữ liệu thật (`GET /onboarding`) thì nút mở | (chưa có ca) |
+| 3 | Đang ở bước Kết nối gian hàng | Chọn Lazada hoặc TikTok | Đi luồng uỷ quyền như US-GH-01; uỷ quyền xong về thẳng bước Liên kết SKU sàn; khối tiến độ category của sàn hiện ở đầu bước | (chưa có ca) |
+| 3b | Đang ở bước Kết nối gian hàng, sàn có `methods` chứa `token` (shop thử Lazada) | Dán access token, refresh token ngay trong bước rồi bấm Kết nối | Như US-GH-02 ca 1; không mở hộp hay trang khác, sang bước Liên kết SKU sàn | (chưa có ca) |
+| 4 | Shop đã bán trên sàn, chưa có sản phẩm trong Commerio | Ở bước Liên kết SKU sàn, chọn "Tạo SKU kho" cho các SKU sàn chưa khớp; ở bước Danh mục sản phẩm chọn danh mục cho từng sản phẩm sàn (có gợi ý); rồi hoàn tất | Mỗi SKU sàn chọn tạo có một SKU kho mã là SKU người bán và listing `live` ghép với nó; biến thể cùng sản phẩm sàn thành một sản phẩm cha, đúng danh mục đã chọn; phiếu kiểm kê đầu kỳ gồm các SKU đó | (chưa có ca) |
+| 4b | Ba sản phẩm sàn chọn tạo: áo khoác, hộp cơm, móc khoá | Mở bước Danh mục sản phẩm | Ba dòng, mỗi dòng một sản phẩm sàn kèm số biến thể, ô danh mục điền sẵn gợi ý từ category sàn; dòng không có gợi ý để trống; nút Tiếp khoá tới khi mọi dòng có danh mục | (chưa có ca) |
+| 4c | Không chọn Tạo SKU kho cho SKU nào | Bấm Tiếp ở bước Liên kết SKU sàn | Bước Danh mục sản phẩm có dấu xong, đi thẳng sang Đồng bộ tồn lần đầu | (chưa có ca) |
+| 5 | Đang ở bước nào cũng được, công ty chưa xong onboarding lần nào | Gõ URL một trang khác của công ty (vd `/c/:id/sales/orders`) | Về `/welcome` ở bước đầu tiên chưa xong. Không có nút "Để sau", menu, Ctrl K, chuông, đổi công ty; chỉ còn Đăng xuất | (chưa có ca) |
+| 6 | Người dùng tải lại trang, hoặc đăng xuất rồi đăng nhập lại | Mở trang | Đứng ở bước bắt buộc đầu tiên chưa xong; bước đã xong có dấu xong, bấm xem lại được; không có cờ "đã xem"; lựa chọn ở bước 3–6 còn nguyên, bước đã bấm Tiếp vẫn có dấu xong (bản nháp) | (chưa có ca) |
+| 7 | Người thiếu quyền của một bước | Mở `/welcome` | Bỏ bước đó; không còn bước nào thì vào app bình thường, đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
+| 8 | Mọi bước bắt buộc đã xong | Ở bước cuối | Trang "Sẵn sàng bán" liệt kê việc tuỳ chọn, nút "Vào Tổng quan"; từ đó mở app không về `/welcome` nữa, kể cả khi sau này ngắt hết gian hàng | (chưa có ca) |
+| 9 | Đang ở bước Liên kết SKU sàn, đã đánh dấu Tạo SKU kho cho 18 SKU | Xem bộ đếm | Ghi "18 sẽ tạo khi hoàn tất", không ghi "Đã liên kết 18 / 18" | (chưa có ca) |
+| 10 | Gian hàng TikTok đầu tiên của nền tảng, cây category chưa có | Nối xong | Khối tiến độ ghi đang tải category; tải xong ghi số category và số category gian hàng được bán; lỗi thì có nút Thử lại; không chặn nút Tiếp | (chưa có ca) |
+| 11 | Đang ở bước 5 hoặc 7 | Bấm "Mời nhân viên kho", nhập email | Hộp mời mở trong wizard, vai trò Nhân viên kho chọn sẵn; gửi xong ở lại bước; mục `invite_staff` tính xong | (chưa có ca) |
+| 12 | Công ty ở bước 3; nhân viên kho đã được mời | Nhân viên kho đăng nhập | Không bị đưa vào wizard; đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
+| 13 | Công ty ở bước 7, phiếu đầu kỳ nháp | Nhân viên kho đăng nhập | Vào thẳng bước 7; bấm "Điền theo tồn sàn" thì hiện nhắc kiểm lại từng dòng; gửi duyệt xong ra khỏi wizard; CEO đăng nhập thì vào bước 7 để duyệt | (chưa có ca) |
+| 14 | Bỏ qua mọi SKU sàn, công ty chưa có sản phẩm | Hoàn tất thiết lập | Phiếu đầu kỳ rỗng ghi sổ ngay; bước 7 có dấu xong; sang trang "Sẵn sàng bán" | (chưa có ca) |
+| 15 | Đang ở bước 4, gian hàng mất uỷ quyền | Mở lại wizard | Bước 4 hiện "Kết nối lại"; kết nối xong về bước 4, lựa chọn cũ còn nguyên | (chưa có ca) |
+| 16 | Đang ở bước 3, nối nhầm gian hàng | Bấm "Ngắt, nối gian hàng khác" | Gian hàng bị ngắt, nháp xoá, về bước 2 | (chưa có ca) |
+
+#### US-CT-13. Theo dõi checklist thiết lập ở Tổng quan
+
+Là **CEO hoặc Admin của công ty mới**, tôi muốn thấy còn việc thiết lập nào chưa làm và tới thẳng màn làm việc đó, để công ty sẵn sàng bán.
+
+- **Màn hình:** `/` (trang chủ công ty, `CompanyHomePage`): dải tiến độ việc bắt buộc và bảng "Việc nên làm thêm"
+- **Quyền:** mọi thành viên đã chọn công ty; mỗi mục chỉ hiện với người có quyền làm việc đó (bảng mục 23 của 21)
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4, 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
+- **Đổi 20/11/2026:** tách thẻ một danh sách thành dải việc bắt buộc và bảng việc tuỳ chọn; thêm sản phẩm và bật Báo cáo là tuỳ chọn
+- **Đổi 24/11/2026:** dải chỉ hiện khi công ty đã xong onboarding lần đầu; trước đó người có quyền bị đưa về `/welcome`. Ca "công ty vừa đăng ký" chuyển sang US-CT-12 ca 1
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Công ty đã xong onboarding, rồi ngắt mọi gian hàng | CEO vào Tổng quan | Dải "Còn n việc trước khi bắt đầu bán", việc kế tiếp là Kết nối gian hàng, nút "Tiếp tục thiết lập" mở `/welcome`; không ép chuyển trang | (chưa có ca) |
+| 1b | Công ty vừa xong onboarding | Vào Tổng quan | Bảng "Việc nên làm thêm" có thêm sản phẩm, mời nhân viên, bật Báo cáo, mỗi mục một nút tới màn làm việc | (chưa có ca) |
+| 2 | Đã làm xong một việc (vd đã lưu địa chỉ công ty) | Quay lại Tổng quan | Việc đó tự tính xong; không có nút "đánh dấu xong" tay | (chưa có ca) |
+| 3 | Đã kết nối gian hàng nhưng chưa hoàn tất thiết lập | Bấm "Tiếp tục thiết lập" | Mở `/welcome` ở bước đầu tiên chưa xong trong bốn bước thiết lập của gian hàng đó, thiết lập ngay trong wizard | (chưa có ca) |
+| 4 | Gian hàng đầu tiên đã hoàn tất thiết lập, phiếu kiểm kê đầu kỳ chưa ghi sổ | Bấm "Tiếp tục thiết lập" | Mở bước Tồn đầu kỳ, phiếu đó hiện ngay trong bước | (chưa có ca) |
+| 5 | Mọi việc bắt buộc đã xong | Vào Tổng quan | Không có dải tiến độ; bảng việc tuỳ chọn còn tới khi mọi mục tuỳ chọn xong | (chưa có ca) |
+| 6 | Đăng nhập Sale (không có quyền mục nào) | Vào Tổng quan | Không có dải, không có bảng | (chưa có ca) |
+| 7 | Người dùng thu gọn bảng việc tuỳ chọn | Tải lại trang | Bảng vẫn thu gọn trên trình duyệt đó (bộ nhớ trình duyệt, không lưu ở BE) | (chưa có ca) |
+| 8 | Công ty chưa xong onboarding; Admin được mời không có quyền mục nào còn lại | Vào app | Vào được các trang theo quyền, đầu trang có dải "Công ty đang thiết lập" | (chưa có ca) |
+
+#### US-CT-14. Xem giới thiệu Commerio trước khi đăng ký
+
+Là **chủ shop bán trên Lazada, TikTok Shop chưa có tài khoản Commerio**, tôi muốn xem Commerio làm được gì ngay ở trang đầu, để quyết định có đăng ký công ty hay không.
+
+- **Màn hình:** `/` gốc của ứng dụng (không nằm trong `/c/:companyId`) khi chưa đăng nhập: trang giới thiệu. Nút "Đăng ký công ty" mở `/register` (US-CT-01), nút "Đăng nhập" mở `/login` (US-CT-02)
+- **Quyền:** công khai; không gọi API cần đăng nhập
+- **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 1 (luồng 7 bước, trục của trang), mục 6.1 bước 1; nội dung chỉ nhắc chức năng đã có route trên `main` của commerio-backend, theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3–11
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Chưa đăng nhập | Mở `/` | Hiện trang giới thiệu: Commerio quản lý hàng, kho, đơn và tiền cho người bán trên Lazada, TikTok Shop, theo luồng 7 bước; có nút "Đăng ký công ty" và "Đăng nhập". Không chuyển sang `/login` như trước | (chưa có ca) |
+| 2 | Đang ở trang giới thiệu | Bấm "Đăng ký công ty" hoặc "Đăng nhập" | Mở `/register` hoặc `/login`; đăng ký xong vào thẳng công ty mới như US-CT-01 | (chưa có ca) |
+| 3 | Đã đăng nhập | Mở `/` | Không thấy trang giới thiệu; đi như trước: quản trị nền tảng vào `/platform`, đã chọn công ty vào `/c/:companyId`, chưa chọn thì `/select-company` | (chưa có ca) |
+| 4 | Chưa đăng nhập, mở link sâu (vd `/c/:companyId/sales/orders`) | Mở link | Vẫn chuyển sang `/login` rồi quay lại link đó sau khi đăng nhập; trang giới thiệu chỉ ở `/` | (chưa có ca) |
+| 5 | Trang giới thiệu | Đọc mọi khối | Mỗi chức năng được nhắc đều có màn chạy với API thật trên staging; ảnh minh hoạ chụp từ staging (dữ liệu thử của nhóm). Chức năng chưa làm hoặc ngoài MVP (cổng thanh toán, trợ lý AI, dự báo dòng tiền, xuất sang MISA, nhiều kho) không xuất hiện | (chưa có ca) |
+
+**Ghi chú:** trang tĩnh của FE, không cần route BE. Chức năng ra hay vào MVP thì sửa trang trong cùng PR đổi chức năng đó. Câu về trang dẫn thiết lập `/welcome` (US-CT-12) chỉ thêm sau khi commerio-backend#461 merge.
 
 ### 6.2 SP. Sản phẩm và giá
 
 > Khoa, [#30](https://github.com/DA-EC-System/Documents/issues/30). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 5 (sản phẩm), mục 6.2 (bộ lọc giá), mục 12 E15–E19; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 5, 17; sơ đồ B1. Hiện trạng đối chiếu code ngày 30/10/2026.
 
 Giáp ranh với epic khác:
-- SKU sinh ra khi CEO duyệt đề nghị nhập: **NH**.
+- SKU sinh ra khi ghi sổ phiếu nhận có dòng sản phẩm mới: **NH** (đổi 22/11/2026, trước đây là lúc CEO duyệt đề nghị).
 - Đẩy lên sàn, listing, duyệt giá mới: **GH**.
 - Phiên bản cấu hình phí, thuế: **TI** (D4.4).
 - Ngưỡng tồn và cảnh báo dưới ngưỡng: **TK**.
@@ -353,6 +445,7 @@ Giáp ranh với epic khác:
 | US-SP-08 | Tìm và lọc sản phẩm theo nhãn | Mọi vai trò có `catalog.product.view` | Có |
 | US-SP-09 | Xem trước giá niêm yết theo gian hàng | Admin | (bỏ, trùng US-GH-09) |
 | US-SP-10 | Cảnh báo listing rơi dưới giá thấp nhất khi giá vốn đổi | Admin | (bỏ, trùng US-GH-09) |
+| US-SP-11 | Xem trang sản phẩm đủ thông tin (category theo sàn, tồn, listing) | Mọi vai trò có `catalog.product.view` | **Chưa có** ([commerio-backend#467](https://github.com/DA-EC-System/commerio-backend/issues/467)) |
 
 Để sau, nhóm xét lại khi implement (chưa viết story):
 - Nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121), [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 22): thuộc MVP nhưng chưa viết story.
@@ -517,6 +610,30 @@ Tiêu chí hộ kinh doanh cộng thuế sàn, cảnh báo phí > 50% và ghi ch
 
 US-GH-09 tiêu chí 3, 4 đã gồm tính lại khi đầu vào đổi và cảnh báo rơi dưới giá thấp nhất.
 
+#### US-SP-11. Xem trang sản phẩm đủ thông tin
+
+Là **nhân viên**, tôi muốn mở một sản phẩm là thấy ngay category của nó trên từng sàn, tồn theo biến thể và listing ở từng gian hàng, để không phải mở Kho, Gian hàng, trang đẩy mới biết sản phẩm đang ra sao.
+
+- **Màn hình:** `/catalog/products/:id` (`ProductFormPage`)
+- **Quyền:** `catalog.product.view`; khối sàn và listing cần thêm `shop.view`; số tồn, thẻ kho cần `inventory.stock.view`; giá vốn cần `inventory.cost.view`
+- **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục Nhóm hàng / Category sàn, mục 5.1 "Hiển thị", mục 7; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 15.2 (`productId` của `GET /inventory/stock`), 18.5 (`GET /channel/products/:productId/specs/:platform`, `GET /channel/products/:productId/listings`); Thành chốt hướng 20/11/2026 ([commerio-backend#467](https://github.com/DA-EC-System/commerio-backend/issues/467))
+
+**Tiêu chí chấp nhận**
+
+| # | Cho | Khi | Thì | Ca |
+|---|---|---|---|---|
+| 1 | Sản phẩm có 4 SKU: 3 `selling`, 1 `paused` | Mở trang | Đầu trang hiện nhóm hàng, "3 đang bán · 1 tạm ngừng" (đếm theo SKU), tổng có thể bán (cộng `available` các SKU), số gian hàng có listing `live` | (chưa có ca) |
+| 2 | Sản phẩm đã có spec TikTok | Mở trang | Khối "Trên sàn" hiện đường dẫn category TikTok đủ từ gốc tới lá (các cấp cùng cỡ chữ, lá đậm), nguồn ("Chọn lúc đẩy" hoặc "Đọc từ sàn khi ghép"), đủ hay thiếu bao nhiêu attribute | (chưa có ca) |
+| 3 | Công ty có gian hàng Lazada, sản phẩm chưa có spec Lazada | Mở trang | Dòng Lazada hiện "Chưa chọn category Lazada" và nút Chọn category mở trang đẩy | (chưa có ca) |
+| 4 | Spec `categoryStatus` là `changed` hoặc `removed` | Mở trang | Dòng sàn đó có cảnh báo category đã đổi hoặc bị xoá trên sàn, nút Sửa category | (chưa có ca) |
+| 5 | Một listing có `externalCategoryId` khác category của spec | Mở trang | Dòng sàn hiện "Trên <gian hàng> đang ở: <đường dẫn đủ>"; đổi category làm ở trang đẩy (`apply-category`) | (chưa có ca) |
+| 6 | Người xem có `inventory.stock.view` | Mở trang | Bảng biến thể có tồn thực, đang giữ, có thể bán từng SKU; có `inventory.cost.view` thì thêm giá vốn bình quân, không có thì không hiện cột | (chưa có ca) |
+| 7 | SKU có listing ở hai gian hàng | Mở trang | Ô "Trên sàn" của SKU hiện mỗi gian hàng một nhãn kèm trạng thái listing | (chưa có ca) |
+| 8 | Bấm một SKU | Mở chi tiết | Thấy bảy con số tồn và thẻ kho gần nhất; danh sách listing từng gian hàng (trạng thái, giá đang bán, giá đã đẩy, tồn trên sàn, lỗi đồng bộ) | (chưa có ca) |
+| 9 | Người xem thiếu `shop.view` hoặc `inventory.stock.view` | Mở trang | Không hiện khối, cột cần quyền đó; phần còn lại vẫn xem được, không báo lỗi 403 | (chưa có ca) |
+
+Để sau: link sang sản phẩm trên sàn (chưa có trường URL trong listing); lịch sử thay đổi sản phẩm (chờ nhật ký commerio-backend#352).
+
 ### 6.3 GH. Gian hàng và lên sàn
 
 > Thành, [#27](https://github.com/DA-EC-System/Documents/issues/27). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18, sơ đồ C1 (gian hàng), C2 (listing). Điểm khác nhau giữa các sàn đi qua `capabilities` của gian hàng: `listingReview` (sàn duyệt listing trước khi bán), `hideBy` (ẩn bằng tắt sản phẩm hay bằng tồn 0). Cột **Cho** ghi "Lazada" khi tiêu chí kiểm trên shop thử Lazada thật, "giả lập" khi kiểm trên sàn giả lập (WireMock, [commerio-backend#115](https://github.com/DA-EC-System/commerio-backend/issues/115)).
@@ -547,7 +664,7 @@ Là **Admin**, tôi muốn kết nối gian hàng trên sàn với công ty bằ
 
 Là **Admin**, tôi muốn kết nối gian hàng bằng access token lấy trên console của sàn, để nối được shop thử không có mật khẩu đăng nhập.
 
-- **Màn hình:** `/channel/shops` (biểu mẫu Nhập access token)
+- **Màn hình:** `/channel/shops` (biểu mẫu Nhập access token); gian hàng đầu tiên thì ô dán token nằm ngay trong bước Kết nối gian hàng của `/welcome` (US-CT-12 ca 3b, đổi 24/11/2026)
 - **Quyền:** `channel.shop.connect`; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4 (`POST /channel/shops/:platform/token`); [tich-hop-san/lazada.md](tich-hop-san/lazada.md) mục 2
 
@@ -563,7 +680,7 @@ Là **Admin**, tôi muốn kết nối gian hàng bằng access token lấy trê
 
 Là **Admin**, tôi muốn ghép các sản phẩm shop đã bán sẵn trên sàn với SKU ở Commerio và chọn cách xử lý tồn đầu kỳ, để gian hàng bắt đầu đồng bộ mà không đẩy nhầm tồn 0 lên sàn.
 
-- **Màn hình:** `/channel/shops/:id/setup` (các bước: ghép listing có sẵn, tồn đầu kỳ, xác nhận thời điểm bắt đầu lấy đơn, hoàn tất)
+- **Màn hình:** `/channel/shops/:id/setup` cho gian hàng thứ hai trở đi (các bước: Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào; lựa chọn lưu nháp như onboarding). Gian hàng đầu tiên thiết lập trong wizard `/welcome` (US-CT-12), cùng thành phần, không có khung app. Bỏ bước con "Đồng bộ lần đầu" vì không có màn (đổi 24/11/2026)
 - **Quyền:** `channel.shop.connect`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.1 (Kết nối lần đầu); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.2, 18.5
 
@@ -688,7 +805,7 @@ Là **Hệ thống**, tôi muốn đọc trạng thái listing trên sàn và c�
 
 Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commerio, và biết SKU nào đẩy lỗi, để không bán quá số hàng có và không bán sai giá.
 
-- **Màn hình:** `/channel/shops/:id` (nhãn "Cập nhật tồn lên sàn lỗi", "Đẩy giá lỗi", "Giá đã đổi, chưa đẩy", "Sàn tắt ngoài app", "Giá trên sàn bị sửa"); `/channel/shops` (nút Đồng bộ)
+- **Màn hình:** `/channel/shops/:id` (nhãn "Đồng bộ tồn lỗi", "Đồng bộ giá lỗi", "Lệch tồn: sàn N", dòng đồng bộ "Chờ đồng bộ giá mới, sàn đang X", "Bị tắt trên Seller Center · chờ CEO", "Giá bị sửa trên Seller Center: X · chờ CEO"; chữ theo FE, `21-hop-dong-api-fe-be.md` mục 18.6.6); `/channel/shops` (nút Đồng bộ)
 - **Quyền:** `channel.shop.sync` cho nút đồng bộ tay; đẩy định kỳ là bước của hệ thống; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.5; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5 (Đồng bộ)
 
@@ -701,8 +818,8 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 | 3 | Đối chiếu 15 phút: tồn trên sàn cao hơn số có thể bán | Đối chiếu | Đẩy giảm ngay | (chưa có ca) |
 | 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai liền nhau vẫn thấp hơn thì đẩy tăng và bật cờ "Lệch tồn" ngay ở lần đó | (chưa có ca) |
 | 5 | Gian hàng Cần kết nối lại | Có thể bán đổi | Việc đẩy vào hàng chờ, chạy khi kết nối lại | (chưa có ca) |
-| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Sàn tắt ngoài app"; thôi đẩy tồn | (chưa có ca) |
-| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá trên sàn bị sửa"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
+| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Bị tắt trên Seller Center · chờ CEO"; thôi đẩy tồn | (chưa có ca) |
+| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá bị sửa trên Seller Center: X · chờ CEO"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
 | 8 | Listing có nhãn sàn đổi ngoài app | CEO chọn đẩy lại giá app, nhận giá sàn hoặc gỡ | Về Đang hiển thị với giá đã chọn, hoặc Đã gỡ; Admin không thấy nút, API 403 `forbidden` | (chưa có ca) |
 
 **Ghi chú:** đồng bộ định kỳ chờ việc nền [commerio-backend#102](https://github.com/DA-EC-System/commerio-backend/issues/102); trước đó chạy bằng nút đồng bộ tay.
@@ -733,7 +850,7 @@ Là **Admin**, tôi muốn nhập giá muốn thực nhận rồi để hệ th�
 
 Là **Admin**, tôi muốn khi tạm ngừng bán một SKU thì listing của nó tự ẩn trên mọi sàn, bỏ tạm ngừng thì hiện lại, để không phải vào từng sàn tắt tay.
 
-- **Màn hình:** `/catalog/products/:id` (đổi trạng thái kinh doanh); `/channel/shops/:id` (nhãn "Đã ẩn trên sàn", "Sàn không ẩn riêng phân loại: đã cập nhật tồn lên sàn 0")
+- **Màn hình:** `/catalog/products/:id` (đổi trạng thái kinh doanh); `/channel/shops/:id` (nhãn trạng thái "Tạm ẩn" kèm "Vì SKU ngừng bán" khi sàn tắt được SKU, hoặc "Tạm ẩn (đặt tồn 0)" khi sàn không ẩn riêng phân loại; chữ theo FE)
 - **Quyền:** `catalog.product.manage` để đổi trạng thái SKU; ẩn, hiện listing là bước của hệ thống; xem màn gian hàng cần `channel.shop.view`
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (Theo sản phẩm cha); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3
 
@@ -1229,7 +1346,7 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối đề nghị nh�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Chờ duyệt do Kho lập | CEO bấm "Duyệt" | Sang Đã duyệt, giá nhập chốt; dòng "sản phẩm mới" sinh SKU, các dòng chung một sản phẩm cha mới sinh một sản phẩm cha | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Chờ duyệt do Kho lập | CEO bấm "Duyệt" | Sang Đã duyệt, giá nhập chốt; dòng "sản phẩm mới" ~~sinh SKU, các dòng chung một sản phẩm cha mới sinh một sản phẩm cha~~ chưa sinh SKU (sinh khi ghi sổ phiếu nhận, US-NH-07; đổi 22/11/2026) | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Chờ duyệt có 3 dòng | CEO loại 1 dòng kèm lý do rồi duyệt | Đã duyệt với 2 dòng; dòng bị loại có còn chờ 0 và hiện lý do; CEO không sửa được số trên dòng | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | CEO đã loại mọi dòng | Duyệt | 409 `all_lines_excluded` | [A1-04g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Chờ duyệt | CEO loại dòng không ghi lý do | 422 `reason_required` | (chưa có ca) |
@@ -1271,7 +1388,7 @@ Là **CEO**, tôi muốn huỷ đề nghị đã duyệt hoặc đã đặt khi 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; sản phẩm mới chưa có chứng từ nào khác được gợi ý lưu trữ | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm nào phải lưu trữ (22/11/2026) | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-16g](kiem-thu/ca-theo-so-do.md#a1), [A1-17g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-16q](kiem-thu/ca-theo-so-do.md#a1), [A1-17q](kiem-thu/ca-theo-so-do.md#a1) |
@@ -1321,7 +1438,9 @@ Là **Nhân viên kho**, tôi muốn nhập số báo giao, số đạt, số l�
 | 9 | Người giao đã đi, có lỗi hoặc thiếu, chưa đính ảnh mở thùng | Ghi sổ | 422 `evidence_required`, báo thiếu bằng chứng | (chưa có ca) |
 | 10 | Người lập đề nghị đang trực kho và có quyền nhận hàng | Người đó ghi sổ | 409 `second_person_required`; người kho khác ghi | [A2-01p](kiem-thu/ca-theo-so-do.md#a2), [A2-02p](kiem-thu/ca-theo-so-do.md#a2) |
 | 11 | Sản phẩm của dòng chưa hoàn thiện | Ghi sổ | Vẫn ghi được; trang tổng quan báo "có tồn mà chưa bán" | (chưa có ca) |
-| 12 | Đăng nhập Admin hoặc Sale | Ghi sổ | 403 `forbidden` | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
+| 12 | Đăng nhập Admin hoặc Sale | Ghi sổ | 403 `forbidden` |
+| 13 | Đề nghị có 3 dòng sản phẩm mới chung cha "Áo thun B" (Trắng/M, Trắng/L, Đen/M); phiếu này nhận Trắng/M 20, Trắng/L 10, Đen/M 0 (thêm 22/11/2026) | Kho ghi sổ | Sinh một sản phẩm cha "Áo thun B" với 2 SKU `Chờ hoàn thiện`, tồn thực +20, +10; Đen/M chưa sinh SKU, sinh ở phiếu nhận sau có hàng | (chưa có ca) |
+| 14 | Sau lúc duyệt, Admin tạo tay sản phẩm tên "Áo thun B" (thêm 22/11/2026) | Kho ghi sổ phiếu có dòng cha mới "Áo thun B" | 409 `new_product_name_taken` báo đúng dòng, phiếu vẫn Đang kiểm; đổi tên sản phẩm kia rồi ghi sổ lại | (chưa có ca) | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
 
 **Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1 và 11 chặn người ghi sổ trùng **người lập đề nghị**; ca A2-01p, A2-02p sinh từ máy trạng thái ghi "người lập" (người lập phiếu nhận). Story theo file 25; máy trạng thái `FE/src/lib/machines/purchasing.ts` và file ca cần sửa ([commerio-backend#109](https://github.com/DA-EC-System/commerio-backend/issues/109)). Bắt buộc ảnh mở thùng (dòng 9) chưa có trong [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.
 
@@ -1864,7 +1983,8 @@ Là **Kho**, tôi muốn quét mã trên kiện hàng trả về, để app tự
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Yêu cầu `awaiting_return` | Quét mã vận đơn chiều về | `received`; sinh phiếu kiểm hàng hoàn nháp; chờ xử lý tăng theo số quét | [D3-06](kiem-thu/ca-theo-so-do.md#d3) |
-| 2 | Yêu cầu chưa ở `awaiting_return` | Quét khớp | 409 `return_not_awaiting` | (chưa có ca) |
+| 2 | Mã khớp yêu cầu `received` (phiếu kiểm hàng hoàn còn nháp) | Quét | 409 `return_not_awaiting`; kho quét thêm vào phiếu nháp | (chưa có ca) |
+| 2a | Mã khớp yêu cầu `requested`, `rejected`, `refund_only` hoặc `closed` | Quét | Nhận như kiện không khớp (US-TH-07), ghi chú nêu mã và trạng thái yêu cầu (đổi 20/11/2026, commerio-backend#495) | (chưa có ca) |
 | 3 | Mã không khớp yêu cầu nào | Quét | Kiện vào chờ xử lý, thành kiện không khớp (US-TH-07) | (chưa có ca) |
 | 4 | Admin, Sale | Gọi nhận | 403 `forbidden` | [D3-06q](kiem-thu/ca-theo-so-do.md#d3) |
 
@@ -2232,11 +2352,11 @@ Là **Admin**, tôi muốn xuất sổ thu chi của một kỳ ra tệp theo m�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kỳ tháng 11 có đơn đã giao, phí sàn, tiền về | Admin xuất | Tệp CSV UTF-8 có BOM theo mẫu nhập MISA; mỗi gian hàng là một đối tượng công nợ | (chưa có ca) |
+| 1 | Kỳ tháng 11 có đơn đã giao, phí sàn, tiền về; công ty là doanh nghiệp, đã có bản Tài khoản kế toán | Admin xuất | Tệp `.xlsx` theo mẫu nhập "Chứng từ nghiệp vụ khác" của MISA AMIS; mỗi gian hàng là một đối tượng công nợ, có sheet Danh mục đối tượng; TK Nợ, TK Có theo bản Tài khoản kế toán | (chưa có ca) |
 | 2 | | Mở tệp bằng Excel | Tiếng Việt hiện đúng, số tiền đúng định dạng | (chưa có ca) |
 | 3 | Đăng nhập Sale hoặc Kho | Xuất | 403 `forbidden` | (chưa có ca) |
 
-**Ghi chú:** số hiệu tài khoản là cấu hình ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10.5); mẫu sổ đơn giản cho hộ kinh doanh chưa chốt.
+**Ghi chú:** số hiệu tài khoản là cấu hình `account_map` ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21.4); chỉ xuất dòng thực tế và giá vốn, doanh thu vào MISA ở ngày quyết toán; tệp Excel thay CSV vì MISA chỉ nhập Excel (Thành chốt 24/11/2026). Hộ kinh doanh, cá nhân nhận 409 `export_not_supported`; mẫu sổ đơn giản cho hộ kinh doanh chưa chốt. AMIS Kế toán có sẵn kết nối Lazada, TikTok Shop; tệp này phục vụ chi tiết phí, quyết toán và bản MISA SME.
 
 #### US-TI-16. Xem dự báo dòng tiền
 

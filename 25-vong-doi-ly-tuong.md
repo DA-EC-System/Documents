@@ -37,7 +37,7 @@ Bản thiết kế đích, kế thừa `Documents/24-flow-mvp-moi.md` và sửa 
                             nhánh: huỷ, giao thất bại, thất lạc, trả hàng ─▶ kiểm hàng hoàn ─▶ tồn
 ```
 
-**[C] chạy song song với [A], [B]:** sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.
+**[C] nối sau [B]** (đổi 22/11/2026, Thành chốt): sản phẩm mới (sản phẩm cha và SKU `Chờ hoàn thiện`) được tạo khi **ghi sổ phiếu nhận**, không phải khi đề nghị nhập được duyệt; hoàn thiện sản phẩm và đăng sản phẩm là hai bước riêng sau đó. Trong lúc chờ hàng về, nội dung của sản phẩm mới **soạn trước được** trên đề nghị nhập (không bắt buộc), đủ mọi thứ của bước hoàn thiện: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: giá chuẩn, giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được); ghi sổ phiếu nhận thì app chép sang sản phẩm và SKU vừa tạo, soạn đủ thì hàng về là đăng được ngay (22/11/2026, Thành chọn). ~~Sản phẩm mới được tạo ngay khi đề nghị nhập được duyệt. Nhân viên điền thông tin sản phẩm trong lúc chờ hàng về.~~ Luồng từng bước: `29-luong-san-pham.md`.
 
 ## 2. Các đối tượng
 
@@ -87,7 +87,7 @@ còn chờ = số đặt − đã nhận − đã đóng do giao thiếu      (l
 
 **Giá nhập chốt cứng.** Giá trên dòng đề nghị là giá đã thoả thuận hoặc ký hợp đồng với NCC trước khi lập đề nghị. Sau khi duyệt, giá không đổi và là giá vốn của hàng nhận về (7.1).
 
-**Đang về của SKU** = tổng `còn chờ` của các dòng thuộc những đề nghị đang ở `ordered` hoặc `partially_received`. Số này **tính lại từ nguồn**, không cộng trừ tay, nên không thể lệch.
+**Đang về của SKU** = tổng `còn chờ` của các dòng thuộc những đề nghị đang ở `ordered` hoặc `partially_received`. Số này **tính lại từ nguồn**, không cộng trừ tay, nên không thể lệch. Dòng sản phẩm mới chưa có SKU tới lần ghi sổ phiếu nhận đầu tiên (4.2): tới lúc đó đang về chỉ hiện theo dòng đề nghị, từ lúc có SKU thì tính vào SKU như mọi dòng (thêm 22/11/2026).
 
 ### 3.2 Chuyển trạng thái
 
@@ -95,13 +95,13 @@ còn chờ = số đặt − đã nhận − đã đóng do giao thiếu      (l
 |---|---|---|---|
 | `draft` → `pending_approval` | Người lập | Có NCC và ít nhất 1 dòng. Mỗi dòng có: SKU (có sẵn, hoặc "sản phẩm mới" kèm tên, giá trị phân loại và sản phẩm cha có sẵn hoặc mới), số lượng > 0, giá nhập > 0 | Báo CEO |
 | `pending_approval` → `draft` | Người lập | Rút lại để sửa | |
-| `pending_approval` → `approved` | CEO | Người duyệt khác người lập (trừ ngoại lệ ở mục 11). CEO được **loại từng dòng** kèm lý do nhưng không sửa số; sau khi loại phải còn ít nhất 1 dòng | Dòng "sản phẩm mới" sinh ra SKU; các dòng chung một sản phẩm cha mới sinh ra một sản phẩm cha (5.4) |
+| `pending_approval` → `approved` | CEO | Người duyệt khác người lập (trừ ngoại lệ ở mục 11). CEO được **loại từng dòng** kèm lý do nhưng không sửa số; sau khi loại phải còn ít nhất 1 dòng | ~~Dòng "sản phẩm mới" sinh ra SKU; các dòng chung một sản phẩm cha mới sinh ra một sản phẩm cha (5.4)~~ Chốt giá. Dòng "sản phẩm mới" **chưa** sinh SKU; hệ thống kiểm trước được không (tên cha chưa bị dùng, tổ hợp không trùng, SKU sinh ra không quá dài). SKU và sản phẩm cha sinh khi ghi sổ phiếu nhận (4.2; đổi 22/11/2026) |
 | `pending_approval` → `changes_requested` | CEO | Bắt buộc ghi lý do | |
 | `changes_requested` → `pending_approval` | Người lập | | |
 | `pending_approval` → `rejected` | CEO | Bắt buộc ghi lý do | |
 | `approved` → `ordered` | Người có quyền mua | Có ngày giao dự kiến; mã đơn NCC nếu có | Đang về tăng |
 | `draft`, `changes_requested`, `pending_approval` → `cancelled` | Người lập | | |
-| `approved`, `ordered` → `cancelled` | CEO | Chưa có phiếu nhận nào (không tính phiếu đã huỷ); bắt buộc ghi lý do | Đang về giảm (nếu đã `ordered`). Sản phẩm mới chưa có chứng từ nào khác thì gợi ý lưu trữ |
+| `approved`, `ordered` → `cancelled` | CEO | Chưa có phiếu nhận nào (không tính phiếu đã huỷ); bắt buộc ghi lý do | Đang về giảm (nếu đã `ordered`). ~~Sản phẩm mới chưa có chứng từ nào khác thì gợi ý lưu trữ~~ Dòng sản phẩm mới chưa sinh SKU nên không để lại sản phẩm mồ côi (22/11/2026) |
 | `ordered` → `partially_received` | Hệ thống | Có phiếu nhận và vẫn còn dòng `còn chờ > 0` | |
 | `ordered`, `partially_received` → `received` | Hệ thống | Mọi dòng có `còn chờ = 0` | |
 | `partially_received` → `closed_short` | CEO | Bắt buộc ghi lý do. Bị chặn khi còn phiếu nhận Đang kiểm | Mỗi dòng cộng `còn chờ` vào `đã đóng do giao thiếu`, nên đang về giảm đúng phần đó. Phiếu nhận còn ở Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" (4.1) |
@@ -171,6 +171,7 @@ Phiếu nhận là chứng từ: lưu người nhận, thời điểm hàng tớ
 
 | Phần | Xử lý |
 |---|---|
+| Dòng sản phẩm mới (thêm 22/11/2026) | Làm **trước** các dòng dưới, trong cùng giao dịch. Lần ghi sổ đầu tiên có số nhận hoặc lỗi giữ lại > 0 của dòng: sinh SKU `Chờ hoàn thiện` (`selling`) theo tên, giá trị phân loại trên dòng; các dòng cùng một sản phẩm cha mới của đề nghị sinh chung **một** sản phẩm cha (5.4), dòng chưa nhận gì thì thêm SKU vào cha đó ở lần nhận sau. Gắn SKU vào dòng đề nghị và dòng phiếu nhận. Cha mới có bản soạn trước thì chép bản soạn sang cha (`21` mục 16.3 "Bản soạn trước"); giá trị không còn hợp lệ thì bỏ, ghi nhật ký, không chặn ghi sổ. Dòng không nhận được gì (đóng do giao thiếu, huỷ) thì không sinh gì. Chỉ có hàng lỗi giữ lại vẫn sinh, vì chờ xử lý và phiếu trả NCC cần SKU. SKU đã sinh không gỡ. Dữ liệu đổi sau lúc duyệt: cha có sẵn vừa có SKU đúng tổ hợp thì dùng SKU đó, ghi nhật ký; tên cha mới vừa bị sản phẩm khác dùng thì chặn ghi sổ, báo đúng dòng, đổi tên sản phẩm kia rồi ghi sổ lại (`21` mục 16.3) |
 | Nhận | Tồn thực tăng, `còn chờ` giảm. Tính lại giá vốn theo giá dòng đề nghị (7.1) |
 | Lỗi giữ lại | Chờ xử lý tăng, `còn chờ` giảm; giá trên chờ xử lý theo giá dòng đề nghị, không vào giá vốn bình quân. **Tự sinh phiếu trả NCC** ở `draft`, tham chiếu phiếu nhận (4.3) |
 | Trả lại tại chỗ, thiếu so với phiếu giao | Không đổi tồn; vẫn trong `còn chờ`. Thiếu > 0 thì phiếu nhận ở `short` (4.1) |
@@ -230,11 +231,12 @@ Sản phẩm có ba lớp trạng thái riêng, để không mâu thuẫn với 
 
 **1. Độ hoàn thiện** (hệ thống tự tính):
 - `Chờ hoàn thiện`: thiếu trường bắt buộc chung.
-- `Sẵn sàng`: đủ trường bắt buộc chung.
+- `Sẵn sàng`: đủ trường bắt buộc chung, gồm cả thông số bắt buộc của mẫu danh mục sản phẩm (5.2; thêm 21/11/2026). Thiếu thuộc tính "Cần cho Sẵn sàng" (UI trước ghi "Bắt buộc") không chặn lưu, không chặn đăng (24/11/2026).
+- Thiếu không chặn lưu (sản phẩm sinh khi ghi sổ phiếu nhận, từ SKU sàn chưa có thông số); chặn đẩy như mọi trường chung (6.3 bước 1), không chặn ghép listing có sẵn (quy tắc khác dưới).
 
 **2. Trạng thái kinh doanh** (được lưu):
 
-SKU mới luôn ở `selling`, dù sinh ra khi CEO duyệt đề nghị nhập hay do Admin tạo tay. Không ai phải chọn trạng thái lúc tạo. Ba trạng thái còn lại chỉ dùng **về sau**, khi muốn tạm dừng bán, thôi nhập, hoặc bỏ hẳn mẫu.
+SKU mới luôn ở `selling`, dù sinh ra khi ghi sổ phiếu nhận (dòng sản phẩm mới của đề nghị nhập; đổi 22/11/2026, trước đây là lúc CEO duyệt đề nghị) hay do Admin tạo tay. Không ai phải chọn trạng thái lúc tạo. Ba trạng thái còn lại chỉ dùng **về sau**, khi muốn tạm dừng bán, thôi nhập, hoặc bỏ hẳn mẫu.
 
 | Mã | Tên | Nghĩa |
 |---|---|---|
@@ -274,14 +276,14 @@ Các chuyển:
 - **Hết hàng không phải là trạng thái** (7.2).
 - Ghép listing có sẵn (6.4) không phụ thuộc độ hoàn thiện. Sản phẩm thiếu thông tin vẫn bán; hệ thống nhắc hoàn thiện.
 
-**Nhóm hàng** (đổi 19/11/2026, thay danh mục nội bộ): phân loại để quản lý, lọc và đặt gợi ý giá, ngưỡng tồn trong app; một cấp, bắt buộc, không ghép sang sàn. Công ty mới có sẵn 12 nhóm; người dùng tạo nhóm mới ngay trong form sản phẩm, đề nghị nhập; đổi nhóm của sản phẩm được, xoá nhóm phải chuyển hết sản phẩm sang nhóm khác. Mã SKU sinh theo **mẫu của công ty**, không theo nhóm. Lý do: trước đây công ty mới phải tạo danh mục trước mới thêm được sản phẩm, danh mục giữ quy tắc SKU nên không đổi danh mục được, còn category sàn đã chọn theo từng sản phẩm lúc đẩy (18/11/2026) nên danh mục nội bộ không còn dùng để lên sàn.
+**Danh mục sản phẩm** (đổi 19/11/2026, thay danh mục nội bộ; tên UI theo `29-luong-san-pham.md` mục 2): phân loại để quản lý, lọc và đặt gợi ý giá, ngưỡng tồn trong app; một cấp, bắt buộc. Không ghép sang category sàn khi đẩy: category sàn chọn theo từng sản phẩm (6.3). Chỉ có **gợi ý một chiều** category sàn → danh mục chuẩn, dùng lúc tạo sản phẩm từ SKU sàn (thiết lập gian hàng, bước Danh mục sản phẩm); người dùng đổi được, không lưu liên kết ngược. Bảng gợi ý là dữ liệu chuẩn dùng chung của nền tảng (`21` mục 18.5) (đổi 24/11/2026). **Mẫu nhóm** (thêm 21/11/2026): mỗi nhóm có tối đa hai trục phân loại chuẩn (form tạo sản phẩm chọn sẵn, đổi được trước khi tạo) và danh sách thông số lấy từ thư viện thông số của công ty, mỗi thông số bắt buộc hoặc tuỳ chọn. Thông số là của sản phẩm cha (vd Chất liệu, Kiểu cổ); ánh xạ sang attribute của từng sàn đặt một lần trên thông số, nên đẩy lên sàn nào cũng tự điền (6.3). Đổi mẫu không sửa sản phẩm, chỉ đổi độ hoàn thiện; đổi nhóm của sản phẩm giữ giá trị thông số cũ. 12 nhóm có sẵn mang mẫu theo nghiên cứu thị trường. **Dữ liệu chuẩn của nền tảng** (22/11/2026, Thành chốt): 12 nhóm có sẵn, thư viện thông số, mẫu của chúng, bốn thuộc tính chuẩn (Màu sắc, Kích cỡ, Dung tích, Hương vị) và ánh xạ sang sàn của chúng là dữ liệu dùng chung mọi công ty, không chép riêng cho từng công ty. Nền tảng cập nhật một lần thì mọi công ty có ngay, kể cả công ty tạo từ trước. Công ty không sửa, xoá dữ liệu chuẩn, nhưng: thêm được thông số riêng vào mẫu của nhóm chuẩn (không bỏ được dòng của mẫu chuẩn); ẩn được nhóm chuẩn mình không bán; thêm được lựa chọn riêng vào thông số chuẩn và giá trị riêng vào thuộc tính chuẩn; ánh xạ được thông số và lựa chọn riêng của mình sang sàn. Ánh xạ của thông số chuẩn chỉ nền tảng sửa (`21-hop-dong-api-fe-be.md` mục 5.6). Lý do: dữ liệu chép theo công ty làm công ty tạo trước lần chép không có mẫu, và sửa dữ liệu chuẩn phải sửa từng bản sao. Công ty mới có sẵn 12 nhóm; người dùng tạo nhóm mới ngay trong form sản phẩm, đề nghị nhập; đổi nhóm của sản phẩm được, xoá nhóm phải chuyển hết sản phẩm sang nhóm khác. Mã SKU sinh theo **mẫu của công ty**, không theo nhóm. Lý do: trước đây công ty mới phải tạo danh mục trước mới thêm được sản phẩm, danh mục giữ quy tắc SKU nên không đổi danh mục được, còn category sàn đã chọn theo từng sản phẩm lúc đẩy (18/11/2026) nên danh mục nội bộ không còn dùng để lên sàn.
 
 ### 5.2 Thông tin bắt buộc
 
 | Nhóm | Trường | Kiểm khi |
 |---|---|---|
-| Chung | Tên, SKU, nhóm hàng, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói | Tính độ hoàn thiện |
-| Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn | Bước xem trước khi đẩy lên sàn đó (6.3) |
+| Chung | Tên, SKU, danh mục sản phẩm, giá muốn bán, ngưỡng tồn, ít nhất 1 ảnh, ảnh phân loại: có thì phải đủ mọi giá trị đang dùng của thuộc tính gắn ảnh (5.4), cân nặng, kích thước gói, thông số đánh dấu bắt buộc trong mẫu nhóm hàng của sản phẩm (thêm 21/11/2026; chỉ thông số mà quy định nhãn hoặc mọi sàn đều đòi, `21-hop-dong-api-fe-be.md` mục 5.5) | Tính độ hoàn thiện |
+| Theo sàn | ~~Danh mục sàn, các thuộc tính bắt buộc của danh mục đó~~ Category sàn (leaf), các attribute bắt buộc của category đó (kể cả bắt buộc theo điều kiện), ánh xạ trục phân loại sang sales attribute của sàn; số ảnh tối thiểu của sàn; sales attribute bắt buộc của category (có ở một số category Lazada), số trục không vượt số sàn cho ở category đó, ảnh phân loại đủ mọi giá trị nếu đã gắn (thêm 21/11/2026, `tich-hop-san/goi-thu-bien-the-thong-so.md`). App tự kiểm hết trước khi đẩy vì có sàn mỗi lần chỉ báo một lỗi | Bước xem trước khi đẩy lên sàn đó (6.3) |
 
 Thiếu thông tin của sàn X thì chỉ chặn việc đẩy lên sàn X.
 
@@ -289,13 +291,15 @@ Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đ
 
 ### 5.3 Hỗ trợ điền hàng loạt
 
-- **Lấy sẵn từ đề nghị nhập:** tên, giá nhập, NCC.
-- **Giá muốn bán** = giá nhập × hệ số lãi (nhóm hàng đặt riêng, không thì theo công ty; đổi 19/11/2026), có làm tròn.
+- **Lấy sẵn từ đề nghị nhập:** tên, giá nhập, NCC, và bản soạn trước của sản phẩm mới nếu có (thêm 22/11/2026).
+- **Giá muốn bán** = giá nhập × hệ số lãi (danh mục sản phẩm đặt riêng, không thì theo công ty; đổi 19/11/2026), có làm tròn.
 - **Ngưỡng tồn:**
   - Có lịch sử bán: `tốc độ bán/ngày × số ngày chờ hàng + tồn an toàn`.
-  - Sản phẩm mới: lấy mặc định theo nhóm hàng, không thì theo công ty.
+  - Sản phẩm mới: lấy mặc định theo danh mục sản phẩm, không thì theo công ty.
 - SKU mới thêm vào sản phẩm cha có sẵn: lấy trường chung từ cha; cân nặng, kích thước, giá chép từ SKU anh em gần nhất.
 - ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy; kèm category công ty đã dùng gần đây trên sàn đó (thêm 19/11/2026). Gợi ý theo sản phẩm tương tự làm sau.
+- **Sản phẩm mới theo mẫu nhóm** (thêm 21/11/2026): chọn nhóm thì form chọn sẵn trục chuẩn và hiện thông số của nhóm; điền một lần, dùng cho mọi sàn. Category và attribute riêng của từng sàn không hỏi lúc tạo, mà ở tab sàn của trang sản phẩm hoặc lúc đẩy.
+- Category sàn còn gợi ý thêm category mà sản phẩm **cùng danh mục sản phẩm** đã dùng trên sàn đó, xếp theo số sản phẩm (thêm 21/11/2026).
 - Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel.
 - Giá trị gợi ý luôn hiện là "gợi ý"; người dùng xác nhận thì mới lưu.
 
@@ -306,14 +310,14 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 **Cấu trúc:**
 - Mỗi SKU thuộc đúng một sản phẩm cha.
 - Mặt hàng không có biến thể: sản phẩm cha có đúng một SKU, tạo tự động, giao diện không bắt người dùng nhìn thấy lớp cha.
-- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn của Lazada (`VARIATION_SIZE_LIMIT` 2; TikTok cho 3; ~~theo giới hạn chung của TikTok Shop và Shopee~~ sửa lý do 19/11/2026). Tên trục tối đa 15 ký tự, giá trị tối đa 20, mỗi trục tối đa 50 giá trị (luật Lazada, chặt hơn TikTok). Trục tự đặt tên được cả hai sàn nhận (Lazada `customize: true`, TikTok tên sales attribute tự đặt), nhưng người mua chỉ lọc được theo Màu sắc, Kích cỡ chuẩn của sàn; vì vậy công ty có sẵn hai thuộc tính chuẩn sàn này và form tạo sản phẩm đưa chúng lên đầu. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
+- Tối đa **2 trục phân loại** (ví dụ màu, size), theo giới hạn của Lazada (`VARIATION_SIZE_LIMIT` 2; TikTok cho 3; ~~theo giới hạn chung của TikTok Shop và Shopee~~ sửa lý do 19/11/2026). Tên trục tối đa 15 ký tự, giá trị tối đa 20, mỗi trục tối đa 50 giá trị (luật Lazada, chặt hơn TikTok). ~~Trục tự đặt tên được cả hai sàn nhận (Lazada `customize: true`, TikTok tên sales attribute tự đặt)~~ Trục tự đặt tên chỉ một số sàn nhận: TikTok nhận (sàn sinh id mới), Lazada chỉ nhận trục là sale prop của category đã chọn và từ chối tên tự đặt (`BIZ_CHECK_SALEPROP_ATTRIBUTE_INVALID`; đo khi tạo sản phẩm thật 21/11/2026, `tich-hop-san/goi-thu-bien-the-thong-so.md`), nên trục phải ánh xạ sang sale prop của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.3). Người mua chỉ lọc được theo Màu sắc, Kích cỡ chuẩn của sàn; vì vậy công ty có sẵn hai thuộc tính chuẩn sàn này và form tạo sản phẩm đưa chúng lên đầu. Mỗi SKU có một giá trị cho mỗi trục; không hai SKU trong cùng cha trùng tổ hợp giá trị.
 - Mỗi sản phẩm cha có mã riêng, duy nhất, khoá sau khi có listing (giống mã SKU).
 
 **Trường nằm ở đâu:**
 
 | Ở sản phẩm cha (dùng chung) | Ở SKU (riêng từng biến thể) |
 |---|---|
-| Tên chung, mô tả, nhóm hàng, xuất xứ, thương hiệu (dùng chung mọi sàn), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
+| Tên chung, mô tả, danh mục sản phẩm, xuất xứ, thương hiệu (dùng chung mọi sàn), thông số theo mẫu danh mục (dùng chung mọi sàn, thêm 21/11/2026), ảnh chung, trục phân loại, thuộc tính gắn ảnh, ảnh phân loại theo giá trị của thuộc tính gắn ảnh; category sàn và attribute sàn (một bộ mỗi sàn, lưu ở channel, 5.2; đổi 18/11/2026) | Mã SKU, giá trị phân loại, giá muốn bán, ngưỡng tồn, cân nặng, kích thước gói, ảnh phân loại (chỉ hiển thị, suy từ giá trị của SKU ở thuộc tính gắn ảnh) |
 
 - **Ảnh phân loại** gắn vào giá trị của một trục do người dùng chọn (thuộc tính gắn ảnh, ví dụ Màu), không gắn vào từng SKU: áo 3 màu × 4 size có 3 ảnh, hai SKU cùng màu luôn cùng ảnh, thêm size mới không phải tải lại. Lý do: TikTok chỉ cho gắn ảnh vào một sales attribute và bắt đủ ảnh cho mọi giá trị của nó; Lazada chỉ nhận ảnh ở Variation1 (commerio-backend#340, chốt 18/11/2026). Đổi thuộc tính gắn ảnh thì bỏ hết ảnh của thuộc tính cũ, có hỏi xác nhận (`21-hop-dong-api-fe-be.md` mục 17.2).
 
@@ -348,7 +352,7 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 - Kết nối lại cùng một shop thì dùng lại bản ghi cũ và về thẳng `active` (xem Kết nối lại). Riêng gian hàng chưa thiết lập xong (chưa có thời điểm bắt đầu lấy đơn) mà bị ngắt hoặc mất uỷ quyền thì `disconnected` hoặc `needs_reauth` → `connecting` để chạy thiết lập.
 
 **Kết nối lần đầu:**
-1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4).
+1. Kéo danh sách sản phẩm của shop và ghép listing có sẵn (6.4). SKU sàn chưa khớp SKU kho nào thì người dùng có thể **tạo SKU kho từ SKU sàn** (mã SKU kho là SKU người bán; tên, giá, ảnh lấy từ sàn) và ghép luôn, để shop đã bán trên sàn không phải tạo lại sản phẩm bằng tay. SKU sàn không có SKU người bán thì không tạo được (chưa có mã để đối chiếu lần sau). SKU người bán trùng SKU kho đã có, kể cả SKU tạo từ gian hàng khác, thì ghép vào SKU đó, không tạo trùng (commerio-backend, chốt 20/11/2026).
 2. **Gian hàng đầu tiên của công ty** (chưa có phiếu kiểm kê đầu kỳ nào ghi sổ): lập **phiếu kiểm kê đầu kỳ** cho tồn thực. **Thời điểm đếm** của phiếu này là **thời điểm bắt đầu lấy đơn** dùng ở mọi chỗ khác (8.1). Gian hàng thứ hai trở đi không kiểm kê lại; mốc là thời điểm kết nối, giữ hàng ngay như bình thường.
 3. Với gian hàng đầu tiên, tới khi phiếu kiểm kê đầu kỳ ghi sổ, gian hàng ở chế độ **chờ kiểm kê lần đầu**: không cập nhật tồn lên sàn, không đối chiếu tồn (6.5), không giữ hàng, không bàn giao bắt buộc; cập nhật trạng thái kiện từ sàn được lưu nhưng hoãn áp. Kiện trong chế độ này không tính vào Còn thiếu cho đơn. Đơn và kiện vẫn được kéo về và lưu. Ghi sổ xong thì áp các cập nhật đã hoãn trước (kiện bàn giao sau mốc thì trừ tồn theo 8.1), rồi chạy phân hàng cho mọi kiện chưa bàn giao (7.4), rồi mới bật cập nhật tồn lên sàn. Áp trước vì kiện rời kho sau lúc đếm đã thật sự lấy hàng; phân hàng trước thì kiện chưa đi giữ mất phần đó và kiện đã đi thành bàn giao bắt buộc dù không có gì sai (đổi thứ tự 09/11/2026, commerio-backend#199 phần b). Nhờ vậy shop không bị cập nhật tồn lên sàn 0 lên sàn lúc mới kết nối.
 4. Lấy đơn còn mở, xét từng kiện:
@@ -391,6 +395,9 @@ Công thức ở bước 5:
   - Doanh nghiệp: cộng **phần GTGT đầu ra nằm trong giá**, `v / (1 + v)` với `v` là thuế suất (10% thì ≈ 9,09%). Giá vốn khi đó tính chưa VAT.
 - Ràng buộc `0 ≤ tổng phí % < 100%`. Trên 50% thì cảnh báo có thể nhập nhầm.
 - Cấu hình phí đặt theo từng gian hàng và có phiên bản. Giá niêm yết lưu kèm phiên bản cấu hình đã dùng.
+- **Hoa hồng (phí cố định %) chia theo category sàn** (Thành chốt 22/11/2026, `.claude/issues/luong-san-pham/tra-phi-san.md`): cả hai sàn tính hoa hồng theo ngành, một tỷ lệ cho cả gian hàng sẽ lệch khi gian hàng bán nhiều ngành. Cấu hình có hoa hồng mặc định và danh sách tỷ lệ theo category (áp cho category con, lấy dòng gần nhất); category của SKU lấy từ listing, không thì từ thông tin sàn của sản phẩm. Phí giao dịch, phí dịch vụ, phí tuỳ chọn, phí cố định mỗi món tính chung cho gian hàng (`21` mục 21.4).
+- Soạn cấu hình từ **biểu phí mẫu của nền tảng** (theo sàn và loại shop, lấy từ trang chính sách của sàn) là tuỳ chọn: chỉ là gợi ý, người bán sửa, CEO duyệt mới áp (`21` mục 21.6). Không sàn nào có API trả biểu phí trước khi có đơn.
+- **Gian hàng chưa có cấu hình phí thì không đăng sản phẩm lên được** (Thành chốt 22/11/2026, `21` mục 18.9 R5): không tính được giá thấp nhất. Liên kết SKU đã bán trên sàn và đẩy tồn vẫn chạy.
 - **Đổi cấu hình phí và đổi lãi tối thiểu đều cần CEO duyệt.** Hạ phí trên giấy cũng làm lọt giá thấp, nên Admin không tự sửa được.
 
 **Đây là công thức xấp xỉ:**
@@ -403,7 +410,7 @@ Công thức ở bước 5:
 
 | Đổi gì | Xử lý |
 |---|---|
-| Giá vốn | Kiểm lại bước 5 cho mọi listing đang bán. Listing nào rơi dưới giá thấp nhất thì cảnh báo và đề xuất giá mới; **không tự đổi** |
+| Giá vốn | Kiểm lại bước 5 cho mọi listing đang bán. Listing nào rơi dưới giá thấp nhất thì cảnh báo và đề xuất giá mới; **không tự đổi**. Giá đề xuất là một **giá mới chờ xác nhận** (6.5) tính với thực nhận mục tiêu = giá muốn bán, hoặc giá thấp nhất nếu giá muốn bán thấp hơn, nên luôn đủ giá thấp nhất. Đã có giá chờ đủ giá thấp nhất thì giữ (commerio-backend#225) |
 | Giá muốn bán hoặc cấu hình phí | Chạy lại cả bộ lọc, ra **giá mới chờ xác nhận** (6.5) |
 
 **Ví dụ minh hoạ** (số giả định): giá muốn bán 200.000, giá vốn 150.000, lãi tối thiểu 10%, nên giá thấp nhất = 165.000.
@@ -420,9 +427,10 @@ Công thức ở bước 5:
    - Sản phẩm `Sẵn sàng`, trạng thái kinh doanh là `selling` hoặc `discontinued`.
    - Gian hàng đang `active`.
 2. **Xem trước:**
-   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy.
+   - Bảng SKU × gian hàng, gom theo sản phẩm cha: giá niêm yết, thực nhận, phí và thuế %, cờ dưới giá thấp nhất, tồn sẽ đẩy. Biên lãi chỉ hiện cho người xem được giá vốn (đổi 22/11/2026: giá thấp nhất và biên lãi suy ra được giá vốn; `21-hop-dong-api-fe-be.md` mục 18.9 R1).
    - Thiếu trường chung theo sàn của cha: chặn cả sản phẩm cha trên sàn đó.
-   - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được.
+   - Attribute của sàn tự điền theo thứ tự: giá trị người dùng ghi đè riêng sàn đó, thông số của sản phẩm qua ánh xạ (gồm thương hiệu, xuất xứ), hồ sơ công ty, mặc định của sàn (`21-hop-dong-api-fe-be.md` mục 18.8.2; thêm 21/11/2026). Trục Màu, Kích cỡ chuẩn tự ghép sang sales attribute chuẩn của sàn.
+   - Một SKU bị chặn (thiếu trường riêng, dưới giá thấp nhất): chỉ bỏ phân loại đó; các SKU còn lại vẫn đẩy được. Sàn không cho thêm phân loại vào sản phẩm đã có thì chặn cả sản phẩm cha trên gian hàng đó, vì phân loại bị bỏ không thêm lại được (`21-hop-dong-api-fe-be.md` mục 18.8.4; thêm 21/11/2026).
    - Dòng thiếu thông tin sàn hoặc bị chặn giá thấp nhất tô đỏ, không được đẩy.
 3. **Xác nhận:**
    - Mỗi cặp (sản phẩm cha, gian hàng) có dòng hợp lệ thành một **việc nền**, đẩy mọi phân loại hợp lệ trong một lần gọi sàn.
@@ -449,6 +457,7 @@ Công thức ở bước 5:
 | `pushing` → `under_review`, `live` hoặc `push_failed` | Theo trạng thái sàn trả về sau khi đẩy, không gắn cứng theo sàn: sàn báo đang duyệt thì sang `under_review`, báo đang bán thì sang thẳng `live` (thường gặp ở Shopee). `pushing` quá 30 phút không có kết quả thì chuyển `push_failed` |
 | `push_failed` chưa có mã sàn → `live` | Ghép tay SKU sàn có sẵn vào biến thể có lần đẩy hỏng (sàn có thể đã tạo sản phẩm dù báo lỗi): dùng lại listing đó, không đẩy lại. Đổi SKU người bán mà đã có đơn mang SKU người bán cũ thì cần CEO duyệt (mục 11) |
 | `under_review` → `live` hoặc `rejected` | Sàn duyệt xong |
+| `live`, `hidden` → `rejected` | Sàn từ chối cả sản phẩm khi listing đang bán hoặc đang ẩn: sau khi app bật lại sản phẩm (sàn duyệt lại mà listing giữ `live`), hoặc sàn tự duyệt lại. Bản sửa nội dung bị từ chối thì sản phẩm vẫn bán bản cũ, listing giữ `live`, chỉ `pendingRevision` báo trượt (commerio-backend#389) |
 | `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại **và ngừng bán bản cũ** trong lúc duyệt. Sàn vẫn bán bản cũ trong lúc duyệt bản sửa (TikTok Shop, gọi thật 09/11/2026) thì listing giữ `live` và ghi bản sửa đang chờ (`pendingRevision`): duyệt qua thì xoá, trượt thì giữ bản cũ kèm lý do. Theo trạng thái sàn trả về, không gắn cứng theo sàn. Đổi tồn hoặc giá **không** đổi trạng thái |
 | `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm. Listing đang dừng vì sàn đổi ngoài app thì bỏ tạm ngừng **không** đưa về `live` |
 | `live` → `hidden` | Lượt đồng bộ thấy sàn đổi listing ngoài app: sàn tắt SKU (nhãn "Sàn tắt ngoài app"), hoặc giá gốc trên sàn khác giá app đẩy thành công lần cuối (nhãn "Giá trên sàn bị sửa"). App tắt SKU trên sàn, sàn không tắt riêng phân loại được thì đưa tồn trên sàn về 0, và thôi đẩy số có thể bán |
@@ -474,10 +483,10 @@ Công thức ở bước 5:
   - Lỗi dữ liệu: chờ người sửa.
   - Sàn báo lỗi nhưng vẫn tạo sản phẩm: ghép tay SKU sàn đó vào listing lỗi, không đẩy lại.
   - Tạo mới mà sàn đã có sẵn đúng một sản phẩm cùng SellerSku chưa ghép: nhận về và ghi dữ liệu của app lên, không tạo trùng.
-- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU. Nội dung (tên, mô tả, ảnh, danh mục) vẫn là của người bán: gỡ rồi đẩy lại chỉ bật lại phân loại và đẩy giá, tồn; app không ghi nội dung của mình lên trừ khi CEO chọn ghi đè (thao tác riêng, có xác nhận vì mất nội dung đang có). Đẩy SKU mà sàn đã có sản phẩm người bán mang cùng SKU người bán thì báo lỗi, người dùng ghép thay vì đẩy (commerio-backend#399).
+- **Ghép listing có sẵn** (shop đã bán trước khi dùng app): tạo listing ở `live`, không đẩy lại. Sản phẩm trên sàn ghép với một sản phẩm cha; từng phân loại ghép với một SKU. Nội dung (tên, mô tả, ảnh, danh mục) vẫn là của người bán: gỡ rồi đẩy lại chỉ bật lại phân loại và đẩy giá, tồn; app không ghi nội dung của mình lên trừ khi CEO chọn ghi đè (thao tác riêng, có xác nhận vì mất nội dung đang có). Chiều ngược lại, từ sàn về app (commerio-backend#497, chốt 20/11/2026): lúc ghép, app đọc sản phẩm trên sàn một lần và điền các trường dùng chung của sản phẩm cha **đang trống** trong app (xuất xứ, thương hiệu, mô tả, cân nặng và kích thước đóng gói của SKU; ảnh và ảnh bảng size ở commerio-backend#498). Trường app đã có giá trị thì không ghi đè; trang sản phẩm hiện giá trị sàn đang ghi kèm nút dùng giá trị đó. Mỗi lần điền ghi nhật ký, người làm là hệ thống, kèm gian hàng nguồn. Hai gian hàng ghép cùng sản phẩm cùng lúc: trường của app do bản điền trước giữ (chỉ điền khi trống); bản "sàn đang ghi" là bản đọc sau (theo giờ đọc). Đẩy SKU mà sàn đã có sản phẩm người bán mang cùng SKU người bán thì báo lỗi, người dùng ghép thay vì đẩy (commerio-backend#399). Hộp ghép hiện tồn và giá trên sàn (bản sao SKU sàn lần đọc gần nhất, kèm giờ đọc) cạnh số có thể bán và giá đang bán của SKU trong app, ghi rõ số nào sẽ đẩy; người dùng xem rồi mới lưu ghép. SKU **chưa có số tồn** (chưa có thẻ kho tăng tồn thực, chưa nằm trên phiếu kiểm kê đã ghi sổ; thẻ giảm do bàn giao bắt buộc không tính) thì app không đẩy tồn và không đối chiếu tồn mọi listing của SKU đó, nhãn "Chưa có số tồn"; giá vẫn đẩy theo 6.5. SKU có số từ phiếu nhận hoặc phiếu kiểm kê (kể cả đếm 0) thì đẩy như thường. Gian hàng đang chờ kiểm kê lần đầu (18.2) giữ tồn theo luật riêng, xét trước luật này (commerio-backend#460).
 - **Theo sản phẩm cha:**
   - Các listing cùng sản phẩm cha trên một gian hàng chung một mã sản phẩm sàn.
-  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại.
+  - Sàn duyệt, từ chối, khoá theo cả sản phẩm: `under_review`, `rejected`, `platform_hold` áp cho mọi listing cùng mã sản phẩm sàn. Ngoại lệ: bật lại sản phẩm sau khi app tự tắt (TikTok đưa vào duyệt lại) thì listing giữ `live`, vì shop thử duyệt xong trong khoảng 10 giây (gọi thật 17/11/2026), còn chuyển `under_review` thì listing báo đang duyệt tới lượt đồng bộ sau dù sàn đã bán lại. Sàn từ chối lần duyệt lại đó thì listing sang `rejected` kèm lý do (commerio-backend#389).
   - Sửa trường chung của cha: mọi listing `live` của cha trên gian hàng đó sang `under_review` nếu sàn đòi duyệt lại; sàn vẫn bán bản cũ thì giữ `live` kèm `pendingRevision` (6.4).
   - Sàn không ẩn riêng được một phân loại: listing `hidden` được cập nhật tồn lên sàn 0, vẫn ghi là `hidden`. Mọi phân loại đều do app ẩn (không có phân loại chờ quyết sàn đổi ngoài app) thì ẩn cả sản phẩm trên sàn.
   - Gỡ phân loại cuối cùng thì gỡ cả sản phẩm trên sàn.
@@ -487,7 +496,7 @@ Công thức ở bước 5:
   - Tách riêng cho tồn và cho giá.
   - Kèm thời điểm đồng bộ thành công cuối.
 - **Sàn đổi listing ngoài app** (người bán sửa trên Seller Center):
-  - Lượt đối chiếu 15 phút đọc trạng thái và giá gốc của SKU trên sàn cùng một lần. Chỉ so giá gốc, không so giá khuyến mãi (6.5 bước 3, E32). So với giá đã đẩy thành công lần cuối, không so với giá app đang chờ đẩy.
+  - Lượt đối chiếu 15 phút đọc trạng thái và giá gốc của SKU trên sàn cùng một lần. Chỉ so giá gốc, không so giá khuyến mãi (6.5 bước 3, E32). So với giá đã đẩy thành công lần cuối, không so với giá app đang chờ đẩy. Chờ 15 phút sau lần đẩy **giá** thành công gần nhất (sàn có thể áp giá chậm); lần đẩy chỉ có tồn không tính.
   - Áp cho listing `live`. Listing `hidden` do tạm ngừng sản phẩm thì giữ `hidden`; chỉ gắn nhãn khi giá bị sửa (sàn báo tắt là do chính app tắt), và khi đã có nhãn thì bỏ tạm ngừng cũng chưa hiện lại tới khi CEO quyết.
   - Nhận giá sàn đi qua kiểm giá thấp nhất như giá ghi đè tay (6.2): dưới giá thấp nhất thì không nhận được, CEO chọn đẩy lại giá app hoặc gỡ.
   - Nhãn và lý do giữ tới khi CEO quyết; quyết xong thì xoá.
@@ -496,7 +505,7 @@ Công thức ở bước 5:
 
 **Cập nhật tồn lên sàn:**
 - Số đẩy lên = số có thể bán của SKU. MVP dùng một kho tồn chung, không có tồn đệm. Sàn có nhiều kho (Lazada): app chỉ đọc và đẩy tồn ở kho bán mặc định của người bán; kho khác app không đọc, không đẩy, không nhận đơn xuất từ đó (commerio-backend#430, chốt 19/11/2026).
-- Đẩy cho **mọi listing đã có trên sàn**: `under_review`, `live`, `hidden`, `platform_hold`. Lúc listing chuyển sang `live` cũng đẩy ngay.
+- Đẩy cho **mọi listing đã có trên sàn**: `under_review`, `live`, `hidden`, `platform_hold`. Lúc listing chuyển sang `live` cũng đẩy ngay. Trừ SKU chưa có số tồn (6.4 "Ghép listing có sẵn"): không đẩy, không đối chiếu tới khi kho có số.
 - Đẩy khi số có thể bán thay đổi. Việc đẩy luôn đọc số mới nhất tại lúc chạy.
 
 **Đối chiếu tồn mỗi 15 phút**, đúng thứ tự:
@@ -838,7 +847,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 |---|---|---|---|
 | `reserved` → `packed` | Kho | Đơn đã `processing`. Quét đủ từng món của kiện. Kiện trong nhóm gói (8.1): mọi kiện của nhóm cùng đủ điều kiện | |
 | `packed`, `awaiting_pickup` → `reserved` | Kho | Xác nhận đã dỡ kiện về kệ (xem Dỡ kiện về kệ bên dưới); kiện còn món | Giữ phần còn lại, trả phần bị bỏ |
-| `packed` → `awaiting_pickup` | Kho | Theo đúng thứ tự của sàn: báo sàn sẵn sàng giao (Shopee `ship_order`, TikTok arrange), lấy vận đơn, in nhãn, dán. Lỗi thì thử lại; kiện ở lại `packed` kèm cờ Lỗi lấy vận đơn. Sau bước này shop thường không còn tự huỷ hay tách kiện được | |
+| `packed` → `awaiting_pickup` | Kho | Theo đúng thứ tự của sàn: báo sàn sẵn sàng giao (Shopee `ship_order`, TikTok arrange), lấy vận đơn, in nhãn, dán. Lazada cấp vận đơn ngay lúc đóng gói nên kho in và dán nhãn được khi kiện còn `packed`, trước khi báo sàn, như Seller Center; TikTok chỉ cấp vận đơn sau khi báo sàn nên in sau bước báo sàn. App cho in khi kiện có mã kiện sàn và mã vận đơn, không xét trạng thái (commerio-backend#239, PR #446; `tich-hop-san/lazada.md` mục 11.8). Đơn Lazada người bán tự giao (SOF) sàn không cấp vận đơn, in phiếu giao của shop. Lỗi thì thử lại; kiện ở lại `packed` kèm cờ Lỗi lấy vận đơn. Sau bước này shop thường không còn tự huỷ hay tách kiện được | |
 | `packed` → `self_delivering` | Kho | Gian hàng được sàn cho tự vận chuyển | **Bàn giao kiện** |
 | `awaiting_pickup` → `in_transit` | Sàn báo đã lấy, **hoặc** kho quét bàn giao, tính lần tới trước | Kho quét mà sàn chưa xác nhận lấy sau 24 giờ: bật cờ "Chưa thấy sàn xác nhận lấy" | **Bàn giao kiện** (đúng một lần) |
 | `in_transit` → `awaiting_pickup` | Kho, **CEO duyệt** | Chỉ khi kiện vào `in_transit` do kho quét, sàn vẫn chưa xác nhận lấy, và hàng còn ở kho. Đơn đã có cờ Đang huỷ hoặc Sàn đã huỷ thì tự tạo việc Dỡ kiện về kệ ngay sau đó | Huỷ bàn giao nhầm: tồn thực và đang giữ cộng lại |
@@ -1019,7 +1028,7 @@ Tiền đi theo một chiều:
 | Doanh thu hàng: giá bán sau voucher shop | vào | Dòng đơn | Kiện `delivered` |
 | Sàn trợ giá: voucher sàn, freeship sàn | vào | Dữ liệu đơn | Kiện `delivered` |
 | Ship khách trả; phí ship đầy đủ | vào; ra | Dữ liệu đơn | Kiện `delivered` |
-| Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2) | Kiện `delivered` |
+| Phí bắt buộc: phí cố định hoặc hoa hồng, phí giao dịch, phí hạ tầng hoặc xử lý đơn | ra | Cấu hình phí của gian hàng (6.2); hoa hồng theo category sàn của SKU | Kiện `delivered` |
 | Phí tuỳ chọn: Voucher Xtra, Freeship Xtra, hoa hồng affiliate | ra | Cấu hình gian hàng; affiliate theo dữ liệu đơn | Kiện `delivered` |
 | Thuế sàn khấu trừ (chỉ hộ kinh doanh) | ra, là tạm nộp | Loại hình thuế (10.4) | Kiện `delivered` |
 | Hoàn tiền khách | ra | Yêu cầu trả `refund_only` hoặc đã nhận hàng trả (9); tối đa bằng doanh thu đã ghi của các dòng trả | Yêu cầu sang trạng thái đó |
@@ -1044,13 +1053,13 @@ Tiền đi theo một chiều:
   - Thuế sàn khấu trừ của phần trả: không ghi ước tính, lấy theo quyết toán của sàn (10.3, 10.4).
 - Sàn báo hoàn tiền mà đơn chưa có doanh thu cho phần trả (kiện chưa giao, hoặc kiện COD hoàn về nên chưa thu): chỉ ghi hoàn tiền tới mức doanh thu đã ghi của các dòng trả. Phần vượt không ghi; yêu cầu trả bật cờ Cần xử lý để người dùng đối chiếu với sàn. Ví dụ: đơn COD hoàn về, sàn vẫn báo đã hoàn 110.000 ₫; doanh thu đã ghi của dòng trả là 0 nên sổ không có dòng hoàn tiền nào, Phải thu sàn và lãi theo đơn không âm.
 
-**Phí tham khảo** (10/2026, nguồn thứ cấp; dùng để soạn cấu hình, luôn đối chiếu Seller Center):
+**Phí tham khảo** (~~10/2026, nguồn thứ cấp~~ sửa 22/11/2026 theo trang chính sách chính thức, truy cập 21/11/2026, chi tiết và câu trích ở `.claude/issues/luong-san-pham/tra-phi-san.md`; dùng để soạn biểu phí mẫu, `21` mục 21.6; sàn đổi phí thường xuyên, luôn đối chiếu Seller Center):
 
 | Sàn | Phí bắt buộc | Tuỳ chọn |
 |---|---|---|
 | Shopee | Phí cố định theo ngành; phí xử lý giao dịch 6% (từ 01/05/2026); phí hạ tầng 3.000đ/đơn | Voucher Xtra 5,5%, tối đa 50.000đ/sản phẩm; Freeship Xtra; affiliate; ads |
-| TikTok Shop | Hoa hồng theo ngành 1–17% (mặc định 12,5%, Mall 14,5%); phí giao dịch 6% (từ 09/05/2026); phí xử lý 3.000đ/đơn | Freeship Extra 4,5–5,5%; affiliate; ads |
-| Lazada | Phí cố định ≈ 3,3–4,4% (LazMall 5–12%, miễn 90 ngày đầu); phí xử lý đơn ≈ 4,9% | Affiliate; ads |
+| TikTok Shop | Hoa hồng theo ngành cấp 3 (bảng trong tệp "Phí suất từ ngày 20 tháng 10 năm 2026"); ngành không có trong bảng: mặc định **14,00%** shop thường, **16,00%** Mall (từ 03/08/2026), tính trên giá gốc trừ chiết khấu người bán; phí giao dịch **6%** (đơn từ 09/05/2026), giảm 0–1,5% theo bậc chi quảng cáo 30 ngày từ 21/10/2026; phí xử lý đơn **3.000đ/đơn** giao thành công; phí vận hành logistic kiện > 10 kg từ 3.000đ tới 65.000đ/kiện (từ 12/10/2026) | Voucher Xtra 5,0%, tối đa 50.000đ/sản phẩm (tính cả đơn không dùng voucher); Freeship Xtra (không có trang chính thức ghi mức); affiliate; ads |
+| Lazada | Phí cố định theo ngành (tệp đính kèm, shop thường từ 02/07/2025, LazMall từ 04/06/2026), đã gồm GTGT 8%, tính trên giá niêm yết; shop kích hoạt dưới 90 ngày miễn phí cố định 30 ngày; phí xử lý đơn hàng (tên cũ "Phí thanh toán", từ 01/01/2024): không có trang chính thức ghi tỷ lệ | LazCoins; Freeship Max (không có trang ghi mức); affiliate; ads |
 
 - Mức phí đã gồm VAT; sàn xuất hoá đơn phí cho người bán.
 - Phí cố định thường tính trên giá sau voucher shop, không gồm phí ship.
@@ -1259,7 +1268,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E1 | CEO chỉ đồng ý một phần đề nghị | Loại dòng kèm lý do; phải còn ít nhất 1 dòng (3.2) |
 | E2 | Muốn sửa đề nghị đang chờ duyệt | Người lập rút về `draft` (3.2) |
 | E3 | NCC đòi đổi giá sau khi đã đặt | Giá đã chốt không sửa. Phần còn chờ: CEO đóng do giao thiếu hoặc huỷ, lập đề nghị mới theo giá mới (3.2) |
-| E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; gợi ý lưu trữ sản phẩm mới mồ côi (3.2) |
+| E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm mồ côi (3.2, 4.2; đổi 22/11/2026) |
 | E5 | Hàng về thiếu so với số đặt | `partially_received`; chờ đợt sau hoặc đóng do giao thiếu (3.2) |
 | E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo kho và CEO; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
 | E7 | Hàng lỗi, sai mẫu lúc giao | Người giao còn đó: trả ngay, ghi số trả lại; vẫn trong `còn chờ`. Người giao đã đi: ghi số lỗi giữ lại, vào chờ xử lý, tự sinh phiếu trả NCC (4.1, 4.2) |
@@ -1316,6 +1325,14 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E33 | Ngắt gian hàng khi còn listing, còn đơn | Còn đơn chưa `completed` hoặc `cancelled` thì không cho ngắt (409 `shop_has_open_orders`); hết đơn mở thì hỏi đặt tồn về 0 rồi ngắt (6.1) |
 | E175 | Người bán tắt SKU trên Seller Center | Listing `live → hidden`, nhãn "Sàn tắt ngoài app", thôi đẩy tồn; CEO bật bán lại hoặc gỡ (6.4) |
 | E176 | Người bán sửa giá trên Seller Center | Listing `live → hidden`, nhãn "Giá trên sàn bị sửa", app tắt SKU hoặc đưa tồn sàn về 0; CEO đẩy lại giá app, nhận giá sàn hoặc gỡ (6.4, 6.5) |
+| E177 | Sửa mẫu danh mục sản phẩm (thêm thông số bắt buộc) khi nhóm đã có sản phẩm | Không sửa sản phẩm; sản phẩm thiếu thông số mới sang `Chờ hoàn thiện`: listing đang bán giữ nguyên, lần đẩy mới bị chặn tới khi điền đủ (5.1, 6.3; thêm 21/11/2026) |
+| E178 | Thông số đã ánh xạ mà leaf của sàn không có attribute đó | Bỏ qua ánh xạ ở leaf này, không lỗi; attribute bắt buộc của leaf vẫn tính `missing` (5.2; thêm 21/11/2026) |
+| E179 | Người dùng sửa một attribute ở tab sàn khác giá trị thông số Commerio | Lưu thành ghi đè riêng sàn đó; thông số gốc và sàn khác không đổi; có nút về giá trị Commerio (thêm 21/11/2026) |
+| E180 | Các SKU của một sản phẩm cha đang là nhiều sản phẩm riêng trên một gian hàng (đẩy trước khi gom biến thể) | Không tự gom; trang sản phẩm báo và cho "Gom thành một sản phẩm": tạo sản phẩm nhiều phân loại rồi gỡ sản phẩm lẻ (5.4; thêm 21/11/2026) |
+| E181 | Công ty tạo nhóm, thuộc tính hoặc thông số trùng tên dữ liệu chuẩn của nền tảng | Không tạo; báo trùng tên và chỉ dùng dòng chuẩn. Giá trị hay lựa chọn mới trùng dòng chuẩn của cùng thông số hay thuộc tính thì dùng luôn dòng chuẩn, không tạo bản sao (5.2; `21-hop-dong-api-fe-be.md` mục 5.6; thêm 22/11/2026) |
+| E182 | Ẩn nhóm chuẩn đang có sản phẩm | Cho ẩn; sản phẩm giữ nhóm, vẫn hiện và lọc được; chỉ ô chọn nhóm khi tạo sản phẩm, đề nghị nhập không gợi nhóm đó. Hiện lại thì gợi như cũ (thêm 22/11/2026) |
+| E183 | Nền tảng thêm thông số bắt buộc vào mẫu chuẩn, hoặc thêm vào mẫu chuẩn một thông số công ty đã tự thêm vào mẫu của mình | Như E177: sản phẩm không bị sửa, thiếu thì sang `Chờ hoàn thiện`. Dòng mẫu công ty trùng thông số mới của mẫu chuẩn thì migration của nền tảng bỏ dòng công ty, giữ dòng chuẩn (thêm 22/11/2026) |
+| E184 | Công ty xoá lựa chọn hoặc giá trị riêng đang có sản phẩm dùng | Chặn, báo đang dùng; lựa chọn, giá trị chuẩn thì công ty không xoá được (thêm 22/11/2026) |
 
 ### Tồn và đơn
 
