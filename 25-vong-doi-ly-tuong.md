@@ -553,7 +553,7 @@ Công thức ở bước 5:
   - Hàng hoàn hoặc hàng trả bán lại được: theo giá vốn đã lưu trên dòng kiện (hàng trả: xem 9). Không có (đơn trước thời điểm bắt đầu lấy đơn, kiện không khớp yêu cầu, hàng sai mẫu): theo giá vốn bình quân hiện tại.
   - Huỷ phiếu trả NCC rồi nhập lại tồn: theo giá vốn bình quân hiện tại, hoặc giá vốn trên dòng kiện nếu hàng nguồn từ khách trả.
 - Tồn thực trước khi tăng ≤ 0 thì giá vốn mới = giá của lần tăng đó.
-- Kiểm kê không đổi giá vốn.
+- ~~Kiểm kê không đổi giá vốn.~~ Kiểm kê không đổi giá vốn, trừ **kiểm kê đầu kỳ**: mỗi dòng bắt buộc có giá vốn đầu kỳ. Ghi sổ thì phần tồn tăng tính theo giá này như một lần nhập (tồn trước ≤ 0 thì giá vốn = giá đầu kỳ, còn lại bình quân gia quyền); phần đếm thiếu không đổi giá vốn. Sửa 03/12/2026 (Thành chốt): không có giá này thì đơn bán từ hàng có sẵn mang giá vốn 0, lãi bị thổi lên (đơn thử DH-000006 trên staging biên lãi 88%).
 - Mỗi dòng kiện lưu giá vốn tại lúc kiện bàn giao. Dòng chưa ghép trong bàn giao bắt buộc thì lưu giá vốn tại lúc ghép xong và trừ tồn (8.4 quy tắc 3).
 
 ### 7.2 Trạng thái suy ra (không lưu)
