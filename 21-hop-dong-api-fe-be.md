@@ -984,6 +984,7 @@ data: {"eventId":"3f6c…","type":"sales.order_created","occurredAt":"2026-10-18
 | Tồn dưới ngưỡng | `inventory.below_threshold` | `inventory.stock.view` | `variantId`, `available`, `minQty` |
 | Hàng nhập về | `inventory.receipt_posted` | `inventory.stock.view` | `receiptId`, `number`, `kind` |
 | Đề nghị nhập chờ duyệt | `purchasing.request_submitted` | `purchasing.request.approve` | `requestId`, `number` |
+| Công ty hoàn tất thiết lập ban đầu (lần đầu bấm Vào Tổng quan, mục 23; FE đọc lại `GET /onboarding` để tắt dải "Công ty đang thiết lập"; thêm 03/12/2026) | `platform.onboarding_completed` | mọi thành viên của công ty, không xét quyền | `completedAt` |
 
 Quyền của phân hệ đang tắt không tính. Vai trò có sẵn (gồm cả bảng "Sự kiện của mô hình mới" dưới đây): CEO nhận mọi loại; Admin, Sale nhận đơn, kiện, yêu cầu trả, gian hàng, listing (Admin thêm tồn, nhập hàng); Nhân viên kho nhận kiện, yêu cầu trả, tồn, nhập hàng (không nhận đơn, gian hàng, listing). Message không có tên sản phẩm hay SKU: FE dựng câu chữ và đường dẫn từ `event` và id trong `payload`.
 
