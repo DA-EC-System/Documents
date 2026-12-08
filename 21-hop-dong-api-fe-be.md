@@ -1045,13 +1045,14 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 
 | Method | Đường dẫn | Quyền | Vào | Ra | BE / FE |
 |---|---|---|---|---|---|
-| GET | `/tasks` | Mọi thành viên; mỗi loại việc lọc theo quyền riêng | — | `{ items: TaskItem[] }`, xếp `overdue` → `due_soon` → `info`, rồi theo `dueAt` tăng dần (`null` xếp cuối) | commerio-backend#179 / FE#55 thẻ trên trang chủ công ty |
+| GET | `/tasks` | Mọi thành viên; mỗi loại việc lọc theo quyền riêng | — | `{ items: TaskItem[], failedSources: string[] }`, xếp `overdue` → `due_soon` → `info`, rồi theo `dueAt` tăng dần (`null` xếp cuối) | commerio-backend#179 / FE#55 thẻ trên trang chủ công ty |
 
 `TaskItem = { id, kind, group, title, detail, dueAt: string | null, severity: 'overdue' | 'due_soon' | 'info', ref: { type, id } }` (`FE/src/types/tasks.ts`).
 
 - `id` là `<kind>:<ref.id>`, giữ nguyên giữa các lần gọi.
 - `dueAt` = mốc + thời hạn; `null` khi việc không có hạn. `severity`: `overdue` khi đã qua `dueAt`, `due_soon` khi còn ≤ 25% thời hạn, còn lại `info`.
 - Quyền là quyền có hiệu lực: quyền của phân hệ đang tắt không tính (như mục 13.2).
+- Một nguồn lỗi không làm hỏng cả danh sách (thêm 08/12/2026, commerio-backend#209): BE trả việc của các nguồn chạy được, `failedSources` là các `kind` của nguồn lỗi (rỗng khi mọi nguồn chạy được), ghi log từng lỗi kèm nguyên nhân, vẫn 200. `failedSources` khác rỗng thì FE báo "Một số nhắc việc chưa tải được" ở chuông và ô Việc cần làm.
 - Không lưu việc, không gửi thông báo riêng: mỗi lần gọi tính lại từ dữ liệu. FE làm mới nhóm `tasks` khi nhận sự kiện SSE (mục 13.2).
 - BE: mỗi module khai nguồn nhắc của mình, `core` gom lại (core không đọc bảng module khác). Thêm loại việc là thêm dòng vào bảng dưới và thêm nguồn ở module đó, không sửa route.
 
@@ -1061,7 +1062,7 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 | `goods_receipt.counting` | Nhập hàng | `purchasing.receipt.manage` | Phiếu nhận `counting`, mọi cách giao | Lúc lập phiếu | 24 giờ | `goods_receipt` | #179 |
 | `goods_receipt.short` | Nhập hàng | `purchasing.request.manage` | Phiếu nhận `short`, chưa ghi kết quả | Lúc ghi sổ | 7 ngày | `goods_receipt` | #179 |
 | `supplier_return.sent` | Nhập hàng | `purchasing.return.manage` | Phiếu trả NCC `sent` | Lúc gửi | 14 ngày | `supplier_return` | #179 |
-| `purchase_request.overdue` | Nhập hàng | `purchasing.request.manage` | Đề nghị nhập `ordered` đã qua ngày giao dự kiến, chưa có phiếu nhận (`25` §8.5, thêm 05/11/2026) | Ngày giao dự kiến | 0 (quá hạn ngay khi qua mốc) | `purchase_request` | #179 |
+| `purchase_request.overdue` | Nhập hàng | `purchasing.request.manage` | Đề nghị nhập `ordered` đã qua ngày giao dự kiến, chưa có phiếu nhận (`25` §8.5, thêm 05/11/2026) | Ngày giao dự kiến | 0 (quá hạn ngay khi qua mốc; ngày giao dự kiến không có giờ nên quá hạn từ 00:00 ngày hôm sau, giờ Việt Nam, thêm 08/12/2026) | `purchase_request` | #179 |
 | `stock_document.approve` | Kho | `inventory.document.approve` | Phiếu kho chờ duyệt, trừ phiếu kiểm hàng hoàn | Lần gửi duyệt gần nhất | 24 giờ | `stock_document` | #112 |
 | `stock_document.inspection` | Kho | `inventory.receipt.create` | Phiếu kiểm hàng hoàn chưa xong; hoặc xuất huỷ bị từ chối, chờ chọn cách xử lý hàng | Lúc lập phiếu | 24 giờ | `stock_document` | #112 |
 | `package.ship_by` | Giao vận | `fulfillment.order.process` | Kiện chưa bàn giao, có hạn chuẩn bị hàng của sàn (25 §8.5) | Lúc lập kiện | Tới `shipBy` | `package` | commerio-backend#238 (mock FE chưa có) |
@@ -1069,6 +1070,8 @@ Theo `so-do-vong-doi`. Áp cho mọi thực thể có trạng thái ở các m�
 | `package.needs_open` | Giao vận | `fulfillment.order.process` | Kiện cần mở hoặc cần xử lý | Lần đổi trạng thái gần nhất | 24 giờ | `package` | commerio-backend#238 |
 | `return.requested` | Bán hàng | `sales.return.process` | Yêu cầu trả `requested` | Lúc tạo | 2 ngày | `return_request` | #107 |
 | `return.unmatched` | Giao vận | `fulfillment.order.process` | Kiện hàng trả không khớp đang mở | Lúc nhận | 24 giờ | `return_parcel` | #107 |
+| `order.unmapped_sku` | Đơn hàng | `channel.listing.match` | Đơn `unpaid`, `processing` có dòng chưa ghép SKU (`variant_id` null, không phải "không quản tồn"); mỗi đơn một việc (thêm 08/12/2026, `25` §8.5) | Lúc lập đơn | Không có hạn (`dueAt` null, `info`) | `order` | #209 (gộp #241) |
+| `order.cancel_requested` | Đơn hàng | `sales.order.cancel` | Đơn có cờ Đang yêu cầu huỷ (`cancel_requested`) (thêm 08/12/2026, `25` §8.5) | — | Không có hạn (`dueAt` null, `info`): BE không lưu hạn phản hồi của sàn | `order` | #209 (gộp #241) |
 | `shop.reauth` | Gian hàng | `channel.shop.connect` | Gian hàng `needs_reauth`; hoặc `active` có `tokenExpiringSoon` (18.4: hạn gần hơn trong `authExpiresAt`, `refreshExpiresAt` còn dưới 3 ngày) | `needs_reauth`: lúc chuyển sang `needs_reauth`; sắp hết: hạn gần hơn đó | `needs_reauth`: `overdue` ngay; sắp hết: `due_soon` theo đúng ngưỡng 3 ngày của `tokenExpiringSoon`, không dùng luật ≤ 25% | `shop` | #181 |
 
 **Mail cho `shop.reauth`** (commerio-backend#312, thêm 12/11/2026): chuông việc chỉ có tác dụng khi có người mở app, nên BE gửi thêm mail cho mọi thành viên đang hoạt động có vai trò CEO hoặc Admin của công ty (không gửi quản trị nền tảng). Mốc: còn dưới 3 ngày tới hạn (đúng ngưỡng `tokenExpiringSoon`, cùng lúc nhãn "Sắp hết hạn"), còn dưới 1 ngày, và một thư ngay lúc chuyển sang `needs_reauth` rồi cứ 6 giờ một thư tới khi `active` hoặc `disconnected`. Token dán tay không có hạn thì chỉ có thư sau khi mất quyền; sàn thu hồi trước hạn thì vào thẳng nhịp 6 giờ. Mỗi mốc một thư cho mỗi gian hàng, ép bằng ràng buộc của `channel.shop_reauth_mails` (19 §3.3); hạn chỉ lệch dưới 1 giờ (tính lại sau khi làm mới token) vẫn là mốc cũ, nối lại hay hạn gia hạn thật thì tính lại theo hạn mới. Lazada: refresh token có hạn cố định theo lần uỷ quyền nên làm mới token giữ hạn đã lưu. Việc nền xếp mốc mỗi 15 phút, phát `channel.shop_reauth_mail` `{ mailId, shopId }` qua outbox, worker gửi. SMTP hỏng lâu hơn các lần thử của outbox thì việc nền phát lại thư chưa gửi sau 10 phút, tối đa 8 lần, chỉ khi thư còn đúng mốc; gửi xong ghi kết quả nên không gửi lần hai. Thư tiếng Việt, văn bản thường: tên gian hàng, sàn, hạn (giờ Việt Nam), hậu quả (đơn mới không về app; tồn của các sản phẩm bán ở gian hàng này tạm ngừng cập nhật lên các gian hàng khác), link `/channel/shops/:id`; không có token, mã uỷ quyền, số tiền. Người dùng chưa tắt được thư. Không có API mới cho FE.
