@@ -2715,10 +2715,12 @@ Yêu cầu trả gắn với dòng đơn và kiện đã giao; trả một phầ
 
 Quyền mới: `sales.return.view` (Sale, Kho), `sales.return.process` (Sale). Quét nhận hàng trả dùng `fulfillment.order.process`. Giá vốn giảm theo phần bán lại chỉ trả về khi có `inventory.cost.view`, không có thì `null`.
 
+Loại yêu cầu `kind: 'return' | 'refund'` (có ở `ReturnRequestSummary` và `ReturnRequest`; ghi 08/12/2026 theo code đã có từ commerio-backend#202, FE#502): `return` là khách gửi trả hàng rồi mới hoàn tiền; `refund` là chỉ hoàn tiền, khách giữ hàng (Lazada `request_type = ONLY_REFUND`, TikTok `return_type = REFUND`). Yêu cầu `refund` không có bước chấp nhận trả hàng: ở `requested` chỉ có `refund_only` (hoàn tiền) hoặc `reject` (từ chối hoàn tiền). FE ẩn nút theo cùng điều kiện ở bảng dưới, không chờ BE báo lỗi.
+
 | Thao tác | Từ | Sang | Quyền / điều kiện | Ghi chú |
 |---|---|---|---|---|
-| `accept` | `requested` | `awaiting_return` | `sales.return.process` | Sàn: `ACCEPTED` |
-| `reject` | `requested` | `rejected` | `sales.return.process`, bắt buộc lý do | Sàn: `SELLER_DISPUTE` |
+| `accept` | `requested` | `awaiting_return` | `sales.return.process`; chỉ yêu cầu `kind = 'return'` (`kind = 'refund'`: 409 `refund_only_request`) | Sàn: `ACCEPTED` |
+| `reject` | `requested` | `rejected` | `sales.return.process`, bắt buộc lý do | Sàn: `SELLER_DISPUTE`. Yêu cầu `kind = 'refund'` là từ chối hoàn tiền, lý do theo danh sách `refuse-refund` (mục 20.1) |
 | `refund_only` | `requested` | `refund_only` | `sales.return.process` | Hoàn tiền, khách giữ hàng |
 | `platform_reopen` | `rejected` | `awaiting_return` | `sales.return.process`, chỉ yêu cầu từ sàn (`not_marketplace`) | Ghi nhận sàn xử cho khách (JUDGING) |
 | `platform_refund` | `rejected` | `refund_only` | như trên | |
@@ -2760,7 +2762,7 @@ Sàn giả lập (mục 14) thêm sự kiện:
 
 `POST /returns/:id/:action` (mục 20) với yêu cầu từ sàn:
 - Body thêm `reasonId`, `comment` (≤ 500), `attachmentIds` (tệp đã tải lên theo mục 14.3).
-- `reject` bắt buộc `reasonId` thay cho `reason`. Lý do có `requiresImage` mà thiếu ảnh: 422 `errors.attachmentIds`.
+- `reject` bắt buộc `reasonId` thay cho `reason`. `reasonId` lấy từ `GET /returns/:id/reasons` với `action = reject` khi yêu cầu `kind = 'return'`, `action = refuse-refund` khi `kind = 'refund'`; lý do không có trong danh sách đúng loại: 422 `errors.reasonId` (ghi 08/12/2026, FE#502). Lý do có `requiresImage` mà thiếu ảnh: 422 `errors.attachmentIds`.
 - Không thêm action `confirm-delivery`. BE báo sàn theo bước của sàn: sàn có bước "đã nhận" riêng (Lazada `confirmDelivery`) thì báo lúc quét nhận khớp yêu cầu (`POST /returns/receive`); sàn coi "đã nhận" là đồng ý hoàn tiền (TikTok `APPROVE_RECEIVED_PACKAGE`) thì báo sau khi phiếu kiểm hàng hoàn ghi sổ, phiếu có khiếu nại thì không báo và yêu cầu bật `needsAttention` (commerio-backend#392). FE#75 bỏ nút riêng.
 
 `ReturnRequestSummary` thêm `respondBy: string | null` (20/11/2026, commerio-backend#392): hạn người bán phải trả lời của sàn (ISO), `null` khi không chờ người bán (khác `requested`) hoặc sàn không trả hạn. FE hiện trên danh sách và chi tiết, nhắc khi còn dưới 24 giờ.
