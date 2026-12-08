@@ -23,7 +23,7 @@
 |  | `inventory.receipt.create` | Lập phiếu kho (kiểm kê, xuất huỷ, chuyển chờ xử lý), kiểm hàng về | ✓ |  |  | ✓ |
 |  | `inventory.document.approve` | Duyệt, từ chối phiếu kho | ✓ |  |  |  |
 |  | `inventory.reorder.manage` | Đặt ngưỡng tồn | ✓ | ✓ |  |  |
-|  | `inventory.cost.view` | Xem giá vốn, giá trị tồn | ✓ |  |  |  |
+|  | `inventory.cost.view` | Xem giá vốn, giá trị tồn | ✓ |  |  | ✓ |
 | purchasing | `purchasing.request.manage` | Nhà cung cấp; lập, gửi, rút đề nghị nhập; đặt NCC; ghi kết quả giao thiếu | ✓ |  |  | ✓ |
 |  | `purchasing.request.approve` | Duyệt, trả về, từ chối, đóng thiếu, huỷ đề nghị nhập; duyệt, huỷ phiếu trả NCC | ✓ |  |  |  |
 |  | `purchasing.receipt.manage` | Lập, kiểm đếm, ghi sổ, huỷ phiếu nhận | ✓ |  |  | ✓ |
