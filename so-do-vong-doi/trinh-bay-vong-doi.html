@@ -188,7 +188,7 @@
   <section id="yeu-cau-tra">
     <div class="head"><h2>12. Yêu cầu trả</h2><span class="time">khoảng 1 phút 30</span><a class="open" href="yeu-cau-tra.html">Mở sơ đồ</a></div>
     <p>"Khách đã nhận hàng rồi mới muốn trả thì không mở lại kiện mà tạo một yêu cầu trả. Kiện hoàn trước khi khách nhận thì đi luồng hoàn của chính kiện, không vào đây.</p>
-    <p>Yêu cầu bắt đầu ở <code>requested</code>, đơn bật cờ 'Có yêu cầu trả'. Chấp nhận thì sang <code>awaiting_return</code>, chờ khách gửi hàng. Kho quét nhận thì sang <code>received</code>, hàng vào chờ xử lý. Phiếu kiểm hàng hoàn ghi sổ xong thì yêu cầu sang <code>closed</code>. Khách không gửi hàng thì cũng đóng.</p>
+    <p>Yêu cầu bắt đầu ở <code>requested</code>, đơn bật cờ 'Yêu cầu trả hàng'. Chấp nhận thì sang <code>awaiting_return</code>, chờ khách gửi hàng. Kho quét nhận thì sang <code>received</code>, hàng vào chờ xử lý. Phiếu kiểm hàng hoàn ghi sổ xong thì yêu cầu sang <code>closed</code>. Khách không gửi hàng thì cũng đóng.</p>
     <p>Nhánh khác: từ chối thì sang <code>rejected</code>, nhưng sàn có thể xử cho khách và mở lại. Hoàn tiền mà khách giữ hàng thì sang <code>refund_only</code>, tồn không đổi.</p>
     <p>Đơn có yêu cầu trả đang mở thì chưa hoàn tất; đơn đã hoàn tất vẫn nhận yêu cầu, chỉ bật cờ. Về tiền: hàng trả bán lại được thì giá vốn phần đó ghi giảm; hàng hỏng thì giá vốn vẫn tính vào đơn."</p>
   </section>

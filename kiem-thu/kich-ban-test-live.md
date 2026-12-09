@@ -54,13 +54,13 @@ Cột "Kết quả" để trống, điền `Đạt` / `Lỗi` / `Bỏ qua` khi c
 | 1.1 | Kho | Mua hàng › Tạo đề nghị nhập: NCC Minh Anh, Trắng 20, Đen 10; Lưu nháp rồi Gửi duyệt | Trạng thái Chờ duyệt | |
 | 1.2 | CEO | Mở đề nghị, bấm Trả về kèm ghi chú | Kho thấy đề nghị quay lại, sửa và gửi lại được | |
 | 1.3 | CEO | Duyệt, chốt giá nhập 50.000 | Trạng thái Đã duyệt | |
-| 1.4 | Kho | Bấm Đã đặt NCC, nhập ngày giao dự kiến | Cột Đang về của Trắng +20, Đen +10 | |
-| 1.5 | Kho | Lập phiếu nhận lần 1. Trắng: NCC báo giao 20, đạt 18, lỗi giữ 2. Đen: NCC báo giao 10, đạt 5 | Phiếu Đang kiểm; Đen thiếu 5 nên nút ghi là "Ghi sổ, báo giao thiếu". Lưu ý: thiếu tính theo số NCC báo giao, không theo số đặt; báo giao 5 nhận 5 thì phiếu là Khớp | |
+| 1.4 | Kho | Bấm Đã đặt hàng, nhập ngày giao dự kiến | Cột Đang về của Trắng +20, Đen +10 | |
+| 1.5 | Kho | Lập phiếu nhận lần 1. Trắng: NCC báo giao 20, đạt 18, lỗi giữ 2. Đen: NCC báo giao 10, đạt 5 | Phiếu Đang kiểm hàng; Đen thiếu 5 nên nút ghi là "Ghi sổ, báo giao thiếu". Lưu ý: thiếu tính theo số NCC báo giao, không theo số đặt; báo giao 5 nhận 5 thì phiếu là Đã nhập kho | |
 | 1.6 | Kho | Thử tự ghi sổ phiếu vừa lập | Bị chặn: cần người thứ hai | |
-| 1.7 | CEO | Ghi sổ phiếu nhận | Tồn thực Trắng 18, Đen 5; chờ xử lý Trắng 2; đề nghị thành Nhận một phần; có nháp Phiếu trả NCC `TN-000001` cho 2 cái lỗi; phiếu nhận ở trạng thái Giao thiếu | |
+| 1.7 | CEO | Ghi sổ phiếu nhận | Tồn thực Trắng 18, Đen 5; chờ xử lý Trắng 2; đề nghị thành Nhận một phần; có nháp Phiếu trả NCC `TN-000001` cho 2 cái lỗi; phiếu nhận ở trạng thái "Thiếu hàng, chờ xử lý" | |
 | 1.8 | Kho | Lập phiếu nhận lần 2, chọn "Giao bù cho phiếu" lần 1: Đen đạt 5 | Phiếu ghi rõ bù cho phiếu nào | |
-| 1.9 | CEO | Ghi sổ phiếu lần 2 | Đen 10; đề nghị tự sang Nhận xong (không có nút chuyển tay) | |
-| 1.10 | Kho → CEO | Mở nháp Phiếu trả NCC: Gửi duyệt; CEO Duyệt và gửi; ghi NCC hoàn tiền 100.000 | Chờ xử lý Trắng về 0; phiếu "NCC hoàn tiền"; tải lại trang vẫn đúng | |
+| 1.9 | CEO | Ghi sổ phiếu lần 2 | Đen 10; đề nghị tự sang Đã nhận đủ (không có nút chuyển tay) | |
+| 1.10 | Kho → CEO | Mở nháp Phiếu trả NCC: Gửi duyệt; CEO Duyệt và gửi NCC; ghi NCC hoàn tiền 100.000 | Chờ xử lý Trắng về 0; phiếu "NCC đã hoàn tiền"; tải lại trang vẫn đúng | |
 | 1.11 | CEO | (Đề nghị thứ hai, nhận thiếu) bấm Đóng thiếu, ghi lý do | Đề nghị đóng, Đang về trừ phần thiếu | |
 | 1.12 | Kho | Trong một đề nghị 2 dòng: loại một dòng, ghi lý do | Dưới dòng hiện "Lý do loại: …"; lấy lại được | |
 | 1.13 | Admin, Sale | Gõ thẳng đường dẫn trang Mua hàng | Không có quyền | |
@@ -74,7 +74,7 @@ Tồn đầu luồng: Trắng 18, Đen 10.
 | 5.1 | Kho | Kho › Phiếu kho › Kiểm kê: đếm Trắng 17; Lưu nháp, Gửi duyệt | `KK-000001`, Chờ duyệt | |
 | 5.2 | CEO | Duyệt và ghi sổ | Đã ghi sổ; tồn thực Trắng 17 | |
 | 5.3 | Kho | Xuất huỷ: Đen 2, lý do "Rách khi dỡ hàng"; Gửi duyệt | Dòng ghi "tạm khoá 2"; có thể bán của Đen còn 8, tồn thực vẫn 10 | |
-| 5.4 | CEO | Từ chối, thử bỏ trống lý do rồi nhập lý do | Bắt buộc lý do; phiếu Từ chối; khoá nhả, có thể bán về 10 | |
+| 5.4 | CEO | Từ chối, thử bỏ trống lý do rồi nhập lý do | Bắt buộc lý do; phiếu Bị từ chối; khoá nhả, có thể bán về 10 | |
 | 5.5 | Kho → CEO | Chuyển chờ xử lý: Trắng 3, lý do "Lỗi đường may"; Gửi duyệt; CEO duyệt | Tồn thực Trắng 14, chờ xử lý 3 | |
 | 5.6 | Kho | Lập một phiếu nháp rồi Huỷ phiếu | Huỷ được khi còn nháp; đã gửi duyệt thì không còn nút | |
 | 5.7 | Kho | Thử tự duyệt phiếu mình lập | Nút mờ "Cần người thứ hai" | |
@@ -87,7 +87,7 @@ Tồn đầu luồng: Trắng 18, Đen 10.
 | # | Vai | Thao tác | Kỳ vọng | Kết quả |
 |---|---|---|---|---|
 | 2.1 | Admin | Kênh bán › Thêm gian hàng, chọn sàn (staging: Lazada) | Mở trang uỷ quyền của sàn; cho phép xong quay về Commerio | |
-| 2.2 | Admin | Thiết lập gian hàng: ghép SKU, ngày trả hàng | Gian hàng "Đang kết nối" | |
+| 2.2 | Admin | Thiết lập gian hàng: ghép SKU, ngày trả hàng | Gian hàng "Chờ thiết lập" | |
 | 2.3 | Admin | Chọn tồn đầu kỳ, Hoàn tất | Gian hàng đầu tiên của công ty: bắt buộc kiểm kê đầu kỳ | |
 | 2.4 | Admin | Thử đẩy sản phẩm khi đang chờ kiểm kê | Chưa đẩy được, app báo lý do | |
 | 2.5 | Kho → CEO | Đếm phiếu kiểm kê đầu kỳ, Gửi duyệt; CEO duyệt ghi sổ | Hệ thống kéo đơn còn mở, giữ hàng, đẩy tồn lần đầu; gian hàng sẵn sàng | |
@@ -104,15 +104,15 @@ Cần: gian hàng Lazada đã sẵn sàng (luồng 2) và ít nhất 2 đơn m�
 
 | # | Vai | Thao tác | Kỳ vọng | Kết quả |
 |---|---|---|---|---|
-| 3.1 | Hệ thống | Đặt một đơn trên sàn (hoặc bấm kéo đơn ở gian hàng) | Đơn tự về Đơn hàng, trạng thái Đang xử lý; có kiện "Đã giữ hàng"; có thể bán của biến thể giảm đúng số đặt | |
+| 3.1 | Hệ thống | Đặt một đơn trên sàn (hoặc bấm kéo đơn ở gian hàng) | Đơn tự về Đơn hàng, trạng thái Đang xử lý; có kiện "Chờ đóng gói"; có thể bán của biến thể giảm đúng số đặt | |
 | 3.2 | Sale | Mở đơn sàn | Không có nút cập nhật giao tay; chỉ có "Huỷ đơn sàn" | |
 | 3.3 | Hệ thống | Đơn sàn có biến thể hết tồn | Kiện "Chờ hàng" | |
 | 3.4 | Kho | Đơn hàng › Kiện hàng: mở kiện của đơn 3.1 | Thấy dòng hàng, trạng thái theo sàn | |
-| 3.5 | Kho | Bàn giao (quét mã kiện khi shipper lấy) | Kiện Đang giao; tồn thực giảm đúng số trong kiện | |
+| 3.5 | Kho | Bàn giao (quét mã kiện khi shipper lấy) | Kiện Đang vận chuyển; tồn thực giảm đúng số trong kiện | |
 | 3.6 | Kho | Hoàn tác bàn giao một kiện vừa quét nhầm | Kiện quay lại trạng thái trước; tồn thực cộng lại | |
 | 3.7 | Sale | Đơn sàn thứ hai, chưa bàn giao: Huỷ đơn sàn, chọn lý do | Đơn huỷ, nhả giữ hàng | |
 | 3.8 | Sale | Thử huỷ đơn đã bàn giao | Không huỷ được | |
-| 3.9 | Hệ thống | Sàn báo Đã giao | Đơn Hoàn tất | |
+| 3.9 | Hệ thống | Sàn báo Đã giao | Đơn Hoàn thành | |
 | 3.10 | Admin | Mở Đơn hàng | Xem và huỷ đơn sàn được như Sale | |
 | 3.11 | Sale, Admin | Tìm nút Tạo đơn | Ghi lại hiện trạng: BE chưa có API tạo đơn tay, nút nếu còn hiện thì bấm sẽ lỗi | |
 
@@ -125,7 +125,7 @@ Cần: ít nhất 2 yêu cầu trả do khách gửi trên Lazada cho đơn đã
 | 4.1 | Hệ thống | Khách gửi yêu cầu trả trên sàn | Yêu cầu tự về Đơn hàng › Yêu cầu trả | |
 | 4.2 | Sale | Từ chối một yêu cầu, bỏ trống lý do rồi chọn lý do | Bắt buộc lý do | |
 | 4.3 | Sale | Chấp nhận yêu cầu khác | Chờ khách gửi hàng, có mã vận đơn chiều về | |
-| 4.4 | Sale | (Nếu sàn cho) Hoàn tiền, khách giữ hàng | Đóng, không tạo phiếu kiểm hàng về, tồn không đổi | |
+| 4.4 | Sale | (Nếu sàn cho) Bấm Chỉ hoàn tiền, khách giữ hàng | Sang Chỉ hoàn tiền, không tạo phiếu kiểm hàng về, tồn không đổi | |
 | 4.5 | Kho | Yêu cầu 4.3: quét Nhận hàng trả | Tạo phiếu kiểm hàng về, hàng vào chờ xử lý theo số quét | |
 | 4.6 | Kho | Chia: bán lại được và hỏng; gửi duyệt; CEO ghi sổ | Phần bán lại vào tồn thực, phần hỏng ở chờ xử lý; yêu cầu đóng | |
 | 4.7 | Kho | Chia tổng khác số đã quét rồi ghi sổ | Bị chặn | |
@@ -139,7 +139,7 @@ Cần: ít nhất 2 yêu cầu trả do khách gửi trên Lazada cho đơn đã
 | 6.1 | Admin | Tài chính › Cấu hình phí và thuế: soạn cấu hình, chạy thử | Thấy phí, thuế dự tính | |
 | 6.2 | Admin | Gửi duyệt | Chờ duyệt; Admin không tự duyệt được | |
 | 6.3 | CEO, Admin | CEO Trả về; Admin sửa, gửi lại; CEO Duyệt | Đã lên lịch; tới ngày hiệu lực thành Đang áp dụng | |
-| 6.4 | Hệ thống | Sau khi kiện đầu của đơn sàn giao xong | Kéo quyết toán từ sàn; Đối soát sàn có dòng Khớp hoặc Lệch | |
+| 6.4 | Hệ thống | Sau khi kiện đầu của đơn sàn giao xong | Kéo quyết toán từ sàn; Đối soát sàn có dòng Khớp hoặc Chênh lệch | |
 | 6.5 | Hệ thống | Dòng Khớp | Tự đóng, không cần ai bấm | |
 | 6.6 | Admin | Chốt một dòng Lệch trong ngưỡng, ghi lý do | Chốt được; bỏ trống lý do thì không | |
 | 6.7 | Admin | Thử chốt dòng Lệch vượt ngưỡng | Không được | |

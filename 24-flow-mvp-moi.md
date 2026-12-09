@@ -9,12 +9,12 @@ Bản ý tưởng làm lại từ đầu, không dựa trên thiết kế cũ. R
 | Bước | Ai làm | Việc | Trạng thái sau bước |
 |---|---|---|---|
 | 1 | Nhân viên (mua hàng/kho) | Lập yêu cầu nhập: sản phẩm, số lượng, giá nhập, nhà cung cấp | Chờ CEO duyệt |
-| 1' | CEO | Duyệt yêu cầu | **Đang chờ vận chuyển** |
+| 1' | CEO | Duyệt yêu cầu | **Đã đặt hàng** |
 | 2 | Bộ phận kiểm hàng | Hàng tới công ty, kiểm, xác nhận nhận đủ | **Ready**: đã có sẵn thông tin từ yêu cầu |
 | 3 | Nhân viên | Điền phần còn thiếu: giá muốn bán, ngưỡng tồn,… Hệ thống gợi ý khi có nhiều sản phẩm | Đủ thông tin |
 | 4 | Nhân viên | Bấm **Push**. Danh sách đi qua bộ lọc giá theo từng sàn (TikTok Shop, Shopee,…) rồi lên sàn | Đang bán trên sàn |
 | 5 | Hệ thống | Khách đặt trên sàn, sàn xác nhận, hệ thống lấy đơn về: trừ tồn, đơn ở trạng thái Chờ xác nhận | Đơn: Chờ xác nhận |
-| 6 | Kho | Đóng gói xong, rẽ hai nhánh: (a) có hợp tác ĐVVC thì chờ ĐVVC tới lấy, đưa về kho tập trung của họ; (b) tự đi giao | (a) Chờ ĐVVC lấy hàng; (b) Tự giao |
+| 6 | Kho | Đóng gói xong, rẽ hai nhánh: (a) có hợp tác ĐVVC thì chờ ĐVVC tới lấy, đưa về kho tập trung của họ; (b) tự đi giao | (a) Chờ lấy hàng; (b) Shop tự giao |
 | 7 | Hệ thống | Gọi API sàn, cập nhật trạng thái tới khi khách nhận hàng | Theo trạng thái sàn |
 
 ## 2. Chỗ còn thiếu
@@ -25,10 +25,10 @@ Từ bước 5 trở đi, mô tả đang chuyển *sản phẩm* sang "chờ xá
 
 | Thứ | Ví dụ | Gắn với |
 |---|---|---|
-| Trạng thái **lô nhập / yêu cầu nhập** | Chờ duyệt, Đang chờ vận chuyển, Đã nhận | Yêu cầu nhập (bước 1–2) |
-| Trạng thái **sản phẩm** | Chờ hoàn thiện, Đang bán, Tạm ngừng | Sản phẩm/SKU (bước 3–4) |
+| Trạng thái **lô nhập / yêu cầu nhập** | Chờ duyệt, Đã đặt hàng, Đã nhận đủ | Yêu cầu nhập (bước 1–2) |
+| Trạng thái **sản phẩm** | Chờ hoàn thiện, Đang bán, Đang tạm ngừng bán | Sản phẩm/SKU (bước 3–4) |
 | **Số tồn** | Tồn thực, đang giữ, có thể bán | Sản phẩm, theo kho |
-| Trạng thái **đơn hàng** | Chờ xác nhận, Đang đóng gói, Đang giao | Đơn (bước 5–7) |
+| Trạng thái **đơn hàng** và **kiện** | Đơn: Chưa thanh toán, Đang xử lý, Hoàn thành; kiện: Chờ đóng gói, Đang vận chuyển | Đơn và kiện (bước 5–7) |
 
 Một sản phẩm có 50 cái thì cùng lúc có thể có 3 đơn đang giao, 2 đơn chờ đóng gói. Vì vậy "chờ xác nhận" phải là trạng thái của **đơn**; sản phẩm vẫn "Đang bán", chỉ số tồn thay đổi.
 
@@ -65,23 +65,24 @@ Một sản phẩm có 50 cái thì cùng lúc có thể có 3 đơn đang giao,
 **Yêu cầu nhập**
 
 ```
-Nháp → Chờ duyệt → Đã duyệt (Đang chờ vận chuyển) → Đã nhận một phần → Đã nhận đủ → Đóng
-                 ↘ Bị từ chối
-                 ↘ Cần sửa → Chờ duyệt
-Đã duyệt → Huỷ (NCC không giao)
+Nháp → Chờ duyệt → Đã duyệt (Đã đặt hàng) → Đã nhận một phần → Đã nhận đủ → Đã đóng (thiếu hàng)
+                 ↘ Đã từ chối
+                 ↘ Cần chỉnh sửa → Chờ duyệt
+Đã duyệt → Đã huỷ (NCC không giao)
 ```
 
 **Sản phẩm (trạng thái chung)**
 
 ```
-Chờ hoàn thiện → Sẵn sàng đăng → Đang bán ⇄ Tạm ngừng → Ngừng bán
+Đang kinh doanh ⇄ Đang tạm ngừng bán → Đã ngừng nhập → Đã lưu trữ
+Độ hoàn thiện tách riêng: Chờ hoàn thiện, Sẵn sàng
 ```
 
 **Sản phẩm trên từng sàn** (một sản phẩm có một dòng cho mỗi sàn)
 
 ```
-Chưa đăng → Đang đẩy → Chờ sàn duyệt → Đang hiển thị
-                     ↘ Lỗi đẩy         ↘ Sàn từ chối, Bị sàn ẩn
+Chưa đăng → Đang đăng → Chờ sàn duyệt → Đang hoạt động
+                     ↘ Đăng lỗi         ↘ Bị từ chối, Bị sàn khoá
 ```
 
 Hết hàng không phải trạng thái: tính ra từ số có thể bán.
@@ -89,16 +90,18 @@ Hết hàng không phải trạng thái: tính ra từ số có thể bán.
 **Đơn hàng**
 
 ```
-Chờ xác nhận → Đang đóng gói → (a) Chờ ĐVVC lấy hàng → Đang giao → Đã giao → Hoàn tất
-                             → (b) Tự giao ──────────↗
-Nhánh: Huỷ (trước khi bàn giao) · Giao thất bại → Đang hoàn → Đã nhập hoàn · Đã giao → Trả hàng
+Đơn:  Chưa thanh toán → Đang xử lý → Hoàn thành; nhánh Đã huỷ
+Kiện: Chờ đóng gói → Đã đóng gói → (a) Chờ lấy hàng → Đang vận chuyển → Đã giao
+                                 → (b) Shop tự giao ──────────────────↗
+Nhánh của kiện: Đã huỷ (trước khi bàn giao) · Giao thất bại → Đang hoàn hàng → Đã hoàn về kho · Thất lạc
+Trả hàng sau khi giao là yêu cầu trả riêng (25-vong-doi-ly-tuong.md mục 9)
 ```
 
 ## 4. Edge case
 
 | # | Tình huống | Xử lý đề xuất |
 |---|---|---|
-| E1 | CEO duyệt nhưng NCC báo hết hàng hoặc tăng giá | Yêu cầu chuyển Huỷ hoặc Cần sửa, CEO duyệt lại khi giá vượt mức đã duyệt |
+| E1 | CEO duyệt nhưng NCC báo hết hàng hoặc tăng giá | Yêu cầu chuyển Đã huỷ hoặc Cần chỉnh sửa, CEO duyệt lại khi giá vượt mức đã duyệt |
 | E2 | Hàng về thiếu hoặc thừa so với yêu cầu | Nhận theo số thực, ghi chênh lệch; còn thiếu thì để Đã nhận một phần, chờ đợt sau hoặc chốt đóng |
 | E3 | Hàng hỏng hoặc sai mẫu khi kiểm | Tách ra, không cộng tồn, lập phiếu trả NCC |
 | E4 | Hàng về mà không có yêu cầu nào khớp | Không nhận hoặc tạo yêu cầu bổ sung cần CEO duyệt; không cho nhập "chui" |
@@ -111,7 +114,7 @@ Nhánh: Huỷ (trước khi bàn giao) · Giao thất bại → Đang hoàn → 
 | E11 | Đơn có SKU chưa ghép với sản phẩm trong hệ thống | Đơn vào hàng chờ "chưa ghép", không trừ tồn tới khi ghép |
 | E12 | Khách huỷ trên sàn sau khi đã kéo về | Kéo trạng thái huỷ về, trả giữ chỗ; nếu đã đóng gói thì báo kho dừng |
 | E13 | Đã bàn giao ĐVVC rồi sàn mới báo huỷ | Không trả tồn ngay; chờ hàng hoàn về rồi nhập hoàn |
-| E14 | Giao thất bại | Đang hoàn → kho kiểm → còn bán được thì nhập lại, hỏng thì xuất huỷ |
+| E14 | Giao thất bại | Đang hoàn hàng → kho kiểm → còn bán được thì nhập lại, hỏng thì xuất huỷ |
 | E15 | Khách trả hàng sau khi nhận | Như E14, kèm hoàn tiền theo quyết định của sàn |
 | E16 | Tự giao (6b) mà người giao quên cập nhật | Nhắc khi đơn ở Tự giao quá N ngày |
 | E17 | Token sàn hết hạn hoặc bị thu hồi | Dừng đồng bộ, báo người dùng kết nối lại; kết nối lại thì đồng bộ bù |

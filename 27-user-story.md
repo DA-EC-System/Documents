@@ -556,16 +556,16 @@ Là **Admin**, tôi muốn tạm ngừng bán hoặc thôi nhập một SKU, đ�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | SKU `selling` có listing `live` | Tạm ngừng | `paused`; mọi listing `live` → `hidden` | [B1-01](kiem-thu/ca-theo-so-do.md#b1) |
+| 1 | SKU `selling` có listing `live` | Tạm ngừng bán | `paused`; mọi listing `live` → `hidden` | [B1-01](kiem-thu/ca-theo-so-do.md#b1) |
 | 2 | SKU `paused` | Listing vừa được sàn duyệt lên `live` | Tự ẩn ngay (E25) | (chưa có ca) |
 | 3 | SKU `paused` | Bỏ tạm ngừng | `selling`; listing `hidden` → `live` | [B1-03](kiem-thu/ca-theo-so-do.md#b1) |
 | 4 | SKU `selling` | Ngừng nhập | `discontinued`; vẫn bán hết tồn, không lập được đề nghị nhập mới | [B1-04](kiem-thu/ca-theo-so-do.md#b1) |
-| 5 | SKU `discontinued` | Tạm ngừng | `paused` | [B1-02](kiem-thu/ca-theo-so-do.md#b1) |
+| 5 | SKU `discontinued` | Tạm ngừng bán | `paused` | [B1-02](kiem-thu/ca-theo-so-do.md#b1) |
 | 6 | SKU `paused` | Ngừng nhập | `discontinued` | [B1-05](kiem-thu/ca-theo-so-do.md#b1) |
 | 7 | SKU `discontinued` | Nhập lại | `selling` | [B1-06](kiem-thu/ca-theo-so-do.md#b1) |
 | 8 | Sale, Kho | Gọi bất kỳ thao tác chuyển | 403 `forbidden` | [B1-01q](kiem-thu/ca-theo-so-do.md#b1)…[B1-06q](kiem-thu/ca-theo-so-do.md#b1) |
 | 9 | Thao tác không hợp lệ với trạng thái hiện tại (ví dụ `unpause` khi đang `selling`) | Gọi | 409 `invalid_transition`, trạng thái không đổi | [B1-X01](kiem-thu/ca-theo-so-do.md#b1)…[B1-X04](kiem-thu/ca-theo-so-do.md#b1) |
-| 10 | Sản phẩm cha 6 SKU | Tạm ngừng ở cha | Thao tác hàng loạt; nhãn cha "Tạm ngừng 6/6" | (chưa có ca) |
+| 10 | Sản phẩm cha 6 SKU | Tạm ngừng bán ở cha | Thao tác hàng loạt; nhãn cha "Đang tạm ngừng bán 6/6" | (chưa có ca) |
 
 #### US-SP-07. Lưu trữ, khôi phục sản phẩm
 
@@ -579,7 +579,7 @@ Là **Admin**, tôi muốn lưu trữ mẫu đã bỏ hẳn, để danh sách g�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | SKU `discontinued`; tồn thực, đang về, chờ xử lý đều = 0; không có đơn mở, yêu cầu trả mở, phiếu trả NCC chưa kết thúc, listing Đang đẩy | Lưu trữ | `archived`; gỡ mọi listing; ẩn khỏi danh sách | [B1-07](kiem-thu/ca-theo-so-do.md#b1) |
+| 1 | SKU `discontinued`; tồn thực, đang về, chờ xử lý đều = 0; không có đơn mở, yêu cầu trả mở, phiếu trả NCC chưa kết thúc, listing Đang đăng | Lưu trữ | `archived`; gỡ mọi listing; ẩn khỏi danh sách | [B1-07](kiem-thu/ca-theo-so-do.md#b1) |
 | 2 | Vướng một trong các điều kiện ở dòng 1 | Lưu trữ | 409 `archive_blocked`, liệt kê lý do chặn | [B1-07g](kiem-thu/ca-theo-so-do.md#b1) |
 | 3 | SKU `archived` | Khôi phục | `discontinued` | [B1-08](kiem-thu/ca-theo-so-do.md#b1) |
 | 4 | SKU `archived` | Hàng hoàn về | Tự khôi phục `discontinued`, bật cờ Cần xử lý | (chưa có ca) |
@@ -597,7 +597,7 @@ Là **nhân viên**, tôi muốn tìm sản phẩm và lọc theo nhãn, để b
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | SKU `selling`, có listing `live` | Xem | Nhãn chính "Đang bán" | (chưa có ca) |
-| 2 | Có listing `live` và một listing `rejected` | Xem | Nhãn chính "Đang bán", nhãn phụ "Có lỗi" | (chưa có ca) |
+| 2 | Có listing `live` và một listing `rejected` | Xem | Nhãn chính "Đang bán", nhãn phụ "Listing lỗi" | (chưa có ca) |
 | 3 | Cha có 4/6 SKU đang bán | Xem | "Đang bán 4/6" | (chưa có ca) |
 | 4 | Mọi SKU `archived` | Xem danh sách mặc định | Cha không hiện | (chưa có ca) |
 | 5 | Sale | Mở sản phẩm | Không thấy giá vốn (chỉ CEO có `inventory.cost.view`) | (chưa có ca) |
@@ -651,7 +651,7 @@ Là **Admin**, tôi muốn kết nối gian hàng trên sàn với công ty bằ
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Môi trường có adapter Lazada đủ cấu hình OAuth | Admin mở `/channel/shops` | Khu Kết nối chỉ hiện các sàn API trả về, nút theo `methods`; không có sàn nào thì báo "Chưa có sàn nào được bật" | (chưa có ca) |
-| 2 | Lazada | Admin bấm Kết nối, uỷ quyền trên sàn | Sàn trả về callback; gian hàng mới tạo ở Đang kết nối, FE mở trang thiết lập (US-GH-03) | (chưa có ca) |
+| 2 | Lazada | Admin bấm Kết nối, uỷ quyền trên sàn | Sàn trả về callback; gian hàng mới tạo ở Chờ thiết lập, FE mở trang thiết lập (US-GH-03) | (chưa có ca) |
 | 3 | Một lần uỷ quyền gắn nhiều shop (giả lập tài khoản chính) | Callback trả về | Mọi shop được tạo; FE về danh sách thay vì mở thiết lập | (chưa có ca) |
 | 4 | Người dùng bấm từ chối trên trang sàn | Sàn trả về kèm `error` | FE báo đã huỷ uỷ quyền, không gọi BE | (chưa có ca) |
 | 5 | Mở trang uỷ quyền quá 10 phút mới quay về | Callback gọi BE | 422 `oauth_state_invalid`, báo phiên kết nối hết hạn | (chưa có ca) |
@@ -672,7 +672,7 @@ Là **Admin**, tôi muốn kết nối gian hàng bằng access token lấy trê
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada, sàn có `methods` chứa `token` | Admin dán access token và refresh token | Gian hàng tạo ở Đang kết nối, có hạn token; FE mở thiết lập | (chưa có ca) |
+| 1 | Lazada, sàn có `methods` chứa `token` | Admin dán access token và refresh token | Gian hàng tạo ở Chờ thiết lập, có hạn token; FE mở thiết lập | (chưa có ca) |
 | 2 | Lazada | Admin chỉ dán access token | Gian hàng tạo được, không có hạn; hết hạn thì phải dán token mới | (chưa có ca) |
 | 3 | Token sai | Admin bấm Kết nối | Báo sàn từ chối token, không tạo gian hàng | (chưa có ca) |
 
@@ -688,14 +688,14 @@ Là **Admin**, tôi muốn ghép các sản phẩm shop đã bán sẵn trên s�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Đang kết nối, sàn có SKU người bán trùng SKU Commerio | Admin mở thiết lập | Bảng gợi ý ghép: SKU sàn, SKU Commerio, số có thể bán, tồn trên sàn | (chưa có ca) |
+| 1 | Gian hàng Chờ thiết lập, sàn có SKU người bán trùng SKU Commerio | Admin mở thiết lập | Bảng gợi ý ghép: SKU sàn, SKU Commerio, số có thể bán, tồn trên sàn | (chưa có ca) |
 | 2 | Admin đã chọn cách xử lý tồn đầu kỳ | Sang bước Thời điểm bắt đầu lấy đơn | Hiện mốc do BE đề xuất kèm câu giải thích: đơn bàn giao trước mốc chỉ lưu, sau mốc trừ tồn. Admin không sửa được mốc, chỉ xác nhận hoặc quay lại đổi cách xử lý tồn | (chưa có ca) |
-| 3 | Gian hàng thứ hai trở đi của công ty; Admin chọn các dòng ghép, tồn đầu kỳ `push`, xác nhận mốc | Bấm Hoàn tất | Mỗi dòng thành listing Đang hiển thị (không đẩy lại); số có thể bán được đẩy lên sàn; gian hàng sang Hoạt động; thời điểm bắt đầu lấy đơn là lúc hoàn tất | [C1-01](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Gian hàng thứ hai trở đi của công ty; Admin chọn các dòng ghép, tồn đầu kỳ `push`, xác nhận mốc | Bấm Hoàn tất | Mỗi dòng thành listing Đang hoạt động (không đẩy lại); số có thể bán được đẩy lên sàn; gian hàng sang Đã kết nối; thời điểm bắt đầu lấy đơn là lúc hoàn tất | [C1-01](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Gian hàng đầu tiên của công ty; Admin chọn tồn đầu kỳ `stocktake`, xác nhận mốc | Bấm Hoàn tất | Sinh phiếu kiểm kê đầu kỳ nháp; gian hàng ở chế độ chờ kiểm kê lần đầu: không cập nhật tồn lên sàn, không đối chiếu tồn, không giữ hàng; thời điểm bắt đầu lấy đơn là thời điểm đếm; phiếu ghi sổ xong thì trừ tồn các kiện đã bàn giao từ thời điểm đếm trước, rồi phân hàng cho các kiện chưa bàn giao, rồi mới cập nhật tồn lên sàn | (chưa có ca) |
 | 4b | Gian hàng đầu tiên của công ty | Chọn tồn đầu kỳ `push` | 422 `errors.openingStock`, báo gian hàng đầu tiên phải kiểm kê đầu kỳ | (chưa có ca) |
 | 5 | Admin chưa xác nhận mốc | Bấm Hoàn tất | Không cho hoàn tất, báo cần xác nhận thời điểm bắt đầu lấy đơn | (chưa có ca) |
 | 6 | Thiết lập xong | Hệ thống lấy đơn còn mở | Kiện chưa bàn giao được giữ hàng; kiện bàn giao trước mốc chỉ lưu; kiện bàn giao sau mốc trừ tồn | (chưa có ca) |
-| 7 | Gian hàng đã Hoạt động | Gọi lại thiết lập | 409 `invalid_transition` | [C1-X02](kiem-thu/ca-theo-so-do.md#c1) |
+| 7 | Gian hàng đã Đã kết nối | Gọi lại thiết lập | 409 `invalid_transition` | [C1-X02](kiem-thu/ca-theo-so-do.md#c1) |
 | 8 | Đăng nhập Sale hoặc Kho | Hoàn tất thiết lập | 403 `forbidden` | [C1-01q](kiem-thu/ca-theo-so-do.md#c1) |
 
 **Ghi chú:**
@@ -714,7 +714,7 @@ Là **Admin** hoặc **Sale**, tôi muốn tự ghép SKU trên sàn với biế
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Có SKU sàn chưa ghép | Admin chọn biến thể, Lưu ghép | Tạo listing Đang hiển thị, không đẩy lại; dòng hiện "Đã ghép" | (chưa có ca) |
+| 1 | Có SKU sàn chưa ghép | Admin chọn biến thể, Lưu ghép | Tạo listing Đang hoạt động, không đẩy lại; dòng hiện "Đã ghép" | (chưa có ca) |
 | 2 | SKU đã ghép, đã có đơn dùng ghép này | Admin đổi ghép sang biến thể khác | Chờ CEO duyệt mới đổi | (chưa có ca) |
 | 3 | Mọi SKU sàn đã ghép | Admin mở hộp thoại | Báo "Mọi SKU trên sàn đã được ghép" | (chưa có ca) |
 
@@ -768,19 +768,19 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, ~~danh mục đã ghép~~ sản phẩm có spec đủ của sàn (US-GH-05; đổi 18/11/2026) | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hiển thị | [C2-05](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hoạt động | [C2-05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Gian hàng có `listingReview` | Sàn trả kết quả | Listing sang Chờ sàn duyệt | [C2-06](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Dòng thiếu giá, ảnh, kích thước hoặc ~~chưa ghép danh mục~~ sản phẩm chưa có spec của sàn, spec còn thiếu (đổi 18/11/2026) | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing`~~ hoặc `category_unmapped`~~, `category_unmapped` (chưa chọn category sàn) hoặc `spec_incomplete`; các dòng khác vẫn đẩy | (chưa có ca) |
-| 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Lỗi đẩy, hiện nguyên văn câu của sàn | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
-| 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Lỗi đẩy | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
-| 7 | Listing Đang đẩy | Đẩy lại | Dòng báo `push_in_progress` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
-| 8 | Lazada khoá sản phẩm vì lỗi nội dung (listing Sàn tạm ẩn) | Admin sửa nội dung rồi đẩy lại | Listing sang Đang đẩy, sàn duyệt lại | [C2-04](kiem-thu/ca-theo-so-do.md#c2) |
+| 5 | Sàn từ chối dữ liệu | Đẩy | Listing sang Đăng lỗi, hiện nguyên văn câu của sàn | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 6 | Giả lập: sàn lỗi tạm | Đẩy | Tự thử lại tối đa 5 lần; quá 30 phút chưa xong thì Đăng lỗi | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 7 | Listing Đang đăng | Đẩy lại | Dòng báo `push_in_progress` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
+| 8 | Lazada khoá sản phẩm vì lỗi nội dung (listing Bị sàn khoá) | Admin sửa nội dung rồi đẩy lại | Listing sang Đang đăng, sàn duyệt lại | [C2-04](kiem-thu/ca-theo-so-do.md#c2) |
 | 9 | Đăng nhập Sale hoặc Kho | Gọi đẩy | 403 `forbidden` | [C2-01q](kiem-thu/ca-theo-so-do.md#c2)…[C2-04q](kiem-thu/ca-theo-so-do.md#c2) |
 
 **Ghi chú:**
 - Màn xem trước theo sản phẩm cha ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.3: giá niêm yết, thực nhận, biên lãi, tồn sẽ đẩy) chưa có.
 - Bản hiện tại đẩy mỗi SKU thành một sản phẩm trên sàn, chưa gom phân loại ([21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.5).
-- Đẩy lại listing Sàn tạm ẩn theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, 18.5 đã bỏ mã chặn `platform_hold` (11/11/2026); backend còn mã này trong mô tả `PushResult` (`src/modules/channel/channel/api/schemas.ts`), gỡ ở [commerio-backend#219](https://github.com/DA-EC-System/commerio-backend/issues/219).
+- Đẩy lại listing Bị sàn khoá theo [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 6.4 (chốt 30/10/2026). Máy trạng thái FE đã có mũi tên này (ca C2-04, FE#149). [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.3, 18.5 đã bỏ mã chặn `platform_hold` (11/11/2026); backend còn mã này trong mô tả `PushResult` (`src/modules/channel/channel/api/schemas.ts`), gỡ ở [commerio-backend#219](https://github.com/DA-EC-System/commerio-backend/issues/219).
 
 #### US-GH-07. Theo dõi kết quả duyệt và khoá từ sàn
 
@@ -794,11 +794,11 @@ Là **Hệ thống**, tôi muốn đọc trạng thái listing trên sàn và c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing Chờ sàn duyệt | Sàn duyệt | Mọi SKU cùng sản phẩm sàn sang Đang hiển thị | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Listing Chờ sàn duyệt | Sàn từ chối | Sang Sàn từ chối, hiện lý do; Admin sửa rồi đẩy lại được | [C2-09](kiem-thu/ca-theo-so-do.md#c2), [C2-03](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đang hiển thị hoặc Đã ẩn | Sàn tạm ẩn | Sang Sàn tạm ẩn, hiện lý do | [C2-10](kiem-thu/ca-theo-so-do.md#c2), [C2-11](kiem-thu/ca-theo-so-do.md#c2) |
-| 4 | Listing Sàn tạm ẩn | Sàn gỡ khoá | Về Đang hiển thị, không cần đẩy lại | [C2-12](kiem-thu/ca-theo-so-do.md#c2) |
-| 5 | Listing kẹt Đang đẩy quá 30 phút | Lượt đồng bộ chạy | Sang Lỗi đẩy | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing Chờ sàn duyệt | Sàn duyệt | Mọi SKU cùng sản phẩm sàn sang Đang hoạt động | [C2-08](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Listing Chờ sàn duyệt | Sàn từ chối | Sang Bị từ chối, hiện lý do; Admin sửa rồi đẩy lại được | [C2-09](kiem-thu/ca-theo-so-do.md#c2), [C2-03](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đang hoạt động hoặc Tạm ẩn | Sàn tạm ẩn | Sang Bị sàn khoá, hiện lý do | [C2-10](kiem-thu/ca-theo-so-do.md#c2), [C2-11](kiem-thu/ca-theo-so-do.md#c2) |
+| 4 | Listing Bị sàn khoá | Sàn gỡ khoá | Về Đang hoạt động, không cần đẩy lại | [C2-12](kiem-thu/ca-theo-so-do.md#c2) |
+| 5 | Listing kẹt Đang đăng quá 30 phút | Lượt đồng bộ chạy | Sang Đăng lỗi | [C2-07](kiem-thu/ca-theo-so-do.md#c2) |
 | 6 | Người dùng gọi thẳng các bước này | | 409 `invalid_transition` | [C2-05x](kiem-thu/ca-theo-so-do.md#c2)…[C2-12x](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-08. Đồng bộ tồn và giá lên sàn
@@ -818,9 +818,9 @@ Là **Admin**, tôi muốn tồn và giá trên sàn luôn theo số ở Commeri
 | 3 | Đối chiếu 15 phút: tồn trên sàn cao hơn số có thể bán | Đối chiếu | Đẩy giảm ngay | (chưa có ca) |
 | 4 | Đối chiếu: tồn trên sàn thấp hơn số có thể bán | Đối chiếu hai lần liền vẫn lệch | Lần thứ hai liền nhau vẫn thấp hơn thì đẩy tăng và bật cờ "Lệch tồn" ngay ở lần đó | (chưa có ca) |
 | 5 | Gian hàng Cần kết nối lại | Có thể bán đổi | Việc đẩy vào hàng chờ, chạy khi kết nối lại | (chưa có ca) |
-| 6 | Listing Đang hiển thị; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Bị tắt trên Seller Center · chờ CEO"; thôi đẩy tồn | (chưa có ca) |
-| 7 | Listing Đang hiển thị; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Đã ẩn, nhãn "Giá bị sửa trên Seller Center: X · chờ CEO"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
-| 8 | Listing có nhãn sàn đổi ngoài app | CEO chọn đẩy lại giá app, nhận giá sàn hoặc gỡ | Về Đang hiển thị với giá đã chọn, hoặc Đã gỡ; Admin không thấy nút, API 403 `forbidden` | (chưa có ca) |
+| 6 | Listing Đang hoạt động; người bán tắt SKU trên Seller Center | Lượt đồng bộ | Listing sang Tạm ẩn, nhãn "Bị tắt trên Seller Center · chờ CEO"; thôi đẩy tồn | (chưa có ca) |
+| 7 | Listing Đang hoạt động; người bán sửa giá gốc trên sàn khác giá app | Lượt đồng bộ | Listing sang Tạm ẩn, nhãn "Giá bị sửa trên Seller Center: X · chờ CEO"; app tắt SKU hoặc đưa tồn sàn về 0 | (chưa có ca) |
+| 8 | Listing có nhãn sàn đổi ngoài app | CEO chọn đẩy lại giá app, nhận giá sàn hoặc gỡ | Về Đang hoạt động với giá đã chọn, hoặc Đã gỡ khỏi sàn; Admin không thấy nút, API 403 `forbidden` | (chưa có ca) |
 
 **Ghi chú:** đồng bộ định kỳ chờ việc nền [commerio-backend#102](https://github.com/DA-EC-System/commerio-backend/issues/102); trước đó chạy bằng nút đồng bộ tay.
 
@@ -858,9 +858,9 @@ Là **Admin**, tôi muốn khi tạm ngừng bán một SKU thì listing của n
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing Đang hiển thị, gian hàng có `hideBy = deactivate` | Admin tạm ngừng SKU | Listing sang Đã ẩn, sản phẩm tắt trên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Gian hàng có `hideBy = zero_stock` | Admin tạm ngừng SKU | Listing sang Đã ẩn, cập nhật tồn lên sàn 0 lên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đã ẩn (không có nhãn sàn đổi ngoài app) | Admin bỏ tạm ngừng | Về Đang hiển thị, đẩy lại số có thể bán; listing có nhãn sàn đổi ngoài app thì vẫn Đã ẩn, chờ CEO quyết | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing Đang hoạt động, gian hàng có `hideBy = deactivate` | Admin tạm ngừng SKU | Listing sang Tạm ẩn, sản phẩm tắt trên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Gian hàng có `hideBy = zero_stock` | Admin tạm ngừng SKU | Listing sang Tạm ẩn, cập nhật tồn lên sàn 0 lên sàn | [C2-13](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Tạm ẩn (không có nhãn sàn đổi ngoài app) | Admin bỏ tạm ngừng | Về Đang hoạt động, đẩy lại số có thể bán; listing có nhãn sàn đổi ngoài app thì vẫn Tạm ẩn, chờ CEO quyết | [C2-14](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Người dùng gọi thẳng `hide`, `unhide` | | 409 `invalid_transition` | [C2-13x](kiem-thu/ca-theo-so-do.md#c2), [C2-14x](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-11. Gỡ listing khỏi sàn
@@ -875,9 +875,9 @@ Là **Admin**, tôi muốn gỡ một listing khỏi gian hàng, để thôi bá
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đẩy | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-17](kiem-thu/ca-theo-so-do.md#c2)…[C2-22](kiem-thu/ca-theo-so-do.md#c2) |
-| 2 | Listing Đang đẩy | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
-| 3 | Listing Đã gỡ | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Listing ở mọi trạng thái còn trên sàn trừ Đang đăng | Admin xác nhận gỡ | Tắt sản phẩm trên sàn, listing sang Đã gỡ khỏi sàn (trạng thái kết thúc); vẫn giữ ghép SKU | [C2-17](kiem-thu/ca-theo-so-do.md#c2)…[C2-22](kiem-thu/ca-theo-so-do.md#c2) |
+| 2 | Listing Đang đăng | Gỡ | 409 `invalid_transition` | [C2-X05](kiem-thu/ca-theo-so-do.md#c2) |
+| 3 | Listing Đã gỡ khỏi sàn | Admin đưa SKU lên lại sàn này | Tạo listing mới ở Chưa đăng, liên kết listing cũ, rồi đẩy listing mới; listing cũ giữ Đã gỡ khỏi sàn | [C2-01](kiem-thu/ca-theo-so-do.md#c2), [C2-X09](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Đăng nhập Sale hoặc Kho | Gỡ | 403 `forbidden` | [C2-17q](kiem-thu/ca-theo-so-do.md#c2)…[C2-22q](kiem-thu/ca-theo-so-do.md#c2) |
 
 #### US-GH-12. Được báo trước khi uỷ quyền gian hàng sắp hết hạn
@@ -893,7 +893,7 @@ Là **Admin**, tôi muốn được báo trước khi uỷ quyền sắp hết h
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
+| 1 | Gian hàng Đã kết nối, hạn uỷ quyền hoặc refresh token còn dưới 3 ngày | Admin mở danh sách | Nhãn "Sắp hết hạn", có nhắc việc kết nối lại | (chưa có ca) |
 | 2 | Giả lập: refresh token thất bại hoặc seller gỡ app trên sàn | Lần làm mới token hoặc lần gọi sàn kế tiếp bị từ chối | Gian hàng sang Cần kết nối lại; việc đẩy vào hàng chờ | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
 
 #### US-GH-13. Ngắt gian hàng
@@ -908,11 +908,11 @@ Là **Admin**, tôi muốn ngắt một gian hàng và chọn có đưa tồn tr
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động | Admin ngắt, chọn đưa tồn về 0 | Cập nhật tồn lên sàn 0 trước; listing còn trên sàn sang Đã gỡ; gian hàng sang Đã ngắt; xoá token, bỏ hàng chờ | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
+| 1 | Gian hàng Đã kết nối | Admin ngắt, chọn đưa tồn về 0 | Cập nhật tồn lên sàn 0 trước; listing còn trên sàn sang Đã gỡ khỏi sàn; gian hàng sang Đã ngắt kết nối; xoá token, bỏ hàng chờ | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
 | 2 | Gian hàng không gọi được sàn | Ngắt kèm đưa tồn về 0 | 422 `zero_stock_unavailable`, chưa ngắt | (chưa có ca) |
-| 3 | Gian hàng Đang kết nối hoặc Cần kết nối lại | Admin ngắt, không đưa tồn về 0 | Sang Đã ngắt | [C1-06](kiem-thu/ca-theo-so-do.md#c1), [C1-08](kiem-thu/ca-theo-so-do.md#c1) |
+| 3 | Gian hàng Chờ thiết lập hoặc Cần kết nối lại | Admin ngắt, không đưa tồn về 0 | Sang Đã ngắt kết nối | [C1-06](kiem-thu/ca-theo-so-do.md#c1), [C1-08](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Gian hàng còn đơn chưa hoàn tất hoặc chưa huỷ | Admin ngắt | 409 `shop_has_open_orders`, báo số đơn và link tới danh sách đơn đó; gian hàng không đổi ([commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178)) | (chưa có ca) |
-| 5 | Gian hàng Đã ngắt | Ngắt lần nữa | 409 `invalid_transition` | [C1-X04](kiem-thu/ca-theo-so-do.md#c1) |
+| 5 | Gian hàng Đã ngắt kết nối | Ngắt lần nữa | 409 `invalid_transition` | [C1-X04](kiem-thu/ca-theo-so-do.md#c1) |
 | 6 | Đăng nhập Sale hoặc Kho | Ngắt | 403 `forbidden` | [C1-06q](kiem-thu/ca-theo-so-do.md#c1)…[C1-08q](kiem-thu/ca-theo-so-do.md#c1) |
 
 #### US-GH-14. Kết nối lại gian hàng khi mất uỷ quyền
@@ -928,8 +928,8 @@ Là **Admin**, tôi muốn kết nối lại được gian hàng đã mất quy�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Cần kết nối lại hoặc Đã ngắt | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Hoạt động; chạy hàng chờ, lấy đơn từ lần lấy đơn thành công cuối; listing đã gỡ lúc ngắt mà sản phẩm trên sàn còn thì tạo listing mới ở Đang hiển thị, liên kết listing cũ | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
-| 2 | Gian hàng Đã ngắt hoặc Cần kết nối lại khi chưa thiết lập xong | Admin kết nối lại | Về Đang kết nối để chạy thiết lập | [C1-09](kiem-thu/ca-theo-so-do.md#c1), [C1-10](kiem-thu/ca-theo-so-do.md#c1) |
+| 1 | Gian hàng Cần kết nối lại hoặc Đã ngắt kết nối | Admin kết nối lại, uỷ quyền đúng shop | Dùng lại bản ghi cũ, sang Đã kết nối; chạy hàng chờ, lấy đơn từ lần lấy đơn thành công cuối; listing đã gỡ lúc ngắt mà sản phẩm trên sàn còn thì tạo listing mới ở Đang hoạt động, liên kết listing cũ | [C1-04](kiem-thu/ca-theo-so-do.md#c1), [C1-05](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Gian hàng Đã ngắt kết nối hoặc Cần kết nối lại khi chưa thiết lập xong | Admin kết nối lại | Về Chờ thiết lập để chạy thiết lập | [C1-09](kiem-thu/ca-theo-so-do.md#c1), [C1-10](kiem-thu/ca-theo-so-do.md#c1) |
 | 3 | Đăng nhập Sale hoặc Kho | Kết nối lại | 403 `forbidden` | [C1-04q](kiem-thu/ca-theo-so-do.md#c1), [C1-05q](kiem-thu/ca-theo-so-do.md#c1) |
 | 4 | Người dùng gọi thẳng `lose_auth` | | 409 `invalid_transition` | [C1-03x](kiem-thu/ca-theo-so-do.md#c1) |
 
@@ -937,7 +937,7 @@ Là **Admin**, tôi muốn kết nối lại được gian hàng đã mất quy�
 
 > Thành, [#28](https://github.com/DA-EC-System/Documents/issues/28). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19, sơ đồ D1 (đơn), D2 (kiện).
 >
-> Đơn và kiện là hai thứ khác nhau. **Đơn** là cái khách mua, chỉ có 4 trạng thái: Chờ thanh toán, Đang xử lý, Hoàn tất, Đã huỷ. **Kiện** là cái kho gửi đi, mang một mã vận đơn: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Tiến độ giao của đơn suy ra từ kiện. App lập một kiện cho cả đơn; đơn nhiều kiện có khi sàn đã chia hoặc kho tách kiện (US-DH-19).
+> Đơn và kiện là hai thứ khác nhau. **Đơn** là cái khách mua, chỉ có 4 trạng thái: Chưa thanh toán, Đang xử lý, Hoàn thành, Đã huỷ. **Kiện** là cái kho gửi đi, mang một mã vận đơn: giữ hàng, đóng gói, bàn giao, giao, hoàn đều tính theo kiện. Tiến độ giao của đơn suy ra từ kiện. App lập một kiện cho cả đơn; đơn nhiều kiện có khi sàn đã chia hoặc kho tách kiện (US-DH-19).
 >
 > Với đơn sàn, **sàn là nguồn sự thật cho giao vận**: trạng thái giao do sàn báo về, người dùng không tự bấm "Đã giao". Đơn tạo tay ngoài sàn không thuộc MVP (US-DH-17).
 
@@ -953,15 +953,15 @@ Là **Hệ thống**, tôi muốn nhận mọi đơn mới và mọi thay đổi
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada, gian hàng Hoạt động | Khách đặt đơn | Đơn về ở lượt kéo kế tiếp (5 phút một lượt), ở Chờ thanh toán; lập một kiện (hoặc theo danh sách kiện của sàn); kiện thử giữ hàng ngay | (chưa có ca) |
+| 1 | Lazada, gian hàng Đã kết nối | Khách đặt đơn | Đơn về ở lượt kéo kế tiếp (5 phút một lượt), ở Chưa thanh toán; lập một kiện (hoặc theo danh sách kiện của sàn); kiện thử giữ hàng ngay | (chưa có ca) |
 | 2 | Đơn cập nhật đúng lúc chuyển lượt kéo, hoặc lượt trước lỗi giữa chừng | Lượt kéo sau chạy | Đơn vẫn về, kéo theo mốc cập nhật cuối có chồng lấn vài phút, lật trang theo con trỏ của sàn | (chưa có ca) |
 | 3 | Đơn đã có trong app | Lượt kéo sau gặp lại đơn đó | Chỉ cập nhật đơn cũ, không tạo đơn thứ hai | (chưa có ca) |
 | 4 | Bản cập nhật cũ tới sau bản mới | Áp cập nhật | Bỏ qua bản cũ | (chưa có ca) |
-| 5 | Giả lập: đơn có dòng mà SKU sàn chưa ghép | Đơn về | Dòng mang cờ Chưa ghép SKU, kiện chưa giữ hàng, nhắc ngay (US-DH-05) | (chưa có ca) |
+| 5 | Giả lập: đơn có dòng mà SKU sàn chưa ghép | Đơn về | Dòng mang cờ Chưa liên kết SKU, kiện chưa giữ hàng, nhắc ngay (US-DH-05) | (chưa có ca) |
 | 6 | Đơn về lần đầu đã ở trạng thái muộn (đã huỷ, đã giao) | Đơn về | Xử lý tồn theo thời điểm bắt đầu lấy đơn của gian hàng: kiện bàn giao trước mốc chỉ lưu, sau mốc thì trừ tồn | (chưa có ca) |
 | 7 | Sàn gửi trạng thái không ánh xạ được | Áp cập nhật | Giữ trạng thái cũ, bật cờ Cần xử lý kèm dữ liệu gốc | (chưa có ca) |
 
-**Ghi chú:** mũi tên "(mới) → Chờ thanh toán" chưa có trên sơ đồ D1 nên chưa có ca.
+**Ghi chú:** mũi tên "(mới) → Chưa thanh toán" chưa có trên sơ đồ D1 nên chưa có ca.
 
 #### US-DH-02. Đơn chuyển sang Đang xử lý khi khách đã trả
 
@@ -975,8 +975,8 @@ Là **Hệ thống**, tôi muốn chuyển đơn sang Đang xử lý khi sàn b�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Chờ thanh toán, kiện Đã giữ hàng | Sàn báo đã trả | Đơn sang Đang xử lý; kiện vào tab Cần đóng gói | [D1-02](kiem-thu/ca-theo-so-do.md#d1) |
-| 2 | Đơn Chờ thanh toán | Kho bấm đóng gói | 409 `order_not_processing` | [D2-03g](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | Đơn Chưa thanh toán, kiện Chờ đóng gói | Sàn báo đã trả | Đơn sang Đang xử lý; kiện vào tab Cần đóng gói | [D1-02](kiem-thu/ca-theo-so-do.md#d1) |
+| 2 | Đơn Chưa thanh toán | Kho bấm đóng gói | 409 `order_not_processing` | [D2-03g](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Người dùng gọi thẳng `pay` | | 409 `invalid_transition` | [D1-02x](kiem-thu/ca-theo-so-do.md#d1) |
 
 #### US-DH-03. Theo dõi đơn
@@ -991,9 +991,9 @@ Là **Sale**, tôi muốn xem mọi đơn của các gian hàng ở một chỗ,
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Đang xử lý, hai kiện: một Đang giao, một Đã đóng gói | Sale mở danh sách | Giai đoạn hiện theo kiện đi chậm nhất (Đã đóng gói), kèm "0/2 kiện đã giao" | (chưa có ca) |
+| 1 | Đơn Đang xử lý, hai kiện: một Đang vận chuyển, một Đã đóng gói | Sale mở danh sách | Giai đoạn hiện theo kiện đi chậm nhất (Đã đóng gói), kèm "0/2 kiện đã giao" | (chưa có ca) |
 | 2 | Đơn có kiện Giao thất bại | Mở danh sách | Giai đoạn hiện Giao thất bại, ưu tiên hơn kiện khác | (chưa có ca) |
-| 3 | Đơn mang cờ (Chưa ghép SKU, Đang yêu cầu huỷ, Sắp trễ hạn, Trễ hạn, Cần xử lý…) | Sale lọc theo cờ | Chỉ hiện đơn có cờ đó; đơn đã qua hạn chuẩn bị hàng hiện Trễ hạn, không hiện Sắp trễ hạn | (chưa có ca) |
+| 3 | Đơn mang cờ (Chưa liên kết SKU, Yêu cầu huỷ, Sắp trễ hạn, Đã trễ hạn bàn giao, Cần xử lý…) | Sale lọc theo cờ | Chỉ hiện đơn có cờ đó; đơn đã qua hạn chuẩn bị hàng hiện Đã trễ hạn bàn giao, không hiện Sắp trễ hạn | (chưa có ca) |
 | 4 | Đơn sàn | Mở chi tiết | Hiện trạng thái gốc của sàn để đối chiếu, các kiện, lịch sử chuyển trạng thái | (chưa có ca) |
 | 5 | Đăng nhập Kho | Mở `/sales/orders` | Không thấy menu; API 403 `forbidden` | (chưa có ca) |
 
@@ -1010,14 +1010,14 @@ Là **Sale**, tôi muốn biết ngay kiện nào chưa giữ đủ hàng và qu
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Có thể bán không đủ cho kiện mới | Kiện được lập | Kiện ở Thiếu hàng, nhắc Sale ngay và khi sắp quá hạn chuẩn bị | (chưa có ca) |
-| 2 | Kiện Thiếu hàng | Nhập thêm hàng làm số có thể bán tăng | Hệ thống chia cho kiện thiếu (hạn sớm trước), giữ đủ thì kiện sang Đã giữ hàng | [D2-01](kiem-thu/ca-theo-so-do.md#d2) |
-| 3 | Kiện Đã giữ hàng chưa đóng gói, tồn thực giảm (kiểm kê, xuất huỷ) | Hệ thống lấy lại phần giữ | Kiện về Thiếu hàng, báo Sale | [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Kiện Thiếu hàng | Nhập thêm hàng làm số có thể bán tăng | Hệ thống chia cho kiện thiếu (hạn sớm trước), giữ đủ thì kiện sang Chờ đóng gói | [D2-01](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Kiện Chờ đóng gói chưa đóng gói, tồn thực giảm (kiểm kê, xuất huỷ) | Hệ thống lấy lại phần giữ | Kiện về Thiếu hàng, báo Sale | [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Sale quyết định không chờ | Huỷ đơn phía shop | Đi theo US-DH-13 | [D1-08](kiem-thu/ca-theo-so-do.md#d1), [D1-09](kiem-thu/ca-theo-so-do.md#d1) |
 | 5 | Người dùng gọi thẳng `hold`, `reclaim` | | 409 `invalid_transition` | [D2-01x](kiem-thu/ca-theo-so-do.md#d2), [D2-02x](kiem-thu/ca-theo-so-do.md#d2) |
 
 #### US-DH-05. Ghép SKU cho dòng đơn chưa ghép
 
-Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị cờ Chưa ghép SKU, để kiện giữ được hàng và đi tiếp.
+Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị cờ Chưa liên kết SKU, để kiện giữ được hàng và đi tiếp.
 
 - **Màn hình:** `/sales/orders/:id` (dòng có cờ, nút ghép); `/channel/shops/:id`
 - **Quyền:** `channel.listing.match` (CEO, Admin, Sale, như US-GH-04)
@@ -1027,7 +1027,7 @@ Là **Admin** hoặc **Sale**, tôi muốn ghép SKU ngay từ dòng đơn bị 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Dòng đơn có cờ Chưa ghép SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | D2-G01, D2-G02, D2-G03, D2-G04, D2-G05, D2-G08, D2-G09 |
+| 1 | Dòng đơn có cờ Chưa liên kết SKU | Admin ghép với một biến thể | Cờ tắt trên mọi đơn có SKU sàn đó; kiện thử giữ hàng | D2-G01, D2-G02, D2-G03, D2-G04, D2-G05, D2-G08, D2-G09 |
 | 2 | Dòng là quà tặng của sàn | Admin ghép sang "không quản tồn" | Chờ CEO duyệt; duyệt xong dòng không trừ tồn, hiện trên báo cáo | D2-G06, D2-G07 (báo cáo riêng cho xuất hàng "không quản tồn" chưa có) |
 | 3 | Đơn còn mở đã dùng ghép cũ | CEO đổi ghép | Kiện chưa đóng gói nhả SKU cũ, giữ SKU mới; kiện đã đóng gói phải dỡ kiện về kệ trước (Cần mở "Đổi ghép SKU", US-DH-15), mở ra mới áp; kiện đã bàn giao không đổi | D2-G10, D2-G11, D2-G14, D2-G15, D2-G16, D2-G18 |
 
@@ -1044,7 +1044,7 @@ Là **Nhân viên kho**, tôi muốn có danh sách nhặt gộp theo sản ph�
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Nhiều kiện Cần đóng gói | Kho in danh sách nhặt | Gộp theo biến thể, kèm số kiện cần | (chưa có ca) |
-| 2 | Kiện Đã giữ hàng, đơn Đang xử lý | Kho quét đủ từng món, chọn đơn vị vận chuyển (đơn sàn) | Kiện sang Đã đóng gói | [D2-03](kiem-thu/ca-theo-so-do.md#d2) |
+| 2 | Kiện Chờ đóng gói, đơn Đang xử lý | Kho quét đủ từng món, chọn đơn vị vận chuyển (đơn sàn) | Kiện sang Đã đóng gói | [D2-03](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Số quét lệch một dòng | Bấm xong | 422 `scan_mismatch`, báo đúng dòng | (chưa có ca) |
 | 4 | Đơn sàn cần chọn đơn vị vận chuyển mà bỏ trống | Bấm xong | 422 `errors.carrierCode` | (chưa có ca) |
 | 5 | Lazada: món đã huỷ hoặc đang xin huỷ trên sàn | Đóng gói | 409 `item_not_packable` | (chưa có ca) |
@@ -1062,13 +1062,13 @@ Là **Nhân viên kho**, tôi muốn báo sàn kiện đã sẵn sàng và in v�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Lazada, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Gọi sàn theo đúng thứ tự, nhận mã vận đơn; kiện sang Chờ ĐVVC lấy | [D2-04](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | Lazada, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Gọi sàn theo đúng thứ tự, nhận mã vận đơn; kiện sang Chờ lấy hàng | [D2-04](kiem-thu/ca-theo-so-do.md#d2) |
 | 2 | Chọn 1–50 kiện sàn đã cấp vận đơn (có mã kiện sàn và mã vận đơn: Lazada từ lúc đóng gói, TikTok sau khi báo sẵn sàng giao) | In vận đơn | Nhận một tệp PDF in được | (chưa có ca) |
 | 3 | Kiện chưa có mã kiện sàn hoặc chưa có mã vận đơn | In | 409 `document_not_ready`, liệt kê mã kiện, không gọi sàn | (chưa có ca) |
-| 4 | Sàn lỗi khi lấy vận đơn | Sẵn sàng giao | Kiện ở lại Đã đóng gói, cờ Lỗi lấy vận đơn, thử lại được | (chưa có ca) |
+| 4 | Sàn lỗi khi lấy vận đơn | Sẵn sàng giao | Kiện ở lại Đã đóng gói, cờ Lỗi lấy mã vận đơn, thử lại được | (chưa có ca) |
 | 5 | Kiện tự giao | Sẵn sàng giao | 409 `self_delivery` | [D2-04g](kiem-thu/ca-theo-so-do.md#d2) |
-| 6 | Đơn có cờ khách xin huỷ (hoặc sàn báo khách đang xin huỷ) | Sẵn sàng giao | 409 `cancel_requested`, kiện ở lại Đã đóng gói, không bật cờ Lỗi lấy vận đơn; chờ Sale trả lời | (chưa có ca) |
-| 7 | TikTok, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Kiện sang Chờ ĐVVC lấy kèm mã vận đơn sàn vừa cấp (sàn chưa cấp thì lượt kéo đơn điền) | (chưa có ca) |
+| 6 | Đơn có cờ khách xin huỷ (hoặc sàn báo khách đang xin huỷ) | Sẵn sàng giao | 409 `cancel_requested`, kiện ở lại Đã đóng gói, không bật cờ Lỗi lấy mã vận đơn; chờ Sale trả lời | (chưa có ca) |
+| 7 | TikTok, kiện Đã đóng gói | Kho bấm sẵn sàng giao | Kiện sang Chờ lấy hàng kèm mã vận đơn sàn vừa cấp (sàn chưa cấp thì lượt kéo đơn điền) | (chưa có ca) |
 | 8 | Lazada, kiện người bán tự giao (SOF) | In vận đơn | 409 `document_not_supported` (sàn không cấp vận đơn cho đơn SOF) | (chưa có ca) |
 
 #### US-DH-08. Bàn giao kiện cho đơn vị vận chuyển
@@ -1083,10 +1083,10 @@ Là **Nhân viên kho**, tôi muốn quét các kiện lúc giao cho shipper, đ
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | 1–50 kiện Chờ ĐVVC lấy | Kho bàn giao | Mỗi kiện sang Đang giao; tồn thực và đang giữ giảm đúng các món trong kiện, đúng một lần; lưu giá vốn lúc bàn giao | [D2-05](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | 1–50 kiện Chờ lấy hàng | Kho bàn giao | Mỗi kiện sang Đang vận chuyển; tồn thực và đang giữ giảm đúng các món trong kiện, đúng một lần; lưu giá vốn lúc bàn giao | [D2-05](kiem-thu/ca-theo-so-do.md#d2) |
 | 2 | Một kiện trong lô lỗi | Bàn giao | Kiện lỗi báo riêng, các kiện khác vẫn bàn giao | (chưa có ca) |
 | 3 | Sàn báo đã lấy trước khi kho quét | Kho quét sau | Không trừ tồn lần hai | (chưa có ca) |
-| 4 | Kho quét mà 24 giờ sau sàn vẫn chưa xác nhận lấy | | Kiện bật cờ "Chưa thấy sàn xác nhận lấy" | (chưa có ca) |
+| 4 | Kho quét mà 24 giờ sau sàn vẫn chưa xác nhận lấy | | Kiện bật cờ "Sàn chưa xác nhận lấy hàng" | (chưa có ca) |
 | 5 | Đăng nhập Admin hoặc Sale | Bàn giao | 403 `forbidden` | [D2-05q](kiem-thu/ca-theo-so-do.md#d2) |
 
 #### US-DH-09. Huỷ bàn giao nhầm khi quét nhầm
@@ -1101,7 +1101,7 @@ Là **CEO**, khi kho báo quét bàn giao nhầm, tôi muốn kiểm và huỷ l
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện Đang giao do kho quét, sàn chưa xác nhận lấy, hàng còn ở kho | CEO huỷ bàn giao kèm lý do | Kiện về Chờ ĐVVC lấy, tồn thực và đang giữ cộng lại | [D2-06](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | Kiện Đang vận chuyển do kho quét, sàn chưa xác nhận lấy, hàng còn ở kho | CEO huỷ bàn giao kèm lý do | Kiện về Chờ lấy hàng, tồn thực và đang giữ cộng lại | [D2-06](kiem-thu/ca-theo-so-do.md#d2) |
 | 2 | Không ghi lý do | Huỷ bàn giao | 422 `reason_required` | [D2-06r](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Đăng nhập Admin, Sale hoặc Kho | Huỷ bàn giao | 403 `forbidden` | [D2-06q](kiem-thu/ca-theo-so-do.md#d2) |
 
@@ -1117,13 +1117,13 @@ Là **Hệ thống**, tôi muốn áp trạng thái vận chuyển của từng 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện Đang giao | Sàn báo đã giao, giao thất bại, hoặc đang hoàn | Kiện sang trạng thái tương ứng | (chưa có ca) |
-| 2 | Shop thao tác trên app của sàn, kiện nhảy từ Đã giữ hàng tới Đang giao | Sàn báo | Áp nhảy cóc, bù trừ tồn đúng một lần | (chưa có ca) |
+| 1 | Kiện Đang vận chuyển | Sàn báo đã giao, giao thất bại, hoặc đang hoàn | Kiện sang trạng thái tương ứng | (chưa có ca) |
+| 2 | Shop thao tác trên app của sàn, kiện nhảy từ Chờ đóng gói tới Đang vận chuyển | Sàn báo | Áp nhảy cóc, bù trừ tồn đúng một lần | (chưa có ca) |
 | 3 | Kiện Thiếu hàng mà sàn báo đã giao cho ĐVVC | Sàn báo | Bàn giao bắt buộc: trừ tồn theo sàn, bật cờ Cần xử lý, bắt lập phiếu kiểm kê | [D2-31](kiem-thu/ca-theo-so-do.md#d2), [D2-31x](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Sàn báo một chuyển không có trong bảng | Sàn báo | Giữ trạng thái cũ, bật cờ Cần xử lý | (chưa có ca) |
 | 5 | Đơn sàn | Người dùng bấm "Đã giao" | 409 `not_allowed_for_source` | [D2-14g](kiem-thu/ca-theo-so-do.md#d2) |
 
-**Ghi chú:** các mũi tên do sàn báo (Đang giao → Đã giao…) trên sơ đồ D2 hiện chỉ có ca cho người bấm tay với đơn tạo tay; cần thêm ca cho đường sàn.
+**Ghi chú:** các mũi tên do sàn báo (Đang vận chuyển → Đã giao…) trên sơ đồ D2 hiện chỉ có ca cho người bấm tay với đơn tạo tay; cần thêm ca cho đường sàn.
 
 #### US-DH-11. Nhận kiện hoàn về kho
 
@@ -1137,7 +1137,7 @@ Là **Nhân viên kho**, tôi muốn quét kiện bị hoàn trước khi khách
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện Đang hoàn | Kho quét mã kiện hoặc mã vận đơn | Kiện sang Đã hoàn về kho, hàng vào chờ xử lý, sinh phiếu kiểm hàng hoàn (epic TK) | [D2-24](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | Kiện Đang hoàn hàng | Kho quét mã kiện hoặc mã vận đơn | Kiện sang Đã hoàn về kho, hàng vào chờ xử lý, sinh phiếu kiểm hàng hoàn (epic TK) | [D2-24](kiem-thu/ca-theo-so-do.md#d2) |
 | 2 | Quét mã của kiện khác | | 422 `package_mismatch` | (chưa có ca) |
 | 3 | Đăng nhập Admin hoặc Sale | Quét nhận | 403 `forbidden` | [D2-24q](kiem-thu/ca-theo-so-do.md#d2) |
 
@@ -1155,13 +1155,13 @@ Là **Nhân viên kho**, tôi muốn báo một kiện thất lạc kèm mã khi
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện Đang giao quá 14 ngày | Kho A báo thất lạc, nhập mã khiếu nại | Kiện giữ trạng thái, bật cờ đã báo | (chưa có ca) |
+| 1 | Kiện Đang vận chuyển quá 14 ngày | Kho A báo thất lạc, nhập mã khiếu nại | Kiện giữ trạng thái, bật cờ đã báo | (chưa có ca) |
 | 2 | Kiện đã báo | Kho B hoặc CEO xác nhận | Kiện sang Thất lạc; tồn không đổi (đã trừ lúc bàn giao) | [D2-25](kiem-thu/ca-theo-so-do.md#d2)…[D2-29](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Kiện đã báo | Kho A tự xác nhận | 409 `second_person_required` | [D2-25p](kiem-thu/ca-theo-so-do.md#d2)…[D2-29p](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Kiện Thất lạc | Kho tìm thấy, quét nhận | Kiện sang Đã hoàn về kho, sinh phiếu kiểm hàng hoàn | [D2-30](kiem-thu/ca-theo-so-do.md#d2) |
 | 5 | Đăng nhập Admin hoặc Sale | Báo hoặc xác nhận | 403 `forbidden` | [D2-25q](kiem-thu/ca-theo-so-do.md#d2)…[D2-29q](kiem-thu/ca-theo-so-do.md#d2) |
 | 6 | Kiện đã báo, CEO là người báo (hoặc công ty một người) | CEO tự xác nhận | Kiện sang Thất lạc, lịch sử ghi tự duyệt | (chưa có ca) |
-| 7 | Kiện Đang giao | Sàn báo thất lạc | Kiện sang Thất lạc không cần người duyệt; phát `fulfillment.package_lost` | (chưa có ca: máy FE chưa có `platform_lost`) |
+| 7 | Kiện Đang vận chuyển | Sàn báo thất lạc | Kiện sang Thất lạc không cần người duyệt; phát `fulfillment.package_lost` | (chưa có ca: máy FE chưa có `platform_lost`) |
 | 8 | Kiện Thất lạc do người xác nhận | Sàn báo đang giao hoặc đã giao | Kiện theo sàn, kiện và đơn bật cờ Cần xử lý | [D2-33](kiem-thu/ca-theo-so-do.md#d2), [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
 
 **Ghi chú (commerio-backend#238, 15/11/2026):** `lose` không còn từ Chờ ĐVVC lấy: ca D2-25, D2-25p, D2-25q hết đúng, kiện đã đóng mà mất đi US-DH-15 dòng 4. Mã ca cập nhật khi sinh lại `ca-theo-so-do.md` từ máy FE.
@@ -1197,7 +1197,7 @@ Là **Sale**, tôi muốn trả lời yêu cầu huỷ của khách trong hạn 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Khách xin huỷ trên sàn | Đơn về | Cờ Đang yêu cầu huỷ, nhắc ngay kèm hạn của sàn; trạng thái giữ nguyên | (chưa có ca) |
+| 1 | Khách xin huỷ trên sàn | Đơn về | Cờ Yêu cầu huỷ, nhắc ngay kèm hạn của sàn; trạng thái giữ nguyên | (chưa có ca) |
 | 2 | Đơn có cờ | Sale chấp nhận | Đi như huỷ (US-DH-13) | (chưa có ca) |
 | 3 | Đơn có cờ | Sale từ chối | Gỡ cờ, đơn chạy tiếp | (chưa có ca) |
 | 4 | Đơn không có cờ | Gọi trả lời | 409 `invalid_transition` | (chưa có ca) |
@@ -1216,18 +1216,18 @@ Là **Nhân viên kho**, tôi muốn được giao việc mở một kiện đã
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Kiện Đã đóng gói hoặc Chờ ĐVVC lấy cần huỷ | Hệ thống nhận lệnh huỷ | Kiện bật cờ Chờ dỡ kiện về kệ, vẫn giữ hàng; kho nhận việc | (chưa có ca) |
-| 2 | Kiện còn món, mã kiện sàn vẫn còn | Kho xác nhận đã mở | Kiện về Đã giữ hàng; phần bị bỏ trả về số có thể bán; Lazada đóng gói lại phía sàn | [D2-07](kiem-thu/ca-theo-so-do.md#d2), [D2-08](kiem-thu/ca-theo-so-do.md#d2) |
+| 1 | Kiện Đã đóng gói hoặc Chờ lấy hàng cần huỷ | Hệ thống nhận lệnh huỷ | Kiện bật cờ Cần mở lại kiện, vẫn giữ hàng; kho nhận việc | (chưa có ca) |
+| 2 | Kiện còn món, mã kiện sàn vẫn còn | Kho xác nhận đã mở | Kiện về Chờ đóng gói; phần bị bỏ trả về số có thể bán; Lazada đóng gói lại phía sàn | [D2-07](kiem-thu/ca-theo-so-do.md#d2), [D2-08](kiem-thu/ca-theo-so-do.md#d2) |
 | 3 | Đơn huỷ hoặc kiện hết món | Kho xác nhận đã mở | Kiện sang Đã huỷ, trả hàng giữ | [D2-09](kiem-thu/ca-theo-so-do.md#d2), [D2-10](kiem-thu/ca-theo-so-do.md#d2) |
 | 4 | Kho không tìm thấy kiện, sàn không báo đã lấy | Kho báo, người duyệt khác xác nhận | Ghi bàn giao rồi chuyển Thất lạc | [D2-32](kiem-thu/ca-theo-so-do.md#d2), [D2-32p](kiem-thu/ca-theo-so-do.md#d2), [D2-32r](kiem-thu/ca-theo-so-do.md#d2), [D2-32q](kiem-thu/ca-theo-so-do.md#d2) |
 | 5 | Đăng nhập Admin hoặc Sale | Dỡ kiện về kệ | 403 `forbidden` | [D2-07q](kiem-thu/ca-theo-so-do.md#d2)…[D2-10q](kiem-thu/ca-theo-so-do.md#d2) |
-| 6 | Kiện Đã đóng gói hoặc Chờ ĐVVC lấy mà CEO đổi ghép SKU của một món trong kiện | Kho dỡ kiện về kệ | Trước khi dỡ: kiện ở tab Cần mở với lý do "Đổi ghép SKU", món phải đổi có dấu, không báo sẵn sàng hay quét bàn giao được; dỡ xong: món mang SKU mới, giữ hàng theo SKU mới (thiếu thì kiện về Thiếu hàng) | D2-G11, D2-G12, D2-G13, D2-G17 |
+| 6 | Kiện Đã đóng gói hoặc Chờ lấy hàng mà CEO đổi ghép SKU của một món trong kiện | Kho dỡ kiện về kệ | Trước khi dỡ: kiện ở tab Cần mở với lý do "Đổi ghép SKU", món phải đổi có dấu, không báo sẵn sàng hay quét bàn giao được; dỡ xong: món mang SKU mới, giữ hàng theo SKU mới (thiếu thì kiện về Thiếu hàng) | D2-G11, D2-G12, D2-G13, D2-G17 |
 
 #### US-DH-16. Đơn tự hoàn tất
 
-Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn tất khi mọi kiện đã dừng và hết hạn trả hàng, để báo cáo doanh thu chỉ tính đơn đã chốt.
+Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn thành khi mọi kiện đã dừng và hết hạn trả hàng, để báo cáo doanh thu chỉ tính đơn đã chốt.
 
-- **Màn hình:** `/sales/orders/:id` (Hoàn tất, kết quả đơn, lý do chưa hoàn tất)
+- **Màn hình:** `/sales/orders/:id` (Hoàn thành, kết quả đơn, lý do chưa hoàn tất)
 - **Quyền:** bước của hệ thống
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 8.2 (dòng `processing → completed`, Kết quả đơn); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 (`completionBlocker`)
 
@@ -1235,10 +1235,10 @@ Là **Hệ thống**, tôi muốn tự chuyển đơn sang Hoàn tất khi mọi
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Mọi kiện đã dừng, có kiện Đã giao, đã qua hạn trả tính từ kiện giao sau cùng, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất, ghi kết quả Giao đủ (mọi kiện không huỷ đều Đã giao) hoặc Giao một phần | [D1-03](kiem-thu/ca-theo-so-do.md#d1) |
-| 1b | Mọi kiện không huỷ đều Đã hoàn hoặc Thất lạc, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn tất ngay, không chờ hạn trả; kết quả Không giao được | [D1-R](kiem-thu/ca-theo-so-do.md#d1) |
+| 1 | Mọi kiện đã dừng, có kiện Đã giao, đã qua hạn trả tính từ kiện giao sau cùng, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn thành, ghi kết quả Giao đủ (mọi kiện không huỷ đều Đã giao) hoặc Giao một phần | [D1-03](kiem-thu/ca-theo-so-do.md#d1) |
+| 1b | Mọi kiện không huỷ đều Đã hoàn hoặc Thất lạc, không còn yêu cầu trả mở | Việc hoàn tất chạy | Đơn sang Hoàn thành ngay, không chờ hạn trả; kết quả Không giao được | [D1-R](kiem-thu/ca-theo-so-do.md#d1) |
 | 2 | Còn trong hạn trả hoặc còn yêu cầu trả mở | Việc chạy | Đơn chưa hoàn tất, chi tiết đơn hiện lý do đang chờ | [D1-W](kiem-thu/ca-theo-so-do.md#d1) |
-| 3 | Đơn Hoàn tất, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn tất, bật cờ Cần xử lý | [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
+| 3 | Đơn Hoàn thành, một kiện Thất lạc được sàn báo đã giao | Sàn báo | Đơn giữ Hoàn thành, bật cờ Cần xử lý | [D2-35](kiem-thu/ca-theo-so-do.md#d2) |
 | 3b | Mọi kiện của đơn đều Đã huỷ | Việc hoàn tất chạy | Đơn không hoàn tất mà sang Đã huỷ | [D1-10](kiem-thu/ca-theo-so-do.md#d1), [D1-10x](kiem-thu/ca-theo-so-do.md#d1) |
 | 4 | Người dùng gọi thẳng `complete` | | 409 `invalid_transition` | [D1-03x](kiem-thu/ca-theo-so-do.md#d1) |
 
@@ -1248,7 +1248,7 @@ Chốt 30/10/2026: đơn bán ngoài sàn (tại chỗ, qua mạng xã hội) kh
 
 #### US-DH-18. Đơn không treo khi gian hàng mất kết nối
 
-Là **Admin**, tôi muốn đơn của gian hàng không bao giờ bị bỏ dở vì mất kết nối với sàn, để đơn nào cũng đi tới Hoàn tất hoặc Đã huỷ và tồn luôn khớp.
+Là **Admin**, tôi muốn đơn của gian hàng không bao giờ bị bỏ dở vì mất kết nối với sàn, để đơn nào cũng đi tới Hoàn thành hoặc Đã huỷ và tồn luôn khớp.
 
 - **Màn hình:** `/channel/shops` (Ngắt kết nối, Kết nối lại); `/sales/orders?shopId=…`
 - **Quyền:** `channel.shop.disconnect`, `channel.shop.connect`
@@ -1259,9 +1259,9 @@ Là **Admin**, tôi muốn đơn của gian hàng không bao giờ bị bỏ d�
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Gian hàng còn 5 đơn Đang xử lý | Admin ngắt | 409 `shop_has_open_orders`, báo "Còn 5 đơn chưa xong", link tới 5 đơn đó (US-GH-13) | (chưa có ca) |
-| 2 | Mọi đơn của gian hàng đã Hoàn tất hoặc Đã huỷ | Admin ngắt | Ngắt được | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
+| 2 | Mọi đơn của gian hàng đã Hoàn thành hoặc Đã huỷ | Admin ngắt | Ngắt được | [C1-07](kiem-thu/ca-theo-so-do.md#c1) |
 | 3 | Token hết hạn hoặc seller gỡ app khi còn đơn đang giao | Hệ thống phát hiện | Gian hàng sang Cần kết nối lại, đơn giữ nguyên, nhắc Admin kết nối lại (US-GH-12) | [C1-03](kiem-thu/ca-theo-so-do.md#c1) |
-| 4 | Gian hàng Cần kết nối lại 3 ngày, trong lúc đó 2 kiện đã giao | Admin kết nối lại | Lấy lại đơn bị sót từ lần lấy đơn thành công cuối, 2 kiện cập nhật sang Đã giao, đơn chạy tiếp tới Hoàn tất | [C1-04](kiem-thu/ca-theo-so-do.md#c1) |
+| 4 | Gian hàng Cần kết nối lại 3 ngày, trong lúc đó 2 kiện đã giao | Admin kết nối lại | Lấy lại đơn bị sót từ lần lấy đơn thành công cuối, 2 kiện cập nhật sang Đã giao, đơn chạy tiếp tới Hoàn thành | [C1-04](kiem-thu/ca-theo-so-do.md#c1) |
 | 5 | Gian hàng Cần kết nối lại, còn đơn mở | Admin ngắt | 409 `shop_has_open_orders` như dòng 1: phải kết nối lại để các đơn chạy xong | (chưa có ca) |
 
 **Ghi chú:** chốt 30/10/2026, thay cách cũ "Admin chuyển tay đơn của gian hàng đã ngắt". BE làm ở [commerio-backend#178](https://github.com/DA-EC-System/commerio-backend/issues/178). Cờ đơn `shop_disconnected` ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 19.1 không còn dùng.
@@ -1278,7 +1278,7 @@ Là **Nhân viên kho**, tôi muốn tách một kiện chưa đóng gói thành
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Đã giữ hàng, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | D2-S01, D2-S02 |
+| 1 | Đơn gồm áo trắng, quần jean (đã giữ) và áo đỏ (hết hàng); một kiện Thiếu hàng | Kho tách áo đỏ ra kiện riêng | Kiện 1 (áo trắng, quần) sang Chờ đóng gói, đóng gói được ngay; kiện 2 (áo đỏ) ở Thiếu hàng; mỗi kiện một mã kiện | D2-S01, D2-S02 |
 | 2 | Đơn sàn | Tách kiện | Tách theo mức sàn cho phép (`capabilities.splitLevel`, [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 18.4). Lazada (`unit`): không có API tách, app chỉ chia dòng trong app; mỗi kiện thành kiện riêng trên sàn khi đóng gói (`/order/fulfill/pack` với các dòng của kiện đó). TikTok VN (`sku`): gọi sàn tách trước (`POST /fulfillment/202309/orders/{order_id}/split`), chỉ tách theo SKU, chia đôi cùng một SKU thì 422 `split_not_supported`; sàn từ chối thì không tách trong app, hiện câu của sàn. Sàn `none`: 422 `split_not_supported` | D2-S03, D2-S04, D2-S05, D2-S12, D2-S13, D2-S14, D2-S15 |
 | 3 | Kiện Đã đóng gói | Tách | 409 `package_sealed`, phải dỡ kiện về kệ trước | D2-S09 |
 | 4 | Chia sao cho kiện cũ không còn món nào | Tách | 422, báo kiện phải còn ít nhất một món | D2-S11 |
@@ -1328,9 +1328,9 @@ Là **Nhân viên kho**, tôi muốn rút đề nghị đang chờ duyệt về 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đề nghị Chờ duyệt | Kho bấm "Rút lại" | Về Nháp, sửa được | [A1-02](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Cần sửa, có lý do của CEO | Kho sửa rồi bấm "Gửi lại" | Sang Chờ duyệt | [A1-03](kiem-thu/ca-theo-so-do.md#a1) |
-| 3 | Đề nghị Cần sửa đã bị xoá hết dòng | Gửi lại | 409 `empty_document` | [A1-03g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Nháp, Cần sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-13](kiem-thu/ca-theo-so-do.md#a1), [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Cần chỉnh sửa, có lý do của CEO | Kho sửa rồi bấm "Gửi lại" | Sang Chờ duyệt | [A1-03](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Đề nghị Cần chỉnh sửa đã bị xoá hết dòng | Gửi lại | 409 `empty_document` | [A1-03g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Nháp, Cần chỉnh sửa hoặc Chờ duyệt | Kho bấm "Huỷ" | Sang Đã huỷ, không cần lý do | [A1-13](kiem-thu/ca-theo-so-do.md#a1), [A1-14](kiem-thu/ca-theo-so-do.md#a1), [A1-15](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị Chờ duyệt | Sửa dòng | 409 `not_draft`; phải rút lại trước | (chưa có ca) |
 | 6 | Đăng nhập Admin hoặc Sale | Rút lại, gửi lại hoặc huỷ | 403 `forbidden` | [A1-02q](kiem-thu/ca-theo-so-do.md#a1), [A1-03q](kiem-thu/ca-theo-so-do.md#a1), [A1-13q](kiem-thu/ca-theo-so-do.md#a1) |
 
@@ -1350,8 +1350,8 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối đề nghị nh�
 | 2 | Đề nghị Chờ duyệt có 3 dòng | CEO loại 1 dòng kèm lý do rồi duyệt | Đã duyệt với 2 dòng; dòng bị loại có còn chờ 0 và hiện lý do; CEO không sửa được số trên dòng | [A1-04](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | CEO đã loại mọi dòng | Duyệt | 409 `all_lines_excluded` | [A1-04g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Chờ duyệt | CEO loại dòng không ghi lý do | 422 `reason_required` | (chưa có ca) |
-| 5 | Đề nghị Chờ duyệt | CEO trả về kèm lý do | Sang Cần sửa, người lập nhận nhắc việc | [A1-05](kiem-thu/ca-theo-so-do.md#a1) |
-| 6 | Đề nghị Chờ duyệt | CEO từ chối kèm lý do | Sang Bị từ chối, kết thúc | [A1-06](kiem-thu/ca-theo-so-do.md#a1) |
+| 5 | Đề nghị Chờ duyệt | CEO trả về kèm lý do | Sang Cần chỉnh sửa, người lập nhận nhắc việc | [A1-05](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đề nghị Chờ duyệt | CEO từ chối kèm lý do | Sang Đã từ chối, kết thúc | [A1-06](kiem-thu/ca-theo-so-do.md#a1) |
 | 7 | Đề nghị Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [A1-05r](kiem-thu/ca-theo-so-do.md#a1), [A1-06r](kiem-thu/ca-theo-so-do.md#a1) |
 | 8 | Đề nghị do một người có quyền duyệt nhưng không phải CEO tự lập, công ty có hơn một người | Người đó duyệt, trả về hoặc từ chối | 409 `second_person_required` | [A1-04p](kiem-thu/ca-theo-so-do.md#a1), [A1-05p](kiem-thu/ca-theo-so-do.md#a1), [A1-06p](kiem-thu/ca-theo-so-do.md#a1) |
 | 9 | Đề nghị do CEO tự lập | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt, lọc riêng được ở nhật ký | `core/platform/self-approval.test.ts` |
@@ -1369,9 +1369,9 @@ Là **Nhân viên kho**, tôi muốn ghi lại lúc đã gửi đơn cho NCC kè
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã duyệt, dòng áo trắng 50 | Kho bấm "Đã đặt NCC", nhập ngày giao dự kiến và mã đơn NCC nếu có | Sang Đang chờ vận chuyển; đang về của áo trắng tăng 50 | [A1-07](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã duyệt, dòng áo trắng 50 | Kho bấm "Đã đặt hàng", nhập ngày giao dự kiến và mã đơn NCC nếu có | Sang Đã đặt hàng; đang về của áo trắng tăng 50 | [A1-07](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Đã duyệt | Đặt NCC không nhập ngày giao dự kiến | 422, báo thiếu ngày | (chưa có ca) |
-| 3 | Quá ngày giao dự kiến, chưa có phiếu nhận | Việc nhắc chạy | Người lập nhận nhắc; đề nghị vẫn Đang chờ vận chuyển | (chưa có ca) |
+| 3 | Quá ngày giao dự kiến, chưa có phiếu nhận | Việc nhắc chạy | Người lập nhận nhắc; đề nghị vẫn Đã đặt hàng | (chưa có ca) |
 | 4 | Đăng nhập Admin hoặc Sale | Đặt NCC | 403 `forbidden` | [A1-07q](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị Nháp | Gọi `order` | 409 `invalid_transition` | [A1-X01](kiem-thu/ca-theo-so-do.md#a1) |
 
@@ -1388,9 +1388,9 @@ Là **CEO**, tôi muốn huỷ đề nghị đã duyệt hoặc đã đặt khi 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Đề nghị Đã duyệt | CEO huỷ kèm lý do | Sang Đã huỷ | [A1-16](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm nào phải lưu trữ (22/11/2026) | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đã đặt hàng, chưa có phiếu nhận | CEO huỷ kèm lý do | Sang Đã huỷ; đang về giảm đúng còn chờ; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm nào phải lưu trữ (22/11/2026) | [A1-17](kiem-thu/ca-theo-so-do.md#a1) |
 | 3 | Đề nghị đã có phiếu nhận (không tính phiếu đã huỷ) | Huỷ | 409 `has_receipts`; dùng đóng do giao thiếu (US-NH-10) | [A1-16g](kiem-thu/ca-theo-so-do.md#a1), [A1-17g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã duyệt hoặc Đang chờ vận chuyển | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã duyệt hoặc Đã đặt hàng | Huỷ không ghi lý do | 422 `reason_required` | [A1-16r](kiem-thu/ca-theo-so-do.md#a1), [A1-17r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đăng nhập Kho | Huỷ đề nghị đã duyệt | 403 `forbidden` | [A1-16q](kiem-thu/ca-theo-so-do.md#a1), [A1-17q](kiem-thu/ca-theo-so-do.md#a1) |
 | 6 | NCC đòi tăng giá sau khi đã đặt | Kho tìm cách sửa giá trên đề nghị | Không có thao tác sửa giá; CEO huỷ (chưa nhận lần nào) hoặc đóng do giao thiếu, rồi Kho lập đề nghị mới theo giá mới | (chưa có ca) |
 
@@ -1406,14 +1406,14 @@ Là **Nhân viên kho**, tôi muốn lập phiếu nhận trên đúng đề ngh
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đang chờ vận chuyển hoặc Đã nhận một phần | Kho lập phiếu, chọn "Người giao chờ kiểm" | Phiếu ở Đang kiểm; tồn chưa đổi, đang về vẫn tính phần này | (chưa có ca) |
-| 2 | Lô lớn, người giao để hàng rồi đi | Kho chọn "Người giao rời đi", đính biên bản ký theo số thùng | Phiếu ở Đang kiểm, hàng chưa bán được | (chưa có ca) |
-| 3 | Phiếu Đang kiểm quá 24 giờ | Việc nhắc chạy | Kho và CEO nhận nhắc | (chưa có ca) |
-| 4 | Hàng về mà không có đề nghị, hoặc đề nghị ở Nháp, Đã nhận xong, Đóng do giao thiếu, Đã huỷ | Lập phiếu nhận | Bị chặn; phải lập đề nghị mới, CEO duyệt rồi mới nhận | (chưa có ca) |
+| 1 | Đề nghị Đã đặt hàng hoặc Đã nhận một phần | Kho lập phiếu, chọn "Người giao chờ kiểm" | Phiếu ở Đang kiểm hàng; tồn chưa đổi, đang về vẫn tính phần này | (chưa có ca) |
+| 2 | Lô lớn, người giao để hàng rồi đi | Kho chọn "Người giao rời đi", đính biên bản ký theo số thùng | Phiếu ở Đang kiểm hàng, hàng chưa bán được | (chưa có ca) |
+| 3 | Phiếu Đang kiểm hàng quá 24 giờ | Việc nhắc chạy | Kho và CEO nhận nhắc | (chưa có ca) |
+| 4 | Hàng về mà không có đề nghị, hoặc đề nghị ở Nháp, Đã nhận đủ, Đã đóng (thiếu hàng), Đã huỷ | Lập phiếu nhận | Bị chặn; phải lập đề nghị mới, CEO duyệt rồi mới nhận | (chưa có ca) |
 | 5 | NCC giao không kèm phiếu giao | Kho nhập số người giao khai | Lưu được, dòng ghi chú "không có phiếu" | (chưa có ca) |
 | 6 | Đăng nhập Admin hoặc Sale | Lập phiếu nhận | Không thấy nút; API 403 `forbidden` | (chưa có ca) |
 
-**Ghi chú:** bước lập phiếu (mới → Đang kiểm) chưa là mũi tên trên sơ đồ A2 nên chưa có ca.
+**Ghi chú:** bước lập phiếu (mới → Đang kiểm hàng) chưa là mũi tên trên sơ đồ A2 nên chưa có ca.
 
 #### US-NH-07. Kiểm đếm và ghi sổ phiếu nhận
 
@@ -1427,10 +1427,10 @@ Là **Nhân viên kho**, tôi muốn nhập số báo giao, số đạt, số l�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Dòng áo trắng: báo giao 60, đạt 60 | Kho bấm "Ghi sổ" | Phiếu sang Khớp; tồn thực +60, đang về −60; giá vốn bình quân tính lại theo giá dòng đề nghị; kiện Thiếu hàng của SKU được phân hàng cho kiện trước, phần còn lại mới đẩy lên sàn | [A2-01](kiem-thu/ca-theo-so-do.md#a2) |
-| 2 | Báo giao 60, đạt 55 | Kho bấm "Ghi sổ, báo giao thiếu" | Phiếu sang Giao thiếu, thiếu 5; Kho nhận nhắc việc | [A2-02](kiem-thu/ca-theo-so-do.md#a2) |
-| 3 | Phiếu có dòng thiếu | Bấm "Ghi sổ" (khớp) | 409 `has_shortage` | [A2-01g](kiem-thu/ca-theo-so-do.md#a2) |
-| 4 | Phiếu không dòng nào thiếu | Bấm "Ghi sổ, báo giao thiếu" | 409 `no_shortage` | [A2-02g](kiem-thu/ca-theo-so-do.md#a2) |
+| 1 | Dòng áo trắng: báo giao 60, đạt 60 | Kho bấm "Nhập kho" | Phiếu sang Đã nhập kho; tồn thực +60, đang về −60; giá vốn bình quân tính lại theo giá dòng đề nghị; kiện Thiếu hàng của SKU được phân hàng cho kiện trước, phần còn lại mới đẩy lên sàn | [A2-01](kiem-thu/ca-theo-so-do.md#a2) |
+| 2 | Báo giao 60, đạt 55 | Kho bấm "Nhập kho, báo thiếu" | Phiếu sang "Thiếu hàng, chờ xử lý", thiếu 5; Kho nhận nhắc việc | [A2-02](kiem-thu/ca-theo-so-do.md#a2) |
+| 3 | Phiếu có dòng thiếu | Bấm "Nhập kho" (khớp) | 409 `has_shortage` | [A2-01g](kiem-thu/ca-theo-so-do.md#a2) |
+| 4 | Phiếu không dòng nào thiếu | Bấm "Nhập kho, báo thiếu" | 409 `no_shortage` | [A2-02g](kiem-thu/ca-theo-so-do.md#a2) |
 | 5 | Người giao đã đi, mở thùng thấy 3 áo lỗi | Kho ghi lỗi giữ lại 3 kèm lý do và ảnh mở thùng, ghi sổ | Chờ xử lý +3, đang về −3; sinh phiếu trả NCC nháp tham chiếu phiếu nhận (US-NH-12) | (chưa có ca) |
 | 6 | Người giao còn đó, 2 áo lỗi | Kho ghi trả tại chỗ 2 kèm lý do, ghi sổ | Tồn không đổi cho 2 áo này; chúng vẫn nằm trong còn chờ | (chưa có ca) |
 | 7 | Dòng còn chờ 10 | Ghi đạt + lỗi giữ lại = 12 | 422 `over_outstanding` theo dòng; phần thừa không ghi sổ, báo Kho | (chưa có ca) |
@@ -1440,7 +1440,7 @@ Là **Nhân viên kho**, tôi muốn nhập số báo giao, số đạt, số l�
 | 11 | Sản phẩm của dòng chưa hoàn thiện | Ghi sổ | Vẫn ghi được; trang tổng quan báo "có tồn mà chưa bán" | (chưa có ca) |
 | 12 | Đăng nhập Admin hoặc Sale | Ghi sổ | 403 `forbidden` |
 | 13 | Đề nghị có 3 dòng sản phẩm mới chung cha "Áo thun B" (Trắng/M, Trắng/L, Đen/M); phiếu này nhận Trắng/M 20, Trắng/L 10, Đen/M 0 (thêm 22/11/2026) | Kho ghi sổ | Sinh một sản phẩm cha "Áo thun B" với 2 SKU `Chờ hoàn thiện`, tồn thực +20, +10; Đen/M chưa sinh SKU, sinh ở phiếu nhận sau có hàng | (chưa có ca) |
-| 14 | Sau lúc duyệt, Admin tạo tay sản phẩm tên "Áo thun B" (thêm 22/11/2026) | Kho ghi sổ phiếu có dòng cha mới "Áo thun B" | 409 `new_product_name_taken` báo đúng dòng, phiếu vẫn Đang kiểm; đổi tên sản phẩm kia rồi ghi sổ lại | (chưa có ca) | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
+| 14 | Sau lúc duyệt, Admin tạo tay sản phẩm tên "Áo thun B" (thêm 22/11/2026) | Kho ghi sổ phiếu có dòng cha mới "Áo thun B" | 409 `new_product_name_taken` báo đúng dòng, phiếu vẫn Đang kiểm hàng; đổi tên sản phẩm kia rồi ghi sổ lại | (chưa có ca) | [A2-01q](kiem-thu/ca-theo-so-do.md#a2), [A2-02q](kiem-thu/ca-theo-so-do.md#a2) |
 
 **Ghi chú:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1 và 11 chặn người ghi sổ trùng **người lập đề nghị**; ca A2-01p, A2-02p sinh từ máy trạng thái ghi "người lập" (người lập phiếu nhận). Story theo file 25; máy trạng thái `FE/src/lib/machines/purchasing.ts` và file ca cần sửa ([commerio-backend#109](https://github.com/DA-EC-System/commerio-backend/issues/109)). Bắt buộc ảnh mở thùng (dòng 9) chưa có trong [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.
 
@@ -1456,16 +1456,16 @@ Là **Nhân viên kho**, tôi muốn huỷ phiếu nhận lập nhầm đề ngh
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu Đang kiểm lập trên nhầm đề nghị | Kho huỷ kèm lý do | Phiếu sang Đã huỷ, tồn không đổi; kho lập phiếu mới trên đề nghị đúng | [A2-03](kiem-thu/ca-theo-so-do.md#a2) |
-| 2 | Phiếu Đang kiểm | Huỷ không ghi lý do | 422 `reason_required` | [A2-03r](kiem-thu/ca-theo-so-do.md#a2) |
-| 3 | Phiếu đã ghi sổ (Khớp, Giao thiếu) | Huỷ | 409 `invalid_transition`; sửa số bằng phiếu kiểm kê tham chiếu phiếu nhận (US-TK-06) | [A2-X02](kiem-thu/ca-theo-so-do.md#a2), [A2-X03](kiem-thu/ca-theo-so-do.md#a2) |
+| 1 | Phiếu Đang kiểm hàng lập trên nhầm đề nghị | Kho huỷ kèm lý do | Phiếu sang Đã huỷ, tồn không đổi; kho lập phiếu mới trên đề nghị đúng | [A2-03](kiem-thu/ca-theo-so-do.md#a2) |
+| 2 | Phiếu Đang kiểm hàng | Huỷ không ghi lý do | 422 `reason_required` | [A2-03r](kiem-thu/ca-theo-so-do.md#a2) |
+| 3 | Phiếu đã ghi sổ (Đã nhập kho, "Thiếu hàng, chờ xử lý") | Huỷ | 409 `invalid_transition`; sửa số bằng phiếu kiểm kê tham chiếu phiếu nhận (US-TK-06) | [A2-X02](kiem-thu/ca-theo-so-do.md#a2), [A2-X03](kiem-thu/ca-theo-so-do.md#a2) |
 | 4 | Đăng nhập Admin hoặc Sale | Huỷ | 403 `forbidden` | [A2-03q](kiem-thu/ca-theo-so-do.md#a2) |
 
 #### US-NH-09. Ghi kết quả làm việc với NCC cho phiếu giao thiếu
 
 Là **Nhân viên kho**, tôi muốn ghi kết quả làm việc với NCC cho từng phiếu giao thiếu, để biết phần thiếu đã được bù, đóng hay do NCC nhầm phiếu.
 
-- **Màn hình:** `/purchasing?tab=receipts` (lọc Giao thiếu), `/purchasing/receipts/:id`; `/purchasing` (cờ NCC giao thiếu trên đề nghị)
+- **Màn hình:** `/purchasing?tab=receipts` (lọc "Thiếu hàng, chờ xử lý"), `/purchasing/receipts/:id`; `/purchasing` (cờ NCC giao thiếu trên đề nghị)
 - **Quyền:** `purchasing.request.manage` (CEO, Kho); chọn "Đóng do giao thiếu" cần thêm `purchasing.request.approve` (CEO)
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1 (bảng chuyển phiếu nhận), mục 12 (E163, E165, E166, E167); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.3
 
@@ -1473,12 +1473,12 @@ Là **Nhân viên kho**, tôi muốn ghi kết quả làm việc với NCC cho t
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu PN-1 Giao thiếu 5; NCC giao bù bằng phiếu PN-2 cùng đề nghị | Kho chọn "Giao bù", nhập số PN-2, ghi chú | PN-1 sang Đã xử lý, lưu người, lúc; còn chờ không đổi | [A2-05](kiem-thu/ca-theo-so-do.md#a2), [A2-05r](kiem-thu/ca-theo-so-do.md#a2) |
+| 1 | Phiếu PN-1 "Thiếu hàng, chờ xử lý" 5; NCC giao bù bằng phiếu PN-2 cùng đề nghị | Kho chọn "NCC giao bù", nhập số PN-2, ghi chú | PN-1 sang Đã xử lý thiếu, lưu người, lúc; còn chờ không đổi | [A2-05](kiem-thu/ca-theo-so-do.md#a2), [A2-05r](kiem-thu/ca-theo-so-do.md#a2) |
 | 2 | Số phiếu giao bù thuộc đề nghị khác hoặc đã huỷ | Ghi kết quả | 422 `follow_up_invalid` | (chưa có ca) |
-| 3 | NCC chứng minh đã giao đủ, kho nhận nhầm phiếu | Kho chọn "NCC nhận sai phiếu" kèm ghi chú | Sang Đã xử lý | [A2-05](kiem-thu/ca-theo-so-do.md#a2) |
+| 3 | NCC chứng minh đã giao đủ, kho nhận nhầm phiếu | Kho chọn "NCC giao đủ, kho đếm sai" kèm ghi chú | Sang Đã xử lý thiếu | [A2-05](kiem-thu/ca-theo-so-do.md#a2) |
 | 4 | Phiếu đã ghi kết quả | Ghi lần hai | 409 `resolution_recorded` | (chưa có ca) |
-| 5 | Phiếu Giao thiếu; giao bù làm đề nghị Đã nhận xong, hoặc CEO đóng đề nghị do giao thiếu | Hệ thống | Phiếu tự sang Đã xử lý, kết quả "giao bù" hoặc "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
-| 6 | Phiếu Giao thiếu quá 7 ngày | Việc nhắc chạy | Kho nhận nhắc; đề nghị vẫn hiện cờ NCC giao thiếu | (chưa có ca) |
+| 5 | Phiếu "Thiếu hàng, chờ xử lý"; giao bù làm đề nghị Đã nhận đủ, hoặc CEO đóng đề nghị do giao thiếu | Hệ thống | Phiếu tự sang Đã xử lý thiếu, kết quả "giao bù" hoặc "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
+| 6 | Phiếu "Thiếu hàng, chờ xử lý" quá 7 ngày | Việc nhắc chạy | Kho nhận nhắc; đề nghị vẫn hiện cờ NCC giao thiếu | (chưa có ca) |
 | 7 | Người dùng gọi thẳng `auto_resolve` | | 409 `invalid_transition` | [A2-04x](kiem-thu/ca-theo-so-do.md#a2) |
 | 8 | Đăng nhập Admin hoặc Sale | Ghi kết quả | 403 `forbidden` | [A2-05q](kiem-thu/ca-theo-so-do.md#a2) |
 
@@ -1496,17 +1496,17 @@ Là **CEO**, tôi muốn đóng đề nghị khi NCC không giao nốt phần c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đóng do giao thiếu; dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-12](kiem-thu/ca-theo-so-do.md#a1) |
-| 2 | Đề nghị Đã nhận một phần, có phiếu nhận Giao thiếu | CEO đóng do giao thiếu | Sang Đóng do giao thiếu; phiếu Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
-| 2b | Đề nghị Đang chờ vận chuyển, chưa có phiếu nhận nào | CEO tìm nút đóng do giao thiếu | Không có nút; dùng Huỷ kèm lý do (US-NH-05). Đóng do giao thiếu chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
-| 3 | Còn phiếu nhận Đang kiểm | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đã đóng (thiếu hàng); dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-12](kiem-thu/ca-theo-so-do.md#a1) |
+| 2 | Đề nghị Đã nhận một phần, có phiếu nhận "Thiếu hàng, chờ xử lý" | CEO đóng do giao thiếu | Sang Đã đóng (thiếu hàng); phiếu "Thiếu hàng, chờ xử lý" tự sang Đã xử lý thiếu, kết quả "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
+| 2b | Đề nghị Đã đặt hàng, chưa có phiếu nhận nào | CEO tìm nút đóng do giao thiếu | Không có nút; dùng Huỷ kèm lý do (US-NH-05). Đóng do giao thiếu chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
+| 3 | Còn phiếu nhận Đang kiểm hàng | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
 | 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-12r](kiem-thu/ca-theo-so-do.md#a1) |
-| 5 | Đề nghị đã Đóng do giao thiếu, NCC lại giao tiếp | Kho lập phiếu nhận | Bị chặn; trả người giao hoặc lập đề nghị mới | [A1-X09](kiem-thu/ca-theo-so-do.md#a1) |
+| 5 | Đề nghị đã Đã đóng (thiếu hàng), NCC lại giao tiếp | Kho lập phiếu nhận | Bị chặn; trả người giao hoặc lập đề nghị mới | [A1-X09](kiem-thu/ca-theo-so-do.md#a1) |
 | 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-12q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-11. Đề nghị tự chuyển theo phiếu nhận
 
-Là **Hệ thống**, tôi muốn chuyển đề nghị sang Đã nhận một phần hoặc Đã nhận xong mỗi khi một phiếu nhận ghi sổ, để Kho biết đề nghị nào còn chờ hàng.
+Là **Hệ thống**, tôi muốn chuyển đề nghị sang Đã nhận một phần hoặc Đã nhận đủ mỗi khi một phiếu nhận ghi sổ, để Kho biết đề nghị nào còn chờ hàng.
 
 - **Màn hình:** `/purchasing` (cột trạng thái), `/purchasing/requests/:id` (số đã nhận, còn chờ từng dòng)
 - **Quyền:** bước của hệ thống
@@ -1516,10 +1516,10 @@ Là **Hệ thống**, tôi muốn chuyển đề nghị sang Đã nhận một p
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đề nghị Đang chờ vận chuyển: đặt 100 | Phiếu nhận ghi sổ đạt 60 | Sang Đã nhận một phần, còn chờ 40 | [A1-08](kiem-thu/ca-theo-so-do.md#a1) |
+| 1 | Đề nghị Đã đặt hàng: đặt 100 | Phiếu nhận ghi sổ đạt 60 | Sang Đã nhận một phần, còn chờ 40 | [A1-08](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Đã nhận một phần, còn chờ 40 | Phiếu tiếp ghi sổ đạt 20 | Vẫn Đã nhận một phần, còn chờ 20 | [A1-09](kiem-thu/ca-theo-so-do.md#a1) |
-| 3 | Còn chờ 20 | Phiếu ghi sổ đạt 18, lỗi giữ lại 2 | Sang Đã nhận xong (lỗi giữ lại cũng trừ còn chờ) | [A1-11](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đang chờ vận chuyển: đặt 100 | Một phiếu ghi sổ đạt 100 | Sang thẳng Đã nhận xong | [A1-10](kiem-thu/ca-theo-so-do.md#a1) |
+| 3 | Còn chờ 20 | Phiếu ghi sổ đạt 18, lỗi giữ lại 2 | Sang Đã nhận đủ (lỗi giữ lại cũng trừ còn chờ) | [A1-11](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã đặt hàng: đặt 100 | Một phiếu ghi sổ đạt 100 | Sang thẳng Đã nhận đủ | [A1-10](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Người dùng gọi thẳng `receive_partial`, `receive_all` | | 409 `invalid_transition` | [A1-08x](kiem-thu/ca-theo-so-do.md#a1), [A1-10x](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-12. Lập phiếu trả NCC
@@ -1553,10 +1553,10 @@ Là **CEO**, tôi muốn duyệt mọi phiếu trả NCC trước khi hàng rờ
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu Chờ duyệt 3 cái | CEO bấm "Duyệt và gửi" | Sang Đã gửi trả; chờ xử lý −3 | [B4-03](kiem-thu/ca-theo-so-do.md#b4) |
+| 1 | Phiếu Chờ duyệt 3 cái | CEO bấm "Duyệt và gửi NCC" | Sang Đã gửi NCC; chờ xử lý −3 | [B4-03](kiem-thu/ca-theo-so-do.md#b4) |
 | 2 | Phiếu Chờ duyệt | CEO trả về kèm lý do | Về Nháp | [B4-02](kiem-thu/ca-theo-so-do.md#b4) |
 | 3 | Phiếu Chờ duyệt | Trả về không ghi lý do | 422 `reason_required` | [B4-02r](kiem-thu/ca-theo-so-do.md#b4) |
-| 4 | Phiếu Đã gửi trả quá 14 ngày chưa có kết quả | Việc nhắc chạy | Kho nhận nhắc | (chưa có ca) |
+| 4 | Phiếu Đã gửi NCC quá 14 ngày chưa có kết quả | Việc nhắc chạy | Kho nhận nhắc | (chưa có ca) |
 | 5 | Đăng nhập Admin, Sale hoặc Kho | Duyệt hoặc trả về | 403 `forbidden` | [B4-02q](kiem-thu/ca-theo-so-do.md#b4), [B4-03q](kiem-thu/ca-theo-so-do.md#b4) |
 
 **Ghi chú:** chốt 30/10/2026: duyệt và gửi là một bước ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3). Hàng lỗi nằm ở chờ xử lý, không bán được, nên lệch vài ngày tới lúc hàng thật rời kho chỉ ảnh hưởng con số chờ xử lý. Kho chỉ giao hàng thật cho NCC, không có thao tác trên app.
@@ -1573,10 +1573,10 @@ Là **Nhân viên kho**, tôi muốn ghi NCC đã hoàn tiền, bù hàng hay kh
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu Đã gửi trả | Kho chọn "NCC hoàn tiền", nhập 300.000đ | Sang NCC hoàn tiền; sổ thu chi có dòng NCC hoàn 300.000đ chờ khớp ngân hàng (US-TI-09) | [B4-04](kiem-thu/ca-theo-so-do.md#b4), `D41-08` (ca tích hợp, test BE) |
-| 2 | Phiếu Đã gửi trả | Chọn hoàn tiền không nhập số tiền | 422 `refund_required` | (chưa có ca) |
-| 3 | Phiếu Đã gửi trả | Chọn "NCC bù hàng" | Sang NCC bù hàng; mở lập đề nghị nhập điền sẵn NCC, dòng, giá bằng giá dòng gốc, có liên kết phiếu trả; đi lại luồng duyệt | [B4-05](kiem-thu/ca-theo-so-do.md#b4) |
-| 4 | Phiếu Đã gửi trả | Chọn "NCC không nhận" | Sang NCC không nhận, kết thúc; hàng hoàn chờ xử lý, Kho lập phiếu xuất huỷ (US-TK-07); CEO từ chối xuất huỷ thì nhập lại tồn | [B4-06](kiem-thu/ca-theo-so-do.md#b4) |
+| 1 | Phiếu Đã gửi NCC | Kho chọn "Ghi NCC hoàn tiền", nhập 300.000đ | Sang NCC đã hoàn tiền; sổ thu chi có dòng NCC hoàn 300.000đ chờ khớp ngân hàng (US-TI-09) | [B4-04](kiem-thu/ca-theo-so-do.md#b4), `D41-08` (ca tích hợp, test BE) |
+| 2 | Phiếu Đã gửi NCC | Chọn hoàn tiền không nhập số tiền | 422 `refund_required` | (chưa có ca) |
+| 3 | Phiếu Đã gửi NCC | Chọn "Ghi NCC đổi hàng" | Sang NCC đã đổi hàng; mở lập đề nghị nhập điền sẵn NCC, dòng, giá bằng giá dòng gốc, có liên kết phiếu trả; đi lại luồng duyệt | [B4-05](kiem-thu/ca-theo-so-do.md#b4) |
+| 4 | Phiếu Đã gửi NCC | Chọn "Ghi NCC từ chối" | Sang NCC từ chối nhận, kết thúc; hàng hoàn chờ xử lý, Kho lập phiếu xuất huỷ (US-TK-07); CEO từ chối xuất huỷ thì nhập lại tồn | [B4-06](kiem-thu/ca-theo-so-do.md#b4) |
 | 5 | Người gửi tự ghi kết quả | Ghi kết quả | 409 `second_person_required` | [B4-04p](kiem-thu/ca-theo-so-do.md#b4), [B4-05p](kiem-thu/ca-theo-so-do.md#b4), [B4-06p](kiem-thu/ca-theo-so-do.md#b4) |
 | 6 | Đăng nhập Admin hoặc Sale | Ghi kết quả | 403 `forbidden` | [B4-04q](kiem-thu/ca-theo-so-do.md#b4), [B4-05q](kiem-thu/ca-theo-so-do.md#b4), [B4-06q](kiem-thu/ca-theo-so-do.md#b4) |
 
@@ -1594,12 +1594,12 @@ Là **CEO**, tôi muốn huỷ phiếu trả NCC và chọn cách xử lý hàng
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiếu Nháp hoặc Chờ duyệt | CEO huỷ kèm lý do, chọn "Nhập lại tồn" | Sang Đã huỷ; chờ xử lý −q, tồn thực +q theo giá vốn bình quân hiện tại (hàng nguồn khách trả thì theo giá vốn trên dòng kiện); kiện Thiếu hàng được chia trước | [B4-07](kiem-thu/ca-theo-so-do.md#b4), [B4-08](kiem-thu/ca-theo-so-do.md#b4) |
-| 2 | Phiếu Nháp hoặc Chờ duyệt | CEO huỷ, chọn "Xuất huỷ" | Sang Đã huỷ; sinh phiếu xuất huỷ nháp nguồn chờ xử lý, cần CEO duyệt (US-TK-07) | [B4-07](kiem-thu/ca-theo-so-do.md#b4), [B4-08](kiem-thu/ca-theo-so-do.md#b4) |
+| 1 | Phiếu Nháp hoặc Chờ duyệt | CEO huỷ kèm lý do, chọn "Đưa về kho bán (bán tiếp)" | Sang Đã huỷ; chờ xử lý −q, tồn thực +q theo giá vốn bình quân hiện tại (hàng nguồn khách trả thì theo giá vốn trên dòng kiện); kiện Thiếu hàng được chia trước | [B4-07](kiem-thu/ca-theo-so-do.md#b4), [B4-08](kiem-thu/ca-theo-so-do.md#b4) |
+| 2 | Phiếu Nháp hoặc Chờ duyệt | CEO huỷ, chọn "Tạo phiếu xuất huỷ" | Sang Đã huỷ; sinh phiếu xuất huỷ nháp nguồn chờ xử lý, cần CEO duyệt (US-TK-07) | [B4-07](kiem-thu/ca-theo-so-do.md#b4), [B4-08](kiem-thu/ca-theo-so-do.md#b4) |
 | 3 | Phiếu Nháp hoặc Chờ duyệt | Huỷ không chọn cách xử lý hàng | 422 `cancel_decision_required` | (chưa có ca) |
 | 4 | Phiếu Nháp hoặc Chờ duyệt | Huỷ không ghi lý do | 422 `reason_required` | [B4-07r](kiem-thu/ca-theo-so-do.md#b4), [B4-08r](kiem-thu/ca-theo-so-do.md#b4) |
-| 5 | Phiếu Đã gửi trả | Huỷ | 409 `invalid_transition` | [B4-X03](kiem-thu/ca-theo-so-do.md#b4) |
-| 6 | Phiếu NCC không nhận (kết thúc) | Huỷ | 409 `invalid_transition`; hàng xử lý bằng phiếu xuất huỷ (US-NH-14 dòng 4) | [B4-X06](kiem-thu/ca-theo-so-do.md#b4) |
+| 5 | Phiếu Đã gửi NCC | Huỷ | 409 `invalid_transition` | [B4-X03](kiem-thu/ca-theo-so-do.md#b4) |
+| 6 | Phiếu NCC từ chối nhận (kết thúc) | Huỷ | 409 `invalid_transition`; hàng xử lý bằng phiếu xuất huỷ (US-NH-14 dòng 4) | [B4-X06](kiem-thu/ca-theo-so-do.md#b4) |
 | 7 | Đăng nhập Admin, Sale hoặc Kho | Huỷ | 403 `forbidden` | [B4-07q](kiem-thu/ca-theo-so-do.md#b4), [B4-08q](kiem-thu/ca-theo-so-do.md#b4) |
 
 **Ghi chú:** chốt 30/10/2026: chỉ huỷ được từ Nháp hoặc Chờ duyệt; NCC không nhận (`returned_to_us`) là trạng thái kết thúc ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.3), khớp sơ đồ B4 và máy trạng thái.
@@ -1618,7 +1618,7 @@ Là **Nhân viên kho**, tôi muốn giữ danh sách NCC và xem NCC nào hay g
 |---|---|---|---|---|
 | 1 | | Kho thêm NCC, lưu | NCC hiện trong danh sách, chọn được khi lập đề nghị | (chưa có ca) |
 | 2 | NCC đã có đề nghị nhập | Kho tìm cách xoá | Không xoá được, chỉ chuyển Ngừng giao dịch | (chưa có ca) |
-| 3 | NCC có 10 phiếu nhận, 3 phiếu từng Giao thiếu | Mở báo cáo NCC | Hiện số phiếu nhận, số lần giao thiếu, tỉ lệ hàng lỗi; chỉ để tham khảo, không chặn đặt hàng | (chưa có ca) |
+| 3 | NCC có 10 phiếu nhận, 3 phiếu từng "Thiếu hàng, chờ xử lý" | Mở báo cáo NCC | Hiện số phiếu nhận, số lần giao thiếu, tỉ lệ hàng lỗi; chỉ để tham khảo, không chặn đặt hàng | (chưa có ca) |
 | 4 | Hai người sửa cùng NCC | Người sau lưu | 409 kèm bản mới nhất | (chưa có ca) |
 | 5 | Đăng nhập Admin hoặc Sale | Thêm, sửa NCC | 403 `forbidden` | (chưa có ca) |
 
@@ -1701,7 +1701,7 @@ Là **Hệ thống**, tôi muốn báo khi SKU chạm ngưỡng và gom số c�
 | 2 | Đã báo, số có thể bán giảm tiếp | Có thể bán còn 2 | Không báo lại; lên trên ngưỡng rồi chạm lại mới báo | (chưa có ca) |
 | 3 | Đã có nháp gợi ý của NCC đó | SKU khác cùng NCC chạm ngưỡng | Thêm dòng vào nháp đó, không lập nháp thứ hai | (chưa có ca) |
 | 4 | Có thể bán 3, đang về 10, ngưỡng 5 | Xét ngưỡng | Không báo vì `3 + 10 − 0 > 5` | (chưa có ca) |
-| 5 | Sản phẩm ở Ngừng nhập hoặc Lưu trữ | Chạm ngưỡng | Không báo, không gợi ý | (chưa có ca) |
+| 5 | Sản phẩm ở Đã ngừng nhập hoặc Đã lưu trữ | Chạm ngưỡng | Không báo, không gợi ý | (chưa có ca) |
 | 6 | Nháp gợi ý đã có | | Hệ thống không tự gửi duyệt; Kho sửa rồi gửi | (chưa có ca) |
 
 #### US-TK-05. Thêm SKU vào đề nghị nhập từ màn tồn
@@ -1735,8 +1735,8 @@ Là **Nhân viên kho**, tôi muốn lập phiếu kiểm kê với số đếm 
 |---|---|---|---|---|
 | 1 | Tồn sổ 20 lúc đếm, đếm được 18 | Kho gửi duyệt | Chờ duyệt; giữ lại chờ duyệt phiếu 2, số có thể bán giảm ngay và đẩy giảm lên sàn | [B3a-01](kiem-thu/ca-theo-so-do.md#b3a) |
 | 2 | Phiếu dòng 1; trong lúc chờ duyệt có kiện bàn giao 3 cái | CEO duyệt | `Δ = 18 − 20 = −2` theo tồn sổ lúc đếm; tồn thực chỉ giảm thêm 2 | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
-| 3 | Kiểm kê giảm làm tồn thực nhỏ hơn đang giữ | CEO duyệt | Lấy lại phần giữ của kiện Đã giữ hàng: kiện của đơn chưa trả tiền trước, kiện giữ sau cùng trước; kiện về Thiếu hàng, Sale nhận báo | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a), [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
-| 4 | Lấy lại hết kiện Đã giữ hàng mà tồn thực vẫn nhỏ hơn đang giữ | CEO duyệt | Vẫn ghi sổ (ngoại lệ bất biến); SKU mang cờ Tồn âm; tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU | `product/inventory/documents.test.ts` (tồn âm, `inventory.stocktake_posted`); việc Dỡ kiện ở commerio-backend#238 |
+| 3 | Kiểm kê giảm làm tồn thực nhỏ hơn đang giữ | CEO duyệt | Lấy lại phần giữ của kiện Chờ đóng gói: kiện của đơn chưa trả tiền trước, kiện giữ sau cùng trước; kiện về Thiếu hàng, Sale nhận báo | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a), [D2-02](kiem-thu/ca-theo-so-do.md#d2) |
+| 4 | Lấy lại hết kiện Chờ đóng gói mà tồn thực vẫn nhỏ hơn đang giữ | CEO duyệt | Vẫn ghi sổ (ngoại lệ bất biến); SKU mang cờ Tồn âm; tạo việc Dỡ kiện về kệ cho các kiện đã đóng của SKU | `product/inventory/documents.test.ts` (tồn âm, `inventory.stocktake_posted`); việc Dỡ kiện ở commerio-backend#238 |
 | 5 | Đếm được nhiều hơn sổ | CEO duyệt | Tồn thực tăng; phân hàng cho kiện Thiếu hàng trước rồi cập nhật tồn lên sàn; giá vốn không đổi | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 6 | Kho chọn khu vực đếm là chờ xử lý | CEO duyệt | Chỉ chờ xử lý đổi theo Δ, tồn thực giữ nguyên | (chưa có ca) |
 | 7 | Phiếu nhận đã ghi sổ nhầm số | Kho lập kiểm kê, ghi chú tham chiếu phiếu nhận | CEO duyệt thì tồn sửa theo Δ; còn chờ và giá vốn không đổi | (chưa có ca) |
@@ -1759,7 +1759,7 @@ Là **Nhân viên kho**, tôi muốn lập phiếu xuất huỷ cho hàng hỏng
 | 1 | Nguồn là kệ, 2 cái, số có thể bán 5 | Kho gửi duyệt | Chờ duyệt; giữ lại chờ duyệt phiếu 2 | [B3a-01](kiem-thu/ca-theo-so-do.md#b3a) |
 | 2 | Phiếu dòng 1 | CEO duyệt | Tồn thực −2 | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 3 | Nguồn là chờ xử lý, 2 cái | CEO duyệt | Chờ xử lý −2, tồn thực không đổi | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
-| 4 | Nguồn là chờ xử lý | CEO từ chối kèm lý do | Phiếu Từ chối, hiện "Cần quyết định"; Kho bắt buộc chọn nhập lại tồn hoặc lập phiếu trả NCC | [B3a-03](kiem-thu/ca-theo-so-do.md#b3a) |
+| 4 | Nguồn là chờ xử lý | CEO từ chối kèm lý do | Phiếu Bị từ chối, hiện "Cần quyết định"; Kho bắt buộc chọn nhập lại tồn hoặc lập phiếu trả NCC | [B3a-03](kiem-thu/ca-theo-so-do.md#b3a) |
 | 5 | Phiếu đã chọn cách xử lý | Chọn lần hai | 409 `decision_made` | `product/inventory/documents.test.ts` |
 | 6 | Có thể bán 3 | Gửi duyệt xuất huỷ 5 từ kệ | 422 `stock_insufficient` theo dòng | `product/inventory/documents.test.ts` |
 | 7 | Đăng nhập Admin hoặc Sale | Lập hoặc gửi duyệt | 403 `forbidden` | [B3a-01q](kiem-thu/ca-theo-so-do.md#b3a) |
@@ -1795,7 +1795,7 @@ Là **CEO**, tôi muốn duyệt hoặc từ chối phiếu kiểm kê, xuất h
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
 | 1 | Phiếu Chờ duyệt | CEO duyệt | Đã ghi sổ; hết giữ lại chờ duyệt phiếu; thẻ kho có dòng trỏ về phiếu | [B3a-02](kiem-thu/ca-theo-so-do.md#b3a) |
-| 2 | Phiếu giảm tồn Chờ duyệt | CEO từ chối kèm lý do | Từ chối; hết giữ lại chờ duyệt phiếu, số có thể bán tăng lại, chia cho kiện Thiếu hàng trước rồi cập nhật tồn lên sàn | [B3a-03](kiem-thu/ca-theo-so-do.md#b3a) |
+| 2 | Phiếu giảm tồn Chờ duyệt | CEO từ chối kèm lý do | Bị từ chối; hết giữ lại chờ duyệt phiếu, số có thể bán tăng lại, chia cho kiện Thiếu hàng trước rồi cập nhật tồn lên sàn | [B3a-03](kiem-thu/ca-theo-so-do.md#b3a) |
 | 3 | Phiếu Chờ duyệt | Từ chối không ghi lý do | 422 `reason_required` | [B3a-03r](kiem-thu/ca-theo-so-do.md#b3a) |
 | 4 | Phiếu Chờ duyệt | Kho huỷ hoặc gửi lại | 409 `invalid_transition` | [B3a-X02](kiem-thu/ca-theo-so-do.md#b3a) |
 | 5 | Phiếu Đã ghi sổ | Duyệt, từ chối hoặc huỷ | 409 `invalid_transition`; sai thì lập phiếu kiểm kê mới | [B3a-X03](kiem-thu/ca-theo-so-do.md#b3a) |
@@ -1900,7 +1900,7 @@ Là **Sale**, tôi muốn yêu cầu trả của khách trên sàn tự về app
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn sàn có kiện `delivered` | Sàn báo yêu cầu trả 1 trong 2 áo | Yêu cầu `requested` gắn dòng áo, số lượng 1, kiện chứa nó; đơn bật cờ "Có yêu cầu trả"; sinh việc hạn 2 ngày | (chưa có ca) |
+| 1 | Đơn sàn có kiện `delivered` | Sàn báo yêu cầu trả 1 trong 2 áo | Yêu cầu `requested` gắn dòng áo, số lượng 1, kiện chứa nó; đơn bật cờ "Yêu cầu trả hàng"; sinh việc hạn 2 ngày | (chưa có ca) |
 | 2 | Kiện còn `in_transit`, `self_delivering` hoặc `delivery_failed` | Sàn báo yêu cầu trả | Vẫn nhận; kiện nhảy sang `delivered`, bật cờ Cần xử lý | (chưa có ca) |
 | 3 | Kiện đang `returning` hoặc `lost` | Sàn báo yêu cầu trả | Kiện giữ nguyên; yêu cầu và đơn bật cờ Cần xử lý | (chưa có ca) |
 | 4 | Kiện đã `returned` | Sàn báo yêu cầu trả | Kiện giữ nguyên; yêu cầu bật cờ Cần xử lý; **không** sinh phiếu kiểm hàng hoàn lần nữa | (chưa có ca) |
@@ -2025,7 +2025,7 @@ Là **Kho**, tôi muốn kiểm từng món hàng trả và chọn bán lại, h
 | 4 | Có phần thiếu | Gửi duyệt | `pending`; bật cờ khiếu nại (E62) | [B3b-02](kiem-thu/ca-theo-so-do.md#b3b) |
 | 5 | Không có phần thiếu | Gửi duyệt | 409 `no_shortage` | [B3b-02g](kiem-thu/ca-theo-so-do.md#b3b) |
 | 6 | Phiếu `pending` | Chính người lập duyệt hoặc yêu cầu kiểm lại | 409 `second_person_required` | [B3b-03p](kiem-thu/ca-theo-so-do.md#b3b), [B3b-04p](kiem-thu/ca-theo-so-do.md#b3b) |
-| 7 | Phiếu `pending` | Người duyệt khác (CEO hoặc Kho khác) duyệt | Ghi sổ | [B3b-03](kiem-thu/ca-theo-so-do.md#b3b) |
+| 7 | Phiếu `pending` | Người duyệt khác (CEO hoặc Kho khác) duyệt | Đã ghi sổ | [B3b-03](kiem-thu/ca-theo-so-do.md#b3b) |
 | 8 | Phiếu `pending` | Người duyệt khác yêu cầu kiểm lại, có lý do | Về `draft` | [B3b-04](kiem-thu/ca-theo-so-do.md#b3b) |
 | 9 | Phiếu `pending` | Yêu cầu kiểm lại không lý do | 422 `reason_required` | [B3b-04r](kiem-thu/ca-theo-so-do.md#b3b) |
 | 10 | Quét được SKU khác SKU dự kiến | Ghi | Ghi vào dòng SKU thực nhận; dòng dự kiến tính là thiếu; không rõ SKU thì vào hỏng | (chưa có ca) |
@@ -2060,7 +2060,7 @@ Là **CEO**, tôi muốn lãi của đơn tự tính lại khi có hoàn tiền 
 
 > Thành, [#29](https://github.com/DA-EC-System/Documents/issues/29). Căn cứ chung: [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 10, 11 và mục 12 các phần Tiền và thuế, Thanh toán và đối soát, Phiên bản cấu hình tiền; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 21; sơ đồ [so-do-vong-doi/dong-tien.html](so-do-vong-doi/dong-tien.html), [thanh-toan.html](so-do-vong-doi/thanh-toan.html), [doi-soat.html](so-do-vong-doi/doi-soat.html), [phien-ban-cau-hinh.html](so-do-vong-doi/phien-ban-cau-hinh.html).
 >
-> **Sổ thu chi giống thẻ kho**: mỗi khoản là một dòng có loại khoản, nguồn (kiện, yêu cầu trả, phiếu trả NCC, lần quyết toán), cờ ước tính hay thực tế. Không sửa dòng đã ghi; sai thì ghi dòng `adjustment` kèm lý do. Doanh thu ghi theo giá bán, từng loại phí ghi riêng, không ghi thẳng số thực nhận. App **ước tính** trước theo cấu hình phí của gian hàng; **sàn là nguồn sự thật cho số đã trừ**, quyết toán về thì dòng thực tế thay dòng ước tính. Trạng thái thanh toán của đơn tách khỏi trạng thái đơn: đơn đã Hoàn tất vẫn nhận quyết toán.
+> **Sổ thu chi giống thẻ kho**: mỗi khoản là một dòng có loại khoản, nguồn (kiện, yêu cầu trả, phiếu trả NCC, lần quyết toán), cờ ước tính hay thực tế. Không sửa dòng đã ghi; sai thì ghi dòng `adjustment` kèm lý do. Doanh thu ghi theo giá bán, từng loại phí ghi riêng, không ghi thẳng số thực nhận. App **ước tính** trước theo cấu hình phí của gian hàng; **sàn là nguồn sự thật cho số đã trừ**, quyết toán về thì dòng thực tế thay dòng ước tính. Trạng thái thanh toán của đơn tách khỏi trạng thái đơn: đơn đã Hoàn thành vẫn nhận quyết toán.
 >
 > Mức phí, thuế suất, ngưỡng trong tiêu chí chỉ là ví dụ. Trong app chúng là cấu hình có phiên bản của từng công ty, CEO duyệt. Ca của D4.2 (trạng thái thanh toán) và D4.4 (phiên bản cấu hình) sinh từ bảng chuyển của BE, ở mục D42, D44 của [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md). D4.1 (sổ thu chi) và D4.3 (đối soát) không có máy trạng thái; mã `D41-nn`, `D43-nn` là ca API viết thẳng trong test BE. Tiêu chí không ứng với mũi tên hay ca API nào giữ `(chưa có ca)`, lý do ở mục 8.5.
 
@@ -2155,13 +2155,13 @@ Là **Hệ thống**, tôi muốn giữ cho mỗi đơn một trạng thái than
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn chưa kiện nào giao | | Không phát sinh | (chưa có ca) |
-| 2 | Đơn Không phát sinh | Kiện đầu tiên giao xong | Chờ sàn quyết toán | [D42-01](kiem-thu/ca-theo-so-do.md#d42) |
-| 3 | Mức lệch cho phép 1.000đ hoặc 1%; ước tính 180.000đ | Sàn quyết toán 179.500đ | Đã quyết toán; số thật thay số ước tính | [D42-02](kiem-thu/ca-theo-so-do.md#d42) |
-| 4 | Như dòng 3 | Sàn quyết toán 175.000đ | Lệch; đơn mang cờ lệch quyết toán | [D42-03](kiem-thu/ca-theo-so-do.md#d42) |
-| 5 | Đơn Hoàn tất, Chờ sàn quyết toán | Quyết toán về | Trạng thái đơn giữ Hoàn tất; chỉ trạng thái thanh toán đổi | (chưa có ca) |
-| 6 | Đơn huỷ khi chưa bàn giao (Không phát sinh) | Sàn vẫn thu hoặc trả tiền cho đơn | Sang Lệch | [D42-05](kiem-thu/ca-theo-so-do.md#d42) |
-| 7 | Quyết toán về khi app chưa thấy kiện giao xong | Lần quyết toán chạy | Ghi dòng thực tế, kéo lại trạng thái kiện; xét Đã quyết toán hay Lệch sau khi kiện giao xong | (chưa có ca) |
+| 1 | Đơn chưa kiện nào giao | | Chưa phát sinh | (chưa có ca) |
+| 2 | Đơn Chưa phát sinh | Kiện đầu tiên giao xong | Chờ sàn thanh toán | [D42-01](kiem-thu/ca-theo-so-do.md#d42) |
+| 3 | Mức lệch cho phép 1.000đ hoặc 1%; ước tính 180.000đ | Sàn quyết toán 179.500đ | Đã đối soát khớp; số thật thay số ước tính | [D42-02](kiem-thu/ca-theo-so-do.md#d42) |
+| 4 | Như dòng 3 | Sàn quyết toán 175.000đ | Chênh lệch; đơn mang cờ lệch quyết toán | [D42-03](kiem-thu/ca-theo-so-do.md#d42) |
+| 5 | Đơn Hoàn thành, Chờ sàn thanh toán | Quyết toán về | Trạng thái đơn giữ Hoàn thành; chỉ trạng thái thanh toán đổi | (chưa có ca) |
+| 6 | Đơn huỷ khi chưa bàn giao (Chưa phát sinh) | Sàn vẫn thu hoặc trả tiền cho đơn | Sang Chênh lệch | [D42-05](kiem-thu/ca-theo-so-do.md#d42) |
+| 7 | Quyết toán về khi app chưa thấy kiện giao xong | Lần quyết toán chạy | Ghi dòng thực tế, kéo lại trạng thái kiện; xét Đã đối soát khớp hay Chênh lệch sau khi kiện giao xong | (chưa có ca) |
 | 8 | | Người dùng gọi thẳng thao tác của hệ thống | 409 `invalid_transition` | [D42-01x](kiem-thu/ca-theo-so-do.md#d42), [D42-02x](kiem-thu/ca-theo-so-do.md#d42), [D42-03x](kiem-thu/ca-theo-so-do.md#d42), [D42-04x](kiem-thu/ca-theo-so-do.md#d42), [D42-05x](kiem-thu/ca-theo-so-do.md#d42), [D42-07x](kiem-thu/ca-theo-so-do.md#d42) |
 
 #### US-TI-06. Kéo quyết toán từ sàn
@@ -2202,16 +2202,16 @@ Là **Admin**, tôi muốn xem các đơn lệch, tìm nguyên nhân rồi chố
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Lệch 5.000đ; mức lệch tối đa được tự chấp nhận 50.000đ | Admin chốt kèm lý do | Đã xử lý; lưu người, lúc, lý do | [D42-06](kiem-thu/ca-theo-so-do.md#d42) |
-| 2 | Đơn Lệch | Chốt không ghi lý do | 422 `reason_required` | [D42-06r](kiem-thu/ca-theo-so-do.md#d42) |
+| 1 | Đơn Chênh lệch 5.000đ; mức lệch tối đa được tự chấp nhận 50.000đ | Admin chốt kèm lý do | Đã xử lý chênh lệch; lưu người, lúc, lý do | [D42-06](kiem-thu/ca-theo-so-do.md#d42) |
+| 2 | Đơn Chênh lệch | Chốt không ghi lý do | 422 `reason_required` | [D42-06r](kiem-thu/ca-theo-so-do.md#d42) |
 | 3 | Admin là người soạn cấu hình phí đang áp dụng của gian hàng | Admin chốt | 409 `second_person_required` | [D42-06p](kiem-thu/ca-theo-so-do.md#d42) |
 | 4 | Lệch 80.000đ, vượt mức lệch tối đa được tự chấp nhận, CEO chưa duyệt | Admin chốt | 409 `ceo_approval_required` | `finance/finance/settlement-runs.test.ts` (lệch quá ngưỡng) |
-| 5 | Dòng 4 | CEO bấm duyệt, sau đó Admin chốt | Đã xử lý; lưu cả người duyệt | `finance/finance/settlement-runs.test.ts` (lệch quá ngưỡng) |
+| 5 | Dòng 4 | CEO bấm duyệt, sau đó Admin chốt | Đã xử lý chênh lệch; lưu cả người duyệt | `finance/finance/settlement-runs.test.ts` (lệch quá ngưỡng) |
 | 6 | Lệch vượt hạn mức | CEO tự chốt | Được, không cần bước duyệt; CEO là người soạn cấu hình phí thì ghi nhãn tự duyệt | `D42-06s` (`finance/finance/settlement-runs.test.ts`) |
 | 7 | Lệch trong hạn mức | CEO bấm duyệt | 409 `approval_not_needed` | `finance/finance/settlement-runs.test.ts` (lệch trong hạn mức) |
 | 8 | Đăng nhập Sale hoặc Kho | Chốt | 403 `forbidden` | [D42-06q](kiem-thu/ca-theo-so-do.md#d42) |
 
-**Ghi chú:** hai số khác nhau: **mức lệch cho phép** quyết định đơn sang Lệch hay Đã quyết toán; **mức lệch tối đa được tự chấp nhận** quyết định Admin tự chốt được hay cần CEO duyệt. Cả hai nằm trong phiên bản cấu hình mức lệch cho phép (US-TI-11).
+**Ghi chú:** hai số khác nhau: **mức lệch cho phép** quyết định đơn sang Chênh lệch hay Đã đối soát khớp; **mức lệch tối đa được tự chấp nhận** quyết định Admin tự chốt được hay cần CEO duyệt. Cả hai nằm trong phiên bản cấu hình mức lệch cho phép (US-TI-11).
 
 #### US-TI-08. Ghi điều chỉnh muộn của sàn
 
@@ -2225,10 +2225,10 @@ Là **Hệ thống**, tôi muốn ghi khoản sàn điều chỉnh sau khi đơn
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Đã quyết toán | Sàn điều chỉnh, lệch luỹ kế vẫn trong ngưỡng | Ghi dòng điều chỉnh; giữ Đã quyết toán | `D43-09` (ca API, test BE) |
-| 2 | Đơn Đã quyết toán | Lệch luỹ kế vượt ngưỡng | Sang Lệch | [D42-04](kiem-thu/ca-theo-so-do.md#d42) |
-| 3 | Đơn Đã xử lý | Điều chỉnh mới, lệch tính từ lần chốt vượt ngưỡng | Sang Lệch | [D42-07](kiem-thu/ca-theo-so-do.md#d42) |
-| 4 | Đơn Đã quyết toán, kiện thất lạc | Bồi thường về | Ghi dòng thực tế, không tính là lệch | `D43-09` (ca API, test BE) |
+| 1 | Đơn Đã đối soát khớp | Sàn điều chỉnh, lệch luỹ kế vẫn trong ngưỡng | Ghi dòng điều chỉnh; giữ Đã đối soát khớp | `D43-09` (ca API, test BE) |
+| 2 | Đơn Đã đối soát khớp | Lệch luỹ kế vượt ngưỡng | Sang Chênh lệch | [D42-04](kiem-thu/ca-theo-so-do.md#d42) |
+| 3 | Đơn Đã xử lý chênh lệch | Điều chỉnh mới, lệch tính từ lần chốt vượt ngưỡng | Sang Chênh lệch | [D42-07](kiem-thu/ca-theo-so-do.md#d42) |
+| 4 | Đơn Đã đối soát khớp, kiện thất lạc | Bồi thường về | Ghi dòng thực tế, không tính là lệch | `D43-09` (ca API, test BE) |
 | 5 | | Mọi điều chỉnh | Dòng cũ giữ nguyên, chỉ thêm dòng mới | `shared/rls-coverage.test.ts` (`ledger_entries` không UPDATE, DELETE) |
 
 #### US-TI-09. Khớp tiền về ngân hàng
@@ -2271,7 +2271,7 @@ Là **Admin**, tôi muốn soạn phiên bản mới cho cấu hình phí của 
 | 4 | Nháp đã chạy thử | Gửi duyệt | Chờ duyệt, khoá sửa, kèm kết quả chạy thử lần cuối; CEO nhận nhắc việc | [D44-01](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Phiên bản đã duyệt | Sửa | Không sửa được; tạo phiên bản mới | (chưa có ca) |
 | 6 | Đã có phiên bản cùng gian hàng, cùng loại, cùng ngày hiệu lực | Tạo bản thường thứ hai | 409 `config_overlap`; bản sửa lỗi ghi rõ thay bản nào thì được | `D44-O` (ca API, test BE) |
-| 7 | Phiên bản Chờ hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | [D44-07](kiem-thu/ca-theo-so-do.md#d44), [D44-07g](kiem-thu/ca-theo-so-do.md#d44) |
+| 7 | Phiên bản Chưa có hiệu lực, luật lại đổi | Admin huỷ | Đã huỷ; đã tới ngày hiệu lực thì 409 `config_already_effective` | [D44-07](kiem-thu/ca-theo-so-do.md#d44), [D44-07g](kiem-thu/ca-theo-so-do.md#d44) |
 | 8 | Đăng nhập Sale hoặc Kho | Soạn, chạy thử | 403 `forbidden` | [D44-01q](kiem-thu/ca-theo-so-do.md#d44) |
 
 **Ghi chú:** chạy thử chưa trả số listing đổi giá và rơi dưới giá thấp nhất tới khi listing có giá theo sàn ([commerio-backend#104](https://github.com/DA-EC-System/commerio-backend/issues/104)).
@@ -2288,9 +2288,9 @@ Là **CEO**, tôi muốn duyệt, trả về hoặc từ chối phiên bản c�
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiên bản Chờ duyệt do Admin soạn, ngày hiệu lực ở tương lai | CEO duyệt | Chờ hiệu lực | [D44-03](kiem-thu/ca-theo-so-do.md#d44) |
+| 1 | Phiên bản Chờ duyệt do Admin soạn, ngày hiệu lực ở tương lai | CEO duyệt | Chưa có hiệu lực | [D44-03](kiem-thu/ca-theo-so-do.md#d44) |
 | 2 | Ngày hiệu lực đã qua | CEO duyệt | Sang thẳng Đang áp dụng; ghi dòng điều chỉnh cho giao dịch từ ngày hiệu lực tới hôm nay | (chưa có ca) |
-| 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Bị từ chối | [D44-02](kiem-thu/ca-theo-so-do.md#d44), [D44-04](kiem-thu/ca-theo-so-do.md#d44) |
+| 3 | Phiên bản Chờ duyệt | CEO trả về hoặc từ chối kèm lý do | Về Nháp, hoặc Đã từ chối | [D44-02](kiem-thu/ca-theo-so-do.md#d44), [D44-04](kiem-thu/ca-theo-so-do.md#d44) |
 | 4 | Phiên bản Chờ duyệt | Trả về hoặc từ chối không ghi lý do | 422 `reason_required` | [D44-02r](kiem-thu/ca-theo-so-do.md#d44), [D44-04r](kiem-thu/ca-theo-so-do.md#d44) |
 | 5 | Kết quả chạy thử có listing rơi dưới giá thấp nhất | CEO duyệt | Vẫn duyệt được; các listing đó vào danh sách giá chờ xác nhận, kèm cờ Dưới giá thấp nhất | (chưa có ca) |
 | 6 | Phiên bản do CEO tự soạn | CEO duyệt | Được; nhật ký gắn nhãn tự duyệt | [D44-03s](kiem-thu/ca-theo-so-do.md#d44) |
@@ -2311,7 +2311,7 @@ Là **Hệ thống**, tôi muốn kích hoạt phiên bản đúng ngày hiệu 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Phiên bản phí Chờ hiệu lực từ 01/12 | Tới 01/12 | Bản mới Đang áp dụng; bản cũ Hết hiệu lực nhưng vẫn dùng cho giao dịch trước 01/12 | [D44-08](kiem-thu/ca-theo-so-do.md#d44), [D44-09](kiem-thu/ca-theo-so-do.md#d44) |
+| 1 | Phiên bản phí Chưa có hiệu lực từ 01/12 | Tới 01/12 | Bản mới Đang áp dụng; bản cũ Đã thay thế nhưng vẫn dùng cho giao dịch trước 01/12 | [D44-08](kiem-thu/ca-theo-so-do.md#d44), [D44-09](kiem-thu/ca-theo-so-do.md#d44) |
 | 2 | Dòng 1 | Bản mới có hiệu lực | Giá niêm yết các listing của gian hàng tính lại thành giá chờ xác nhận; Admin xác nhận mới đẩy | (chưa có ca) |
 | 3 | Kiện giao 30/11, quyết toán về 03/12 | Ghi sổ | Dòng ước tính và dòng thuế dùng phiên bản theo ngày giao 30/11 | (chưa có ca) |
 | 4 | Phiên bản sửa lỗi hoặc luật hồi tố từ 01/11 | Có hiệu lực | Ghi dòng điều chỉnh cho mọi đơn từ 01/11, mỗi dòng ghi lý do; không sửa dòng cũ | (chưa có ca) |
@@ -2370,7 +2370,7 @@ Là **CEO**, tôi muốn thấy tiền sẽ về theo ngày và tiền sẽ ra, 
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Đơn Chờ sàn quyết toán giao 05/11; hạn trả hàng 7 ngày, chu kỳ quyết toán 7 ngày | Mở dự báo | Thực nhận ước tính của đơn rơi vào ngày 19/11 | (chưa có ca) |
+| 1 | Đơn Chờ sàn thanh toán giao 05/11; hạn trả hàng 7 ngày, chu kỳ quyết toán 7 ngày | Mở dự báo | Thực nhận ước tính của đơn rơi vào ngày 19/11 | (chưa có ca) |
 | 2 | Đề nghị nhập đã duyệt, tổng 10.000.000đ | Mở dự báo | Tiền sẽ ra gồm 10.000.000đ | (chưa có ca) |
 | 3 | Gợi ý nhập lại đang có | Mở gợi ý | Hiện số tiền dự kiến còn lại sau khi nhập; chỉ tham khảo, không chặn | (chưa có ca) |
 
@@ -2498,8 +2498,8 @@ Một tiêu chí có mã ca khi nó là một mũi tên trên sơ đồ, hoặc 
 | [D1-01](kiem-thu/ca-theo-so-do.md#d1), [D1-04](kiem-thu/ca-theo-so-do.md#d1), [D1-05](kiem-thu/ca-theo-so-do.md#d1) | Xác nhận, huỷ đơn tạo tay | Đơn ngoài sàn, ngoài MVP; với đơn sàn các mũi tên này bị chặn (`not_allowed_for_source`) |
 | [D2-13](kiem-thu/ca-theo-so-do.md#d2), [D2-20](kiem-thu/ca-theo-so-do.md#d2) | Tự giao, giao lại tự giao | Thuộc MVP: gian hàng được sàn cho tự vận chuyển (`25-vong-doi-ly-tuong.md` mục 8, Nhân viên kho làm theo mục 11; ca Lazada 18/11/2026 gặp đơn "Shop tự giao"). Backend chưa có route `self-deliver`; thêm story và ca khi có route (commerio-backend#351) |
 | [D2-14](kiem-thu/ca-theo-so-do.md#d2)…[D2-19](kiem-thu/ca-theo-so-do.md#d2), [D2-21](kiem-thu/ca-theo-so-do.md#d2)…[D2-23](kiem-thu/ca-theo-so-do.md#d2) | Đã giao, giao thất bại, giao lại qua ĐVVC, hoàn về do người bấm | Chỉ cho đơn tạo tay, ngoài MVP. Với đơn sàn, sàn báo các bước này (US-DH-10, mục 8.7) |
-| [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) | Hệ thống huỷ kiện Thiếu hàng, Đã giữ hàng | Xảy ra khi đơn huỷ (US-DH-13 dòng 2, US-DH-14 dòng 5), nhưng hai dòng đó đang trỏ ca của đơn (D1) |
-| [C1-02](kiem-thu/ca-theo-so-do.md#c1) | Gian hàng Đang kết nối mất uỷ quyền | Máy FE có mũi tên này, backend chỉ cho `lose_auth` từ `active` (`domain/shop.ts`). Xem mục 8.8 |
+| [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) | Hệ thống huỷ kiện Thiếu hàng, Chờ đóng gói | Xảy ra khi đơn huỷ (US-DH-13 dòng 2, US-DH-14 dòng 5), nhưng hai dòng đó đang trỏ ca của đơn (D1) |
+| [C1-02](kiem-thu/ca-theo-so-do.md#c1) | Gian hàng Chờ thiết lập mất uỷ quyền | Máy FE có mũi tên này, backend chỉ cho `lose_auth` từ `active` (`domain/shop.ts`). Xem mục 8.8 |
 | [D44-05](kiem-thu/ca-theo-so-do.md#d44), [D44-06](kiem-thu/ca-theo-so-do.md#d44) | Huỷ phiên bản cấu hình Nháp, Chờ duyệt | US-TI-11, US-TI-12 chưa có tiêu chí huỷ |
 
 Ca bị chặn chưa được trỏ: 118 mã. Phần lớn là ca `X` (56, gọi thao tác không có mũi tên từ trạng thái đó, cùng một kết quả 409 `invalid_transition`) và ca của các mũi tên ngoài MVP ở trên (D1, D2). Story chỉ cần trỏ ca bị chặn đại diện; danh sách đầy đủ chạy theo [kiem-thu/ca-theo-so-do.md](kiem-thu/ca-theo-so-do.md).
@@ -2518,6 +2518,6 @@ Các điểm dưới đây chưa đủ căn cứ để sửa trong lượt rà n
 
 - 2 quyền có trong ma trận nhưng chưa story nào nêu: `channel.shop.update`, `report.dashboard.view`.
 - US-TI-06, US-TI-07 cho Admin xem và chốt đối soát, nhưng backend chặn `/finance/settlements` bằng `finance.invoice.view`. Hoặc sửa backend cho Admin, hoặc bỏ Admin khỏi hai story.
-- [C1-02](kiem-thu/ca-theo-so-do.md#c1) (Đang kết nối mất uỷ quyền): máy FE có, backend không có. Chốt bên nào đúng rồi mới gắn ca.
+- [C1-02](kiem-thu/ca-theo-so-do.md#c1) (Chờ thiết lập mất uỷ quyền): máy FE có, backend không có. Chốt bên nào đúng rồi mới gắn ca.
 - Gắn [D2-11](kiem-thu/ca-theo-so-do.md#d2), [D2-12](kiem-thu/ca-theo-so-do.md#d2) vào story ở mục 8.6, và thêm tiêu chí huỷ phiên bản cấu hình cho TI.
 - Đưa các luật ở mục 8.4 (dòng "Tạo, sửa dữ liệu…") vào `guard` của máy để bộ sinh tự tạo ca, ví dụ `shop_has_open_orders` khi ngắt gian hàng (US-GH-13 dòng 4, US-DH-18 dòng 1).
