@@ -347,7 +347,7 @@ Là **quản trị nền tảng**, tôi muốn xem các công ty và khoá công
 
 Là **CEO vừa đăng ký**, tôi muốn được dẫn lần lượt qua các việc bắt buộc trước khi bán trong một wizard, thấy còn bao nhiêu bước, để bắt đầu bán mà không phải tự mò từng trang.
 
-- **Màn hình:** `/c/:companyId/welcome`, khung wizard riêng không có menu app. Thanh bước ngang 7 bước: Hồ sơ công ty, Kết nối gian hàng, Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Đồng bộ đơn từ thời điểm nào, Tồn đầu kỳ. Thiết lập gian hàng (US-GH-03) và phiếu kiểm kê đầu kỳ nhúng trong wizard, không chuyển trang
+- **Màn hình:** `/c/:companyId/welcome`, khung wizard riêng không có menu app. Thanh bước ngang 8 bước: Hồ sơ công ty và thuế, Kết nối gian hàng, Liên kết SKU sàn, Danh mục sản phẩm, Đồng bộ tồn lần đầu, Phí sàn, Đồng bộ đơn từ thời điểm nào, Tồn đầu kỳ (đổi 09/12/2026: thêm thuế vào bước 1 và bước Phí sàn, `24-flow-mvp-moi.md` mục 6.1). Thiết lập gian hàng (US-GH-03) và phiếu kiểm kê đầu kỳ nhúng trong wizard, không chuyển trang
 - **Quyền:** mỗi bước theo quyền của mục tương ứng ở [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23
 - **Căn cứ:** [24-flow-mvp-moi.md](24-flow-mvp-moi.md) mục 6.1 bước 4; [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 23, 18.1, 18.4 (kết nối OAuth), 18.7.5 (tạo SKU kho từ SKU sàn)
 - **Đổi 20/11/2026:** bỏ bước Tính năng (phân hệ có mặc định dùng được ngay); sản phẩm đầu tiên thành việc tuỳ chọn ở Tổng quan
