@@ -163,7 +163,7 @@ Kéo đơn mỗi 5 phút như Lazada, không dùng webhook (`21` §14.5).
 
 **Mã vận đơn sau khi báo giao** (commerio-backend#239, KH-B02): Ship Package không trả mã vận đơn, app gọi ngay `GET /fulfillment/202309/packages/{package_id}` (docv2 Get Package Detail, tra 19/11/2026): mã ở `shipping_info[0].tracking_number` (trường mới), rỗng thì `tracking_number` phẳng (dữ liệu cũ), cả hai rỗng là sàn chưa cấp. Đọc lỗi chỉ ghi log, lượt kéo đơn điền mã. Test đêm 18/11/2026 thấy sàn cấp mã ngay khi báo giao (app hiện mã sau lượt kéo khoảng 2 phút). **Chưa gọi thật** Get Package Detail từ app: chờ smoke `npm run smoke:tiktok -- ship <kiện>` rồi `package <kiện>`.
 
-**Khách đang xin huỷ khi báo giao**: Ship Package trả `21042061` "pending cancellation" (thấy ở test đêm 18/11/2026, KH-B07); app đổi sang 409 `cancel_requested`, không bật cờ Lỗi lấy vận đơn (`21` §19.3). Chưa gọi lại bằng smoke.
+**Khách đang xin huỷ khi báo giao**: Ship Package trả `21042061` "pending cancellation" (thấy ở test đêm 18/11/2026, KH-B07); app đổi sang 409 `cancel_requested`, không bật cờ Lỗi lấy mã vận đơn (`21` §19.3). Chưa gọi lại bằng smoke.
 
 ## 4. Đăng sản phẩm (gọi thử 09/11/2026, commerio-backend#283)
 

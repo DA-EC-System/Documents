@@ -70,13 +70,13 @@ Gộp "yêu cầu nhập" và "đơn mua" thành **một chứng từ, gắn v�
 |---|---|---|---|
 | `draft` | Nháp | Đang soạn, sửa tự do | |
 | `pending_approval` | Chờ duyệt | Đã gửi CEO, khoá sửa | |
-| `changes_requested` | Cần sửa | CEO trả về kèm lý do | |
-| `rejected` | Bị từ chối | CEO không duyệt | ✔ |
+| `changes_requested` | Cần chỉnh sửa | CEO trả về kèm lý do | |
+| `rejected` | Đã từ chối | CEO không duyệt | ✔ |
 | `approved` | Đã duyệt | Được phép đặt hàng, chưa gửi NCC | |
-| `ordered` | **Đang chờ vận chuyển** | Đã đặt NCC, có ngày giao dự kiến | |
+| `ordered` | **Đã đặt hàng** | Đã đặt NCC, có ngày giao dự kiến | |
 | `partially_received` | Đã nhận một phần | Đã có phiếu nhận, nhưng còn dòng chưa nhận xong | |
-| `received` | Đã nhận xong | Mọi dòng có `còn chờ = 0` | ✔ |
-| `closed_short` | Đóng, nhận thiếu | CEO quyết định không chờ phần còn thiếu | ✔ |
+| `received` | Đã nhận đủ | Mọi dòng có `còn chờ = 0` | ✔ |
+| `closed_short` | Đã đóng (thiếu hàng) | CEO quyết định không chờ phần còn thiếu | ✔ |
 | `cancelled` | Đã huỷ | Huỷ trước khi có phiếu nhận nào (không tính phiếu đã huỷ) | ✔ |
 
 **Số theo từng dòng:**
@@ -104,7 +104,7 @@ còn chờ = số đặt − đã nhận − đã đóng do giao thiếu      (l
 | `approved`, `ordered` → `cancelled` | CEO | Chưa có phiếu nhận nào (không tính phiếu đã huỷ); bắt buộc ghi lý do | Đang về giảm (nếu đã `ordered`). ~~Sản phẩm mới chưa có chứng từ nào khác thì gợi ý lưu trữ~~ Dòng sản phẩm mới chưa sinh SKU nên không để lại sản phẩm mồ côi (22/11/2026) |
 | `ordered` → `partially_received` | Hệ thống | Có phiếu nhận và vẫn còn dòng `còn chờ > 0` | |
 | `ordered`, `partially_received` → `received` | Hệ thống | Mọi dòng có `còn chờ = 0` | |
-| `partially_received` → `closed_short` | CEO | Bắt buộc ghi lý do. Bị chặn khi còn phiếu nhận Đang kiểm | Mỗi dòng cộng `còn chờ` vào `đã đóng do giao thiếu`, nên đang về giảm đúng phần đó. Phiếu nhận còn ở Giao thiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" (4.1) |
+| `partially_received` → `closed_short` | CEO | Bắt buộc ghi lý do. Bị chặn khi còn phiếu nhận Đang kiểm hàng | Mỗi dòng cộng `còn chờ` vào `đã đóng do giao thiếu`, nên đang về giảm đúng phần đó. Phiếu nhận còn ở "Thiếu hàng, chờ xử lý" tự sang Đã xử lý thiếu, kết quả "đóng do giao thiếu" (4.1) |
 
 **Khi cần đổi số lượng hoặc giá sau khi duyệt** (không có phiếu điều chỉnh riêng):
 - **Trước `ordered`:** CEO huỷ đề nghị, người lập lập đề nghị mới.
@@ -123,7 +123,7 @@ Mỗi đợt NCC giao là một **phiếu nhận**, gắn với đề nghị đa
 
 | Cách | Khi nào | Xử lý lúc giao |
 |---|---|---|
-| Người giao chờ kiểm | Đơn nhỏ; NCC là cá nhân, hộ kinh doanh; shipper đứng đợi | Kho kiểm từng món ngay. Lỗi, sai mẫu, thừa: trả người giao ngay. Kiểm xong ghi sổ luôn; phiếu ở Đang kiểm chỉ vài phút |
+| Người giao chờ kiểm | Đơn nhỏ; NCC là cá nhân, hộ kinh doanh; shipper đứng đợi | Kho kiểm từng món ngay. Lỗi, sai mẫu, thừa: trả người giao ngay. Kiểm xong ghi sổ luôn; phiếu ở Đang kiểm hàng chỉ vài phút |
 | Người giao rời đi | Lô lớn, nhiều thùng | Chỉ đếm số thùng, ký biên bản theo số thùng rồi người giao đi. Kho kiểm chi tiết sau, trong hạn 24 giờ. Lỗi, sai mẫu: **giữ lại**, ghi số lỗi. Mở thùng thì chụp ảnh hoặc quay video làm bằng chứng |
 
 **Mỗi dòng ghi:**
@@ -144,10 +144,10 @@ Ràng buộc: `số nhận + số lỗi giữ lại ≤ còn chờ` của dòng.
 
 | Mã | Tên | Nghĩa | Kết thúc? |
 |---|---|---|---|
-| `counting` | Đang kiểm | Hàng đã tới, đang kiểm. Chưa đổi tồn, hàng chưa bán được; đang về vẫn tính phần này. Sửa số tự do | |
-| `matched` | Khớp | Đã ghi sổ; mọi dòng có thiếu so với phiếu giao = 0, kể cả khi có hàng lỗi hoặc trả lại | ✔ |
-| `short` | Giao thiếu | Đã ghi sổ; có dòng thiếu so với phiếu giao > 0. Chờ kho làm việc với NCC | |
-| `resolved` | Đã xử lý | Đã ghi kết quả làm việc với NCC | ✔ |
+| `counting` | Đang kiểm hàng | Hàng đã tới, đang kiểm. Chưa đổi tồn, hàng chưa bán được; đang về vẫn tính phần này. Sửa số tự do | |
+| `matched` | Đã nhập kho | Đã ghi sổ; mọi dòng có thiếu so với phiếu giao = 0, kể cả khi có hàng lỗi hoặc trả lại | ✔ |
+| `short` | Thiếu hàng, chờ xử lý | Đã ghi sổ; có dòng thiếu so với phiếu giao > 0. Chờ kho làm việc với NCC | |
+| `resolved` | Đã xử lý thiếu | Đã ghi kết quả làm việc với NCC | ✔ |
 | `cancelled` | Đã huỷ | Lập nhầm, không tác động tồn | ✔ |
 
 | Từ → Tới | Ai | Điều kiện | Tác động |
@@ -158,8 +158,8 @@ Ràng buộc: `số nhận + số lỗi giữ lại ≤ còn chờ` của dòng.
 | `short` → `resolved` | Kho hoặc CEO | Bắt buộc chọn kết quả: giao bù (tham chiếu phiếu nhận giao bù), đóng do giao thiếu, NCC nhận sai phiếu; kèm ghi chú | Lưu người xử lý, thời điểm. Không đổi `còn chờ` |
 | `short` → `resolved` | Hệ thống | Đề nghị sang `received` (giao bù đủ) hoặc `closed_short` | Kết quả tự điền: "giao bù" hoặc "đóng do giao thiếu" |
 
-- **Đang kiểm quá 24 giờ** kể từ lúc lập thì nhắc kho và CEO (8.5).
-- Khi còn phiếu Đang kiểm, đề nghị **không được huỷ hoặc đóng do giao thiếu**: hàng đã ở trong kho, phải ghi sổ trước.
+- **Đang kiểm hàng quá 24 giờ** kể từ lúc lập thì nhắc kho và CEO (8.5).
+- Khi còn phiếu Đang kiểm hàng, đề nghị **không được huỷ hoặc đóng do giao thiếu**: hàng đã ở trong kho, phải ghi sổ trước.
 - **Cờ "NCC giao thiếu" trên đề nghị** không lưu riêng: suy ra từ việc còn phiếu nhận ở `short`. Danh sách đề nghị lọc được theo cờ này.
 - Phiếu nhận giao bù được chọn phiếu `short` mà nó bù để tham chiếu; việc chuyển phiếu cũ sang `resolved` vẫn do người xử lý làm, trừ khi đề nghị tự sang `received`.
 
@@ -199,11 +199,11 @@ Khoản phải trả NCC tính theo **số nhận + số lỗi giữ lại** c�
 |---|---|---|
 | `draft` | Nháp | Hàng nằm ở chờ xử lý |
 | `pending_approval` | Chờ duyệt | CEO duyệt, hoặc trả về `draft` kèm lý do |
-| `sent` | Đã gửi trả | Chờ xử lý giảm |
-| `refunded` | NCC hoàn tiền | Kết thúc; **bắt buộc ghi số tiền** |
-| `replaced` | NCC bù bằng hàng | Kết thúc. Lập đề nghị nhập mới có liên kết, giá bằng giá dòng gốc; đi lại luồng [A] |
-| `returned_to_us` | NCC không nhận | Kết thúc. Hàng hoàn chờ xử lý; xử lý tiếp bằng phiếu xuất huỷ (7.3), CEO từ chối xuất huỷ thì nhập lại tồn |
-| `cancelled` | Huỷ | Xem điều kiện bên dưới |
+| `sent` | Đã gửi NCC | Chờ xử lý giảm |
+| `refunded` | NCC đã hoàn tiền | Kết thúc; **bắt buộc ghi số tiền** |
+| `replaced` | NCC đã đổi hàng | Kết thúc. Lập đề nghị nhập mới có liên kết, giá bằng giá dòng gốc; đi lại luồng [A] |
+| `returned_to_us` | NCC từ chối nhận | Kết thúc. Hàng hoàn chờ xử lý; xử lý tiếp bằng phiếu xuất huỷ (7.3), CEO từ chối xuất huỷ thì nhập lại tồn |
+| `cancelled` | Đã huỷ | Xem điều kiện bên dưới |
 
 **Chuyển trạng thái:**
 
@@ -240,10 +240,10 @@ SKU mới luôn ở `selling`, dù sinh ra khi ghi sổ phiếu nhận (dòng s�
 
 | Mã | Tên | Nghĩa |
 |---|---|---|
-| `selling` | Kinh doanh | Mặc định |
-| `paused` | Tạm ngừng | Mọi listing `live` chuyển `hidden`. Listing nào lên `live` trong lúc tạm ngừng thì tự ẩn ngay. Vẫn nhận hàng. Rời `paused` (sang `selling` hoặc `discontinued`) thì listing `hidden` → `live` |
-| `discontinued` | Ngừng nhập | Vẫn bán hết tồn; không gợi ý nhập, không cho lập đề nghị nhập mới |
-| `archived` | Lưu trữ | Gỡ mọi listing, ẩn khỏi danh sách |
+| `selling` | Đang kinh doanh | Mặc định |
+| `paused` | Đang tạm ngừng bán | Mọi listing `live` chuyển `hidden`. Listing nào lên `live` trong lúc tạm ngừng thì tự ẩn ngay. Vẫn nhận hàng. Rời `paused` (sang `selling` hoặc `discontinued`) thì listing `hidden` → `live` |
+| `discontinued` | Đã ngừng nhập | Vẫn bán hết tồn; không gợi ý nhập, không cho lập đề nghị nhập mới |
+| `archived` | Đã lưu trữ | Gỡ mọi listing, ẩn khỏi danh sách |
 
 Các chuyển:
 - `selling` ⇄ `paused`
@@ -262,12 +262,12 @@ Các chuyển:
 |---|---|
 | `Đang bán` | Có ít nhất một listing `live` |
 | `Chờ sàn` | Có listing `pushing` hoặc `under_review`, chưa có `live` |
-| `Có lỗi` | Có listing `push_failed`, `rejected` hoặc `platform_hold` |
+| `Listing lỗi` | Có listing `push_failed`, `rejected` hoặc `platform_hold` |
 | `Chưa đăng` | Các trường hợp còn lại |
 
 **Hiển thị:**
-- **Nhãn chính** lấy theo thứ tự ưu tiên: Lưu trữ → Ngừng nhập → Tạm ngừng → Hiện diện trên sàn.
-- `Chờ hoàn thiện` và `Có lỗi` (khi đã có `Đang bán`) hiện thành **nhãn phụ**, nên không che nhau.
+- **Nhãn chính** lấy theo thứ tự ưu tiên: Đã lưu trữ → Đã ngừng nhập → Đang tạm ngừng bán → Hiện diện trên sàn.
+- `Chờ hoàn thiện` và `Listing lỗi` (khi đã có `Đang bán`) hiện thành **nhãn phụ**, nên không che nhau.
 
 **Quy tắc khác:**
 - Sản phẩm còn listing chưa gỡ thì không được xoá trống trường bắt buộc chung.
@@ -342,10 +342,10 @@ Sản phẩm cha gom các SKU của cùng một mặt hàng, khác nhau ở phâ
 
 | Mã | Tên | Nghĩa |
 |---|---|---|
-| `connecting` | Đang kết nối | Đang qua bước OAuth |
-| `active` | Hoạt động | Đồng bộ bình thường |
+| `connecting` | Chờ thiết lập | Đang qua bước OAuth |
+| `active` | Đã kết nối | Đồng bộ bình thường |
 | `needs_reauth` | Cần kết nối lại | Token hết hạn hoặc bị thu hồi. Dừng đồng bộ; việc cần đẩy nằm trong hàng chờ |
-| `disconnected` | Đã ngắt | Dừng đồng bộ |
+| `disconnected` | Đã ngắt kết nối | Dừng đồng bộ |
 
 **Định danh:**
 - Mỗi gian hàng xác định bằng cặp (sàn, mã shop của sàn).
@@ -442,14 +442,14 @@ Công thức ở bước 5:
 | Mã | Tên | Nghĩa |
 |---|---|---|
 | `not_listed` | Chưa đăng | Có trong app, chưa đẩy |
-| `pushing` | Đang đẩy | Việc nền đang chạy |
-| `push_failed` | Lỗi đẩy | Lỗi kỹ thuật hoặc lỗi dữ liệu |
+| `pushing` | Đang đăng | Việc nền đang chạy |
+| `push_failed` | Đăng lỗi | Lỗi kỹ thuật hoặc lỗi dữ liệu |
 | `under_review` | Chờ sàn duyệt | Sàn đang duyệt và chưa bán: lần đầu, hoặc sau khi sửa nội dung mà sàn ngừng bán bản cũ |
-| `rejected` | Sàn từ chối | Kèm lý do |
-| `live` | Đang hiển thị | Khách mua được |
-| `hidden` | Đã ẩn | Mình ẩn (sản phẩm tạm ngừng), hoặc app dừng bán vì sàn đổi listing ngoài app, chờ CEO quyết |
-| `platform_hold` | Sàn tạm ẩn | Sàn ẩn do vi phạm, kèm lý do |
-| `delisted` | Đã gỡ | Kết thúc |
+| `rejected` | Bị từ chối | Kèm lý do |
+| `live` | Đang hoạt động | Khách mua được |
+| `hidden` | Tạm ẩn | Mình ẩn (sản phẩm tạm ngừng), hoặc app dừng bán vì sàn đổi listing ngoài app, chờ CEO quyết |
+| `platform_hold` | Bị sàn khoá | Sàn ẩn do vi phạm, kèm lý do |
+| `delisted` | Đã gỡ khỏi sàn | Kết thúc |
 
 | Từ → Tới | Khi |
 |---|---|
@@ -460,7 +460,7 @@ Công thức ở bước 5:
 | `live`, `hidden` → `rejected` | Sàn từ chối cả sản phẩm khi listing đang bán hoặc đang ẩn: sau khi app bật lại sản phẩm (sàn duyệt lại mà listing giữ `live`), hoặc sàn tự duyệt lại. Bản sửa nội dung bị từ chối thì sản phẩm vẫn bán bản cũ, listing giữ `live`, chỉ `pendingRevision` báo trượt (commerio-backend#389) |
 | `live` → `under_review` | Sửa nội dung mà sàn đòi duyệt lại **và ngừng bán bản cũ** trong lúc duyệt. Sàn vẫn bán bản cũ trong lúc duyệt bản sửa (TikTok Shop, gọi thật 09/11/2026) thì listing giữ `live` và ghi bản sửa đang chờ (`pendingRevision`): duyệt qua thì xoá, trượt thì giữ bản cũ kèm lý do. Theo trạng thái sàn trả về, không gắn cứng theo sàn. Đổi tồn hoặc giá **không** đổi trạng thái |
 | `live` ⇄ `hidden` | Tạm ngừng hoặc bỏ tạm ngừng sản phẩm. Listing đang dừng vì sàn đổi ngoài app thì bỏ tạm ngừng **không** đưa về `live` |
-| `live` → `hidden` | Lượt đồng bộ thấy sàn đổi listing ngoài app: sàn tắt SKU (nhãn "Sàn tắt ngoài app"), hoặc giá gốc trên sàn khác giá app đẩy thành công lần cuối (nhãn "Giá trên sàn bị sửa"). App tắt SKU trên sàn, sàn không tắt riêng phân loại được thì đưa tồn trên sàn về 0, và thôi đẩy số có thể bán |
+| `live` → `hidden` | Lượt đồng bộ thấy sàn đổi listing ngoài app: sàn tắt SKU (nhãn "Bị tắt trên Seller Center · chờ CEO"), hoặc giá gốc trên sàn khác giá app đẩy thành công lần cuối (nhãn "Giá bị sửa trên Seller Center: {giá} · chờ CEO"). App tắt SKU trên sàn, sàn không tắt riêng phân loại được thì đưa tồn trên sàn về 0, và thôi đẩy số có thể bán |
 | `hidden` → `live` | CEO quyết listing bị sàn đổi: đẩy lại giá app và bật bán lại, hoặc nhận giá sàn làm giá của listing rồi bật bán lại. Chọn gỡ thì đi `→ delisted` như dưới |
 | `live`, `hidden` → `platform_hold` | Sàn báo khoá |
 | `platform_hold` → `live` | Sàn gỡ khoá, không cần đẩy lại |
@@ -519,7 +519,7 @@ Công thức ở bước 5:
 - Giá mới (6.2) chờ người dùng duyệt rồi mới đẩy.
 - Đơn đã đặt giữ nguyên giá.
 - Sàn từ chối giá (thường do khuyến mãi): giữ giá cũ và báo người dùng.
-- Giá gốc trên sàn khác giá app đã đẩy (người bán sửa ngoài app): không tự đẩy đè. Listing dừng bán, gắn nhãn "Giá trên sàn bị sửa", chờ CEO quyết (6.4).
+- Giá gốc trên sàn khác giá app đã đẩy (người bán sửa ngoài app): không tự đẩy đè. Listing dừng bán, gắn nhãn "Giá bị sửa trên Seller Center: {giá} · chờ CEO", chờ CEO quyết (6.4).
 
 ## 7. Tồn kho
 
@@ -574,11 +574,11 @@ Công thức ở bước 5:
 
 | Phiếu | Trạng thái | Lập / duyệt | Tác động khi ghi sổ |
 |---|---|---|---|
-| Phiếu nhận (của đề nghị nhập) | Đang kiểm → Khớp, hoặc Giao thiếu → Đã xử lý; hoặc Đã huỷ (4.1) | Kho lập và ghi sổ; kho hoặc CEO xử lý Giao thiếu | 4.2 |
-| Phiếu kiểm kê | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; **CEO duyệt mọi phiếu** | Tồn thực ±Δ, **hoặc** chờ xử lý ±Δ (chọn khu vực đếm) |
-| Phiếu xuất huỷ | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; CEO duyệt | Tồn thực hoặc chờ xử lý giảm, tuỳ nguồn. Bị từ chối mà nguồn là chờ xử lý thì kho **bắt buộc chọn**: nhập lại tồn, hoặc lập phiếu trả NCC |
-| Phiếu chuyển chờ xử lý | Nháp → Chờ duyệt → Ghi sổ, hoặc Từ chối | Kho lập; CEO duyệt | Tồn thực giảm, chờ xử lý tăng. Dùng khi thấy hàng lỗi trên kệ hoặc lúc nhặt hàng |
-| Phiếu kiểm hàng hoàn | Nháp → Ghi sổ | Kho | Mỗi dòng: `bán lại + hỏng + trả NCC = số quét`; `thiếu = số dự kiến − số quét` |
+| Phiếu nhận (của đề nghị nhập) | Đang kiểm hàng → Đã nhập kho, hoặc "Thiếu hàng, chờ xử lý" → Đã xử lý thiếu; hoặc Đã huỷ (4.1) | Kho lập và ghi sổ; kho hoặc CEO xử lý phiếu thiếu hàng | 4.2 |
+| Phiếu kiểm kê | Nháp → Chờ duyệt → Đã ghi sổ, hoặc Bị từ chối | Kho lập; **CEO duyệt mọi phiếu** | Tồn thực ±Δ, **hoặc** chờ xử lý ±Δ (chọn khu vực đếm) |
+| Phiếu xuất huỷ | Nháp → Chờ duyệt → Đã ghi sổ, hoặc Bị từ chối | Kho lập; CEO duyệt | Tồn thực hoặc chờ xử lý giảm, tuỳ nguồn. Bị từ chối mà nguồn là chờ xử lý thì kho **bắt buộc chọn**: nhập lại tồn, hoặc lập phiếu trả NCC |
+| Phiếu chuyển chờ xử lý | Nháp → Chờ duyệt → Đã ghi sổ, hoặc Bị từ chối | Kho lập; CEO duyệt | Tồn thực giảm, chờ xử lý tăng. Dùng khi thấy hàng lỗi trên kệ hoặc lúc nhặt hàng |
+| Phiếu kiểm hàng hoàn | Nháp → Đã ghi sổ | Kho | Mỗi dòng: `bán lại + hỏng + trả NCC = số quét`; `thiếu = số dự kiến − số quét` |
 
 **Phiếu kiểm kê:**
 - Đếm cả hàng trên kệ lẫn hàng trong kiện chưa bàn giao.
@@ -653,7 +653,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   2. Kiện của đơn `processing`.
 - Trong mỗi nhóm, lấy kiện giữ **sau cùng** trước. Kiện bị lấy lại chuyển `backordered`.
 - Kiện từ `packed` trở đi không bị lấy lại, vì hàng đã nằm trong kiện đóng.
-- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Chờ dỡ kiện về kệ với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, trừ khi kiện đang có báo thất lạc chờ người thứ hai xác nhận, commerio-backend#238).
+- Sau khi lấy lại hết kiện `reserved` mà tồn thực vẫn nhỏ hơn đang giữ (bàn giao bắt buộc, hoặc kiểm kê thấy kiện đóng thiếu món): giữ cờ "Tồn âm"; nếu do kiểm kê thì tạo việc Dỡ kiện về kệ cho các kiện đóng của SKU để kho kiểm lại (cờ Cần mở lại kiện với mục đích "kiểm kê"; cờ tự gỡ khi tồn thực của mọi SKU kiện đang giữ không còn nhỏ hơn đang giữ, trừ khi kiện đang có báo thất lạc chờ người thứ hai xác nhận, commerio-backend#238).
 
 ### 7.5 Ngưỡng và vòng nhập lại [G]
 
@@ -717,7 +717,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
   2. Lập kiện mới theo sàn ở `backordered`, rồi áp trạng thái sàn như kiện đã có (nhảy cóc, bàn giao bù); không đi luật "kiện lần đầu thấy" (6.1, mốc bắt đầu lấy đơn) vì hàng của nó đã nằm trong kho.
   3. Chạy phân hàng cho kiện (7.4) ngay, **xét kiện mới của đơn này trước** các kiện `backordered` khác. Vì cùng giao dịch nên đơn khác không chen vào được phần vừa trả.
   4. Kiện mới nào không giữ đủ (giữ nguyên kiện) thì ở `backordered`.
-- Kiện cũ **đã đóng nhưng chưa bàn giao** (`packed`, `awaiting_pickup`): kiện cũ giữ nguyên trạng thái, vẫn giữ hàng; các món chuyển đi thành **chờ bỏ**, kiện bật cờ Chờ dỡ kiện về kệ với mục đích "chia lại" (8.3; không bật Cần xử lý). Kiện mới theo sàn được lập ngay (để cập nhật của sàn theo mã mới có chỗ áp) nhưng **chờ thay**: ở `backordered` (sàn báo đã đóng gói thì theo trạng thái sàn), không giữ phần hàng còn nằm trong kiện cũ, không tham gia phân hàng cho kiện; tính vào bất biến (phần ở kiện cũ đã chờ bỏ). Sàn gom vào một kiện mới cả món của kiện đã đóng lẫn món của kiện chưa đóng: kiện mới **giữ ngay** phần từ kiện chưa đóng trong cùng giao dịch (bước 3: đơn khác không chen vào phần vừa trả), chỉ phần từ kiện đã đóng chờ thay. "Chờ thay" suy từ dòng chờ bỏ của kiện cũ đang đóng, không lưu cờ: kiện cũ mở xong, bị xác nhận mất, hay rời kho thì kiện mới tự hết chờ thay. Kho mở xong thì kiện cũ đi theo quy tắc kết quả dỡ kiện về kệ (8.3) và kiện thay của cùng đơn **giữ hàng ngay**, trước mọi kiện `backordered` khác, rồi phần dư mới phân cho kiện khác.
+- Kiện cũ **đã đóng nhưng chưa bàn giao** (`packed`, `awaiting_pickup`): kiện cũ giữ nguyên trạng thái, vẫn giữ hàng; các món chuyển đi thành **chờ bỏ**, kiện bật cờ Cần mở lại kiện với mục đích "chia lại" (8.3; không bật Cần xử lý). Kiện mới theo sàn được lập ngay (để cập nhật của sàn theo mã mới có chỗ áp) nhưng **chờ thay**: ở `backordered` (sàn báo đã đóng gói thì theo trạng thái sàn), không giữ phần hàng còn nằm trong kiện cũ, không tham gia phân hàng cho kiện; tính vào bất biến (phần ở kiện cũ đã chờ bỏ). Sàn gom vào một kiện mới cả món của kiện đã đóng lẫn món của kiện chưa đóng: kiện mới **giữ ngay** phần từ kiện chưa đóng trong cùng giao dịch (bước 3: đơn khác không chen vào phần vừa trả), chỉ phần từ kiện đã đóng chờ thay. "Chờ thay" suy từ dòng chờ bỏ của kiện cũ đang đóng, không lưu cờ: kiện cũ mở xong, bị xác nhận mất, hay rời kho thì kiện mới tự hết chờ thay. Kho mở xong thì kiện cũ đi theo quy tắc kết quả dỡ kiện về kệ (8.3) và kiện thay của cùng đơn **giữ hàng ngay**, trước mọi kiện `backordered` khác, rồi phần dư mới phân cho kiện khác.
   - Mục đích mở khi kiện đang chờ mở vì lý do khác: chia lại thắng sửa (huỷ dòng) và kiểm kê; huỷ thắng chia lại (sàn huỷ cả kiện, hay huỷ cả đơn khi mọi món đã sang kiện thay: đơn ở Đang huỷ tới khi kho mở kiện cũ).
   - Nếu sàn báo **kiện chờ thay đã được ĐVVC lấy** trước khi kho dỡ kiện về kệ cũ: chuyển phần giữ của kiện cũ sang kiện mới, huỷ kiện cũ, rồi bàn giao kiện mới như thường; **không** chạy bàn giao bắt buộc. Kiện cũ đã có kiện thay thì không bao giờ tự ghi bàn giao. (Shopee sau khi đã báo sàn sẵn sàng thường không cho tách nữa, nên trường hợp này hiếm.)
 - Kiện **đã bàn giao** không chia lại được. Sàn báo khác đi thì giữ nguyên trong app và bật cờ Cần xử lý (trên kiện và trên đơn).
@@ -743,9 +743,9 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 
 | Mã | Tên | Nghĩa | Kết thúc? |
 |---|---|---|---|
-| `unpaid` | Chờ thanh toán | Chưa trả tiền, hoặc khách còn được huỷ. Kiện được giữ hàng nhưng **chưa đóng gói** | |
+| `unpaid` | Chưa thanh toán | Chưa trả tiền, hoặc khách còn được huỷ. Kiện được giữ hàng nhưng **chưa đóng gói** | |
 | `processing` | Đang xử lý | Đã xác nhận. Tiến độ xem theo kiện | |
-| `completed` | Hoàn tất | Mọi kiện đã dừng, có ít nhất một kiện không huỷ; hết hạn trả hàng nếu có kiện đã giao; không còn yêu cầu trả đang mở | ✔ |
+| `completed` | Hoàn thành | Mọi kiện đã dừng, có ít nhất một kiện không huỷ; hết hạn trả hàng nếu có kiện đã giao; không còn yêu cầu trả đang mở | ✔ |
 | `cancelled` | Đã huỷ | Huỷ khi **chưa kiện nào** bàn giao, hoặc mọi kiện đều đã huỷ | ✔ |
 
 | Từ → Tới | Ai hoặc cái gì | Điều kiện | Tác động |
@@ -771,42 +771,42 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 **Trạng thái hiển thị của đơn** (tính từ kiện, không lưu):
 - Đơn `unpaid`, `cancelled`: hiện đúng trạng thái đơn.
 - Đơn `processing` hoặc `completed`, bỏ qua kiện `cancelled`, lấy theo thứ tự ưu tiên:
-  1. Có kiện ở nhánh lỗi (`delivery_failed`, `returning`, `lost`): hiện trạng thái đó, ưu tiên Thất lạc → Giao thất bại → Đang hoàn.
-  2. Còn kiện chưa dừng: hiện trạng thái của kiện **đi chậm nhất** trên luồng chính: Thiếu hàng → Đã giữ hàng → Đã đóng gói → Chờ ĐVVC lấy / Đang tự giao → Đang giao.
-  3. Mọi kiện đã dừng: tất cả `delivered` thì "Đã giao"; tất cả `returned` thì "Đã hoàn về kho"; lẫn lộn thì "Giao một phần". Đơn `completed` hiện thêm nhãn Hoàn tất.
+  1. Có kiện ở nhánh lỗi (`delivery_failed`, `returning`, `lost`): hiện trạng thái đó, ưu tiên Thất lạc → Giao thất bại → Đang hoàn hàng.
+  2. Còn kiện chưa dừng: hiện trạng thái của kiện **đi chậm nhất** trên luồng chính: Thiếu hàng → Chờ đóng gói → Đã đóng gói → Chờ lấy hàng / Shop tự giao → Đang vận chuyển.
+  3. Mọi kiện đã dừng: tất cả `delivered` thì "Đã giao"; tất cả `returned` thì "Đã hoàn về kho"; lẫn lộn thì "Giao một phần". Đơn `completed` hiện thêm nhãn Hoàn thành.
 - Đơn nhiều kiện kèm nhãn **"x/y kiện đã giao"**.
 
 **Cờ trên đơn** (không phải trạng thái):
 - **Cần xử lý**.
-- **Chưa ghép SKU** (trên dòng).
-- **Đang yêu cầu huỷ**.
+- **Chưa liên kết SKU** (trên dòng).
+- **Yêu cầu huỷ**.
 - **Sắp trễ hạn** (còn kiện chưa bàn giao và còn ≤ 25% thời gian tới hạn chuẩn bị hàng của sàn, 8.5).
-- **Trễ hạn** (còn kiện chưa bàn giao mà đã qua hạn chuẩn bị hàng của sàn). Hai cờ không bật cùng lúc: qua hạn thì tắt Sắp trễ hạn, bật Trễ hạn.
-- **Có yêu cầu trả**.
+- **Đã trễ hạn bàn giao** (còn kiện chưa bàn giao mà đã qua hạn chuẩn bị hàng của sàn). Hai cờ không bật cùng lúc: qua hạn thì tắt Sắp trễ hạn, bật Đã trễ hạn bàn giao.
+- **Yêu cầu trả hàng**.
 - **Sàn đã huỷ**.
 - **Đang huỷ** (đã có lệnh huỷ, còn kiện chờ mở).
-- **Lệch COD** (số thực thu khác số phải thu).
+- **Chênh lệch COD** (số thực thu khác số phải thu).
 
 **Cờ trên kiện:**
 - **Cần xử lý**.
-- **Lỗi lấy vận đơn**.
-- **Chờ dỡ kiện về kệ** (8.3).
+- **Lỗi lấy mã vận đơn**.
+- **Cần mở lại kiện** (8.3).
 - **Chờ xác nhận COD** (kiện tự giao có thu COD, 8.3).
-- **Chưa thấy sàn xác nhận lấy** (8.3).
+- **Sàn chưa xác nhận lấy hàng** (8.3).
 
 ### 8.3 Trạng thái kiện
 
 | Mã | Tên | Nghĩa | Kết thúc? |
 |---|---|---|---|
 | `backordered` | Thiếu hàng | Chưa giữ đủ mọi món của kiện, hoặc có dòng chưa ghép | |
-| `reserved` | Đã giữ hàng | Giữ đủ. Đóng gói được khi đơn đã `processing` | |
+| `reserved` | Chờ đóng gói | Giữ đủ. Đóng gói được khi đơn đã `processing` | |
 | `packed` | Đã đóng gói | Đã nhặt, quét đủ món và đóng hộp; chưa dán nhãn sàn. Hàng vẫn tính trong tồn thực | |
-| `awaiting_pickup` | Chờ ĐVVC lấy | (a) Đã báo sàn sẵn sàng giao, đã lấy vận đơn và dán nhãn | |
-| `self_delivering` | Đang tự giao | (b) Nhân viên mang đi; đã bàn giao | |
-| `in_transit` | Đang giao | ĐVVC đã lấy kiện | |
+| `awaiting_pickup` | Chờ lấy hàng | (a) Đã báo sàn sẵn sàng giao, đã lấy vận đơn và dán nhãn | |
+| `self_delivering` | Shop tự giao | (b) Nhân viên mang đi; đã bàn giao | |
+| `in_transit` | Đang vận chuyển | ĐVVC đã lấy kiện | |
 | `delivered` | Đã giao | Khách đã nhận kiện | Dừng |
 | `delivery_failed` | Giao thất bại | Chưa giao được | |
-| `returning` | Đang hoàn | Kiện đang quay về kho | |
+| `returning` | Đang hoàn hàng | Kiện đang quay về kho | |
 | `returned` | Đã hoàn về kho | Đã quét nhận, đã sinh phiếu kiểm hàng hoàn | ✔ |
 | `lost` | Thất lạc | ĐVVC hoặc sàn xác nhận mất, hoặc người dùng đánh dấu sau khi khiếu nại | Dừng, nhưng còn mở lại được (bảng dưới) |
 | `cancelled` | Đã huỷ | Bỏ trước khi bàn giao: đơn huỷ, sàn chia lại kiện, hoặc huỷ dòng làm kiện hết món | ✔ |
@@ -847,9 +847,9 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 |---|---|---|---|
 | `reserved` → `packed` | Kho | Đơn đã `processing`. Quét đủ từng món của kiện. Kiện trong nhóm gói (8.1): mọi kiện của nhóm cùng đủ điều kiện | |
 | `packed`, `awaiting_pickup` → `reserved` | Kho | Xác nhận đã dỡ kiện về kệ (xem Dỡ kiện về kệ bên dưới); kiện còn món | Giữ phần còn lại, trả phần bị bỏ |
-| `packed` → `awaiting_pickup` | Kho | Theo đúng thứ tự của sàn: báo sàn sẵn sàng giao (Shopee `ship_order`, TikTok arrange), lấy vận đơn, in nhãn, dán. Lazada cấp vận đơn ngay lúc đóng gói nên kho in và dán nhãn được khi kiện còn `packed`, trước khi báo sàn, như Seller Center; TikTok chỉ cấp vận đơn sau khi báo sàn nên in sau bước báo sàn. App cho in khi kiện có mã kiện sàn và mã vận đơn, không xét trạng thái (commerio-backend#239, PR #446; `tich-hop-san/lazada.md` mục 11.8). Đơn Lazada người bán tự giao (SOF) sàn không cấp vận đơn, in phiếu giao của shop. Lỗi thì thử lại; kiện ở lại `packed` kèm cờ Lỗi lấy vận đơn. Sau bước này shop thường không còn tự huỷ hay tách kiện được | |
+| `packed` → `awaiting_pickup` | Kho | Theo đúng thứ tự của sàn: báo sàn sẵn sàng giao (Shopee `ship_order`, TikTok arrange), lấy vận đơn, in nhãn, dán. Lazada cấp vận đơn ngay lúc đóng gói nên kho in và dán nhãn được khi kiện còn `packed`, trước khi báo sàn, như Seller Center; TikTok chỉ cấp vận đơn sau khi báo sàn nên in sau bước báo sàn. App cho in khi kiện có mã kiện sàn và mã vận đơn, không xét trạng thái (commerio-backend#239, PR #446; `tich-hop-san/lazada.md` mục 11.8). Đơn Lazada người bán tự giao (SOF) sàn không cấp vận đơn, in phiếu giao của shop. Lỗi thì thử lại; kiện ở lại `packed` kèm cờ Lỗi lấy mã vận đơn. Sau bước này shop thường không còn tự huỷ hay tách kiện được | |
 | `packed` → `self_delivering` | Kho | Gian hàng được sàn cho tự vận chuyển | **Bàn giao kiện** |
-| `awaiting_pickup` → `in_transit` | Sàn báo đã lấy, **hoặc** kho quét bàn giao, tính lần tới trước | Kho quét mà sàn chưa xác nhận lấy sau 24 giờ: bật cờ "Chưa thấy sàn xác nhận lấy" | **Bàn giao kiện** (đúng một lần) |
+| `awaiting_pickup` → `in_transit` | Sàn báo đã lấy, **hoặc** kho quét bàn giao, tính lần tới trước | Kho quét mà sàn chưa xác nhận lấy sau 24 giờ: bật cờ "Sàn chưa xác nhận lấy hàng" | **Bàn giao kiện** (đúng một lần) |
 | `in_transit` → `awaiting_pickup` | Kho, **CEO duyệt** | Chỉ khi kiện vào `in_transit` do kho quét, sàn vẫn chưa xác nhận lấy, và hàng còn ở kho. Đơn đã có cờ Đang huỷ hoặc Sàn đã huỷ thì tự tạo việc Dỡ kiện về kệ ngay sau đó | Huỷ bàn giao nhầm: tồn thực và đang giữ cộng lại |
 
 **Giao và kết thúc:**
@@ -857,7 +857,7 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | Từ → Tới | Ai hoặc cái gì | Điều kiện | Tồn |
 |---|---|---|---|
 | `in_transit`, `delivery_failed` → `delivered` | Sàn | `delivery_failed` → `delivered`: ĐVVC giao lại thành công mà sàn không báo `in_transit` trước | |
-| `self_delivering` → `delivered` | Sàn xác nhận; nếu sàn không hỗ trợ thì người giao báo | Kiện có thu COD: ghi **số phải thu** của kiện; kiện bật cờ Chờ xác nhận COD tới khi **người duyệt khác** (kho hoặc CEO) nhập số thực thu. Lệch thì đơn bật cờ Lệch COD; không chặn trạng thái kiện | |
+| `self_delivering` → `delivered` | Sàn xác nhận; nếu sàn không hỗ trợ thì người giao báo | Kiện có thu COD: ghi **số phải thu** của kiện; kiện bật cờ Chờ xác nhận COD tới khi **người duyệt khác** (kho hoặc CEO) nhập số thực thu. Lệch thì đơn bật cờ Chênh lệch COD; không chặn trạng thái kiện | |
 | `in_transit`, `self_delivering` → `delivery_failed` | Sàn; với tự giao là người giao | Có lý do | |
 | `delivery_failed` → `in_transit` | Sàn giao lại | Kiện (a) | |
 | `delivery_failed` → `self_delivering` | Người giao đi giao lại | Kiện (b) | |
@@ -873,10 +873,10 @@ Biến động nào làm số có thể bán **tăng** thì chạy phân hàng c
 | `packed`, `awaiting_pickup` → `cancelled` | Sàn | Kiện thay đã được ĐVVC lấy trước khi kho dỡ kiện cũ, kiện cũ hết món (8.1; thao tác `replaced`, commerio-backend#238) | Phần giữ chuyển sang kiện thay |
 
 **Dỡ kiện về kệ** (kiện `packed` hoặc `awaiting_pickup` cần huỷ, huỷ dòng, hay đóng lại theo sàn):
-- Hệ thống không đổi trạng thái kiện ngay. Kiện bật cờ **Chờ dỡ kiện về kệ**, kho nhận việc "dỡ kiện về kệ, đưa hàng về kệ"; kiện **vẫn giữ hàng** cho tới khi kho xác nhận, vì hàng vẫn nằm trong kiện. Phần sẽ bị bỏ được đánh dấu **chờ bỏ** trên dòng kiện, không tính vào bất biến dòng kiện (8).
+- Hệ thống không đổi trạng thái kiện ngay. Kiện bật cờ **Cần mở lại kiện**, kho nhận việc "dỡ kiện về kệ, đưa hàng về kệ"; kiện **vẫn giữ hàng** cho tới khi kho xác nhận, vì hàng vẫn nằm trong kiện. Phần sẽ bị bỏ được đánh dấu **chờ bỏ** trên dòng kiện, không tính vào bất biến dòng kiện (8).
 - Kiện `awaiting_pickup` đã có vận đơn hiệu lực trên sàn: **giữ vận đơn**, trừ khi sàn xác nhận đã huỷ yêu cầu lấy hàng. Đóng lại xong thì `packed → awaiting_pickup` dùng lại vận đơn cũ, chỉ in lại nhãn, không gọi lại API báo sẵn sàng. Mở kiện như vậy không gọi đóng gói lại (repack) trên sàn; đóng lại cũng không gọi đóng gói của sàn (commerio-backend#238: cột `waybill_kept`, tắt khi kiện báo sẵn sàng lại hay sàn đổi mã kiện).
 - Kiện đang chờ dỡ kiện về kệ **không báo sẵn sàng, không quét bàn giao** được: mở kiện trước (commerio-backend#238), vì bàn giao lúc đó sẽ trừ cả phần chờ bỏ. Kiện chờ thay (8.1) cũng vậy: hàng của nó còn trong kiện cũ, kiện cũ vẫn giữ phần đó, nên mở kiện cũ trước.
-- Sàn báo kiện đã rời kho (ĐVVC lấy) khi kho chưa dỡ: đi theo sàn, bàn giao trừ **mọi** món trong kiện kể cả phần chờ bỏ (hộp rời kho còn nguyên món); cờ Chờ dỡ kiện về kệ gỡ. Kiện chờ dỡ để huỷ, sửa hay chia lại thì bật Cần xử lý "Sàn báo kiện rời kho khi còn chờ dỡ kiện về kệ" để người xem (có thể xuất thêm một lần nếu kho đã gỡ món ra mà chưa bấm mở; lệch thì kiểm kê); chờ dỡ vì kiểm kê thì gỡ cờ, không báo. Kiện thay (nếu có) hết chờ thay, đi phân hàng như kiện `backordered` thường.
+- Sàn báo kiện đã rời kho (ĐVVC lấy) khi kho chưa dỡ: đi theo sàn, bàn giao trừ **mọi** món trong kiện kể cả phần chờ bỏ (hộp rời kho còn nguyên món); cờ Cần mở lại kiện gỡ. Kiện chờ dỡ để huỷ, sửa hay chia lại thì bật Cần xử lý "Sàn báo kiện rời kho khi còn chờ dỡ kiện về kệ" để người xem (có thể xuất thêm một lần nếu kho đã gỡ món ra mà chưa bấm mở; lệch thì kiểm kê); chờ dỡ vì kiểm kê thì gỡ cờ, không báo. Kiện thay (nếu có) hết chờ thay, đi phân hàng như kiện `backordered` thường.
 - **Kết quả dỡ kiện về kệ** (một quy tắc chung cho huỷ, huỷ dòng, chia lại kiện, tách gói gộp), khi kho xác nhận đã mở:
   - Kiện còn món **và** mã kiện sàn vẫn còn trong danh sách của sàn → `reserved`.
   - Kiện hết món, đơn bị huỷ, hoặc mã kiện sàn đã bị sàn bỏ → `cancelled`; kiện thay (nếu có) chạy các bước 1–4 của 8.1.
@@ -929,7 +929,7 @@ Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ v�
 4. **Sàn báo huỷ sau khi đã có kiện bàn giao** (8.2):
    - Không trả tồn ngay.
    - Kiện đã bàn giao giữ trạng thái, chạy tiếp theo cập nhật của sàn; hàng chỉ cộng lại khi kiện tới `returned`.
-   - Kiện mang cờ "Chưa thấy sàn xác nhận lấy" mà đơn bị sàn huỷ: bắt buộc xử lý cờ trước (huỷ bàn giao nhầm nếu hàng còn ở kho, hoặc khiếu nại), không được đánh dấu `lost` khi chưa xử lý.
+   - Kiện mang cờ "Sàn chưa xác nhận lấy hàng" mà đơn bị sàn huỷ: bắt buộc xử lý cờ trước (huỷ bàn giao nhầm nếu hàng còn ở kho, hoặc khiếu nại), không được đánh dấu `lost` khi chưa xử lý.
    - Ngoại lệ: lý do huỷ của sàn là **giao không thành công** hoặc **trả về người gửi** thì kiện đã bàn giao (chưa `delivered`) sang `returning` ngay, vì sàn thường không báo thêm bước hoàn riêng. Bảng ánh xạ đọc lý do huỷ để phân biệt. Lazada: món có `cancel_return_initiator = cancellation-failed Delivery` (không có mã lý do riêng; `tich-hop-san/lazada.md` 11.5).
 5. **Cập nhật không áp được** (trạng thái không ánh xạ được, hoặc ánh xạ được nhưng không có trong bảng chuyển và không phải nhảy cóc): giữ trạng thái cũ, bật cờ Cần xử lý kèm dữ liệu gốc. Không có cập nhật nào bị bỏ qua mà không báo, trừ bản cũ tới muộn.
 6. **Mỗi kiện về chỉ gắn một luồng:**
@@ -946,17 +946,17 @@ Phần MVP đã làm (commerio-backend#205, sàn báo huỷ một món; huỷ v�
 | Việc | Nhắc khi |
 |---|---|
 | Đề nghị `ordered` quá ngày giao dự kiến | Nhắc người lập và người đặt NCC |
-| Phiếu nhận ở Đang kiểm quá 24 giờ | Nhắc kho và CEO (4.1) |
-| Phiếu nhận ở Giao thiếu quá 7 ngày | Nhắc kho (4.1) |
+| Phiếu nhận ở Đang kiểm hàng quá 24 giờ | Nhắc kho và CEO (4.1) |
+| Phiếu nhận ở "Thiếu hàng, chờ xử lý" quá 7 ngày | Nhắc kho (4.1) |
 | Phiếu trả NCC ở `sent` quá 14 ngày | Nhắc kho hoặc CEO chốt kết quả |
-| Hạn chuẩn bị hàng của sàn | Còn 25% thời gian, xét từng kiện chưa bàn giao (cờ Sắp trễ hạn). Quá hạn mà còn kiện chưa bàn giao thì đơn đổi sang cờ Trễ hạn; sàn tự huỷ thì kéo về như đơn huỷ |
+| Hạn chuẩn bị hàng của sàn | Còn 25% thời gian, xét từng kiện chưa bàn giao (cờ Sắp trễ hạn). Quá hạn mà còn kiện chưa bàn giao thì đơn đổi sang cờ Đã trễ hạn bàn giao; sàn tự huỷ thì kéo về như đơn huỷ |
 | Dòng chưa ghép SKU | Ngay khi xuất hiện |
 | Kiện `backordered` | Ngay khi vào, và khi sắp quá hạn chuẩn bị |
 | Kiện `self_delivering` quá 2 ngày | Nhắc người giao |
 | Kiện `delivery_failed` quá 3 ngày | Cho phép chuyển tay sang `returning` |
 | Kiện `returning` hoặc `in_transit` quá 14 ngày | Khiếu nại ĐVVC hoặc sàn; cho phép đánh dấu `lost` |
 | Hàng ở chờ xử lý quá 7 ngày | Nhắc kho |
-| Cờ "Đang yêu cầu huỷ" | Ngay; hạn phản hồi theo sàn |
+| Cờ "Yêu cầu huỷ" | Ngay; hạn phản hồi theo sàn |
 | Cờ "Tồn âm" | Ngay; nhắc mỗi ngày tới khi có phiếu kiểm kê |
 
 ## 9. Yêu cầu trả hàng
@@ -975,12 +975,12 @@ Khách trả sau khi đã nhận. Sàn quyết định phần lớn; app ghi nh�
 
 | Mã | Tên | Ghi chú |
 |---|---|---|
-| `requested` | Khách yêu cầu | Đơn bật cờ "Có yêu cầu trả" |
-| `rejected` | Không chấp nhận | Gần như kết thúc: sàn phân xử lại thì mở ra |
-| `refund_only` | Hoàn tiền, không trả hàng | Kết thúc; không đổi tồn |
-| `awaiting_return` | Chờ hàng về | |
-| `received` | Đã nhận hàng trả | Chờ xử lý + số quét; sinh phiếu kiểm hàng hoàn |
-| `closed` | Đóng | Kết thúc; ghi kết quả hoàn tiền của sàn |
+| `requested` | Chờ phản hồi | Đơn bật cờ "Yêu cầu trả hàng" |
+| `rejected` | Đã từ chối | Gần như kết thúc: sàn phân xử lại thì mở ra |
+| `refund_only` | Chỉ hoàn tiền | Kết thúc; không đổi tồn |
+| `awaiting_return` | Chờ hàng hoàn về | |
+| `received` | Đã nhận hàng hoàn | Chờ xử lý + số quét; sinh phiếu kiểm hàng hoàn |
+| `closed` | Hoàn thành | Kết thúc; ghi kết quả hoàn tiền của sàn |
 
 **Chuyển trạng thái:**
 - `requested` → `rejected`, `refund_only`, hoặc `awaiting_return`.
@@ -1093,11 +1093,11 @@ Mỗi đơn có **trạng thái thanh toán** riêng, tách khỏi trạng thái
 
 | Mã | Tên | Nghĩa |
 |---|---|---|
-| `none` | Không phát sinh | Đơn huỷ khi chưa bàn giao |
-| `pending` | Chờ sàn quyết toán | Có kiện đã giao, sàn chưa trả tiền vào số dư |
-| `settled` | Đã quyết toán | Sàn báo số tiền, lệch so với ước tính trong ngưỡng |
-| `mismatch` | Lệch | Lệch vượt ngưỡng, ví dụ hơn 1.000đ hoặc 1% |
-| `resolved` | Đã xử lý | Người có quyền chấp nhận khoản lệch, kèm lý do |
+| `none` | Chưa phát sinh | Đơn huỷ khi chưa bàn giao |
+| `pending` | Chờ sàn thanh toán | Có kiện đã giao, sàn chưa trả tiền vào số dư |
+| `settled` | Đã đối soát khớp | Sàn báo số tiền, lệch so với ước tính trong ngưỡng |
+| `mismatch` | Chênh lệch | Lệch vượt ngưỡng, ví dụ hơn 1.000đ hoặc 1% |
+| `resolved` | Đã xử lý chênh lệch | Người có quyền chấp nhận khoản lệch, kèm lý do |
 
 **Chuyển trạng thái:**
 - `pending` → `settled` hoặc `mismatch`.
@@ -1175,10 +1175,10 @@ Trường hợp đặc biệt:
 |---|---|---|
 | `draft` | Nháp | Đang soạn, sửa tự do, chạy thử bao nhiêu lần cũng được |
 | `pending_approval` | Chờ duyệt | Khoá sửa, kèm kết quả chạy thử lần cuối |
-| `scheduled` | Chờ hiệu lực | Đã duyệt, ngày hiệu lực ở tương lai |
+| `scheduled` | Chưa có hiệu lực | Đã duyệt, ngày hiệu lực ở tương lai |
 | `active` | Đang áp dụng | Phiên bản dùng cho giao dịch phát sinh từ ngày hiệu lực |
-| `superseded` | Hết hiệu lực | Phiên bản sau đã có hiệu lực; vẫn dùng cho giao dịch cũ |
-| `rejected` | Bị từ chối | CEO không duyệt |
+| `superseded` | Đã thay thế | Phiên bản sau đã có hiệu lực; vẫn dùng cho giao dịch cũ |
+| `rejected` | Đã từ chối | CEO không duyệt |
 | `cancelled` | Đã huỷ | Huỷ khi chưa tới ngày hiệu lực |
 
 - Chuyển: `draft → pending_approval`; `pending_approval → scheduled`, `active` (ngày hiệu lực đã tới), `draft` (yêu cầu sửa) hoặc `rejected`; `draft`, `pending_approval`, `scheduled → cancelled` (chỉ trước ngày hiệu lực); `scheduled → active`; `active → superseded`. Tên trạng thái khớp `21-hop-dong-api-fe-be.md` mục 21.4 (chốt 02/11/2026).
@@ -1227,7 +1227,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | Duyệt phiếu kiểm kê, xuất huỷ, chuyển chờ xử lý, phiếu trả NCC | CEO |
 | Duyệt cấu hình phí sàn và lãi tối thiểu | CEO |
 | Kiểm hàng tại chỗ và ghi phiếu nhận; giao hàng trả NCC | Nhân viên kho |
-| Chuyển phiếu nhận Giao thiếu sang Đã xử lý, ghi kết quả làm việc với NCC | Kho hoặc CEO |
+| Chuyển phiếu nhận "Thiếu hàng, chờ xử lý" sang Đã xử lý thiếu, ghi kết quả làm việc với NCC | Kho hoặc CEO |
 | Chốt kết quả phiếu trả NCC (hoàn tiền, bù hàng, NCC không nhận) | Kho hoặc CEO, khác người gửi |
 | Huỷ phiếu trả NCC | CEO |
 | Đóng gói, dỡ kiện về kệ, bàn giao kiện, nhận hàng hoàn, kiểm hàng hoàn | Nhân viên kho |
@@ -1281,24 +1281,24 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E14 | Kho tự đưa hàng ra khỏi sổ qua đường trả NCC | Phiếu chuyển chờ xử lý và mọi phiếu trả NCC đều cần CEO duyệt (7.3, 4.3) |
 | E154 | NCC giao bù phần lỗi đã trả lúc giao | Ghi phiếu nhận mới trên cùng đề nghị; phần đó vẫn trong `còn chờ` nên không cần đề nghị mới (4.1) |
 | E155 | Một dòng lỗi toàn bộ, các dòng khác đạt | Dòng lỗi ghi số nhận 0, toàn bộ là trả lại tại chỗ hoặc lỗi giữ lại (4.1) |
-| E156 | Ghi sổ xong mới thấy lỗi (kiểm sót) | Phiếu còn Đang kiểm thì sửa số lỗi giữ lại. Đã ghi sổ thì xử lý như lỗi phát hiện sau khi nhận: phiếu chuyển chờ xử lý, phiếu trả NCC, CEO duyệt (7.3, 4.3) |
+| E156 | Ghi sổ xong mới thấy lỗi (kiểm sót) | Phiếu còn Đang kiểm hàng thì sửa số lỗi giữ lại. Đã ghi sổ thì xử lý như lỗi phát hiện sau khi nhận: phiếu chuyển chờ xử lý, phiếu trả NCC, CEO duyệt (7.3, 4.3) |
 | E157 | Hoá đơn NCC ghi giá khác giá trên đề nghị | Giá vốn và khoản trả NCC vẫn theo đề nghị; ghi chú lên phiếu nhận, kho làm việc với NCC; NCC không chịu thì xử lý như E3 (3.1) |
 | E158 | NCC giao tiếp khi đề nghị đã `received` hoặc `closed_short` | Không ghi được phiếu nhận; trả người giao, hoặc lập đề nghị mới chờ CEO duyệt (4.1) |
 | E159 | Người lập đề nghị đang trực kho lúc hàng về | Không được ghi phiếu nhận của đề nghị mình lập; người kho khác ghi (11) |
-| E160 | Phiếu giao ghi 60, thực tế chỉ có 55 | Ghi báo giao 60, nhận 55; thiếu 5, phiếu nhận ở Giao thiếu; ảnh phiếu giao và biên bản có chữ ký người giao (4.1) |
+| E160 | Phiếu giao ghi 60, thực tế chỉ có 55 | Ghi báo giao 60, nhận 55; thiếu 5, phiếu nhận ở "Thiếu hàng, chờ xử lý"; ảnh phiếu giao và biên bản có chữ ký người giao (4.1) |
 | E161 | NCC giao không kèm phiếu giao | Lấy số người giao khai làm số báo giao, ghi chú "không có phiếu" (4.1) |
 | E162 | Hàng thực có nhiều hơn số trên phiếu giao | Thiếu tính ra 0; phần dư xử lý như hàng thừa (E6) |
-| E163 | NCC nói đã giao đủ, kho ghi thiếu | Đối chiếu ảnh phiếu giao và biên bản có chữ ký; kho ghi kết quả khi chuyển phiếu sang Đã xử lý (4.1) |
-| E164 | NCC giao thiếu hoặc giao lỗi nhiều lần | Báo cáo theo NCC hiện số phiếu từng Giao thiếu và tỉ lệ hàng trả lại; chỉ để tham khảo khi chọn NCC, không chặn (4.1) |
-| E165 | CEO đóng đề nghị do giao thiếu khi còn phiếu nhận Giao thiếu | Phiếu tự sang Đã xử lý, kết quả "đóng do giao thiếu" (4.1) |
-| E166 | NCC giao bù phần thiếu của phiếu trước | Lập phiếu nhận mới, chọn phiếu Giao thiếu mà nó bù; đề nghị nhận đủ thì phiếu cũ tự Đã xử lý, chưa đủ thì kho tự chuyển (4.1) |
-| E167 | Phiếu Giao thiếu để lâu không ai xử lý | Còn ở Giao thiếu quá 7 ngày thì nhắc kho; cờ trên đề nghị vẫn hiện (4.1) |
-| E168 | Lô lớn, người giao để hàng rồi đi | Ký biên bản theo số thùng; phiếu ở Đang kiểm, hàng chưa bán được; kiểm chi tiết trong 24 giờ (4.1) |
-| E169 | Phiếu Đang kiểm quá 24 giờ | Nhắc kho và CEO; hàng vẫn chưa vào tồn, đang về vẫn tính (4.1, 8.5) |
-| E170 | Mở thùng thấy thiếu khi người giao đã đi | Ghi thiếu, phiếu sang Giao thiếu; ảnh hoặc video mở thùng làm bằng chứng (4.1) |
-| E171 | CEO muốn huỷ hoặc đóng đề nghị do giao thiếu khi còn phiếu Đang kiểm | Bị chặn; kho ghi sổ phiếu trước (4.1) |
-| E172 | Hai phiếu Đang kiểm song song, phiếu đầu ghi sổ làm đề nghị nhận đủ | Phiếu sau ghi sổ với số nhận bị chặn bởi `còn chờ`; phần dư xử lý như hàng thừa (E6, E81) |
-| E173 | Lập phiếu nhận nhầm đề nghị | Phiếu còn Đang kiểm: huỷ kèm lý do, lập phiếu trên đề nghị đúng. Đã ghi sổ: phiếu kiểm kê như E11 (4.1) |
+| E163 | NCC nói đã giao đủ, kho ghi thiếu | Đối chiếu ảnh phiếu giao và biên bản có chữ ký; kho ghi kết quả khi chuyển phiếu sang Đã xử lý thiếu (4.1) |
+| E164 | NCC giao thiếu hoặc giao lỗi nhiều lần | Báo cáo theo NCC hiện số phiếu từng "Thiếu hàng, chờ xử lý" và tỉ lệ hàng trả lại; chỉ để tham khảo khi chọn NCC, không chặn (4.1) |
+| E165 | CEO đóng đề nghị do giao thiếu khi còn phiếu nhận "Thiếu hàng, chờ xử lý" | Phiếu tự sang Đã xử lý thiếu, kết quả "đóng do giao thiếu" (4.1) |
+| E166 | NCC giao bù phần thiếu của phiếu trước | Lập phiếu nhận mới, chọn phiếu "Thiếu hàng, chờ xử lý" mà nó bù; đề nghị nhận đủ thì phiếu cũ tự Đã xử lý thiếu, chưa đủ thì kho tự chuyển (4.1) |
+| E167 | Phiếu "Thiếu hàng, chờ xử lý" để lâu không ai xử lý | Còn ở "Thiếu hàng, chờ xử lý" quá 7 ngày thì nhắc kho; cờ trên đề nghị vẫn hiện (4.1) |
+| E168 | Lô lớn, người giao để hàng rồi đi | Ký biên bản theo số thùng; phiếu ở Đang kiểm hàng, hàng chưa bán được; kiểm chi tiết trong 24 giờ (4.1) |
+| E169 | Phiếu Đang kiểm hàng quá 24 giờ | Nhắc kho và CEO; hàng vẫn chưa vào tồn, đang về vẫn tính (4.1, 8.5) |
+| E170 | Mở thùng thấy thiếu khi người giao đã đi | Ghi thiếu, phiếu sang "Thiếu hàng, chờ xử lý"; ảnh hoặc video mở thùng làm bằng chứng (4.1) |
+| E171 | CEO muốn huỷ hoặc đóng đề nghị do giao thiếu khi còn phiếu Đang kiểm hàng | Bị chặn; kho ghi sổ phiếu trước (4.1) |
+| E172 | Hai phiếu Đang kiểm hàng song song, phiếu đầu ghi sổ làm đề nghị nhận đủ | Phiếu sau ghi sổ với số nhận bị chặn bởi `còn chờ`; phần dư xử lý như hàng thừa (E6, E81) |
+| E173 | Lập phiếu nhận nhầm đề nghị | Phiếu còn Đang kiểm hàng: huỷ kèm lý do, lập phiếu trên đề nghị đúng. Đã ghi sổ: phiếu kiểm kê như E11 (4.1) |
 
 ### Sản phẩm và sàn
 
@@ -1323,8 +1323,8 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E31 | API lỗi, giới hạn tần suất | Hàng chờ, thử lại giãn cách (6.4) |
 | E32 | Sàn khoá giá khuyến mãi | Giữ giá cũ, báo người dùng (6.5) |
 | E33 | Ngắt gian hàng khi còn listing, còn đơn | Còn đơn chưa `completed` hoặc `cancelled` thì không cho ngắt (409 `shop_has_open_orders`); hết đơn mở thì hỏi đặt tồn về 0 rồi ngắt (6.1) |
-| E175 | Người bán tắt SKU trên Seller Center | Listing `live → hidden`, nhãn "Sàn tắt ngoài app", thôi đẩy tồn; CEO bật bán lại hoặc gỡ (6.4) |
-| E176 | Người bán sửa giá trên Seller Center | Listing `live → hidden`, nhãn "Giá trên sàn bị sửa", app tắt SKU hoặc đưa tồn sàn về 0; CEO đẩy lại giá app, nhận giá sàn hoặc gỡ (6.4, 6.5) |
+| E175 | Người bán tắt SKU trên Seller Center | Listing `live → hidden`, nhãn "Bị tắt trên Seller Center · chờ CEO", thôi đẩy tồn; CEO bật bán lại hoặc gỡ (6.4) |
+| E176 | Người bán sửa giá trên Seller Center | Listing `live → hidden`, nhãn "Giá bị sửa trên Seller Center: {giá} · chờ CEO", app tắt SKU hoặc đưa tồn sàn về 0; CEO đẩy lại giá app, nhận giá sàn hoặc gỡ (6.4, 6.5) |
 | E177 | Sửa mẫu danh mục sản phẩm (thêm thông số bắt buộc) khi nhóm đã có sản phẩm | Không sửa sản phẩm; sản phẩm thiếu thông số mới sang `Chờ hoàn thiện`: listing đang bán giữ nguyên, lần đẩy mới bị chặn tới khi điền đủ (5.1, 6.3; thêm 21/11/2026) |
 | E178 | Thông số đã ánh xạ mà leaf của sàn không có attribute đó | Bỏ qua ánh xạ ở leaf này, không lỗi; attribute bắt buộc của leaf vẫn tính `missing` (5.2; thêm 21/11/2026) |
 | E179 | Người dùng sửa một attribute ở tab sàn khác giá trị thông số Commerio | Lưu thành ghi đè riêng sàn đó; thông số gốc và sàn khác không đổi; có nút về giá trị Commerio (thêm 21/11/2026) |
@@ -1353,13 +1353,13 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E46 | Khách yêu cầu huỷ, shop phải chọn đồng ý hay không | Dùng cờ, không lùi trạng thái (8.3) |
 | E47 | Huỷ một dòng, hoặc khách sửa đơn khi đã đóng gói | Kiện chưa đóng: trả phần giữ ngay. Kiện đã đóng: qua Dỡ kiện về kệ rồi `→ reserved` hoặc `cancelled`. Mọi kiện huỷ thì đơn huỷ (8.2, 8.3) |
 | E48 | Sàn báo huỷ sau khi đã có kiện bàn giao | Kiện đã bàn giao chạy theo sàn; lý do huỷ là giao không thành công thì sang `returning` ngay; kiện chưa bàn giao huỷ; đơn mang cờ "Sàn đã huỷ" (8.2, 8.4) |
-| E49 | Quá hạn chuẩn bị hàng | Cờ Trễ hạn thay Sắp trễ hạn, nhắc; sàn tự huỷ thì kéo về như đơn huỷ (8.2, 8.5) |
+| E49 | Quá hạn chuẩn bị hàng | Cờ Đã trễ hạn bàn giao thay Sắp trễ hạn, nhắc; sàn tự huỷ thì kéo về như đơn huỷ (8.2, 8.5) |
 | E50 | Hai đơn mỗi đơn giữ một nửa | Không xảy ra vì giữ nguyên kiện (7.4) |
 | E51 | Kiện đầu hàng đợi không đủ hàng, kiện sau thì đủ | Bỏ qua kiện đầu, giữ cho kiện sau (7.4) |
 | E52 | Kiểm kê hoặc nhặt hàng thấy thiếu | Lấy lại phần giữ của kiện `reserved`: đơn `unpaid` trước, đơn `processing` sau (7.4) |
 | E53 | Thấy hàng lỗi trên kệ | Phiếu chuyển chờ xử lý, CEO duyệt (7.3) |
 | E54 | Bàn giao kiện bị báo hai lần | Trừ tồn một lần, theo lần tới trước (8.3) |
-| E55 | Lấy vận đơn lỗi khi báo sàn sẵn sàng | Thử lại; kiện ở `packed` kèm cờ Lỗi lấy vận đơn (8.3) |
+| E55 | Lấy vận đơn lỗi khi báo sàn sẵn sàng | Thử lại; kiện ở `packed` kèm cờ Lỗi lấy mã vận đơn (8.3) |
 | E56 | Đơn đổi hàng giá 0 | Kéo như đơn thường, có liên kết đơn gốc (8.3) |
 | E57 | Khách đổi địa chỉ | Kiện chưa bàn giao thì cập nhật; đã bàn giao thì theo sàn |
 
@@ -1372,7 +1372,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E60 | Hàng hoàn mãi không về | Khiếu nại sau 14 ngày; đánh dấu `lost` (8.5) |
 | E61 | Kiện đã đánh dấu thất lạc lại về kho | Kiện `lost → returned` (8.3) |
 | E62 | Hàng hoàn về thiếu hoặc sai | Ghi "thiếu/sai" trên phiếu kiểm hàng hoàn; cờ khiếu nại (7.3) |
-| E63 | Tự giao: khai đã giao, giữ tiền COD | Mỗi kiện tự giao ghi số phải thu; người duyệt khác nhập số thực thu, lệch thì cờ Lệch COD; đơn chỉ hoàn tất khi đã xác nhận (8.2, 8.3, 11) |
+| E63 | Tự giao: khai đã giao, giữ tiền COD | Mỗi kiện tự giao ghi số phải thu; người duyệt khác nhập số thực thu, lệch thì cờ Chênh lệch COD; đơn chỉ hoàn tất khi đã xác nhận (8.2, 8.3, 11) |
 | E64 | Tự giao mà quên cập nhật | Nhắc sau 2 ngày (8.5) |
 | E65 | Yêu cầu trả tới khi đơn đã hoàn tất | Gắn vào đơn `completed`, chỉ cho phần trong kiện đã giao (9) |
 | E66 | Shop từ chối trả, sàn xử cho khách | `rejected` mở lại (9) |
@@ -1412,7 +1412,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E90 | Sàn chia lại khi kiện cũ đã đóng | Kiện cũ vẫn giữ hàng, món chuyển đi chờ bỏ, việc Dỡ kiện về kệ mục đích chia lại; kiện mới lập ngay ở dạng chờ thay; mở xong thì kiện cũ huỷ hoặc về `reserved` với phần còn lại, kiện thay giữ hàng trước kiện khác (8.1, 8.3) |
 | E91 | Sàn báo chia lại kiện đã bàn giao | Giữ nguyên trong app, cờ Cần xử lý (8.1) |
 | E92 | Một kiện đủ hàng, kiện kia thiếu | Kiện đủ giữ và đóng gửi trước; kiện thiếu ở `backordered` (7.4) |
-| E93 | Kiện A đã giao, kiện B đang giao | Đơn hiện "Đang giao", nhãn "1/2 kiện đã giao" (8.2) |
+| E93 | Kiện A đã giao, kiện B đang giao | Đơn hiện "Đang vận chuyển", nhãn "1/2 kiện đã giao" (8.2) |
 | E94 | Một kiện thất lạc, các kiện khác đã giao | Đơn hiện "Thất lạc"; hoàn tất khi mọi kiện đã dừng và hết hạn trả (8.2) |
 | E95 | Huỷ đơn khi một kiện đã bàn giao | Không sang `cancelled`; kiện chưa bàn giao huỷ, kiện đã bàn giao chạy theo sàn (8.2) |
 | E96 | Huỷ một dòng nằm ở kiện đã bàn giao | Không huỷ dòng được; theo sàn (hoàn hoặc yêu cầu trả) (8.3) |
@@ -1423,7 +1423,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E101 | Phải dỡ kiện về kệ mà kho không tìm thấy kiện | Sàn báo đã lấy thì theo sàn; không thì người duyệt khác xác nhận, ghi bàn giao rồi `lost` (8.3) |
 | E102 | Huỷ dòng làm mọi kiện của đơn đều huỷ | Đơn `processing → cancelled` (8.2) |
 | E103 | Kiện bàn giao giữa lúc đếm và lúc duyệt kiểm kê | Δ tính theo tồn sổ lúc đếm, không lệch (7.3) |
-| E104 | Kho quét bàn giao nhưng ĐVVC không tới lấy | Sau 24 giờ cờ "Chưa thấy sàn xác nhận lấy"; CEO duyệt huỷ bàn giao nhầm (8.3) |
+| E104 | Kho quét bàn giao nhưng ĐVVC không tới lấy | Sau 24 giờ cờ "Sàn chưa xác nhận lấy hàng"; CEO duyệt huỷ bàn giao nhầm (8.3) |
 | E105 | Một đơn trong gói gộp TikTok bị huỷ | Cả nhóm gói qua Dỡ kiện về kệ, lập lại theo sàn (8.1) |
 | E106 | TikTok tách mỗi đơn vị hàng thành một dòng | Dòng đơn giữ mã dòng của sàn, không gộp theo SKU; khớp kiện theo mã dòng (8, 8.1) |
 | E107 | Đổi ánh xạ SKU khi kiện đang giữ hàng | Nhả phần giữ SKU cũ, giữ lại theo SKU mới; ánh xạ đã dùng cần CEO duyệt (8.1) |
@@ -1503,5 +1503,5 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 - Vòng giao bù gắn trực tiếp vào phiếu trả NCC. MVP lập đề nghị nhập mới.
 - Đơn bán tại chỗ hoặc qua mạng xã hội: dùng lại máy trạng thái đơn, bỏ bước lấy đơn.
 - Video làm chứng từ (mở thùng, giao nhận). MVP nhận ảnh JPG, PNG, WebP và PDF, tối đa 10 MB (21 §14.3).
-- Hoá đơn điện tử.
-- Quảng cáo: ghi chi phí quảng cáo, lãi đóng góp, quảng cáo trong dự báo dòng tiền (chốt 30/10/2026). Các chỗ nhắc quảng cáo ở mục 10, 11 và E126 chỉ áp dụng sau MVP.
+- Hoá đơn điện tử: không làm (chốt 08/12/2026). App chỉ đưa dữ liệu đơn đã giao để phần mềm hoá đơn của doanh nghiệp lập (10.5).
+- Quảng cáo: không làm (chốt 08/12/2026). Các chỗ nhắc quảng cáo ở mục 10, 11 và E126 không áp dụng.

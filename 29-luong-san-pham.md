@@ -66,11 +66,11 @@ Cột "Trên màn hình" là chữ người bán thấy. Cột "Trong code, tài
 | Bước | Ai | Việc | Kết quả |
 |---|---|---|---|
 | 0 | CEO | Chuẩn bị: hồ sơ công ty, kết nối gian hàng | Có gian hàng `active` |
-| 1 | Kho lập, CEO duyệt | Đề nghị nhập hàng | Đề nghị Đã duyệt → Đang chờ vận chuyển |
+| 1 | Kho lập, CEO duyệt | Đề nghị nhập hàng | Đề nghị Đã duyệt → Đã đặt hàng |
 | 2 | Kho | Nhập kho | Tồn tăng; **hàng mới thành sản phẩm** |
 | 3 | Admin | Hoàn thiện sản phẩm | Biến thể Sẵn sàng |
-| 4 | Admin | Đăng sản phẩm lên gian hàng | Listing Chờ sàn duyệt → Đang hiển thị |
-| 5 | Admin, Sale | Liên kết SKU (hàng đã có trên sàn trước khi dùng app) | Listing Đang hiển thị, không đăng lại |
+| 4 | Admin | Đăng sản phẩm lên gian hàng | Listing Chờ sàn duyệt → Đang hoạt động |
+| 5 | Admin, Sale | Liên kết SKU (hàng đã có trên sàn trước khi dùng app) | Listing Đang hoạt động, không đăng lại |
 
 - [Có] Thứ tự 1 → 2 → 3 → 4 theo `24` mục 1 và `25` mục 1.
 - Bước 5 đi song song: thường làm ngay sau bước 0 khi shop đã bán trên sàn (`25` mục 6.1 "Kết nối lần đầu" bước 1).
@@ -136,7 +136,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 - **Hiện:**
   - [Có] `/purchasing/receipts/:id`.
   - Thiếu tự tính.
-  - Hai nút "Ghi sổ", "Ghi sổ, báo giao thiếu".
+  - Hai nút "Nhập kho", "Nhập kho, báo thiếu".
 - **Khi bấm nhập kho** [Có, đổi 22/11] (`25` mục 4.2; `21` mục 16.3), các việc dưới chạy trong một giao dịch:
   1. Dòng hàng mới có số nhận hoặc lỗi giữ lại > 0 sinh biến thể "Chờ hoàn thiện".
      - Các dòng cùng tên sản phẩm mới trong một đề nghị gộp thành **một** sản phẩm.
@@ -214,7 +214,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
      - lỗi ghi theo từng sàn.
   4. **Xác nhận:** mỗi cặp (sản phẩm, gian hàng) thành một việc nền, đăng mọi biến thể hợp lệ trong một lần gọi sàn (`25` mục 6.3 bước 3).
 - **Hiện:**
-  - [Có] Kết quả trên từng listing: Chờ sàn duyệt, Đang hiển thị, Lỗi đăng kèm lý do sàn trả về (`25` mục 6.4).
+  - [Có] Kết quả trên từng listing: Chờ sàn duyệt, Đang hoạt động, Đăng lỗi kèm lý do sàn trả về (`25` mục 6.4).
   - [Có] Trang sản phẩm có tab gian hàng (`21` mục 18.5, `GET /channel/products/:productId/listings`).
 - **App lưu:**
   - `channel.product_specs`: một dòng mỗi (sản phẩm, sàn): `external_category_id`, phần ghi đè `attributes`, `axis_map`, `value_map`.
@@ -245,7 +245,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   - [Có] `/channel/shops/:id`: cột SKU sàn, hộp liên kết.
   - Hộp liên kết hiện tồn và giá trên sàn (kèm giờ đọc) cạnh số có thể bán và giá trong app, ghi rõ số nào sẽ đẩy (`25` mục 6.4).
 - **Sau khi liên kết** [Có] `25` mục 6.4:
-  - listing ở Đang hiển thị, không đăng lại;
+  - listing ở Đang hoạt động, không đăng lại;
   - nội dung trên sàn vẫn là của người bán;
   - app điền ngược các trường **đang trống** của sản phẩm từ sàn: xuất xứ, thương hiệu, mô tả, cân nặng, kích thước;
   - category và attribute đọc về `product_specs` với `source = match`.

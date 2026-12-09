@@ -124,7 +124,7 @@
           <li>Bị chặn nếu đã có phiếu nhận.</li>
         </ul>
       </li>
-      <li>CEO đóng do giao thiếu phần còn chờ. Bị chặn nếu còn phiếu Đang kiểm.</li>
+      <li>CEO đóng do giao thiếu phần còn chờ. Bị chặn nếu còn phiếu Đang kiểm hàng.</li>
       <li>Tính theo dòng: còn chờ = đặt − nhận − đóng do giao thiếu. Tự chuyển sang nhận một phần hoặc nhận xong.</li>
       <li>Hiện cờ "NCC giao thiếu", suy ra từ các phiếu nhận.</li>
     </ul>
@@ -146,7 +146,7 @@
           <li>Người ghi sổ phải khác người lập đề nghị.</li>
         </ul>
       </li>
-      <li>Kết quả ghi sổ: Khớp hoặc Giao thiếu. Ghi kết quả giao thiếu (giao bù, đóng do giao thiếu, NCC nhận sai). Tự sang Đã xử lý khi đề nghị nhận đủ hoặc đã đóng do giao thiếu.</li>
+      <li>Kết quả ghi sổ: Đã nhập kho hoặc Thiếu hàng, chờ xử lý. Ghi kết quả giao thiếu (giao bù, đóng do giao thiếu, NCC nhận sai). Tự sang Đã xử lý thiếu khi đề nghị nhận đủ hoặc đã đóng do giao thiếu.</li>
       <li>Huỷ phiếu lập nhầm.</li>
       <li>Nhắc việc: phiếu đang kiểm quá 24 giờ, phiếu giao thiếu quá 7 ngày.</li>
       <li>Báo cáo theo NCC: số lần giao thiếu, tỉ lệ hàng lỗi.</li>
@@ -284,7 +284,7 @@
       </li>
       <li>Sàn huỷ khi đã có kiện bàn giao: kiện chạy tiếp theo sàn, đơn gắn cờ Sàn đã huỷ.</li>
       <li>Trạng thái hiển thị suy từ kiện, kèm nhãn x/y kiện đã giao.</li>
-      <li>Các cờ: Cần xử lý, Chưa ghép SKU, Sắp trễ hạn, Trễ hạn, Có yêu cầu trả, Lệch COD…</li>
+      <li>Các cờ: Cần xử lý, Chưa liên kết SKU, Sắp trễ hạn, Đã trễ hạn bàn giao, Yêu cầu trả hàng, Chênh lệch COD…</li>
     </ul>
   </section>
 
@@ -292,7 +292,7 @@
     <div class="head"><h3><span class="id">D2</span>Kiện</h3><span class="st none">Chưa có · 5%</span><a class="open" href="kien-full.html">Sơ đồ</a></div>
     <p class="now"><b>Hiện trạng:</b> Chưa có thực thể Kiện. Hiện có lô nhặt hàng (<code>pick_batches</code>, router rỗng; FE chạy trên mock) và phiếu xuất theo đơn (<code>stock_issues</code> loại <code>order</code>), tức trừ tồn theo đơn chứ không theo kiện.</p>
     <ul>
-      <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Đã giữ hàng; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện. Kho tách được kiện chưa đóng gói để gửi phần có hàng trước.</li>
+      <li>Lập kiện từ đơn. Giữ đủ cho cả kiện thì kiện ở Chờ đóng gói; không đủ thì ở Thiếu hàng. Hỗ trợ chia một đơn thành nhiều kiện. Kho tách được kiện chưa đóng gói để gửi phần có hàng trước.</li>
       <li>Quét đóng gói đủ món, báo sàn, in và dán vận đơn.</li>
       <li>Bàn giao (ĐVVC lấy, kho quét hoặc tự giao): trừ tồn đúng một lần. Huỷ bàn giao nhầm cần CEO duyệt.</li>
       <li>Cập nhật vận chuyển từ sàn: đã giao, thất bại, giao lại, hoàn, quét nhận hoàn, mất, tìm thấy.
@@ -301,7 +301,7 @@
           <li>Gặp chuyển nhảy cóc thì bù tồn một lần.</li>
         </ul>
       </li>
-      <li>Dỡ kiện về kệ để sửa, huỷ, huỷ dòng hoặc chia lại. Có cờ Chờ dỡ kiện về kệ.</li>
+      <li>Dỡ kiện về kệ để sửa, huỷ, huỷ dòng hoặc chia lại. Có cờ Cần mở lại kiện.</li>
       <li>Tự giao: giao xong cần xác nhận COD; thất lạc phải do người khác người giao xác nhận.</li>
       <li>Đánh dấu thất lạc bằng tay: cần mã khiếu nại và người duyệt khác.</li>
       <li>Kiện về kho thì sinh phiếu kiểm hàng hoàn.</li>
