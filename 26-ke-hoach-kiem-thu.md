@@ -91,12 +91,12 @@ Mã ca (`A1-04`, `A1-04p`, `D2-X03`…) ghi vào tên `it(...)` của test tự 
 
 Khi BE dựng bảng chuyển của từng module (#105–#113), bảng BE phải trùng bảng FE. Lệch thì sửa một chỗ theo sơ đồ, rồi chạy lại script.
 
-**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay, trừ các ca #293 ghi ở cuối mục C2; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-21, C2-21q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
+**Ca C2 không chạy như file sinh ghi** (commerio-backend#219, chốt 11/11/2026). `ca-theo-so-do.md` không sửa tay; ca #293 (bản sửa nội dung) khai trong `API_CASES` của `sinh-ca-kiem-thu.ts` và hiện ở bảng ca API cuối mục C2; người test áp các điều sau. Ca gỡ từ `not_listed` (C2-21, C2-21q cũ) đã bỏ khỏi file sinh từ khi FE bỏ `not_listed` khỏi dòng `delist` (DA-EC-System/FE#221).
 
 | Ca | Cách xử lý | Lý do |
 |---|---|---|
 | C2-X05, C2-X06, C2-X09, thao tác `push` | Kiểm bằng mã theo dòng trong `PushResult` (HTTP 200), không phải 409: `pushing` → `push_in_progress`; `live` → `already_listed`; `delisted` → tạo listing mới (`21-hop-dong-api-fe-be.md` mục 18.5, 18.6.4). Các thao tác còn lại của ba ca giữ 409 `invalid_transition`, kiểm bằng unit test máy trạng thái | Route `push` trả kết quả theo từng SKU |
-| C2-23, C2-23x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219. #293 kiểm thêm nhánh giữ `live` kèm `pendingRevision` (`21-hop-dong-api-fe-be.md` mục 18.3 dòng `update_content`) bằng ca C2-24 đến C2-30, C2-24q, C2-24g; C2-23 chạy qua C2-25 (`request_review` sau `update_content` khi sàn trả `PENDING`) |
+| C2-26, C2-26x | Chuyển sang commerio-backend#293 | Sửa nội dung listing đang bán thuộc #293, không thuộc #219. #293 kiểm thêm nhánh giữ `live` kèm `pendingRevision` (`21-hop-dong-api-fe-be.md` mục 18.3 dòng `update_content`) bằng ca C2-25, C2-25q và C2-R1 đến C2-R8; C2-26 chạy qua C2-R2 (`request_review` sau `update_content` khi sàn trả `PENDING`) |
 
 **Ca tách kiện của D2** (commerio-backend#205, chốt 14/11/2026). Tách kiện (`POST /fulfillment/packages/:id/split`) không là mũi tên của máy kiện: kiện cũ giữ trạng thái, kiện mới sinh ra ở cùng trạng thái. Vì vậy bộ sinh không tạo ca và `ca-theo-so-do.md` không có mục này; ca API mang mã `D2-Snn` viết ở đây. Hai ca chung của §3.1 (`version` cũ, hai người bấm cùng lúc) vẫn áp dụng. Hợp đồng ở `21-hop-dong-api-fe-be.md` mục 19.2 (khối "Bổ sung ở commerio-backend#205").
 

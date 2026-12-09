@@ -65,6 +65,56 @@ const MACHINES: { id: string; name: string; diagram: string; machine: { transiti
  * mất. Mã chữ theo máy như `D44-V`.
  */
 const API_CASES: Record<string, readonly { id: string; given: string; then: string; story: string }[]> = {
+  C2: [
+    {
+      id: 'C2-R1',
+      given: '`live`; CEO, Admin sửa nội dung (`update_content`, quyền `channel.listing.manage`), sàn vẫn bán bản cũ',
+      then: '`live`, `pendingRevision.status = \'auditing\'`; lịch sử `live → live` `update_content`',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R2',
+      given: '`live`; CEO, Admin sửa nội dung (`update_content`), sàn trả `PENDING`',
+      then: '`under_review`, không có `pendingRevision`; lịch sử `update_content` rồi `request_review` (Hệ thống / sàn)',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R3',
+      given: '`live`, bản sửa `auditing`; đồng bộ thấy sàn qua duyệt, hoặc sàn báo không còn bản đang duyệt',
+      then: '`live`, `pendingRevision = null`',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R4',
+      given: '`live`, bản sửa `auditing`; đồng bộ thấy sàn trượt',
+      then: '`live`, `pendingRevision.status = \'failed\'` kèm `rejectReason`; sàn không nêu lý do thì câu mặc định như `reject`',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R5',
+      given: '`live`, bản sửa `auditing` hoặc `failed`; CEO, Admin sửa lại nội dung (`update_content`)',
+      then: '`live`, `pendingRevision.status = \'auditing\'`, `at` mới, `rejectReason` null',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R6',
+      given: '`live`, bản sửa `auditing`; ẩn (`hide`) hoặc sàn khoá (`hold`)',
+      then: '`hidden` hoặc `platform_hold`, giữ `pendingRevision`',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R7',
+      given: '`live`, `hidden` hoặc `platform_hold`, bản sửa `auditing`; gỡ khỏi sàn (`delist`: tay, sàn xoá, ngắt gian hàng)',
+      then: '`delisted`, `pendingRevision = null` (ba cột bản sửa null)',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.3',
+    },
+    {
+      id: 'C2-R8',
+      given: '`live`; gọi `update_content` khi listing không gắn sản phẩm Commerio, hoặc sản phẩm trên sàn có nhiều SKU',
+      then: '409 `listing_unmanaged`; 409 `shared_remote_product`; listing không đổi',
+      story: 'commerio-backend#293, `21-hop-dong-api-fe-be.md` mục 18.5',
+    },
+  ],
   D1: [
     {
       id: 'D1-R',
@@ -189,7 +239,7 @@ writeFileSync(
     '',
     'Hậu tố mã ca bị chặn: `q` thiếu quyền, `p` người lập tự làm bước cần người thứ hai, `s` CEO tự làm bước có ngoại lệ tự duyệt (được làm, ghi `selfApproved`), `r` thiếu lý do, `g` vi phạm điều kiện dữ liệu, `x` người dùng gọi bước của hệ thống, `X` thao tác không có mũi tên từ trạng thái đó.',
     '',
-    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D1, D4.2, D4.4 dùng hậu tố chữ (`D1-R`, `D1-W`, `D42-L`, `D44-V`, `D44-Q`, `D44-O`); của D1 liệt kê cuối mục D1 (`API_CASES` trong `sinh-ca-kiem-thu.ts`).',
+    'D4.1 (sổ tiền) và D4.3 (đối soát) không có máy trạng thái nên không có mục ở đây. Ca API của chúng đặt mã `D41-nn`, `D43-nn` thẳng trong test BE (`test/blackbox/d4-tien.test.ts`); ca API không gắn mũi tên của D1, D4.2, D4.4 dùng hậu tố chữ (`D1-R`, `D1-W`, `D42-L`, `D44-V`, `D44-Q`, `D44-O`); của D1 liệt kê cuối mục D1 (`API_CASES` trong `sinh-ca-kiem-thu.ts`). Ca bản sửa nội dung listing (commerio-backend#293, `pendingRevision`) là `C2-R1` đến `C2-R8` cuối mục C2, cùng cách khai.',
     '',
     ...sections,
   ].join('\n'),
