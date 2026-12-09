@@ -261,9 +261,9 @@ Các chuyển:
 | Giá trị | Khi |
 |---|---|
 | `Đang bán` | Có ít nhất một listing `live` |
-| `Chờ sàn` | Có listing `pushing` hoặc `under_review`, chưa có `live` |
+| `Chờ sàn duyệt` | Có listing `pushing` hoặc `under_review`, chưa có `live` |
 | `Listing lỗi` | Có listing `push_failed`, `rejected` hoặc `platform_hold` |
-| `Chưa đăng` | Các trường hợp còn lại |
+| `Chưa đăng bán` | Các trường hợp còn lại |
 
 **Hiển thị:**
 - **Nhãn chính** lấy theo thứ tự ưu tiên: Đã lưu trữ → Đã ngừng nhập → Đang tạm ngừng bán → Hiện diện trên sàn.

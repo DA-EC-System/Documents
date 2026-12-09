@@ -767,7 +767,7 @@ Là **Admin**, tôi muốn chọn nhiều biến thể và đẩy lên một gia
 
 | # | Cho | Khi | Thì | Ca |
 |---|---|---|---|---|
-| 1 | Gian hàng Hoạt động, chọn 1–20 biến thể có giá, ảnh, kích thước gói, ~~danh mục đã ghép~~ sản phẩm có spec đủ của sàn (US-GH-05; đổi 18/11/2026) | Admin bấm Đẩy lên sàn | Mỗi dòng sang Đang đẩy rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
+| 1 | Gian hàng Đã kết nối, chọn 1–20 biến thể có giá, ảnh, kích thước gói, ~~danh mục đã ghép~~ sản phẩm có spec đủ của sàn (US-GH-05; đổi 18/11/2026) | Admin bấm Đăng lên sàn | Mỗi dòng sang Đang đăng rồi nhận kết quả của riêng dòng đó | [C2-01](kiem-thu/ca-theo-so-do.md#c2)…[C2-04](kiem-thu/ca-theo-so-do.md#c2) |
 | 2 | Lazada, sàn cho bán ngay | Sàn trả kết quả | Listing sang Đang hoạt động | [C2-05](kiem-thu/ca-theo-so-do.md#c2) |
 | 3 | Gian hàng có `listingReview` | Sàn trả kết quả | Listing sang Chờ sàn duyệt | [C2-06](kiem-thu/ca-theo-so-do.md#c2) |
 | 4 | Dòng thiếu giá, ảnh, kích thước hoặc ~~chưa ghép danh mục~~ sản phẩm chưa có spec của sàn, spec còn thiếu (đổi 18/11/2026) | Đẩy | Dòng đó báo `price_missing`, `images_missing`, `dimensions_missing`~~ hoặc `category_unmapped`~~, `category_unmapped` (chưa chọn category sàn) hoặc `spec_incomplete`; các dòng khác vẫn đẩy | (chưa có ca) |
@@ -1466,7 +1466,7 @@ Là **Nhân viên kho**, tôi muốn huỷ phiếu nhận lập nhầm đề ngh
 Là **Nhân viên kho**, tôi muốn ghi kết quả làm việc với NCC cho từng phiếu giao thiếu, để biết phần thiếu đã được bù, đóng hay do NCC nhầm phiếu.
 
 - **Màn hình:** `/purchasing?tab=receipts` (lọc "Thiếu hàng, chờ xử lý"), `/purchasing/receipts/:id`; `/purchasing` (cờ NCC giao thiếu trên đề nghị)
-- **Quyền:** `purchasing.request.manage` (CEO, Kho); chọn "Đóng do giao thiếu" cần thêm `purchasing.request.approve` (CEO)
+- **Quyền:** `purchasing.request.manage` (CEO, Kho); chọn "Chấp nhận thiếu, đóng đề nghị" cần thêm `purchasing.request.approve` (CEO)
 - **Căn cứ:** [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 4.1 (bảng chuyển phiếu nhận), mục 12 (E163, E165, E166, E167); [21-hop-dong-api-fe-be.md](21-hop-dong-api-fe-be.md) mục 16.3
 
 **Tiêu chí chấp nhận**
@@ -1498,11 +1498,11 @@ Là **CEO**, tôi muốn đóng đề nghị khi NCC không giao nốt phần c�
 |---|---|---|---|---|
 | 1 | Đề nghị Đã nhận một phần: đặt 100, đã nhận 70 | CEO đóng do giao thiếu kèm lý do | Sang Đã đóng (thiếu hàng); dòng có đã đóng do giao thiếu 30, còn chờ 0; đang về giảm 30 | [A1-12](kiem-thu/ca-theo-so-do.md#a1) |
 | 2 | Đề nghị Đã nhận một phần, có phiếu nhận "Thiếu hàng, chờ xử lý" | CEO đóng do giao thiếu | Sang Đã đóng (thiếu hàng); phiếu "Thiếu hàng, chờ xử lý" tự sang Đã xử lý thiếu, kết quả "đóng do giao thiếu" | [A2-04](kiem-thu/ca-theo-so-do.md#a2) |
-| 2b | Đề nghị Đã đặt hàng, chưa có phiếu nhận nào | CEO tìm nút đóng do giao thiếu | Không có nút; dùng Huỷ kèm lý do (US-NH-05). Đóng do giao thiếu chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
-| 3 | Còn phiếu nhận Đang kiểm hàng | Đóng do giao thiếu | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
-| 4 | Đề nghị Đã nhận một phần | Đóng do giao thiếu không ghi lý do | 422 `reason_required` | [A1-12r](kiem-thu/ca-theo-so-do.md#a1) |
+| 2b | Đề nghị Đã đặt hàng, chưa có phiếu nhận nào | CEO tìm nút Đóng đề nghị thiếu hàng | Không có nút; dùng Huỷ đề nghị kèm lý do (US-NH-05). Đóng đề nghị thiếu hàng chỉ từ Đã nhận một phần ([25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 3.2) | (chưa có ca) |
+| 3 | Còn phiếu nhận Đang kiểm hàng | Đóng đề nghị thiếu hàng | 409 `receipt_counting`; kho ghi sổ phiếu trước | [A1-12g](kiem-thu/ca-theo-so-do.md#a1) |
+| 4 | Đề nghị Đã nhận một phần | Đóng đề nghị thiếu hàng không ghi lý do | 422 `reason_required` | [A1-12r](kiem-thu/ca-theo-so-do.md#a1) |
 | 5 | Đề nghị đã Đã đóng (thiếu hàng), NCC lại giao tiếp | Kho lập phiếu nhận | Bị chặn; trả người giao hoặc lập đề nghị mới | [A1-X09](kiem-thu/ca-theo-so-do.md#a1) |
-| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng do giao thiếu | 403 `forbidden` | [A1-12q](kiem-thu/ca-theo-so-do.md#a1) |
+| 6 | Đăng nhập Admin, Sale hoặc Kho | Đóng đề nghị thiếu hàng | 403 `forbidden` | [A1-12q](kiem-thu/ca-theo-so-do.md#a1) |
 
 #### US-NH-11. Đề nghị tự chuyển theo phiếu nhận
 
