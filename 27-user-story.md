@@ -133,7 +133,7 @@ Rà chéo toàn bộ story theo màn FE và ca kiểm thử: Khoa, [#32](https:/
 | US-CT-13 | Theo dõi checklist thiết lập ở Tổng quan | CEO, Admin | Chưa (commerio-backend#461) |
 | US-CT-14 | Xem giới thiệu Commerio trước khi đăng ký | Chủ shop chưa có tài khoản | Chưa |
 
-Xác thực hai lớp ngoài phạm vi giai đoạn này (mục 7).
+Xác thực hai lớp: không làm (mục 7).
 
 #### US-CT-01. Đăng ký công ty
 
@@ -2141,7 +2141,7 @@ Là **CEO**, tôi muốn xem thực nhận và lãi của từng đơn, để bi
 | 5 | Thực nhận thực tế (sau quyết toán) của đơn thấp hơn giá thấp nhất (giá vốn × (1 + lãi tối thiểu)) | Quyết toán về | Đơn mang cờ Dưới giá thấp nhất thực tế | (chưa có ca) |
 | 6 | Đăng nhập Admin | Mở lãi theo đơn | Thấy thực nhận, không thấy giá vốn và lãi gộp | (chưa có ca) |
 
-**Ghi chú:** không tính quảng cáo vào lãi (quảng cáo ngoài MVP, mục 7).
+**Ghi chú:** không tính quảng cáo vào lãi (quảng cáo: không làm, mục 7).
 
 #### US-TI-05. Theo dõi trạng thái thanh toán của đơn
 
@@ -2383,10 +2383,9 @@ Không viết story cho các phần dưới đây. Report để chúng ở mục
 - Hộp thư chung và tạo đơn từ hội thoại.
 - Thanh toán qua mã QR hoặc link: VNPay, MoMo, ZaloPay, VietQR. Code cổng thanh toán còn trong repo nhưng không thuộc luồng MVP.
 - Trợ lý AI cho người bán. Riêng nhập sản phẩm từ file bằng AI ([commerio-backend#121](https://github.com/DA-EC-System/commerio-backend/issues/121)) vẫn thuộc MVP, viết trong epic SP.
-- Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù, hoá đơn điện tử.
+- Các phần [25-vong-doi-ly-tuong.md](25-vong-doi-ly-tuong.md) mục 13 để sau MVP: nhiều kho, combo trừ tồn theo thành phần, lô và hạn dùng, tồn đệm theo sàn, kiểm hàng mù.
 - Đơn bán ngoài sàn (tại chỗ, qua mạng xã hội): tạo đơn tay, tự giao, thu COD (chốt 30/10/2026).
-- Quảng cáo: ghi chi phí quảng cáo, chia vào lãi đóng góp, tính vào dự báo dòng tiền (chốt 30/10/2026).
-- Xác thực hai lớp (TOTP). Backend chỉ có token mục đích `mfa`, chưa có TOTP; FE không có màn nào.
+- Không làm (chốt 08/12/2026), Report ghi ở mục Ngoài phạm vi: hoá đơn điện tử, quảng cáo, xác thực hai lớp (TOTP). Backend chỉ có token mục đích `mfa`, chưa có TOTP; FE không có màn nào.
 
 Trả hàng (D3) và dòng tiền, đối soát (D4) **thuộc MVP** theo quyết định 26/10/2026, nên có epic TH và TI. Tách kiện trong app trước ghi ngoài MVP, nay **thuộc MVP** (chốt 30/10/2026, US-DH-19).
 
