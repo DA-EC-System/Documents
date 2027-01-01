@@ -55,7 +55,7 @@ Cột "Trên màn hình" là chữ người bán thấy. Cột "Trong code, tài
 | SKU người bán (Seller SKU) | Mã người bán đặt, gửi kèm biến thể lên sàn; dùng để liên kết | `seller_sku` |
 | Giá muốn thực nhận | Số tiền muốn nhận về mỗi món sau phí | `target_net_price`; "giá muốn bán" (`25` mục 6.2) |
 | Giá niêm yết | Giá hiện trên sàn, tính từ giá muốn thực nhận qua phí của gian hàng | `listed_price` |
-| Giá chuẩn | Giá bán gốc của biến thể trong app; biến thể chưa có giá muốn thực nhận thì đăng giá này (`21` mục 18.6.7). ~~gian hàng chưa có giá theo phí (chưa cấu hình phí …)~~ Gian hàng chưa có cấu hình phí thì **không đăng được** (`21` mục 18.9 R5; Thành chốt 22/11/2026) | `standard_price`, `standardPrice`, `priceSource: 'standard'` |
+| Giá chuẩn | **Không còn trên màn hình** (Thành chốt 02/01/2027: trùng vai với giá muốn thực nhận nên người dùng nhầm). Cột vẫn giữ trong DB và API để nhớ giá đang bán của SKU ghép từ sàn; màn hình gọi nguồn giá này là "Giá đang bán". Trước 02/01/2027: Giá bán gốc của biến thể trong app; biến thể chưa có giá muốn thực nhận thì đăng giá này (`21` mục 18.6.7). ~~gian hàng chưa có giá theo phí (chưa cấu hình phí …)~~ Gian hàng chưa có cấu hình phí thì **không đăng được** (`21` mục 18.9 R5; Thành chốt 22/11/2026) | `standard_price`, `standardPrice`, `priceSource: 'standard'` |
 | Ngưỡng tồn | Tồn chạm mức này thì gợi ý nhập lại | `stock_levels.min_qty` (`25` mục 7.5) |
 | Chờ hoàn thiện / Sẵn sàng | Độ hoàn thiện của biến thể | `incomplete` / `ready` |
 
@@ -113,7 +113,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 - **Hiện:**
   - [Có] `/purchasing/requests/:id`.
   - [Mới] Dòng hàng mới có nhãn "Hàng mới, tạo sản phẩm khi nhập kho".
-  - [Có, đổi 22/11] **Soạn trước nội dung sản phẩm** (không bắt buộc), mỗi sản phẩm mới một bản, đủ mọi thứ của bước 3: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: giá chuẩn, giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được). Thuộc tính sản phẩm theo mẫu danh mục. Sửa được cả sau khi duyệt, tới lúc nhập kho. Kho soạn ngay trên đề nghị; Admin soạn ở danh sách "Hàng sắp về cần soạn" (không thấy giá nhập). Soạn đủ thì nhập kho xong là sản phẩm "Sẵn sàng", sang thẳng bước 4 (`21` mục 16.3 "Bản soạn trước").
+  - [Có, đổi 22/11] **Soạn trước nội dung sản phẩm** (không bắt buộc), mỗi sản phẩm mới một bản, đủ mọi thứ của bước 3: mô tả, thương hiệu, xuất xứ, ảnh, bảng kích cỡ, thuộc tính sản phẩm, ảnh theo giá trị thuộc tính biến thể (ảnh theo màu), và theo từng biến thể: ~~giá chuẩn,~~ giá muốn bán, cân nặng và kích thước gói, ngưỡng tồn (nhập một số chung cho cả sản phẩm, sửa riêng từng biến thể được). Thuộc tính sản phẩm theo mẫu danh mục. Sửa được cả sau khi duyệt, tới lúc nhập kho. Kho soạn ngay trên đề nghị; Admin soạn ở danh sách "Hàng sắp về cần soạn" (không thấy giá nhập). Soạn đủ thì nhập kho xong là sản phẩm "Sẵn sàng", sang thẳng bước 4 (`21` mục 16.3 "Bản soạn trước").
   - [Có, đổi 22/11] Duyệt **không** tạo sản phẩm. Hệ thống chỉ kiểm trước: tên chưa bị dùng, biến thể không trùng, mã SKU sinh ra không quá 50 ký tự (`25` mục 3.2; `21` mục 16.3).
 - **App lưu:**
   - [Có] `product.purchase_requests`: `status` theo máy trạng thái `25` mục 3.1.
