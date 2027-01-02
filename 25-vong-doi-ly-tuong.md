@@ -133,8 +133,10 @@ Mỗi đợt NCC giao là một **phiếu nhận**, gắn với đề nghị đa
 | Số NCC báo giao | Theo phiếu giao của NCC. Không có phiếu thì lấy số người giao khai, ghi chú "không có phiếu" |
 | Số nhận | Hàng đạt, vào tồn thực |
 | Số lỗi giữ lại | Lỗi, sai mẫu phát hiện khi người giao đã đi; kèm lý do. Vào chờ xử lý |
-| Số trả lại tại chỗ | Trả người giao ngay, kèm lý do: lỗi, sai mẫu, thừa. Chỉ có khi người giao còn đó |
+| Số trả lại tại chỗ | Trả người giao ngay, kèm lý do: lỗi, sai mẫu~~, thừa~~ (từ 02/01/2027 màn hình không ghi phần thừa vào đây, xem E6). Chỉ có khi người giao còn đó |
 | Thiếu so với phiếu giao | Tự tính: `max(0, báo giao − nhận − lỗi giữ lại − trả lại)` |
+
+**Cách nhập trên màn hình** (Thành chốt 02/01/2027; số lưu và API giữ nguyên): người kiểm nhập số NCC báo giao, tổng **Hàng lỗi** và **Trong đó trả ngay** (không quá tổng lỗi). Lỗi giữ lại = tổng lỗi − trả ngay. Số nhận tự tính = báo giao − tổng lỗi; đếm được ít hơn phiếu giao thì sửa tay, phần còn lại là thiếu. Phần `còn chờ` chưa có trên phiếu giao lần này chỉ hiện để xem ("NCC còn giao sau"), không tính là thiếu. Người giao đã đi thì ô trả ngay bị khoá, số đã nhập chuyển sang lỗi giữ lại.
 
 Không ghi giá: giá lấy từ dòng đề nghị (3.1).
 
@@ -300,7 +302,7 @@ Category và attribute sàn là thông tin theo **sản phẩm cha × sàn** (đ
 - ~~Sản phẩm cha mới: chép thuộc tính và danh mục sàn từ sản phẩm cha cùng danh mục gần nhất.~~ (bỏ 18/11/2026) Category sàn: gợi ý bằng API gợi ý category của sàn theo tên và ảnh sản phẩm (Lazada `GetCategorySuggestion`, TikTok `Recommend Category`), người dùng chọn lúc đẩy; kèm category công ty đã dùng gần đây trên sàn đó (thêm 19/11/2026). Gợi ý theo sản phẩm tương tự làm sau.
 - **Sản phẩm mới theo mẫu nhóm** (thêm 21/11/2026): chọn nhóm thì form chọn sẵn trục chuẩn và hiện thông số của nhóm; điền một lần, dùng cho mọi sàn. Category và attribute riêng của từng sàn không hỏi lúc tạo, mà ở tab sàn của trang sản phẩm hoặc lúc đẩy.
 - Category sàn còn gợi ý thêm category mà sản phẩm **cùng danh mục sản phẩm** đã dùng trên sàn đó, xếp theo số sản phẩm (thêm 21/11/2026).
-- Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel.
+- Sửa nhiều sản phẩm cùng lúc dạng bảng tính, hoặc nhập từ file Excel. Bảng nhập số chạy như Excel (thêm 02/01/2027): kéo góc ô để chép nguyên giá trị sang dòng khác, Ctrl+D, dán từ Excel, Ctrl+Z hoàn tác; không dùng nút "áp cho tất cả" trên bảng.
 - Giá trị gợi ý luôn hiện là "gợi ý"; người dùng xác nhận thì mới lưu.
 
 ### 5.4 Sản phẩm cha
@@ -1259,6 +1261,8 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 
 **Ngoại lệ tự duyệt:** được tự duyệt khi người lập là CEO, hoặc công ty chỉ có một người dùng. Mỗi lần tự duyệt được gắn nhãn trong nhật ký thao tác; CEO lọc riêng các lần tự duyệt ở đó, mở từ trang chủ.
 
+**Tồn đầu kỳ** (Thành chốt 02/01/2027): trong bước thiết lập ban đầu, người được tự duyệt đếm xong thì xác nhận một lần là ghi sổ ngay, không qua Chờ duyệt. Phiếu vẫn ghi người đó lập, tự duyệt và gắn nhãn. Người khác đếm thì gửi duyệt như thường.
+
 ## 12. Edge case
 
 ### Nhập và nhận
@@ -1270,7 +1274,7 @@ Theo cách các phần mềm như MISA (AMIS Kế toán, MISA eShop) ghi đơn s
 | E3 | NCC đòi đổi giá sau khi đã đặt | Giá đã chốt không sửa. Phần còn chờ: CEO đóng do giao thiếu hoặc huỷ, lập đề nghị mới theo giá mới (3.2) |
 | E4 | NCC không giao được | CEO huỷ đề nghị; đang về giảm; dòng sản phẩm mới chưa sinh SKU nên không có sản phẩm mồ côi (3.2, 4.2; đổi 22/11/2026) |
 | E5 | Hàng về thiếu so với số đặt | `partially_received`; chờ đợt sau hoặc đóng do giao thiếu (3.2) |
-| E6 | Hàng về thừa | Người giao còn đó: trả ngay, ghi số trả lại lý do thừa. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo kho và CEO; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
+| E6 | Hàng về thừa | Người giao còn đó: trả ngay~~, ghi số trả lại lý do thừa~~; từ 02/01/2027 màn hình chặn nhận quá `còn chờ` và bảo sửa số báo giao về số nhận được, không ghi phần thừa vào số trả lại vì hàng đó không lỗi và sẽ làm sai tỉ lệ lỗi của NCC. Người giao đã đi: không ghi sổ phần thừa, để riêng, báo kho và CEO; NCC lấy lại, hoặc lập đề nghị bổ sung chờ CEO duyệt rồi nhận (4.1) |
 | E7 | Hàng lỗi, sai mẫu lúc giao | Người giao còn đó: trả ngay, ghi số trả lại; vẫn trong `còn chờ`. Người giao đã đi: ghi số lỗi giữ lại, vào chờ xử lý, tự sinh phiếu trả NCC (4.1, 4.2) |
 | E8 | NCC đền bằng hàng | `replaced`, lập đề nghị nhập mới có liên kết (4.3) |
 | E9 | NCC không nhận hàng trả | `returned_to_us`, kết thúc; hàng về chờ xử lý, lập phiếu xuất huỷ; CEO từ chối xuất huỷ thì nhập lại tồn (4.3, 7.3) |
