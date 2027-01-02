@@ -126,16 +126,15 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
 ### Bước 2. Nhập kho
 
 - **Ai:** Nhân viên kho. Người ghi sổ khác người lập đề nghị, trừ CEO và công ty một người. [Có] `25` mục 4.1, 11.
-- **Điền** mỗi dòng [Có] `25` mục 4.1:
-  - số NCC báo giao;
-  - số nhận (đạt);
-  - số lỗi giữ lại;
-  - số trả tại chỗ;
-  - lý do khi có lệch;
+- **Điền** mỗi dòng [Có, đổi 02/01/2027] `25` mục 4.1, bảng kiểu Excel:
+  - SL NCC giao, theo phiếu giao;
+  - Hàng lỗi (tổng) và Trong đó trả ngay; Giữ lại tự tính. Kiểm sau thì không trả ngay được;
+  - SL đạt tự tính = SL NCC giao − Hàng lỗi, sửa tay khi đếm thiếu;
+  - lý do khi có hàng lỗi hoặc thiếu;
   - ảnh mở thùng khi người giao đã đi mà có lỗi hoặc thiếu.
 - **Hiện:**
   - [Có] `/purchasing/receipts/:id`.
-  - Thiếu tự tính.
+  - Thiếu tự tính, so với phiếu giao. Số NCC còn giao sau chỉ hiện để xem.
   - Hai nút "Nhập kho", "Nhập kho, báo thiếu".
 - **Khi bấm nhập kho** [Có, đổi 22/11] (`25` mục 4.2; `21` mục 16.3), các việc dưới chạy trong một giao dịch:
   1. Dòng hàng mới có số nhận hoặc lỗi giữ lại > 0 sinh biến thể "Chờ hoàn thiện".
@@ -182,7 +181,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
      - cân nặng, kích thước gói;
      - giá muốn thực nhận: gợi ý = giá nhập × hệ số lãi, có làm tròn;
      - ngưỡng tồn: gợi ý theo danh mục hoặc theo công ty. [Mới] Nhập **một lần ở mức sản phẩm**, áp cho mọi biến thể; sửa riêng từng biến thể được. Vẫn lưu theo biến thể (`stock_levels.min_qty`), áp bằng sửa hàng loạt có sẵn (`21` mục 17.5); khớp `25` mục 5.3 (biến thể mới chép từ biến thể anh em). Lúc tạo tay, ngưỡng tồn áp sau khi tạo bằng sửa hàng loạt; lỗi thì hiện ở mục "Còn thiếu", sản phẩm vẫn tạo xong.
-     - Sửa nhiều biến thể dạng bảng, chép từ biến thể bên cạnh.
+     - Sửa nhiều biến thể dạng bảng, chép từ biến thể bên cạnh. [Mới, 02/01/2027] Kéo góc ô để chép xuống các dòng dưới như Excel (`25` mục 5.3).
 - **Hiện:**
   - [Có] `/catalog/products/:id`; sửa hàng loạt ở `21` mục 17.5.
   - [Mới] Thanh "Còn thiếu" liệt kê tên trường còn thiếu, bấm vào thì nhảy tới ô đó.
@@ -190,6 +189,7 @@ Mỗi bước gồm năm mục: ai làm, điền gì, màn hình hiện gì, app
   - [Mới] Thiếu thuộc tính sản phẩm trong mẫu danh mục thì tạo ngay trong mẫu, một bước (`21` mục 5.6, `POST /catalog/groups/:id/template/fields`).
   - [Mới] Tách khỏi phần đăng sản phẩm: trang hoàn thiện không hỏi category, attribute của sàn (`25` mục 5.3 "Sản phẩm mới theo mẫu nhóm": "Category và attribute riêng của từng sàn không hỏi lúc tạo").
   - [Có] Giá trị gợi ý ghi rõ là "gợi ý"; người dùng xác nhận mới lưu (`25` mục 5.3).
+  - [Mới, 02/01/2027] Vừa tạo sản phẩm bằng tay thì hiện một lần hộp "Sản phẩm mới chưa có hàng": chọn hoặc thêm nhà cung cấp, gõ số lượng và giá nhập từng SKU, tạo một đề nghị nhập hàng nháp mới. Chỉ hiện khi bật Nhập hàng và có `purchasing.request.manage`. Bấm Để sau thì mở lại từ dòng "Nhập hàng" trong khung Tiếp theo.
 - **App lưu:**
   - `product.products`: `description`, `brand`, `origin_country`, `image_attribute_id`, `size_chart_file_id`.
   - `product.product_images`, `product.product_attribute_value_images`.

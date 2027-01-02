@@ -1136,12 +1136,17 @@ Thay mục use case cũ IN-01..03 cũ ở chỗ khác nhau: tồn có bảy con 
 | GET | `/inventory/documents/:id` | `inventory.stock.view` | — | `StockDoc` |
 | POST | `/inventory/documents` | `inventory.receipt.create` | `StockDocCreateInput` (chỉ `stocktake`, `write_off`, `to_quarantine`) | `StockDoc` nháp |
 | PUT | `/inventory/documents/:id` | `inventory.receipt.create` | `StockDocUpdateInput` (chỉ phiếu nháp) | `StockDoc` |
-| POST | `/inventory/documents/:id/:action` | theo bảng 15.3 | `{ version, reason? }` | `StockDoc` |
+| POST | `/inventory/documents/:id/:action` | theo bảng 15.3 | `{ version, reason?, thresholds? }` (`thresholds` thêm 02/01/2027) | `StockDoc`, có `thresholds` thì kèm `thresholdErrors` |
+| POST | `/inventory/documents/:id/confirm` | `inventory.receipt.create` **và** `inventory.document.approve`, được tự duyệt (mục 14.1) | `{ version, thresholds? }` | `StockDoc` đã ghi sổ, có `thresholds` thì kèm `thresholdErrors` (thêm 02/01/2027) |
 | POST | `/inventory/documents/:id/decide` | `inventory.receipt.create` | `{ decision: 'restock' \| 'supplier_return', version }` | `StockDoc` |
 
 Bổ sung khi làm commerio-backend#208 (06/11/2026): duyệt, từ chối kiểm kê, xuất huỷ, chuyển chờ xử lý cần người khác người lập (409 `second_person_required`), theo ngoại lệ tự duyệt mục 14.1; phiếu lấy từ chờ xử lý không tạm khoá tồn thực; `area` của API là `stock` (ngăn tồn thực) hoặc `quarantine`. Thao tác sai mã (`/documents/:id/xyz`) là 422 `validation_failed` ở `params.action`.
 
 Giá vốn đầu kỳ (Thành chốt 03/12/2026, `25-vong-doi-ly-tuong.md` mục 7.1): dòng phiếu kiểm kê đầu kỳ (`isOpening`) có `unitCost` (số nguyên đồng, `null` khi chưa nhập; cột `stock_document_lines.unit_cost` có sẵn). `PUT` nhận `unitCost` từng dòng, phiếu khác bỏ qua trường này. Gửi duyệt hoặc ghi sổ khi còn dòng có số đếm > 0 mà thiếu `unitCost` thì 422 `errors["lines.<i>.unitCost"]`; dòng đếm 0 không cần giá. Phiếu mới lập điền sẵn giá vốn bình quân hiện có của SKU nếu > 0. Ghi sổ: phần tồn tăng tính giá vốn theo `unitCost` như một lần nhập; phần đếm thiếu không đổi giá vốn. Mỗi dòng của phiếu đầu kỳ có thêm `costMissing: boolean` (Thành chốt 08/12/2026): `true` khi số đếm > 0 mà `unitCost` còn `null` trên dòng đã lưu, trả cho **mọi** người xem phiếu, kể cả người thiếu `inventory.cost.view` (chỉ là cờ, không lộ giá); phiếu khác luôn `false`. FE dùng cờ để khoá trước Gửi duyệt, Ghi sổ với người không nhập được giá vốn, kèm câu "Cần CEO hoặc Nhân viên kho điền giá vốn đầu kỳ"; 422 ở trên vẫn là chốt chặn cuối.
+
+Xác nhận tồn đầu kỳ một bước (Thành chốt 02/01/2027): `POST /inventory/documents/:id/confirm` ghi sổ thẳng phiếu kiểm kê đầu kỳ đang nháp, không qua `pending`. Người gọi là người lập kiêm người duyệt, `selfApproved = true`, lịch sử thêm một dòng `draft → posted`. Một giao dịch: lỗi thì phiếu còn nguyên nháp. Kiểm số đếm và giá vốn như khi gửi duyệt. Lỗi: phiếu không phải đầu kỳ 409 `not_opening_stocktake`; không được tự duyệt 409 `second_person_required`; thiếu một trong hai quyền 403; `version_conflict`, `invalid_transition`, `empty_document` như các thao tác khác. Người không được tự duyệt vẫn `submit` rồi người khác `approve`.
+
+Ngưỡng tồn khi ghi sổ phiếu đầu kỳ (thêm 02/01/2027): dòng phiếu đầu kỳ trả `minQty` (ngưỡng đang đặt của SKU, không thuộc phiếu) và `reorderVersion`. `confirm` và `approve` nhận `thresholds: { variantId, minQty | null, version }[]`, cần `inventory.reorder.manage` (thiếu thì 403); thao tác và phiếu khác bỏ qua. Ngưỡng ghi trong cùng giao dịch ghi sổ, cảnh báo dưới ngưỡng xét trên tồn sau ghi sổ. SKU không có trên phiếu hoặc lặp: 422 `errors["thresholds.<i>.variantId"]`. Ngưỡng vừa bị người khác đổi (`version` lệch) không chặn ghi sổ và không bị ghi đè; SKU đó nằm trong `thresholdErrors: { variantId, code: 'version_conflict' }[]`, FE cho lưu lại bằng `PUT /inventory/stock/:variantId/reorder-rule`.
 
 Kiểu dữ liệu đầy đủ ở `FE/src/types/inventory.ts`. `StockLevel` thêm `locked, incoming, quarantine, shortage, state, negative, drift`; `StockMove` thêm `area` và `document.type`; `StockDoc` thêm `area, source: DocRef | null, claimFlag, statusHistory, followUps, rejectDecision, needsDecision`; dòng phiếu thêm `bookQty, counted` (kiểm kê), `expected, resell, damaged, toSupplier` (kiểm hàng hoàn), `locked`.
 
@@ -1158,6 +1163,7 @@ Kiểm kê, xuất huỷ, chuyển chờ xử lý:
 | Từ | Thao tác | Đến | Quyền | Ghi chú |
 |---|---|---|---|---|
 | draft | submit | pending | `inventory.receipt.create` | Phiếu trống: `empty_document`. Phiếu giảm tồn giữ lại chờ duyệt phiếu số giảm; thiếu hàng: 422 `stock_insufficient` kèm `errors["lines.i.quantity"]` |
+| draft | confirm | posted | `inventory.receipt.create` và `inventory.document.approve` | Chỉ phiếu kiểm kê đầu kỳ, người được tự duyệt (mục 15.2, thêm 02/01/2027). Route riêng, chỉ dùng ở bước Tồn đầu kỳ của wizard |
 | draft | cancel | cancelled | `inventory.receipt.create` | |
 | pending | approve | posted | `inventory.document.approve` | Ghi sổ, mở khoá |
 | pending | reject | rejected | `inventory.document.approve` | Bắt buộc lý do; mở khoá. Xuất huỷ hàng chờ xử lý bị từ chối: `needsDecision = true` tới khi kho gọi `/decide` |
@@ -1195,6 +1201,7 @@ Lỗi của `lines` (ba route dùng chung, không ghi gì khi lỗi):
 | `no_shortage` | 409 | Gửi duyệt kiểm hàng hoàn không thiếu |
 | `stock_insufficient` | 422 | Không đủ số có thể bán hoặc chờ xử lý để giảm; `errors` theo dòng |
 | `decision_made` | 409 | `/decide` khi đã chọn cách xử lý |
+| `not_opening_stocktake` | 409 | `/confirm` trên phiếu không phải kiểm kê đầu kỳ (thêm 02/01/2027) |
 
 ## 16. Nhập hàng: đề nghị nhập, phiếu nhận, trả NCC (FE#17, sơ đồ A1, A2, B4; đề xuất 27/10/2026)
 
@@ -3043,6 +3050,8 @@ FE:
 - Mỗi mục bắt buộc là một bước trên thanh bước. Mục tuỳ chọn là bảng "Việc nên làm thêm" ở Tổng quan (US-CT-12, US-CT-13).
 
 `mine` của `opening_stock` tính theo trạng thái phiếu đầu kỳ. Chưa có phiếu, phiếu nháp, bị từ chối hoặc huỷ chờ lập lại: quyền `inventory.receipt.create` (Nhân viên kho, CEO). Phiếu chờ duyệt: quyền `inventory.document.approve` (CEO). Nhân viên kho gửi duyệt xong thì ra khỏi wizard (dải "Công ty đang thiết lập"), không bị giữ chờ CEO duyệt; CEO vào app thì bị đưa về bước 8 để duyệt.
+
+Bước 8 trong wizard (Thành chốt 02/01/2027): người được tự duyệt (mục 14.1) có đủ quyền lập và duyệt phiếu thì bấm "Xác nhận tồn đầu kỳ" là ghi sổ ngay (`/confirm`, mục 15.2), không có bước gửi duyệt. Bảng đếm có cột Ngưỡng tồn không bắt buộc cho người ghi sổ được và có `inventory.reorder.manage`. Ghi sổ xong wizard đứng lại ở bước này để hiện kết quả và lịch sử phiếu; bấm Tiếp mới sang "Sẵn sàng bán". Cùng phiếu đó mở ở màn Kho thì vẫn gửi duyệt rồi duyệt.
 
 Lý do của "bước chưa xong đầu tiên": nếu ép mọi người có quyền một mục chưa xong, Nhân viên kho (có `inventory.receipt.create`, vai trò có sẵn ở BE `backend/src/modules/core/access/domain/catalog.ts:205-212`) sẽ bị giữ trong wizard suốt lúc CEO còn làm bước 1–7.
 
